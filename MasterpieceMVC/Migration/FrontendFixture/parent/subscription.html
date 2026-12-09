@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+
+
+<script src="parent-preview-bootstrap.js"></script><script src="../shared/family-access.js"></script><script src="../shared/account-status.js"></script><script src="../shared/account-access.js" defer></script>
+<script src="../public/rafiq-theme.js"></script>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Subscription | RAFIQ</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+
+  <link
+    rel="preconnect"
+    href="https://fonts.gstatic.com"
+    crossorigin
+  >
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <link
+    rel="stylesheet"
+    href="subscription.css"
+  >
+  <link
+  rel="stylesheet"
+  href="notifications.css"
+>
+  <link rel="stylesheet" href="parent-cycle-glass.css">
+  <link rel="stylesheet" href="../public/rafiq-typography.css">
+<link rel="stylesheet" href="../public/rafiq-theme.css">
+<link rel="stylesheet" href="parent-sidebar.css">
+<script src="parent-setup-utils.js"></script>
+<script src="age-content.js"></script>
+<script src="age-context.js"></script>
+<link rel="stylesheet" href="age-context.css">
+<link rel="stylesheet" href="parent-background.css">
+<link rel="stylesheet" href="parent-layout.css">
+<link rel="stylesheet" href="../shared/site-language.css">
+<script src="../shared/membership.js"></script><link rel="stylesheet" href="../shared/membership.css"><script src="child-appearance.js"></script><link rel="stylesheet" href="parent-journey.css"><script src="parent-journey.js" defer></script><link rel="stylesheet" href="screening-flow.css">
+
+</head>
+<body class="parent-cycle-video subscription-page">
+
+  <div class="parent-static-background" aria-hidden="true"></div>
+
+
+<div class="app-shell">
+
+  <!-- =========================
+       SIDEBAR
+  ========================== -->
+
+  <div id="parentSidebarMount"></div>
+<script src="parent-sidebar.js"></script>
+
+
+  <div
+    class="sidebar-overlay"
+    id="sidebarOverlay"
+  ></div>
+
+
+  <!-- =========================
+       MAIN
+  ========================== -->
+
+  <main class="main-content">
+  <header class="topbar subscription-header">
+    <div class="subscription-title"><button type="button" class="menu-button" id="menuButton" hidden>Menu</button><h1>Subscription</h1><div class="subscription-plan-pill"><span id="heroCurrentPlan">RAFIQ Free</span><span aria-hidden="true">·</span><span id="heroPlanBadge">Active</span></div></div>
+    <a class="back-button" href="/parent/settings.html">← Settings</a>
+  </header>
+  <div class="page-body">
+    <section class="subscription-status" aria-label="Subscription status">
+      <div><span>Current plan</span><strong id="subscriptionPlanStatus">Active</strong></div>
+      <div><span>AI messages remaining today</span><strong id="subscriptionAIStatus">—</strong></div>
+      <div><span id="subscriptionPeriodLabel">Renewal</span><strong id="subscriptionPeriodStatus">No renewal - Free plan</strong></div>
+    </section>
+    <section class="plans-section" aria-label="Choose your RAFIQ plan">
+      <div class="plans-grid">
+        <article class="plan-card" id="freePlanCard">
+          <div class="plan-card-top"><div><h3>RAFIQ Free</h3></div><span class="plan-status" id="freeStatus">Current Plan</span></div>
+          <p class="plan-description">Essential support for everyday parenting.</p>
+          <div class="price"><strong>0</strong><div><span>JOD</span><small>/ month</small></div></div>
+          <div class="plan-divider"></div><ul class="features-list"><li>1 child profile</li></ul>
+          <button type="button" class="free-button" id="freePlanButton" disabled>Current Plan</button>
+        </article>
+        <article class="plan-card featured" id="plusPlanCard">
+          <div class="popular-badge">MOST POPULAR</div>
+          <div class="plan-card-top"><div><h3>RAFIQ Plus</h3></div><span class="plan-status plus-status" id="plusStatus" hidden>Current Plan</span></div>
+          <p class="plan-description">More room for your family to grow.</p>
+          <div class="price"><strong>5</strong><div><span>JOD</span><small>/ month</small></div></div>
+          <div class="plan-divider"></div><ul class="features-list"><li>Everything in Free</li></ul>
+          <button type="button" class="plus-button" id="plusPlanButton">Upgrade to RAFIQ Plus</button>
+        </article>
+      </div>
+    </section>
+    <details class="compare"><summary>Compare all features</summary><div class="comparison-scroll" tabindex="0" role="region" aria-label="Plan comparison"><div class="comparison-table"></div></div></details>
+    <section id="familyBillingMount" aria-label="Billing & family"></section>
+    <section class="faq-section"><div class="section-heading"><h2>Subscription FAQ</h2></div><div class="faq-grid">
+      <details class="faq-card" open><summary>Can I use RAFIQ for free?</summary><p>Yes. The Free plan includes the core parenting and development tools.</p></details>
+      <details class="faq-card"><summary>Does Plus include specialist sessions?</summary><p>No. Specialist consultation fees are separate from the RAFIQ subscription.</p></details>
+      <details class="faq-card"><summary>Is this real billing?</summary><p>No. Payment is simulated in the frontend prototype. A production version would use a secure payment provider.</p></details>
+    </div></section>
+    <p class="prototype-note">Billing in this preview is simulated - no real payment is processed.</p>
+  </div>
+</main>
+
+</div>
+
+
+<script src="subscription.js"></script><script src="family-billing-ui.js"></script>
+<script src="notifications.js"></script>
+<script src="../home/home-ar.js" defer></script><script src="../shared/site-ar.js" defer></script><script src="../shared/site-identity.js" defer></script><script src="parent-journey-ar.js" defer></script><script src="../shared/site-language.js" defer></script>
+<script src="../shared/membership-ui.js"></script>
+
+</body>
+
+
+
+
+</html>

@@ -1,0 +1,604 @@
+@{
+    Layout = "_Layout";
+    ViewData["HtmlAttributes"] = @" lang=""en""";
+    ViewData["BodyAttributes"] = @" class=""parent-cycle-video specialist-video""";
+}
+@section Head {
+
+<script src="../shared/preview-bridge.js"></script><script src="../shared/family-access.js"></script><script src="../shared/account-status.js"></script><script src="../shared/account-access.js" defer></script>
+<script src="specialist-access.js"></script>
+<script src="../public/rafiq-theme.js"></script>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Booking Details | RAFIQ Specialist</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+
+  <link
+    rel="preconnect"
+    href="https://fonts.gstatic.com"
+    crossorigin
+  >
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@@500;600;700&family=Figtree:wght@@400;500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <link
+    rel="stylesheet"
+    href="booking-details.css"
+  >
+  <link
+  rel="stylesheet"
+  href="specialist-notifications.css"
+>
+  <link rel="stylesheet" href="specialist-glass.css">
+  <link rel="stylesheet" href="specialist-sidebar.css">
+  <link rel="stylesheet" href="../public/rafiq-typography.css">
+<link rel="stylesheet" href="../public/rafiq-theme.css">
+<link rel="stylesheet" href="../shared/site-language.css">
+<link rel="stylesheet" href="specialist-care.css"><script src="../shared/meeting-room.js"></script><script src="../shared/appointment-ui.js"></script><link rel="stylesheet" href="../shared/appointment-ui.css"><link rel="stylesheet" href="specialist-practice.css"><link rel="stylesheet" href="specialist-appointments.css">
+}
+
+  <div class="specialist-static-background" aria-hidden="true"></div>
+
+<div class="app-shell">
+
+  <!-- =========================
+       SIDEBAR
+  ========================== -->
+
+  <div id="specialistSidebarMount"></div><script src="specialist-sidebar.js"></script><script src="specialist-practice.js"></script>
+
+
+  <div
+    class="sidebar-overlay"
+    id="sidebarOverlay"
+  ></div>
+
+
+  <!-- =========================
+       MAIN
+  ========================== -->
+
+  <main class="main-content">
+
+    <header class="topbar">
+
+      <div class="topbar-left">
+
+        <button
+          type="button"
+          class="menu-button"
+          id="menuButton"
+        >
+          ☰
+        </button>
+
+
+        <div>
+
+          <span class="page-kicker">
+            BOOKING
+          </span>
+
+          <h1>
+            Booking Details
+          </h1>
+
+        </div>
+
+      </div>
+
+
+      <a
+        asp-controller="Specialist" asp-action="SpecialistBookings"
+        class="back-button"
+      >
+        ← My Bookings
+      </a>
+
+    </header>
+
+
+    <div class="page-body">
+
+      <!-- =========================
+           LOCKED
+      ========================== -->
+
+      <section
+        class="locked-view"
+        id="lockedView"
+        hidden
+      >
+
+        <div class="locked-icon">
+          ◷
+        </div>
+
+        <span>
+          PROFILE APPROVAL REQUIRED
+        </span>
+
+        <h2>
+          Booking details are not available yet.
+        </h2>
+
+        <p>
+          Your specialist profile must be approved
+          before you can manage consultations.
+        </p>
+
+        <a asp-controller="Specialist" asp-action="SpecialistDashboard">
+          Back to Dashboard
+        </a>
+
+      </section>
+
+
+      <!-- =========================
+           NO BOOKING
+      ========================== -->
+
+      <section
+        class="empty-view"
+        id="emptyView"
+        hidden
+      >
+
+        <div class="empty-icon">
+          ◫
+        </div>
+
+        <span>
+          BOOKING NOT FOUND
+        </span>
+
+        <h2>
+          We couldn't find this booking.
+        </h2>
+
+        <p>
+          Return to your bookings and select an
+          appointment to view its details.
+        </p>
+
+        <a asp-controller="Specialist" asp-action="SpecialistBookings">
+          View My Bookings
+        </a>
+
+      </section>
+
+
+      <!-- =========================
+           DETAILS
+      ========================== -->
+
+      <section
+        id="detailsView"
+        hidden
+      >
+
+        <!-- HERO -->
+
+        <section class="booking-hero">
+
+          <div class="hero-main">
+
+            <span class="hero-kicker">
+              APPOINTMENT DETAILS
+            </span>
+
+
+            <div class="hero-title-row">
+
+              <div
+                class="child-hero-avatar"
+                id="childHeroAvatar"
+              >
+                C
+              </div>
+
+
+              <div>
+
+                <h2 id="heroChildName">
+                  Child
+                </h2>
+
+                <p id="heroSubtitle">
+                  Parent consultation
+                </p>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div class="hero-status-box">
+
+            <span>
+              STATUS
+            </span>
+
+            <strong
+              class="status-pill upcoming"
+              id="heroStatus"
+            >
+              Upcoming
+            </strong>
+
+          </div>
+
+        </section>
+
+
+        <!-- GRID -->
+
+        <div class="details-layout">
+
+          <!-- LEFT -->
+
+          <div class="details-main">
+
+            <!-- APPOINTMENT -->
+
+            <section class="detail-card">
+
+              <div class="section-heading">
+
+                <div class="section-icon sky">
+                  ◷
+                </div>
+
+
+                <div>
+
+                  <span class="section-kicker">
+                    APPOINTMENT
+                  </span>
+
+                  <h2>
+                    Consultation information
+                  </h2>
+
+                </div>
+
+              </div>
+
+
+              <div class="info-grid">
+
+                <div class="info-item">
+
+                  <span>
+                    Date
+                  </span>
+
+                  <strong id="bookingDate">
+                    —
+                  </strong>
+
+                </div>
+
+
+                <div class="info-item">
+
+                  <span>
+                    Time
+                  </span>
+
+                  <strong id="bookingTime">
+                    —
+                  </strong>
+
+                </div>
+
+
+                <div class="info-item">
+
+                  <span>
+                    Consultation Type
+                  </span>
+
+                  <strong id="consultationType">
+                    —
+                  </strong>
+
+                </div>
+
+
+                <div class="info-item">
+
+                  <span>
+                    Session Fee
+                  </span>
+
+                  <strong id="sessionFee">
+                    —
+                  </strong>
+
+                </div>
+
+              </div>
+
+            </section>
+
+
+            <!-- CHILD -->
+
+            <section class="detail-card">
+
+              <div class="section-heading">
+
+                <div class="section-icon mint">
+                  ♡
+                </div>
+
+
+                <div>
+
+                  <span class="section-kicker">
+                    CLIENT
+                  </span>
+
+                  <h2>
+                    Child information
+                  </h2>
+
+                </div>
+
+              </div>
+
+
+              <div class="client-card">
+
+                <div
+                  class="client-avatar"
+                  id="clientAvatar"
+                >
+                  C
+                </div>
+
+
+                <div>
+
+                  <span>
+                    CHILD
+                  </span>
+
+                  <h3 id="clientName">
+                    Child
+                  </h3>
+
+                  <p id="clientContext">
+                    Consultation client
+                  </p>
+
+                </div>
+
+              </div>
+
+            </section>
+
+
+            <!-- REASON -->
+
+            <section class="detail-card">
+
+              <div class="section-heading">
+
+                <div class="section-icon lavender">
+                  ◫
+                </div>
+
+
+                <div>
+
+                  <span class="section-kicker">
+                    PARENT CONCERN
+                  </span>
+
+                  <h2>
+                    Reason for consultation
+                  </h2>
+
+                </div>
+
+              </div>
+
+
+              <div class="reason-box">
+
+                <p id="bookingReason">
+                  No reason was provided.
+                </p>
+
+              </div>
+
+
+              <div class="professional-note">
+
+                <span>
+                  i
+                </span>
+
+                <p>
+                  Parent-provided information is context
+                  for the consultation and should not be
+                  treated as a diagnosis.
+                </p>
+
+              </div>
+
+            </section>
+
+          </div>
+
+
+          <!-- RIGHT -->
+
+          <aside class="booking-side">
+
+            <!-- SUMMARY -->
+
+            <section class="side-card">
+
+              <span class="side-kicker">
+                BOOKING SUMMARY
+              </span>
+
+
+              <div class="side-row">
+
+                <span>
+                  Reference
+                </span>
+
+                <strong id="bookingReference">
+                  —
+                </strong>
+
+              </div>
+
+
+              <div class="side-row">
+
+                <span>
+                  Child
+                </span>
+
+                <strong id="sideChildName">
+                  —
+                </strong>
+
+              </div>
+
+
+              <div class="side-row">
+
+                <span>
+                  Date
+                </span>
+
+                <strong id="sideDate">
+                  —
+                </strong>
+
+              </div>
+
+
+              <div class="side-row">
+
+                <span>
+                  Time
+                </span>
+
+                <strong id="sideTime">
+                  —
+                </strong>
+
+              </div>
+
+
+              <div class="side-row">
+
+                <span>
+                  Consultation
+                </span>
+
+                <strong id="sideType">
+                  —
+                </strong>
+
+              </div>
+
+            </section>
+
+
+            <!-- ACTION -->
+
+            <section
+              class="side-card action-card"
+              id="consultationActionCard"
+            >
+
+              <span class="side-kicker">
+                NEXT STEP
+              </span>
+
+              <h3 id="actionTitle">
+                Prepare for consultation
+              </h3>
+
+              <p id="actionDescription">
+                Open the consultation workspace to review
+                the case and manage this session.
+              </p>
+
+
+              <button
+                type="button"
+                class="consultation-button"
+                id="consultationButton"
+              >
+                Open Consultation
+                <span>→</span>
+              </button>
+
+            </section>
+
+
+            <!-- CANCELLED -->
+
+            <section
+              class="side-card cancelled-card"
+              id="cancelledCard"
+              hidden
+            >
+
+              <span class="side-kicker">
+                BOOKING STATUS
+              </span>
+
+              <h3>
+                Appointment cancelled
+              </h3>
+
+              <p>
+                This booking was cancelled and no
+                consultation can be started.
+              </p>
+
+            </section>
+
+          </aside>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  </main>
+
+</div>
+
+
+<script src="../shared/appointments.js"></script><script src="booking-details.js"></script><script src="specialist-appointments.js"></script>
+<script src="specialist-notifications.js"></script>
+<script src="../home/home-ar.js" defer></script><script src="../shared/site-ar.js" defer></script><script src="../shared/site-identity.js" defer></script><script src="specialist-care-ar.js" defer></script><script src="../shared/appointment-ar.js" defer></script><script src="../shared/site-language.js" defer></script>
+<script src="../shared/direct-messages.js"></script><script src="../shared/care-connections.js"></script><script src="specialist-care.js"></script><script src="home-followup.js" defer></script>
+@section DocumentEnd {
+
+
+}

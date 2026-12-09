@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="en">
+<head>
+
+
+<script src="../parent/demo-specialists.js"></script><script src="../parent/demo-cases.js"></script><script src="../parent/parent-preview-data.js"></script><script src="admin-demo-data.js"></script><script src="../public/rafiq-theme.js"></script>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Billing & Subscriptions | RAFIQ Admin</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+
+  <link
+    rel="preconnect"
+    href="https://fonts.gstatic.com"
+    crossorigin
+  >
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <link
+    rel="stylesheet"
+    href="billing-management.css"
+  >
+
+  <link rel="stylesheet" href="../public/rafiq-typography.css">
+  <link rel="stylesheet" href="admin-glass.css"><link rel="stylesheet" href="finance-workspace.css">
+  <link rel="stylesheet" href="admin-sidebar.css">
+<link rel="stylesheet" href="../public/rafiq-theme.css">
+<link rel="stylesheet" href="../session-finance.css">
+<script src="../session-finance.js"></script>
+<link rel="stylesheet" href="../shared/site-language.css"><link rel="stylesheet" href="billing-management-refined.css">
+
+
+</head>
+<body class="admin-video finance-workspace">
+
+  <div class="admin-static-background" aria-hidden="true"></div>
+
+<div class="admin-shell">
+
+  <!-- =====================================
+       SIDEBAR
+  ====================================== -->
+
+  <aside
+    class="sidebar"
+    id="sidebar"
+  >
+
+    <div class="sidebar-top">
+
+      <a class="brand" href="/public/index.html">
+
+        <span class="brand-mark">
+          R
+        </span>
+
+        <div>
+
+          <strong>
+            RAFIQ
+          </strong>
+
+          <small>
+            Administration
+          </small>
+
+        </div>
+
+      </a>
+
+
+      <button
+        type="button"
+        class="sidebar-close"
+        id="sidebarClose"
+      >
+        ✕
+      </button>
+
+    </div>
+
+
+    <section class="admin-card">
+
+      <div class="admin-avatar">
+        A
+      </div>
+
+      <div>
+
+        <span>
+          PLATFORM ADMIN
+        </span>
+
+        <strong id="adminSidebarName">
+          RAFIQ Admin
+        </strong>
+
+        <small>
+          Control Center
+        </small>
+
+      </div>
+
+    </section>
+
+
+    <nav class="sidebar-nav">
+
+      <span class="nav-label">
+        OVERVIEW
+      </span>
+
+
+      <a class="nav-link" href="/admin/admin-dashboard.html">
+        <span class="nav-icon">⌂</span>
+        <span>Dashboard</span>
+      </a>
+
+
+      <a class="nav-link" href="/admin/reports-analytics.html">
+        <span class="nav-icon">⌁</span>
+        <span>Reports & Analytics</span>
+      </a>
+
+
+      <span class="nav-label section-gap">
+        SPECIALISTS
+      </span>
+
+
+      <a class="nav-link" href="/admin/specialist-approvals.html">
+
+        <span class="nav-icon">✓</span>
+
+        <span>
+          Specialist Approvals
+        </span>
+
+        <span
+          class="nav-count"
+          id="approvalNavCount"
+          hidden
+        >
+          0
+        </span>
+
+      </a>
+
+
+      <a class="nav-link" href="/admin/specialists-management.html">
+        <span class="nav-icon">◎</span>
+        <span>Specialists</span>
+      </a>
+
+
+      <span class="nav-label section-gap">
+        PLATFORM
+      </span>
+
+
+      <a class="nav-link" href="/admin/content-management.html">
+        <span class="nav-icon">▤</span>
+        <span>Content Management</span>
+      </a>
+
+
+      <a class="nav-link" href="/admin/ai-governance.html">
+        <span class="nav-icon">✦</span>
+        <span>AI Governance</span>
+      </a>
+
+
+      <a class="nav-link" href="/admin/bookings-management.html">
+        <span class="nav-icon">▦</span>
+        <span>Bookings</span>
+      </a>
+
+
+      <a class="nav-link active" href="/admin/billing-management.html">
+        <span class="nav-icon">◇</span>
+        <span>Billing & Subscriptions</span>
+      </a>
+
+    </nav>
+
+
+    <div class="sidebar-bottom">
+<a class="nav-link" href="/admin/appearance.html"><span class="nav-icon" aria-hidden="true"></span><span>Appearance</span></a>
+
+      <a class="nav-link" href="/admin/admin-settings.html">
+        <span class="nav-icon">⚙</span>
+        <span>Admin Settings</span>
+      </a>
+
+
+      <button
+        type="button"
+        class="logout-button"
+        id="logoutButton"
+      >
+        <span>↪</span>
+        <span>Log Out</span>
+      </button>
+
+    </div>
+
+  </aside>
+
+
+  <div
+    class="sidebar-overlay"
+    id="sidebarOverlay"
+  ></div>
+
+
+  <!-- =====================================
+       MAIN
+  ====================================== -->
+
+  <main class="main-content">
+
+    <header class="topbar">
+
+      <div class="topbar-left">
+
+        <button
+          type="button"
+          class="menu-button"
+          id="menuButton"
+        >
+          ☰
+        </button><span class="finance-heading-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="12" width="36" height="28" rx="7"/><path d="M12 12V9a3 3 0 0 1 3-3h20M42 23H32a5 5 0 0 0 0 10h10"/><circle cx="33" cy="28" r="1.5" fill="currentColor"/><path d="m14 30 5-5 4 2 5-8"/></svg></span><div class="finance-heading-copy">
+
+          <span class="page-kicker">
+            PLATFORM FINANCE
+          </span>
+
+          <h1>Finance</h1>
+
+        </div>
+
+      </div>
+
+
+      <details class="finance-settings"><summary>Finance settings</summary><form id="financeCommissionForm"><label for="financeCommission">Commission for new bookings (%)</label><input id="financeCommission" type="number" min="0" max="100" step="0.1" required><button type="submit">Save commission</button><p>Changes apply to new bookings only. Existing payment records keep their original rate.</p><p id="financeSettingsStatus" role="status"></p></form></details>
+
+    </header>
+
+
+    <div class="page-body">
+
+      <!-- =====================================
+           HERO
+      ====================================== -->
+
+
+
+
+      <!-- =====================================
+           METRICS
+      ====================================== -->
+
+      <section class="metrics-grid" hidden>
+
+        <article class="metric-card">
+
+          <div class="metric-icon mint">
+            ✓
+          </div>
+
+          <div>
+
+            <span>
+              Active Subscriptions
+            </span>
+
+            <strong id="activeSubscriptionsMetric">
+              0
+            </strong>
+
+            <small>
+              Current active plans
+            </small>
+
+          </div>
+
+        </article>
+
+
+        <article class="metric-card">
+
+          <div class="metric-icon lavender">
+            ◇
+          </div>
+
+          <div>
+
+            <span>
+              Subscription Records
+            </span>
+
+            <strong id="totalSubscriptionsMetric">
+              0
+            </strong>
+
+            <small>
+              Stored subscriptions
+            </small>
+
+          </div>
+
+        </article>
+
+
+        <article class="metric-card">
+
+          <div class="metric-icon sky">
+            $
+          </div>
+
+          <div>
+
+            <span>
+              Payment Records
+            </span>
+
+            <strong id="totalPaymentsMetric">
+              0
+            </strong>
+
+            <small>
+              Prototype transactions
+            </small>
+
+          </div>
+
+        </article>
+
+
+        <article class="metric-card">
+
+          <div class="metric-icon sun">
+            JOD
+          </div>
+
+          <div>
+
+            <span>
+              Recorded Revenue
+            </span>
+
+            <strong id="revenueMetric">
+              0
+            </strong>
+
+            <small>
+              Successful demo payments
+            </small>
+
+          </div>
+
+        </article>
+
+      </section>
+
+
+      <!-- =====================================
+           PANEL
+      ====================================== -->
+
+      <section class="billing-panel">
+
+<section class="finance-intro"><p>Review session payments, specialist settlements and parent subscriptions.</p><p class="finance-demo">Preview records only. No real payments, transfers or emails are sent.</p></section>
+        <div class="finance-period" aria-label="Filter by date range">
+          <div class="period-control-group">
+            <label for="financePeriod" class="period-label">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+              <span>Reporting period</span>
+            </label>
+            <select id="financePeriod" class="period-select">
+              <option value="all">All time</option>
+              <option value="month">This month</option>
+              <option value="custom">Custom date range</option>
+            </select>
+          </div>
+
+          <div class="date-range-controls">
+            <div class="date-picker-field">
+              <label for="financeFrom">From date</label>
+              <div class="date-input-box">
+                <svg class="date-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                <input id="financeFrom" type="date">
+              </div>
+            </div>
+
+            <span class="date-separator" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </span>
+
+            <div class="date-picker-field">
+              <label for="financeTo">To date</label>
+              <div class="date-input-box">
+                <svg class="date-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                <input id="financeTo" type="date">
+              </div>
+            </div>
+          </div>
+
+          <span id="financePeriodNote" class="finance-period-note">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            <span>Session date · subscription start date · payment date</span>
+          </span>
+        </div>
+<div id="financeAlerts" class="finance-alerts" aria-label="Actions required"></div><p id="financeNotice" role="status" hidden></p>
+<section class="finance-metrics" aria-label="Session totals for the selected period"><article><span>Collected session payments</span><strong id="financeCollected">0.00 JOD</strong><small>Selected period · excludes refunded payments</small></article><article><span>Specialist amounts due</span><strong id="financeDue">0.00 JOD</strong><small>Completed sessions awaiting transfer</small></article><article><span>Earned platform commission</span><strong id="financeEarned">0.00 JOD</strong><small>Paid, completed sessions</small></article></section>
+<nav class="finance-tabs" aria-label="Finance sections"><button type="button" data-finance-tab="sessions" aria-pressed="true">Session payments</button><button type="button" data-finance-tab="settlements" aria-pressed="false">Specialist settlements</button><button type="button" data-finance-tab="subscriptions" aria-pressed="false">Parent subscriptions</button><button type="button" data-finance-tab="payments" aria-pressed="false">Subscription payment history</button></nav>
+<section id="financeSessions" class="finance-session-panel"><div class="finance-section-heading"><div><h2 id="financeSessionTitle">Session payments</h2><p id="financeActionSummary" role="status"></p></div></div><div class="finance-filters"><label>Search<input id="financeSearch" type="search" placeholder="Booking or specialist"></label><label>Status<select id="financeStatus"><option value="all">All records</option><option value="action">Needs action</option><option value="paid">Paid</option><option value="refund_pending">Refund pending</option><option value="refunded">Refunded</option><option value="pending">Awaiting transfer</option><option value="transferred">Transferred</option></select></label></div><p id="financeEmpty" hidden>No matching session records.</p><div class="finance-table-scroll"><table><thead><tr><th>Booking / specialist</th><th>Session</th><th>Payment</th><th>Total</th><th>Commission</th><th>Specialist net</th><th>Settlement</th><th>Action</th></tr></thead><tbody id="financeSessionRows"></tbody></table></div></section>
+        <!-- TABS -->
+
+        <div class="tabs">
+
+          <button
+            type="button"
+            class="tab active"
+            data-tab="overview"
+          >
+            Overview
+          </button>
+
+
+          <button
+            type="button"
+            class="tab"
+            data-tab="subscriptions"
+          >
+            Subscriptions
+          </button>
+
+
+          <button
+            type="button"
+            class="tab"
+            data-tab="payments"
+          >
+            Payments
+          </button>
+
+        </div>
+
+
+        <!-- =================================
+             OVERVIEW
+        ================================== -->
+
+        <div
+          class="tab-view active"
+          id="overviewView"
+        >
+
+          <div class="section-heading">
+
+            <div>
+
+              <span class="section-kicker">
+                BILLING SUMMARY
+              </span>
+
+              <h2>
+                Platform billing overview
+              </h2>
+
+              <p>
+                High-level subscription and payment activity.
+              </p>
+
+            </div>
+
+          </div>
+
+
+          <div class="overview-grid">
+
+            <article class="overview-card">
+
+              <span class="card-kicker">
+                SUBSCRIPTION STATUS
+              </span>
+
+              <h3>
+                Plan distribution
+              </h3>
+
+
+              <div class="stat-list">
+
+                <div>
+
+                  <span>
+                    Active
+                  </span>
+
+                  <strong id="overviewActive">
+                    0
+                  </strong>
+
+                </div>
+
+
+                <div>
+
+                  <span>
+                    Cancelled
+                  </span>
+
+                  <strong id="overviewCancelled">
+                    0
+                  </strong>
+
+                </div>
+
+
+                <div>
+
+                  <span>
+                    Other
+                  </span>
+
+                  <strong id="overviewOther">
+                    0
+                  </strong>
+
+                </div>
+
+              </div>
+
+            </article>
+
+
+            <article class="overview-card">
+
+              <span class="card-kicker">
+                PAYMENT HEALTH
+              </span>
+
+              <h3>
+                Recorded transactions
+              </h3>
+
+
+              <div class="stat-list">
+
+                <div>
+
+                  <span>
+                    Successful
+                  </span>
+
+                  <strong id="overviewSuccessful">
+                    0
+                  </strong>
+
+                </div>
+
+
+                <div>
+
+                  <span>
+                    Failed
+                  </span>
+
+                  <strong id="overviewFailed">
+                    0
+                  </strong>
+
+                </div>
+
+
+                <div>
+
+                  <span>
+                    Pending
+                  </span>
+
+                  <strong id="overviewPending">
+                    0
+                  </strong>
+
+                </div>
+
+              </div>
+
+            </article>
+
+
+            <article class="overview-card wide">
+
+              <div class="overview-heading">
+
+                <div>
+
+                  <span class="card-kicker">
+                    RECENT ACTIVITY
+                  </span>
+
+                  <h3>
+                    Latest payment records
+                  </h3>
+
+                </div>
+
+
+                <button
+                  type="button"
+                  class="text-button"
+                  id="openPaymentsTab"
+                >
+                  View payments →
+                </button>
+
+              </div>
+
+
+              <div
+                class="recent-list"
+                id="recentPaymentsList"
+              ></div>
+
+
+              <div
+                class="mini-empty"
+                id="recentPaymentsEmpty"
+                hidden
+              >
+                No payment records are available yet.
+              </div>
+
+            </article>
+
+          </div>
+
+
+          <div class="billing-note">
+
+            <span>
+              i
+            </span>
+
+            <p>
+              Specialist earnings are managed separately from
+              parent subscription billing. A completed booking
+              should not automatically be treated as platform
+              subscription revenue.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <!-- =================================
+             SUBSCRIPTIONS
+        ================================== -->
+
+        <div
+          class="tab-view"
+          id="subscriptionsView"
+        >
+
+          <div class="section-heading">
+
+            <div>
+
+              <span class="section-kicker">
+                SUBSCRIPTION RECORDS
+              </span>
+
+              <h2>
+                Parent subscriptions
+              </h2>
+
+              <p>
+                Review plan and subscription status.
+              </p>
+
+            </div>
+
+
+            <span
+              class="result-count"
+              id="subscriptionResultCount"
+            >
+              0 subscriptions
+            </span>
+
+          </div>
+
+
+          <div class="toolbar">
+
+            <div class="search-box">
+
+              <span>⌕</span>
+
+              <input
+                type="search"
+                id="subscriptionSearch"
+                placeholder="Search subscription, parent, plan..."
+              >
+
+            </div>
+
+
+            <div class="filters">
+
+              <select id="subscriptionStatusFilter">
+
+                <option value="all">
+                  All statuses
+                </option>
+
+                <option value="active">
+                  Active
+                </option>
+
+                <option value="cancelled">
+                  Cancelled
+                </option>
+
+                <option value="expired">
+                  Expired
+                </option>
+
+                <option value="pending">
+                  Pending
+                </option>
+
+              </select>
+
+
+              <button
+                type="button"
+                class="clear-button"
+                id="clearSubscriptionFilters"
+              >
+                Clear
+              </button>
+
+            </div>
+
+          </div>
+
+
+          <div class="table-wrap">
+
+            <table class="billing-table">
+
+              <thead>
+
+                <tr>
+
+                  <th>
+                    Subscription
+                  </th>
+
+                  <th>
+                    Parent
+                  </th>
+
+                  <th>
+                    Plan
+                  </th>
+
+                  <th>
+                    Amount
+                  </th>
+
+                  <th>
+                    Started
+                  </th>
+
+                  <th>
+                    Status
+                  </th>
+
+                  <th>
+                    Action
+                  </th>
+
+                </tr>
+
+              </thead>
+
+
+              <tbody id="subscriptionTableBody">
+              </tbody>
+
+            </table>
+
+          </div>
+
+
+          <div
+            class="mobile-list"
+            id="subscriptionMobileList"
+          ></div>
+
+
+          <div
+            class="empty-state"
+            id="subscriptionEmpty"
+            hidden
+          >
+
+            <div>
+              ◇
+            </div>
+
+            <strong>
+              No subscriptions found
+            </strong>
+
+            <p>
+              Subscription records from the parent flow
+              will appear here when available.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <!-- =================================
+             PAYMENTS
+        ================================== -->
+
+        <div
+          class="tab-view"
+          id="paymentsView"
+        >
+
+          <div class="section-heading">
+
+            <div>
+
+              <span class="section-kicker">
+                PAYMENT HISTORY
+              </span>
+
+              <h2>Subscription payment history</h2>
+
+              <p>
+                Review prototype payment transactions.
+              </p>
+
+            </div>
+
+
+            <span
+              class="result-count"
+              id="paymentResultCount"
+            >
+              0 payments
+            </span>
+
+          </div>
+
+
+          <div class="toolbar">
+
+            <div class="search-box">
+
+              <span>⌕</span>
+
+              <input
+                type="search"
+                id="paymentSearch"
+                placeholder="Search payment, parent, plan..."
+              >
+
+            </div>
+
+
+            <div class="filters">
+
+              <select id="paymentStatusFilter">
+
+                <option value="all">
+                  All statuses
+                </option>
+
+                <option value="successful">
+                  Successful
+                </option>
+
+                <option value="pending">
+                  Pending
+                </option>
+
+                <option value="failed">
+                  Failed
+                </option>
+
+              </select>
+
+
+              <button
+                type="button"
+                class="clear-button"
+                id="clearPaymentFilters"
+              >
+                Clear
+              </button>
+
+            </div>
+
+          </div>
+
+
+          <div class="table-wrap">
+
+            <table class="billing-table">
+
+              <thead>
+
+                <tr>
+
+                  <th>
+                    Payment
+                  </th>
+
+                  <th>
+                    Parent
+                  </th>
+
+                  <th>
+                    Description
+                  </th>
+
+                  <th>
+                    Amount
+                  </th>
+
+                  <th>
+                    Date
+                  </th>
+
+                  <th>
+                    Status
+                  </th>
+
+                  <th>
+                    Action
+                  </th>
+
+                </tr>
+
+              </thead>
+
+
+              <tbody id="paymentTableBody">
+              </tbody>
+
+            </table>
+
+          </div>
+
+
+          <div
+            class="mobile-list"
+            id="paymentMobileList"
+          ></div>
+
+
+          <div
+            class="empty-state"
+            id="paymentEmpty"
+            hidden
+          >
+
+            <div>
+              $
+            </div>
+
+            <strong>
+              No payments found
+            </strong>
+
+            <p>
+              Demo payment records will appear here once
+              the parent payment flow creates them.
+            </p>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  </main>
+
+</div>
+
+
+<!-- =====================================
+     DETAILS MODAL
+====================================== -->
+
+<div
+  class="modal-backdrop"
+  id="detailsModal"
+  hidden
+>
+
+  <div class="details-modal">
+
+    <div class="modal-header">
+
+      <div>
+
+        <span id="modalKicker">
+          BILLING RECORD
+        </span>
+
+        <h2 id="modalTitle">
+          Record Details
+        </h2>
+
+      </div>
+
+
+      <button
+        type="button"
+        class="modal-close"
+        id="modalClose"
+      >
+        ✕
+      </button>
+
+    </div>
+
+
+    <div
+      class="details-grid"
+      id="detailsGrid"
+    ></div>
+
+
+    <div class="security-note">
+
+      <span>
+        i
+      </span>
+
+      <p>
+        RAFIQ should never expose full card details,
+        CVV values or payment-provider secrets in the
+        Admin interface.
+      </p>
+
+    </div>
+
+
+    <div class="modal-actions">
+
+      <button
+        type="button"
+        class="close-button"
+        id="closeDetailsButton"
+      >
+        Close
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<dialog id="financeConfirm" class="finance-confirm"><form method="dialog"><h2 id="financeConfirmTitle"></h2><p id="financeConfirmDescription"></p><dl id="financeConfirmDetails"></dl><p>Demo record only. No money will be moved.</p><p id="financeConfirmError" role="alert"></p><div><button value="cancel">Cancel</button><button type="button" id="financeConfirmSave">Confirm demo action</button></div></form></dialog><script src="billing-management.js"></script><script src="finance-workspace.js"></script>
+  <script src="admin-sidebar.js"></script>
+<script src="../home/home-ar.js" defer></script><script src="../shared/site-ar.js" defer></script><script src="../shared/site-identity.js" defer></script><script src="../shared/site-language.js" defer></script>
+<script src="admin-polish.js" defer></script>
+
+</body>
+
+
+
+
+</html>

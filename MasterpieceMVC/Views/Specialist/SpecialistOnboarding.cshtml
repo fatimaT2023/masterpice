@@ -1,0 +1,662 @@
+@{
+    Layout = "_Layout";
+    ViewData["HtmlAttributes"] = @" lang=""en""";
+    ViewData["BodyAttributes"] = @" class=""parent-cycle-video specialist-video specialist-setup-page""";
+}
+@section Head {
+
+<script src="../shared/preview-bridge.js"></script><script src="../shared/account-status.js"></script><script src="../shared/account-access.js" defer></script>
+<script src="specialist-access.js"></script>
+<script src="../public/rafiq-theme.js"></script>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Specialist Onboarding | RAFIQ</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+
+  <link
+    rel="preconnect"
+    href="https://fonts.gstatic.com"
+    crossorigin
+  >
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@@500;600;700&family=Figtree:wght@@400;500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <link
+    rel="stylesheet"
+    href="specialist-onboarding.css"
+  >
+  <link
+  rel="stylesheet"
+  href="specialist-notifications.css"
+>
+  <link rel="stylesheet" href="specialist-glass.css">
+  <link rel="stylesheet" href="specialist-sidebar.css">
+  <link rel="stylesheet" href="../public/rafiq-typography.css">
+<link rel="stylesheet" href="../public/rafiq-theme.css">
+<link rel="stylesheet" href="../shared/site-language.css">
+<link rel="stylesheet" href="specialist-setup-refined.css">
+
+}
+
+  <div class="specialist-static-background" aria-hidden="true"></div>
+
+<header class="setup-header"><a asp-controller="Home" asp-action="Index" class="brand">RAFIQ</a><div class="setup-header-actions"><a href="../public/help-center.html?from=specialist">Help Center</a><button type="button" id="setupLogout">Log out</button></div></header><div class="app-shell"><div class="main-content"><main class="onboarding-page">
+
+  <!-- RIGHT FORM PANEL -->
+
+  <section class="form-panel">
+
+<section id="setupWelcome" class="setup-welcome">
+<span class="form-kicker">WELCOME TO RAFIQ</span><h1>Your expertise, closer to families.</h1>
+<p>Let’s complete your professional profile. Our administration team reviews each application before specialist workspace access is enabled.</p>
+<ol class="setup-overview"><li>Confirm your personal details</li><li>Add your professional and consultation information</li><li>Review your application and submit it for approval</li></ol>
+<p>You can sign in at any time to check your application status. Your workspace becomes available after approval.</p>
+<button type="button" id="setupBegin" class="submit-button">Complete my profile</button>
+</section>
+<nav id="setupProgress" class="setup-progress" aria-label="Profile setup progress" hidden></nav>
+    <!-- FORM VIEW -->
+
+    <div
+      class="form-container"
+      id="formView"
+    >
+
+      <div class="form-heading" id="setupFormHeading">
+
+        <span class="form-kicker">
+          GET STARTED
+        </span>
+
+        <h1>Complete your professional profile</h1>
+
+        <p>
+          Add your professional details to submit your profile for review.
+        </p>
+
+      </div>
+
+
+      <form
+        id="specialistForm"
+        novalidate
+      >
+
+        <!-- PERSONAL -->
+<p id="registrationDetailsNote" class="registration-details-note" hidden>Your account details are ready from registration. You can edit your name and phone below.</p>
+
+        <section class="form-section">
+
+          <div class="section-heading">
+
+            <div class="section-number">
+              01
+            </div>
+
+            <div>
+
+              <span>
+                BASIC INFORMATION
+              </span>
+
+              <h3>
+                Personal details
+              </h3>
+
+            </div>
+
+          </div>
+
+
+          <div class="form-grid two">
+
+            <div class="form-group">
+
+              <label for="fullName">
+                Full Name
+                <strong>*</strong>
+              </label>
+
+              <input
+                type="text"
+                id="fullName"
+                placeholder="Dr. Lina Haddad"
+              >
+
+              <small
+                class="field-error"
+                id="fullNameError"
+              ></small>
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label for="email">
+                Email Address
+                <strong>*</strong>
+              </label>
+
+              <input
+                type="email"
+                id="email"
+                placeholder="specialist@@example.com"
+              >
+
+              <small
+                class="field-error"
+                id="emailError"
+              ></small>
+
+            </div>
+
+          </div>
+
+
+          <div class="form-group">
+
+            <label for="phone">
+              Phone Number
+              <strong>*</strong>
+            </label>
+
+            <input
+              type="tel"
+              id="phone"
+              placeholder="+962..."
+            >
+
+            <small
+              class="field-error"
+              id="phoneError"
+            ></small>
+
+          </div>
+
+        </section>
+
+
+        <!-- PROFESSIONAL -->
+
+        <section class="form-section">
+
+          <div class="section-heading">
+
+            <div class="section-number">
+              02
+            </div>
+
+            <div>
+
+              <span>
+                PROFESSIONAL PROFILE
+              </span>
+
+              <h3>
+                Tell families what you do
+              </h3>
+
+            </div>
+
+          </div>
+
+
+          <div class="form-grid two">
+
+            <div class="form-group">
+
+              <label for="specialty">
+                Specialty
+                <strong>*</strong>
+              </label>
+
+              <select id="specialty">
+
+                <option value="">
+                  Select specialty
+                </option>
+
+                <option value="pediatrician">
+                  Pediatrician
+                </option>
+
+                <option value="psychology">
+                  Child Psychologist
+                </option>
+
+                <option value="speech">
+                  Speech & Language Specialist
+                </option>
+
+                <option value="behavior">
+                  Behavioral Specialist
+                </option>
+
+                <option value="occupational">
+                  Occupational Therapist
+                </option>
+
+                <option value="learning">
+                  Learning Difficulties Specialist
+                </option>
+
+                <option value="development">
+                  Child Development Specialist
+                </option>
+
+                <option value="nutrition">
+                  Nutrition Specialist
+                </option>
+
+                <option value="family">
+                  Family Counselor
+                </option>
+
+              </select>
+
+              <small
+                class="field-error"
+                id="specialtyError"
+              ></small>
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label for="experience">
+                Years of Experience
+                <strong>*</strong>
+              </label>
+
+              <input
+                type="number"
+                id="experience"
+                min="0"
+                max="60"
+                placeholder="5"
+              >
+
+              <small
+                class="field-error"
+                id="experienceError"
+              ></small>
+
+            </div>
+
+          </div>
+
+
+          <div class="form-grid two">
+
+            <div class="form-group">
+
+              <label for="licenseNumber">
+                Professional / License Number
+                <strong>*</strong>
+              </label>
+
+              <input
+                type="text"
+                id="licenseNumber"
+                placeholder="Professional registration number"
+              >
+<div class="proof-upload" data-proof="licenseProof">
+<p>Professional license document <strong>*</strong></p>
+<p class="proof-help">Upload a clear copy showing your name and document details. PDF, JPG or PNG, up to 1 MB in this preview.</p>
+<div class="proof-actions"><label class="proof-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Upload a file</span><input type="file" data-proof-file="licenseProof" accept="application/pdf,image/jpeg,image/png" hidden></label><button type="button" class="proof-button" data-proof-camera="licenseProof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 6.5 8H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-2.5L16 5Z"/><circle cx="12" cy="14" r="4"/></svg><span>Take a photo</span></button></div>
+<div data-proof-preview="licenseProof"></div><button type="button" data-proof-remove="licenseProof" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6m4-6v6"/></svg><span>Remove document</span></button>
+<p class="field-error" id="licenseProofError" role="alert"></p>
+</div>
+
+              <small
+                class="field-error"
+                id="licenseError"
+              ></small>
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label for="qualification">
+                Main Qualification
+                <strong>*</strong>
+              </label>
+
+              <input
+                type="text"
+                id="qualification"
+                placeholder="Example: MSc Speech Therapy"
+              >
+<div class="proof-upload" data-proof="qualificationProof">
+<p>Academic qualification document <strong>*</strong></p>
+<p class="proof-help">Upload a clear copy showing your name and document details. PDF, JPG or PNG, up to 1 MB in this preview.</p>
+<div class="proof-actions"><label class="proof-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Upload a file</span><input type="file" data-proof-file="qualificationProof" accept="application/pdf,image/jpeg,image/png" hidden></label><button type="button" class="proof-button" data-proof-camera="qualificationProof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 6.5 8H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-2.5L16 5Z"/><circle cx="12" cy="14" r="4"/></svg><span>Take a photo</span></button></div>
+<div data-proof-preview="qualificationProof"></div><button type="button" data-proof-remove="qualificationProof" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6m4-6v6"/></svg><span>Remove document</span></button>
+<p class="field-error" id="qualificationProofError" role="alert"></p>
+</div>
+
+              <small
+                class="field-error"
+                id="qualificationError"
+              ></small>
+
+            </div>
+
+          </div>
+
+
+          <div class="form-group">
+
+            <label for="bio">
+              Professional Bio
+              <strong>*</strong>
+            </label>
+
+            <textarea
+              id="bio"
+              maxlength="600"
+              rows="5"
+              placeholder="Briefly describe your professional background and the families you support..."
+            ></textarea>
+
+            <div class="field-footer">
+
+              <small
+                class="field-error"
+                id="bioError"
+              ></small>
+
+              <span id="bioCount">
+                0 / 600
+              </span>
+
+            </div>
+
+          </div>
+
+        </section>
+
+
+        <!-- CONSULTATION -->
+
+        <section class="form-section">
+
+          <div class="section-heading">
+
+            <div class="section-number">
+              03
+            </div>
+
+            <div>
+
+              <span>
+                CONSULTATION SETTINGS
+              </span>
+
+              <h3>
+                How will you support families?
+              </h3>
+
+            </div>
+
+          </div>
+
+
+          <div class="form-group">
+
+            <label>
+              Consultation Type
+              <strong>*</strong>
+            </label>
+
+
+            <div class="choice-grid">
+
+              <label class="choice-card">
+
+                <input
+                  type="checkbox"
+                  name="consultationType"
+                  value="online"
+                >
+
+                <span class="choice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="12" height="14" rx="3"/><path d="m15 10 6-4v12l-6-4"/></svg></span>
+
+                <span>
+
+                  <strong>
+                    Online
+                  </strong>
+
+                  <small>
+                    Video consultation
+                  </small>
+
+                </span>
+
+              </label>
+
+
+              <label class="choice-card">
+
+                <input
+                  type="checkbox"
+                  name="consultationType"
+                  value="in-person"
+                >
+
+                <span class="choice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16M2 21h20M9 21v-5h6v5M12 6v6M9 9h6"/></svg></span>
+
+                <span>
+
+                  <strong>
+                    In-person
+                  </strong>
+
+                  <small>
+                    Clinic consultation
+                  </small>
+
+                </span>
+
+              </label>
+
+            </div>
+
+            <small
+              class="field-error"
+              id="consultationError"
+            ></small>
+
+          </div>
+
+
+          <div class="form-group">
+
+            <label>
+              Languages
+              <strong>*</strong>
+            </label>
+
+
+            <div class="choice-grid">
+
+              <label class="choice-card">
+
+                <input
+                  type="checkbox"
+                  name="language"
+                  value="Arabic"
+                >
+
+                <span class="choice-icon">
+                  ع
+                </span>
+
+                <span>
+
+                  <strong>
+                    Arabic
+                  </strong>
+
+                  <small>
+                    Consultation language
+                  </small>
+
+                </span>
+
+              </label>
+
+
+              <label class="choice-card">
+
+                <input
+                  type="checkbox"
+                  name="language"
+                  value="English"
+                >
+
+                <span class="choice-icon">
+                  EN
+                </span>
+
+                <span>
+
+                  <strong>
+                    English
+                  </strong>
+
+                  <small>
+                    Consultation language
+                  </small>
+
+                </span>
+
+              </label>
+
+            </div>
+
+            <small
+              class="field-error"
+              id="languageError"
+            ></small>
+
+          </div>
+
+
+          <div class="form-group">
+
+            <label for="sessionFee">
+              Session Fee
+              <strong>*</strong>
+            </label>
+
+
+            <div class="price-input">
+
+              <input
+                type="number"
+                id="sessionFee"
+                min="1"
+                max="500"
+                placeholder="30"
+              >
+
+              <span>
+                JOD
+              </span>
+
+            </div>
+
+            <small
+              class="field-error"
+              id="feeError"
+            ></small>
+
+          </div>
+
+        </section>
+
+
+<section class="form-section" id="setupReview"><div class="section-heading"><div><span>FINAL REVIEW</span><h3>Review and submit your application</h3></div></div><div id="setupSummary"></div><label for="notificationEmail">Email for application updates</label><input type="email" id="notificationEmail" required autocomplete="email"><small class="field-error" id="notificationEmailError"></small><p class="setup-email-note">We’ll keep this email with your application. Automatic email updates are not enabled in this preview; sign in to check the decision.</p><label class="confirmation-check">
+
+            <input
+              type="checkbox"
+              id="accuracyCheckbox"
+            >
+
+            <span>
+              I confirm that the professional information
+              provided above is accurate.
+            </span>
+
+          </label>
+
+
+          <small
+            class="field-error"
+            id="accuracyError"
+          ></small></section>
+<div class="setup-navigation"><button type="button" id="setupBack" class="draft-button">Back</button><button type="button" id="setupNext" class="submit-button">Next</button></div>
+        <!-- SUBMIT -->
+
+        <div class="form-actions">
+
+          <p>
+            Your profile will remain
+            <strong>Pending Review</strong>
+            until approved by RAFIQ administration.
+          </p>
+
+
+          <button
+            type="submit"
+            class="submit-button"
+            id="submitButton"
+          >
+            Submit Profile for Review
+            <span>→</span>
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+
+    <!-- SUCCESS VIEW -->
+
+    <div
+      class="success-container"
+      id="successView"
+      hidden
+    >
+
+<div class="success-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7M14 3l5 5h-5V3M8 9h3M8 13h4"/><circle cx="17" cy="17" r="5"/><path d="M17 14v3l2 1"/></svg></div><span class="success-kicker">APPLICATION STATUS</span><h1 id="applicationStatusTitle">Your application is under review</h1><p id="applicationStatusCopy">Thank you for completing your profile. Our administration team will review your professional information. Your workspace will be available after approval.</p><div class="review-status" role="status"><span class="status-dot" aria-hidden="true"></span><strong id="applicationStatusLabel">Pending Review</strong></div><div class="application-contact"><span class="application-contact-label">APPLICATION EMAIL</span><p id="applicationEmail"></p><p class="application-status-note">Sign in to check your application status. Email notifications are not available in this preview.</p></div><div class="setup-status-actions"><a href="../public/help-center.html?from=specialist" class="dashboard-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4m0 2v2"/></svg><span>Contact Help Center</span></a><a asp-controller="Home" asp-action="Index" id="applicationBackHome" class="draft-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg><span>Back to home</span></a></div>
+    </div>
+
+  </section>
+
+</main></div></div>
+
+
+<script src="specialist-proof-upload.js"></script><script src="specialist-onboarding.js"></script><script src="specialist-setup-wizard.js"></script>
+<script src="specialist-notifications.js"></script>
+<script src="../home/home-ar.js" defer></script><script src="../shared/site-ar.js" defer></script><script src="../shared/site-identity.js" defer></script><script src="specialist-care-ar.js" defer></script><script src="../shared/site-language.js" defer></script>
+
+@section DocumentEnd {
+
+
+}

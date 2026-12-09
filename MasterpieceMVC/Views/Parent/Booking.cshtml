@@ -1,0 +1,665 @@
+@{
+    Layout = "_Layout";
+    ViewData["HtmlAttributes"] = @" lang=""en""";
+    ViewData["BodyAttributes"] = @" class=""parent-cycle-video session-booking-page""";
+}
+@section Head {
+
+<script src="../shared/family-access.js"></script><script src="../shared/account-status.js"></script><script src="../shared/account-access.js" defer></script>
+<script src="../public/rafiq-theme.js"></script>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Choose a session | RAFIQ</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@@500;600;700&family=Figtree:wght@@400;500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="booking.css">
+  <link
+  rel="stylesheet"
+  href="notifications.css"
+>
+  <link rel="stylesheet" href="parent-cycle-glass.css">
+  <link rel="stylesheet" href="../public/rafiq-typography.css">
+<link rel="stylesheet" href="../public/rafiq-theme.css">
+<link rel="stylesheet" href="../session-finance.css">
+<script src="../session-finance.js"></script>
+<link rel="stylesheet" href="parent-sidebar.css">
+<link rel="stylesheet" href="booking-journey.css">
+<script src="parent-setup-utils.js"></script>
+<script src="age-content.js"></script>
+<script src="age-context.js"></script>
+<link rel="stylesheet" href="age-context.css">
+<link rel="stylesheet" href="parent-background.css">
+<link rel="stylesheet" href="parent-layout.css">
+<link rel="stylesheet" href="../shared/site-language.css">
+<script src="../shared/membership.js"></script><link rel="stylesheet" href="../shared/membership.css"><script src="child-appearance.js"></script><link rel="stylesheet" href="parent-journey.css"><script src="parent-journey.js" defer></script><link rel="stylesheet" href="booking-refined.css"><link rel="stylesheet" href="family-journey.css"><script src="child-history-model.js"></script><script src="family-context-ui.js" defer></script><link rel="stylesheet" href="parent-step-guide.css"><link rel="stylesheet" href="about-me.css"><script src="about-me-copy.js" defer></script><script src="about-me-model.js" defer></script><script src="about-me-integration.js" defer></script><link rel="stylesheet" href="support-journey.css"><script src="support-journey-copy.js" defer></script><script src="support-journey-model.js" defer></script><script src="support-journey-ui.js" defer></script><script src="support-journey-integrations.js" defer></script><link rel="stylesheet" href="parent-care-context.css">
+}
+
+  <div class="parent-static-background" aria-hidden="true"></div>
+
+
+<div class="app-shell">
+
+  <!-- =========================
+       SIDEBAR
+  ========================== -->
+
+  <div id="parentSidebarMount"></div>
+<script src="parent-sidebar.js"></script>
+
+
+  <div
+    class="sidebar-overlay"
+    id="sidebarOverlay"
+  ></div>
+
+
+  <!-- =========================
+       MAIN
+  ========================== -->
+
+  <main class="main-content">
+
+    <header class="topbar">
+
+      <div class="topbar-left">
+
+        <button
+          type="button"
+          class="menu-button"
+          id="menuButton"
+        >
+          ☰
+        </button>
+
+        <div>
+          <span class="page-kicker">
+            APPOINTMENT
+          </span>
+
+          <h1>
+            Choose a session
+          </h1>
+        </div>
+
+      </div>
+
+
+      <a
+        asp-controller="Parent" asp-action="Specialists"
+        class="back-link"
+      >
+        ← Back to Specialists
+      </a>
+
+    </header>
+
+
+    <div class="page-body"><nav class="booking-steps" aria-label="Booking progress"><span data-booking-step="1" aria-current="step">1 · Choose session</span><span data-booking-step="2">2 · Review details</span><span data-booking-step="3">3 · Demo payment</span><span data-booking-step="4">4 · Confirmed</span></nav>
+
+      <!-- =========================
+           BOOKING VIEW
+      ========================== -->
+
+      <section
+        class="booking-view active"
+        id="bookingView"
+      >
+
+
+        <p class="booking-intro">Choose how and when to meet. Review all details before continuing to demo payment.</p>
+        <div class="booking-layout">
+
+          <!-- LEFT -->
+
+          <div class="booking-main">
+
+
+            <!-- SPECIALIST -->
+
+            <section class="section-card">
+
+              <span class="section-number">
+                01
+              </span>
+
+              <div class="section-title">
+
+                <span class="section-kicker">
+                  YOUR SPECIALIST
+                </span>
+
+                <h2>
+                  Review specialist
+                </h2>
+
+              </div>
+
+
+              <div class="selected-specialist">
+
+                <div
+                  class="specialist-avatar"
+                  id="specialistAvatar"
+                >
+                  DR
+                </div>
+
+                <div class="specialist-info">
+
+                  <span class="verified">
+                    ✓ Verified Specialist
+                  </span>
+
+                  <h3 id="specialistName">
+                    Specialist Name
+                  </h3>
+
+                  <p id="specialistSpecialty">
+                    Specialty
+                  </p>
+
+                </div>
+
+
+                <div class="specialist-price">
+
+                  <span>
+                    Session fee
+                  </span>
+
+                  <strong id="specialistPrice">
+                    —
+                  </strong>
+
+                </div>
+
+              </div>
+
+            </section>
+
+
+
+            <!-- CONSULTATION TYPE -->
+
+            <section class="section-card">
+
+              <span class="section-number">
+                02
+              </span>
+
+              <div class="section-title">
+
+                <span class="section-kicker">
+                  CONSULTATION
+                </span>
+
+                <h2>
+                  How would you like to meet?
+                </h2>
+
+              </div>
+
+
+              <div
+                class="consultation-options"
+                id="consultationOptions"
+              ></div>
+
+            </section>
+
+
+
+            <!-- DATE -->
+
+            <section class="section-card">
+
+              <span class="section-number">
+                03
+              </span>
+
+              <div class="section-title">
+
+                <span class="section-kicker">
+                  DATE
+                </span>
+
+                <h2>
+                  Choose a date
+                </h2>
+
+              </div>
+
+
+              <div
+                class="date-options"
+                id="dateOptions" aria-label="Available appointment dates"
+              ></div>
+
+            </section>
+
+
+
+            <!-- TIME -->
+
+            <section class="section-card">
+
+              <span class="section-number">
+                04
+              </span>
+
+              <div class="section-title">
+
+                <span class="section-kicker">
+                  TIME
+                </span>
+
+                <h2>
+                  Choose a time
+                </h2>
+
+              </div>
+
+
+              <div
+                class="time-options"
+                id="timeOptions" aria-live="polite"
+              >
+
+                <p class="placeholder-text">
+                  Select a date first to see
+                  available times.
+                </p>
+
+              </div>
+
+            </section>
+
+
+
+            <!-- CONCERN -->
+
+            <section class="section-card">
+
+              <span class="section-number">
+                05
+              </span>
+
+              <div class="section-title">
+
+                <span class="section-kicker">
+                  OPTIONAL NOTE
+                </span>
+
+                <h2>
+                  What would you like to discuss?
+                </h2>
+
+              </div>
+
+
+              <div class="form-group">
+
+                <label for="bookingReason">
+                  Reason for consultation
+                  <span>Optional</span>
+                </label>
+
+                <textarea
+                  id="bookingReason"
+                  maxlength="500"
+                  rows="5"
+                  placeholder="Example: I would like guidance about my child's speech development..."
+                ></textarea>
+
+                <div class="field-footer">
+
+                  <span>
+                    This note will be shared with your specialist after confirmation. You can explain
+                    more during the appointment.
+                  </span>
+
+                  <span id="reasonCount">
+                    0 / 500
+                  </span>
+
+                </div>
+
+              </div>
+
+            </section>
+
+          </div>
+
+
+
+          <!-- =========================
+               SUMMARY
+          ========================== -->
+
+          <aside class="booking-summary">
+
+            <span class="summary-kicker">
+              BOOKING SUMMARY
+            </span>
+
+            <h2>
+              Your appointment
+            </h2>
+
+
+            <div class="summary-child">
+
+              <div
+                class="summary-child-avatar"
+                id="summaryChildAvatar"
+              >
+                ?
+              </div>
+
+              <div>
+
+                <span>
+                  Appointment for
+                </span>
+
+                <strong id="summaryChildName">
+                  Child
+                </strong>
+
+              </div>
+
+            </div>
+
+
+            <div class="summary-divider"></div>
+
+
+            <div class="summary-row">
+
+              <span>
+                Specialist
+              </span>
+
+              <strong id="summarySpecialist">
+                —
+              </strong>
+
+            </div>
+
+
+            <div class="summary-row">
+
+              <span>
+                Consultation
+              </span>
+
+              <strong id="summaryType">
+                Not selected
+              </strong>
+
+            </div>
+
+
+            <div class="summary-row">
+
+              <span>
+                Date
+              </span>
+
+              <strong id="summaryDate">
+                Not selected
+              </strong>
+
+            </div>
+
+
+            <div class="summary-row">
+
+              <span>
+                Time
+              </span>
+
+              <strong id="summaryTime">
+                Not selected
+              </strong>
+
+            </div>
+
+
+            <div class="summary-divider"></div>
+
+
+            <div class="summary-row total">
+
+              <span>
+                Session Fee
+              </span>
+
+              <strong id="summaryPrice">
+                —
+              </strong>
+
+            </div>
+
+
+            <div
+              class="form-error"
+              id="bookingError" role="alert" tabindex="-1"
+            ></div>
+
+
+            <button
+              type="button"
+              class="confirm-button"
+              id="confirmBookingButton"
+            >
+              Review request
+            </button>
+
+
+            <p class="summary-note">
+              Send a request first. You confirm with a demo payment only after the specialist accepts. No real money is collected.
+            </p>
+
+          </aside>
+
+        </div>
+
+      </section>
+
+
+
+      <!-- =========================
+           NO SPECIALIST
+      ========================== -->
+
+      <section
+        class="booking-view"
+        id="missingView"
+      >
+
+        <div class="missing-card">
+
+          <div class="missing-icon">
+            ◎
+          </div>
+
+          <span>
+            NO SPECIALIST SELECTED
+          </span>
+
+          <h2>
+            Choose a specialist first.
+          </h2>
+
+          <p>
+            Go back to the specialist directory,
+            view a profile and select Choose a session.
+          </p>
+
+          <a asp-controller="Parent" asp-action="Specialists">
+            Browse Specialists →
+          </a>
+
+        </div>
+
+      </section>
+
+
+
+      <!-- =========================
+           SUCCESS
+      ========================== -->
+
+      <section
+        class="booking-view"
+        id="successView"
+      >
+
+        <div class="success-card">
+
+          <div class="success-icon">
+            ✓
+          </div>
+
+          <span class="success-kicker">
+            REQUEST SENT
+          </span>
+
+          <h2>
+            Your request was sent.
+          </h2>
+
+          <p id="successMessage">
+            Appointment confirmed.
+          </p>
+
+
+          <div class="confirmation-details">
+
+            <div>
+
+              <span>
+                Specialist
+              </span>
+
+              <strong id="confirmedSpecialist">
+                —
+              </strong>
+
+            </div>
+
+
+            <div>
+
+              <span>
+                Child
+              </span>
+
+              <strong id="confirmedChild">
+                —
+              </strong>
+
+            </div>
+
+
+            <div>
+
+              <span>
+                Date
+              </span>
+
+              <strong id="confirmedDate">
+                —
+              </strong>
+
+            </div>
+
+
+            <div>
+
+              <span>
+                Time
+              </span>
+
+              <strong id="confirmedTime">
+                —
+              </strong>
+
+            </div>
+
+          </div>
+
+
+          <div class="booking-id-box">
+
+            <span>
+              Booking Reference
+            </span>
+
+            <strong id="bookingReference">
+              —
+            </strong>
+
+          </div>
+
+
+          <section class="booking-next"><h3>What happens next?</h3><p>The specialist can accept, suggest another time, or decline. After acceptance you confirm with a demo payment. Nothing is emailed and no real money is collected.</p><div class="confirmation-details"><div><span>Session type</span><strong id="confirmedType"></strong></div><div><span>Session fee (demo, after acceptance)</span><strong id="confirmedPayment"></strong></div></div><p>Track the request in My appointments. You will see the specialist's reply there and in your notifications.</p><a id="confirmedMessageLink" class="view-bookings-button" asp-controller="Parent" asp-action="Bookings">View my appointment</a></section>
+<div class="success-actions">
+
+            <a
+              asp-controller="Parent" asp-action="Bookings"
+              class="view-bookings-button"
+            >
+              View my appointments
+            </a>
+
+            <a
+              asp-controller="Parent" asp-action="ParentDashboard"
+              class="dashboard-button"
+            >
+              Back to Home
+            </a>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  </main>
+
+</div>
+
+
+<dialog id="appointmentReview" class="appointment-review" aria-labelledby="reviewHeading">
+  <h2 id="reviewHeading" tabindex="-1">Review your request</h2>
+  <p>Check these details before continuing.</p>
+  <dl id="reviewDetails"></dl>
+  <h3>Note shared with your specialist</h3><p id="reviewReason" class="review-reason"></p>
+  <p class="review-demo">Nothing is paid now. The specialist replies first; if they accept, you confirm with a demo payment. No real money is collected.</p>
+  <div class="review-actions"><button type="button" id="reviewEdit">Back to edit</button><button type="button" id="reviewContinue">Send request</button></div>
+</dialog>
+<script src="booking-review.js"></script>
+<script src="concern-booking.js"></script><script src="../shared/appointments.js"></script><script src="booking.js"></script>
+<script src="notifications.js"></script>
+<script src="../home/home-ar.js" defer></script><script src="../shared/site-ar.js" defer></script><script src="../shared/site-identity.js" defer></script><script src="parent-journey-ar.js" defer></script><script src="parent-step-guide.js" defer></script><script src="parent-care-ar.js" defer></script><script src="parent-services-ar.js" defer></script><script src="../shared/site-language.js" defer></script>
+<script src="../shared/membership-ui.js"></script><script src="parent-care-context.js" defer></script>
+@section DocumentEnd {
+
+
+}

@@ -1,0 +1,524 @@
+#sidebar {
+  width: var(--sidebar-width);
+
+  position: fixed;
+  inset: 0 auto 0 0;
+
+  z-index: 100;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 22px 18px;
+
+  border-right: 1px solid var(--line);
+
+  background: rgba(255,255,255,.96);
+
+  backdrop-filter: blur(16px);
+}#sidebar .sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 24px;
+}#sidebar .brand {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  font-family: var(--font-display);
+  font-weight: 800;
+
+  letter-spacing: .05em;
+}#sidebar .brand-mark {
+  width: 38px;
+  height: 38px;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 12px;
+
+  color: white;
+  background: var(--sage-deep);
+}#sidebar .sidebar-close {
+  display: none;
+
+  border: 0;
+  background: transparent;
+
+  cursor: pointer;
+}#sidebar .specialist-mini-card {
+  display: flex;
+  align-items: center;
+
+  gap: 11px;
+
+  padding: 12px;
+
+  border: 1px solid var(--line);
+  border-radius: 15px;
+
+  background: var(--bg);
+}#sidebar .specialist-avatar {
+  width: 44px;
+  height: 44px;
+
+  display: grid;
+  place-items: center;
+
+  flex: 0 0 auto;
+
+  border-radius: 14px;
+
+  color: var(--lav-ink);
+  background: var(--lav);
+
+  font-weight: 800;
+}#sidebar .specialist-info {
+  min-width: 0;
+
+  display: grid;
+}#sidebar .specialist-info > span {
+  color: var(--sage);
+
+  font-size: 7px;
+  font-weight: 800;
+
+  letter-spacing: .1em;
+}#sidebar .specialist-info strong,
+#sidebar .specialist-info small {
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}#sidebar .specialist-info strong {
+  margin-top: 2px;
+
+  font-size: 12px;
+}#sidebar .specialist-info small {
+  margin-top: 2px;
+
+  color: var(--ink-soft);
+
+  font-size: 8px;
+}#sidebar .sidebar-status {
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  margin: 9px 0 23px;
+
+  padding: 8px 10px;
+
+  border-radius: 10px;
+
+  color: var(--mint-ink);
+  background: var(--mint);
+
+  font-size: 8px;
+  font-weight: 700;
+}#sidebar .sidebar-status.pending {
+  color: var(--sun-ink);
+  background: var(--sun);
+}#sidebar .status-dot {
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+
+  background: currentColor;
+}#sidebar .sidebar-nav {
+  display: flex;
+  flex-direction: column;
+
+  gap: 4px;
+
+  flex: 1;
+}#sidebar .nav-section-title,
+#sidebar .page-kicker,
+#sidebar .hero-kicker,
+#sidebar .section-kicker {
+  display: block;
+
+  color: #68817F;
+
+  font-size: 9px;
+  font-weight: 800;
+
+  letter-spacing: .13em;
+}#sidebar .nav-section-title {
+  margin: 0 0 7px 10px;
+}#sidebar .nav-section-title.second {
+  margin-top: 19px;
+}#sidebar .nav-link {
+  min-height: 44px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 11px;
+
+  padding: 8px 11px;
+
+  border-radius: 12px;
+
+  color: var(--ink-soft);
+
+  font-size: 13px;
+  font-weight: 600;
+}#sidebar .nav-link:hover {
+  color: var(--sage-deep);
+  background: var(--bg);
+}#sidebar .nav-link.active {
+  color: var(--sage-deep);
+  background: var(--sage-tint);
+}#sidebar .nav-icon {
+  width: 24px;
+
+  text-align: center;
+
+  font-size: 17px;
+}#sidebar .sidebar-bottom {
+  padding-top: 13px;
+
+  border-top: 1px solid var(--line);
+}#sidebar .logout-button {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+
+  gap: 11px;
+
+  padding: 11px;
+
+  border: 0;
+  border-radius: 12px;
+
+  color: var(--peach-ink);
+  background: transparent;
+
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+
+
+
+/* Shared Earnings geometry, glass surfaces and mobile navigation. */
+:root{--sidebar-width:275px!important}
+#sidebar{height:100dvh;width:275px;inset:0 auto 0 0;padding:22px 18px;z-index:100;transform:translateX(0);overflow:hidden;background:rgba(var(--theme-background-rgb,255,250,240),.42);border:1px solid rgba(255,255,255,.62);border-width:0 1px 0 0;border-radius:0 24px 24px 0;backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);box-shadow:0 18px 50px rgba(15,47,46,.08)}
+#sidebar .sidebar-top{flex-shrink:0;margin-bottom:24px}
+#sidebar .brand-mark{background:rgba(var(--theme-primary-rgb,11,122,117),.18);border:1px solid rgba(var(--theme-primary-rgb,11,122,117),.25);color:var(--sage-deep)}
+#sidebar .specialist-mini-card{flex-shrink:0;background:rgba(255,255,255,.34);border:1px solid rgba(255,255,255,.65);border-radius:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+#sidebar .specialist-avatar{background:rgba(231,223,255,.5);border:1px solid rgba(255,255,255,.7)}
+#sidebar .sidebar-status{flex-shrink:0;background:rgba(205,243,228,.48);margin-bottom:23px}
+#sidebar .sidebar-status.pending{background:rgba(255,231,163,.5)}
+#sidebar .sidebar-status.rejected{background:rgba(255,220,203,.5);color:var(--peach-ink)}
+#sidebar .sidebar-nav{min-height:0;overflow-y:auto;scrollbar-width:thin;flex:1;gap:4px}
+#sidebar .nav-link{min-height:44px;flex-shrink:0;font-size:13px;font-weight:600;border:1px solid transparent;line-height:1.35}
+#sidebar .nav-link.active{color:var(--sage-deep);background:rgba(205,243,228,.45);border-color:rgba(var(--theme-primary-rgb,11,122,117),.15)}
+#sidebar .nav-link:hover{background:rgba(255,255,255,.35)}
+#sidebar .nav-icon{display:grid;place-items:center;width:24px;flex:0 0 24px}
+#sidebar .nav-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#sidebar .sidebar-bottom{flex-shrink:0;display:grid;gap:4px;margin-top:13px;border-color:rgba(15,47,46,.1)}
+#sidebar .logout-button{width:100%;min-height:44px;display:flex;align-items:center;gap:11px;padding:8px 11px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--ink-soft);font-size:13px;font-weight:600;text-align:left;cursor:pointer}
+#sidebar .logout-button>span{width:24px;text-align:center;font-size:20px}
+#sidebar .logout-button:hover{background:rgba(255,220,203,.45);color:var(--peach-ink)}
+#sidebar a:focus-visible,#sidebar button:focus-visible{outline:2px solid var(--sage);outline-offset:-2px}
+#sidebar .sidebar-close{border:0;background:transparent;color:var(--ink);width:32px;height:32px;font-size:23px;display:none}
+.specialist-video .main-content{margin-left:275px;min-width:0}
+.specialist-video .menu-button{display:none}
+.specialist-video .sidebar-overlay{position:fixed;inset:0;z-index:90;background:rgba(15,47,46,.25);display:none;backdrop-filter:blur(4px)}
+.specialist-video .sidebar-overlay.show{display:block}
+.specialist-video .onboarding-sidebar-toggle{margin:15px 20px;padding:9px 13px;width:auto;height:auto}
+@media(max-width:1200px){.specialist-video .main-content>.onboarding-page{grid-template-columns:1fr;max-width:750px;width:calc(100% - 32px)}}
+@media(max-width:950px){#sidebar{transform:translateX(-105%);transition:transform .3s ease;background:rgba(var(--theme-background-rgb,255,250,240),.82)}#sidebar.open{transform:translateX(0)}#sidebar .sidebar-close,.specialist-video .menu-button{display:grid;place-items:center}.specialist-video .main-content{margin-left:0}}
+@media(prefers-reduced-motion:reduce){#sidebar{transition:none}}
+
+/* Compact shared specialist navigation; one content column alongside it. */
+:root{--sidebar-width:248px!important}
+body.specialist-video #sidebar{width:var(--sidebar-width);padding:18px 14px;border-radius:0 20px 20px 0}
+body.specialist-video #sidebar .sidebar-top{margin-bottom:16px}
+body.specialist-video #sidebar .sidebar-status{margin-bottom:14px}
+body.specialist-video #sidebar .sidebar-nav{gap:2px;scrollbar-gutter:stable}
+body.specialist-video #sidebar .nav-link{min-height:40px;padding:8px 10px}
+body.specialist-video #sidebar .nav-section-title{margin-top:10px;margin-bottom:4px;font-size:10px}
+body.specialist-video #sidebar .nav-section-title.second{margin-top:14px}
+body.specialist-video #sidebar .sidebar-bottom{margin-top:10px;padding-top:10px;gap:2px}
+body.specialist-video .main-content{margin-left:var(--sidebar-width);width:calc(100% - var(--sidebar-width));min-width:0;box-sizing:border-box}
+body.specialist-video #sidebar .site-languages{width:auto;max-width:100%;margin:0;padding:2px;justify-content:flex-start}
+body.specialist-video #sidebar .site-languages button{min-height:30px;padding:4px 8px;font-size:10px}
+html[lang=ar] body.specialist-video #sidebar{border-radius:20px 0 0 20px}
+
+/* Profile setup is a focused form, without a second branding column. */
+body.specialist-setup-page .main-content{padding:36px 32px 64px}
+body.specialist-setup-page .main-content>.onboarding-page{display:block;width:100%;max-width:940px;min-height:0;margin:0 auto;background:transparent}
+body.specialist-setup-page .form-panel{display:block;padding:0;background:transparent;border:0;box-shadow:none;min-width:0;min-height:0}
+body.specialist-setup-page .form-container{width:100%;max-width:none;margin:0}
+body.specialist-setup-page .form-heading{margin-bottom:26px}
+body.specialist-setup-page .form-heading h1{font-family:var(--font-display);font-size:clamp(28px,3vw,40px);line-height:1.2;letter-spacing:-.03em;margin:10px 0 12px}
+body.specialist-setup-page .form-heading p{max-width:650px;font-size:15px;line-height:1.7;margin:0;color:var(--ink-soft)}
+body.specialist-setup-page .form-section{padding:26px;margin-bottom:18px;border:1px solid #ffffffb3;background:rgba(255,255,255,.65);border-radius:22px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 10px 32px #163e3b0a}
+body.specialist-setup-page .form-grid{gap:20px}
+body.specialist-setup-page .form-actions{gap:18px;flex-wrap:wrap}
+@media(max-width:950px){
+ body.specialist-video .main-content{margin-left:0;width:100%}
+ body.specialist-setup-page .main-content{padding:16px 22px 40px}
+ body.specialist-setup-page .onboarding-sidebar-toggle{margin:0 0 22px}
+}
+@media(max-width:600px){
+ body.specialist-setup-page .main-content{padding:14px 14px 32px}
+ body.specialist-setup-page .form-section{padding:20px;border-radius:18px}
+ body.specialist-setup-page .form-grid.two{grid-template-columns:minmax(0,1fr)}
+ body.specialist-setup-page .form-heading h1{font-size:28px}
+}
+
+/* Workspace navigation: quiet hierarchy, compact rows and profile preferences. */
+body.specialist-video #sidebar{padding:20px 14px 14px;background:rgba(250,253,252,.76);border-inline-end:1px solid #ffffffcc;box-shadow:6px 0 30px #163e3b06;border-radius:0;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+html[lang=ar] body.specialist-video #sidebar{border-radius:0}
+body.specialist-video #sidebar .sidebar-top{flex-wrap:nowrap;margin-bottom:20px;padding-inline:8px}
+body.specialist-video #sidebar .specialist-mini-card{padding:12px;gap:10px;border-radius:16px;background:#ffffff85;border-color:#ffffffcc;box-shadow:none}
+body.specialist-video #sidebar .specialist-avatar{width:38px;height:38px;border-radius:12px;font-size:16px}
+body.specialist-video #sidebar .specialist-info>span{font-size:9px;letter-spacing:.08em}
+body.specialist-video #sidebar .specialist-info strong{font-size:13px}
+body.specialist-video #sidebar .specialist-info small{font-size:11px}
+body.specialist-video #sidebar .sidebar-status{padding:7px 10px;margin:8px 0 14px;font-size:10px;border-radius:8px;background:#dff2eb99}
+body.specialist-video #sidebar .sidebar-nav{gap:3px;scrollbar-width:thin;scrollbar-color:#adc8bf70 transparent;scrollbar-gutter:auto}
+body.specialist-video #sidebar .nav-section-title{font-size:9px;letter-spacing:.12em;color:#748b86;margin:8px 10px 4px}
+body.specialist-video #sidebar .nav-section-title.second{margin-top:13px}
+body.specialist-video #sidebar .nav-link{position:relative;min-height:39px;padding:8px 11px;gap:10px;font-size:13px;font-weight:500;color:#49645e;border-radius:10px}
+body.specialist-video #sidebar .nav-link:hover{background:#ffffff9c;color:#075e5a}
+body.specialist-video #sidebar .nav-link.active{background:#dcefe9;color:#075e5a;border-color:#0b7a7514;font-weight:700}
+body.specialist-video #sidebar .nav-link.active::before{content:'';position:absolute;inset-inline-start:0;top:11px;bottom:11px;width:3px;border-radius:4px;background:#0b7a75}
+body.specialist-video #sidebar .nav-icon{width:20px;flex-basis:20px}
+body.specialist-video #sidebar .nav-icon svg{width:18px;height:18px}
+body.specialist-video #sidebar .sidebar-bottom{padding-top:10px;margin-top:10px;gap:2px;border-top:1px solid #163e3b12}
+body.specialist-video #sidebar .logout-button{min-height:38px;padding:8px 11px;gap:10px;font-size:13px;font-weight:500}
+body.specialist-video #sidebar .logout-button>span{width:20px;font-size:18px}
+.specialist-profile-language{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px 8px 41px}
+html[lang=ar] .specialist-profile-language{padding:4px 41px 8px 10px}
+.specialist-language-label{font-size:11px;color:#647b75}
+body.specialist-video #sidebar .specialist-profile-language .site-languages{width:auto;gap:1px;padding:2px;border:1px solid #163e3b14;border-radius:9px;background:#ffffff70}
+body.specialist-video #sidebar .specialist-profile-language .site-languages button{min-height:28px;min-width:0;padding:4px 6px;font-size:10px;border-radius:7px}
+body.specialist-video #sidebar .specialist-profile-language .site-languages button[aria-pressed=true]{background:#145b4e;color:white}
+@media(max-height:760px){body.specialist-video #sidebar{padding-top:14px}body.specialist-video #sidebar .sidebar-top{margin-bottom:12px}body.specialist-video #sidebar .nav-link{min-height:35px}body.specialist-video #sidebar .sidebar-status{margin-bottom:8px}}
+
+body.specialist-setup-page .registration-details-note{padding:12px 16px;margin:0 0 16px;border:1px solid #0b7a7520;border-radius:12px;background:#e5f4ee99;color:#245b50;font-size:14px;line-height:1.6}
+body.specialist-setup-page input[readonly]{background:#edf3f180;color:#49645e;cursor:default}
+
+/* Standalone application flow, before workspace approval. */
+.specialist-access-redirect body{visibility:hidden}
+body.specialist-setup-page .main-content{margin:0!important;width:100%;padding:32px 24px 64px}
+html[lang=ar] body.specialist-setup-page .main-content{margin:0!important}
+body.specialist-setup-page .onboarding-page{max-width:860px!important;width:100%!important}
+.setup-header{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:1160px;margin:auto;padding:22px 28px;border-bottom:1px solid #163e3b10}
+.setup-header .brand{color:#075e5a;font-size:22px;font-weight:700;text-decoration:none}
+.setup-header-actions{display:flex;align-items:center;gap:18px;margin-inline-start:auto}
+.setup-header-actions a,.setup-header-actions button{font:inherit;font-size:13px;color:#365e56;text-decoration:none;background:transparent;border:0;cursor:pointer;padding:8px}
+.setup-header .site-languages{display:inline-grid;grid-template-columns:repeat(2,1fr);align-items:stretch;gap:4px;margin:0;padding:4px;border-radius:24px}
+.setup-header .site-languages button{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:72px;min-height:36px;padding:6px 12px;font-size:12px;font-weight:600;line-height:1.5;border-radius:20px;white-space:nowrap}
+.specialist-setup-page [hidden]{display:none!important}
+.setup-welcome{max-width:720px;margin:32px auto;padding:40px;border:1px solid #ffffffcc;border-radius:26px;background:#ffffff9c;box-shadow:0 16px 45px #163e3b08;backdrop-filter:blur(18px)}
+.setup-welcome h1{font-family:var(--font-display);font-size:clamp(30px,4vw,44px);line-height:1.2;margin:12px 0 20px}
+.setup-welcome p{font-size:16px;line-height:1.8;color:#49645e}
+.setup-overview{padding-inline-start:24px;margin:24px 0;line-height:2.2;font-size:15px;color:#245b50}
+.setup-progress{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px;counter-reset:step}
+.setup-progress span{flex:1;min-width:120px;padding:10px 12px;border-bottom:3px solid #163e3b12;color:#6b807a;font-size:12px;line-height:1.5}
+.setup-progress span[aria-current]{color:#075e5a;border-color:#0b7a75;font-weight:700;background:#e2f2ec80;border-radius:8px 8px 0 0}
+.setup-progress .is-complete{border-color:#85b9a7;color:#346e5b}
+.setup-navigation{display:flex;align-items:center;justify-content:space-between;margin-top:20px;gap:16px}
+.setup-navigation button,.setup-status-actions button{padding:12px 22px;border:1px solid #0b7a7529;border-radius:12px;min-height:44px;cursor:pointer;font:inherit}
+.setup-navigation .draft-button,.setup-status-actions .draft-button{background:#ffffff8c;color:#245b50}
+body.specialist-setup-page .form-actions{margin-top:18px}
+#setupReview>label{display:block;font-size:14px;font-weight:600;margin:24px 0 8px}
+#notificationEmail{width:100%;box-sizing:border-box;min-height:48px;border:1px solid #163e3b30;border-radius:12px;padding:12px;font:inherit}
+.setup-email-note{font-size:13px;line-height:1.7;color:#49645e}
+#setupSummary>section{position:relative;border-bottom:1px solid #163e3b14;padding:18px 0;padding-inline-end:60px}
+#setupSummary p{font-size:14px;color:#49645e;line-height:1.6;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#setupSummary button{position:absolute;inset-inline-end:0;top:14px;border:0;background:transparent;color:#075e5a;font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;padding:8px}
+body.specialist-setup-page .success-container{max-width:660px;margin:40px auto;padding:36px;border-radius:24px;background:#ffffffa8;border:1px solid white;backdrop-filter:blur(18px);text-align:center}
+body.specialist-setup-page .success-container h1{font-family:var(--font-display);font-size:32px;line-height:1.3}
+body.specialist-setup-page .success-container p{font-size:15px;line-height:1.8;color:#49645e;overflow-wrap:anywhere}
+.setup-status-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:24px}
+body.specialist-setup-page :is(button,a,input,select,textarea):focus-visible{outline:3px solid #bd843d;outline-offset:3px}
+@media(max-width:600px){.setup-header{padding:16px;gap:8px;flex-wrap:wrap}.setup-header-actions{gap:6px}.setup-welcome{margin:10px auto;padding:24px}.setup-progress{gap:4px}.setup-progress span{min-width:80px;font-size:11px;padding:8px}.specialist-setup-page .main-content{padding:22px 14px 40px}.setup-status-actions{flex-direction:column}}
+
+/* Glass language switcher for specialist setup. */
+.setup-header .site-languages{
+  background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(224,244,241,.25));
+  border:1px solid rgba(255,255,255,.75);
+  box-shadow:0 5px 18px rgba(24,84,77,.07),inset 0 1px 0 rgba(255,255,255,.85);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+.setup-header .site-languages button{color:#365e56;background:transparent;border:1px solid transparent;transition:background .2s,box-shadow .2s}
+.setup-header .site-languages button[aria-pressed="true"]{
+  color:#075e5a;
+  background:linear-gradient(135deg,rgba(255,255,255,.8),rgba(133,202,194,.35));
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:0 2px 8px rgba(24,84,77,.1),inset 0 1px 0 rgba(255,255,255,.9);
+}
+.setup-header .site-languages button:hover{background-color:rgba(255,255,255,.35)}
+/* Expandable specialist workspace rail. */
+body.specialist-video #sidebar{box-sizing:border-box;padding:20px 14px 16px;background:linear-gradient(155deg,#f6fcf9e6,#edf6f2c7);border-inline-end:1px solid #ffffffdc;box-shadow:8px 0 32px #204f4208;transition:width .26s ease,transform .26s ease,padding .26s ease}
+body.specialist-video #sidebar .sidebar-top{gap:10px;padding-inline:4px;margin-bottom:18px}
+.sidebar-collapse-toggle{display:grid;place-items:center;flex-shrink:0;width:30px;height:30px;padding:5px;border:1px solid #759e8d26;border-radius:9px;background:#ffffff70;color:#5b7f70;cursor:pointer}
+.sidebar-collapse-toggle:hover{background:#d6ece0b3;color:#175e47}.sidebar-collapse-toggle svg{width:19px;height:19px}
+body.specialist-video #sidebar .specialist-mini-card{border-radius:17px;background:#ffffff9c;padding:12px;min-height:76px;box-sizing:border-box}
+body.specialist-video #sidebar .specialist-info{min-width:0}body.specialist-video #sidebar .specialist-info strong{overflow-wrap:anywhere}
+body.specialist-video #sidebar .sidebar-nav{padding-inline:2px;gap:4px}
+body.specialist-video #sidebar .nav-link{box-sizing:border-box;min-height:43px;padding:11px 12px;border-radius:12px;gap:12px;transition:background .18s,color .18s,border-color .18s}
+body.specialist-video #sidebar .nav-link.active{background:linear-gradient(110deg,#cfe8dcba,#e5f3eb99);border-color:#83b6a247;box-shadow:inset 0 1px 0 #ffffffc7;color:#185e48}
+body.specialist-video #sidebar .nav-section-title{font-size:9px;letter-spacing:.14em;margin:14px 12px 6px;color:#82978d}
+body.specialist-video #sidebar .nav-icon{width:21px;flex-basis:21px}body.specialist-video #sidebar .nav-icon svg{width:20px;height:20px}
+body.specialist-video #sidebar .sidebar-bottom{padding-top:12px;gap:5px;margin-top:12px}
+body.specialist-video .main-content{transition:margin .26s ease,width .26s ease}
+@media(min-width:951px){
+ html.specialist-sidebar-collapsed{--sidebar-width:82px!important}
+ html.specialist-sidebar-collapsed body.specialist-video #sidebar{width:82px;padding:18px 10px 14px}
+ html.specialist-sidebar-collapsed #sidebar .sidebar-top{flex-direction:column;gap:12px;padding:0;margin-bottom:16px}
+ html.specialist-sidebar-collapsed #sidebar .brand{gap:0}
+ html.specialist-sidebar-collapsed #sidebar .brand>:not(.rafiq-unified-mark):not(.brand-mark){display:none}
+ html.specialist-sidebar-collapsed #sidebar .sidebar-collapse-toggle svg{transform:rotate(180deg)}
+ html.specialist-sidebar-collapsed #sidebar .specialist-mini-card{justify-content:center;padding:7px;min-height:54px;background:#ffffff70}
+ html.specialist-sidebar-collapsed #sidebar .specialist-info,html.specialist-sidebar-collapsed #sidebar .sidebar-status,html.specialist-sidebar-collapsed #sidebar .nav-label,html.specialist-sidebar-collapsed #sidebar .specialist-profile-language{display:none}
+ html.specialist-sidebar-collapsed #sidebar .nav-section-title{font-size:0;height:1px;padding:0;margin:13px 10px 8px;background:#8cae9d26}
+ html.specialist-sidebar-collapsed #sidebar .nav-link,html.specialist-sidebar-collapsed #sidebar .logout-button{justify-content:center;gap:0;padding:11px 0;min-height:44px;width:100%}
+ html.specialist-sidebar-collapsed #sidebar .sidebar-nav{overflow-x:hidden;padding:0}
+ html.specialist-sidebar-collapsed #sidebar .nav-icon{margin:0}
+}
+@media(max-width:950px){
+ .sidebar-collapse-toggle{display:none}
+ body.specialist-video #sidebar{width:min(290px,calc(100vw - 48px));border-radius:0 22px 22px 0;background:#f2faf5f5}
+ html[lang=ar] body.specialist-video #sidebar{border-radius:22px 0 0 22px}
+ body.specialist-video .main-content{width:100%;margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){body.specialist-video #sidebar,body.specialist-video .main-content{transition:none}}
+/* Floating frosted sidebar, inspired by the supplied expanded/compact reference. */
+@media(min-width:951px){
+ :root{--sidebar-width:270px!important}
+ body.specialist-video #sidebar{inset:18px auto 18px 18px;width:252px;height:calc(100dvh - 36px);padding:17px 12px 12px;border:1px solid rgba(255,255,255,.65);border-radius:24px;background:linear-gradient(155deg,rgba(255,255,255,.44),rgba(215,234,222,.26));box-shadow:0 18px 48px #173c2c14,inset 0 1px 0 #ffffff8c;backdrop-filter:blur(30px) saturate(135%);-webkit-backdrop-filter:blur(30px) saturate(135%);overflow:visible}
+ html[lang=ar] body.specialist-video #sidebar{inset:18px 18px 18px auto;border-radius:24px}
+ body.specialist-video .main-content{margin-left:288px;width:calc(100% - 288px)}
+ html[lang=ar] body.specialist-video .main-content{margin-right:288px!important;margin-left:0!important}
+ body.specialist-video #sidebar .sidebar-top{position:relative;margin-bottom:16px;min-height:36px;padding:0 5px}
+ #sidebar .sidebar-collapse-toggle{position:absolute;inset-inline-end:-26px;top:8px;z-index:2;width:25px;height:25px;border:1px solid #ffffffd9;border-radius:50%;background:linear-gradient(135deg,#ffffffed,#e0eee7de);box-shadow:0 3px 10px #244a351a;backdrop-filter:blur(12px);padding:5px;color:#5b7c6b}
+ #sidebar .sidebar-collapse-toggle svg{width:15px;height:15px}
+ body.specialist-video #sidebar .specialist-mini-card{background:#ffffff26;border:1px solid #ffffff52;border-radius:15px;padding:10px;min-height:66px}
+ body.specialist-video #sidebar .specialist-avatar{width:33px;height:33px;border-radius:50%;font-size:12px;background:linear-gradient(135deg,#d5e9e280,#bee1d685);border:1px solid #ffffffb3;color:#256952}
+ body.specialist-video #sidebar .sidebar-status{margin:9px 4px 12px;padding:6px 10px;background:#d2eade59;border:1px solid #ffffff47;border-radius:9px;font-size:9px}
+ body.specialist-video #sidebar .nav-link{min-height:37px;padding:8px 10px;gap:11px;font-size:12px;border-radius:11px}
+ body.specialist-video #sidebar .nav-link.active{background:linear-gradient(135deg,#ffffff80,#cde3d55c);border:1px solid #ffffffa6;box-shadow:inset 0 1px 2px #ffffff80,0 3px 8px #234e3508;color:#205f47}
+ body.specialist-video #sidebar .nav-link.active::before{display:none}
+ body.specialist-video #sidebar .nav-section-title{font-size:8px;letter-spacing:.15em;margin:13px 10px 7px}
+ body.specialist-video #sidebar .sidebar-nav{overflow-x:hidden;padding-bottom:5px;scrollbar-width:thin;scrollbar-color:#5f8c7326 transparent}
+ body.specialist-video #sidebar .nav-icon svg{width:17px;height:17px}
+ body.specialist-video #sidebar .sidebar-bottom{border-top:1px solid #ffffff70;padding-top:10px;margin-top:8px}
+ body.specialist-video #sidebar .specialist-profile-language{padding:4px 6px 6px 10px}
+ html[lang=ar] body.specialist-video #sidebar .specialist-profile-language{padding:4px 10px 6px 6px}
+ html.specialist-sidebar-collapsed{--sidebar-width:86px!important}
+ html.specialist-sidebar-collapsed body.specialist-video #sidebar{width:64px;padding:14px 8px 10px;border-radius:24px}
+ html.specialist-sidebar-collapsed body.specialist-video .main-content{margin-left:100px;width:calc(100% - 100px)}
+ html[lang=ar].specialist-sidebar-collapsed body.specialist-video .main-content{margin-right:100px!important;margin-left:0!important}
+ html.specialist-sidebar-collapsed #sidebar .sidebar-top{min-height:34px;gap:0;margin-bottom:15px;flex-direction:row;justify-content:center}
+ html.specialist-sidebar-collapsed #sidebar .rafiq-unified-mark{width:32px!important;height:32px!important;min-width:32px!important;font-size:25px!important;border-radius:50%!important}
+ html.specialist-sidebar-collapsed #sidebar .sidebar-collapse-toggle{inset-inline-end:-22px;top:5px}
+ html.specialist-sidebar-collapsed #sidebar .specialist-mini-card{order:5;min-height:42px;padding:4px;margin-top:8px;background:#ffffff33;border-color:#ffffff66;border-radius:18px}
+ html.specialist-sidebar-collapsed #sidebar .specialist-avatar{width:30px;height:30px;font-size:11px}
+ html.specialist-sidebar-collapsed #sidebar .sidebar-bottom{margin-top:auto;padding-top:9px}
+ html.specialist-sidebar-collapsed #sidebar .nav-link,html.specialist-sidebar-collapsed #sidebar .logout-button{min-height:36px;padding:8px 0;border-radius:11px}
+ html.specialist-sidebar-collapsed #sidebar .nav-section-title{margin:9px 8px;height:1px;background:#ffffff70}
+ html.specialist-sidebar-collapsed #sidebar .sidebar-nav{gap:5px;flex:1}
+}
+#sidebar a.specialist-mini-card{text-decoration:none;color:inherit;cursor:pointer;transition:background .2s,border-color .2s}
+#sidebar a.specialist-mini-card:hover,#sidebar a.specialist-mini-card[aria-current=page]{border-color:#8bbba47a;background:#e2f2e8a6}
+body.specialist-video #sidebar .logout-button{display:flex;align-items:center;justify-content:flex-start;gap:11px;min-height:42px;width:100%;padding:10px 12px;box-sizing:border-box;border:1px solid transparent;border-radius:11px;font-family:inherit;font-size:12px;line-height:1.4;white-space:nowrap;text-align:start}
+body.specialist-video #sidebar .logout-button .nav-label{width:auto;flex:1;font-size:12px;line-height:1.4;text-align:start;white-space:nowrap}
+body.specialist-video #sidebar .logout-button .nav-icon{display:grid;place-items:center;width:21px;flex:0 0 21px;font-size:18px}
+body.specialist-video #sidebar .logout-button:hover{background:#f7e8e359;border-color:#c39a8926;color:#986650}
+@media(min-width:951px){html.specialist-sidebar-collapsed body.specialist-video #sidebar .logout-button{justify-content:center;padding:10px 0;gap:0}html.specialist-sidebar-collapsed #sidebar .logout-button .nav-label{display:none}}
+
+/* Keep the compact brand and its toggle inside the rail, including after
+   shared identity styles replace the original brand markup. */
+@media (min-width:951px) {
+  body.specialist-video #sidebar .sidebar-collapse-toggle {
+    position:static; inline-size:44px; block-size:44px;
+    min-inline-size:44px; padding:12px; border-radius:14px;
+    display:grid; place-items:center;
+  }
+  body.specialist-video #sidebar .sidebar-collapse-toggle svg {
+    inline-size:18px; block-size:18px;
+  }
+  html.specialist-sidebar-collapsed body.specialist-video #sidebar .sidebar-top {
+    flex-direction:column; gap:8px; padding:0; margin-block-end:12px;
+  }
+  html.specialist-sidebar-collapsed body.specialist-video #sidebar .brand {
+    inline-size:44px; min-inline-size:0; justify-content:center; gap:0!important;
+  }
+  html.specialist-sidebar-collapsed body.specialist-video #sidebar .brand .rafiq-unified-name,
+  html.specialist-sidebar-collapsed body.specialist-video #sidebar .brand > span:not(.rafiq-unified-mark) {
+    display:none!important;
+  }
+  html.specialist-sidebar-collapsed body.specialist-video #sidebar .nav-section-title {
+    font-size:0; letter-spacing:0; line-height:0; block-size:1px;
+    min-block-size:1px; flex-shrink:0; padding:0; margin:9px 8px;
+    overflow:hidden; background:#ffffff70;
+  }
+  html.specialist-sidebar-collapsed body.specialist-video #sidebar .nav-link,
+  html.specialist-sidebar-collapsed body.specialist-video #sidebar .logout-button {
+    min-block-size:44px;
+  }
+  html.specialist-sidebar-preview body.specialist-video .main-content {
+    margin-inline-start:100px!important; margin-inline-end:0!important;
+    width:calc(100% - 100px);
+  }
+  html.specialist-sidebar-preview body.specialist-video #sidebar {
+    box-shadow:0 18px 48px #173c2c26,inset 0 1px 0 #ffffff8c;
+    background:linear-gradient(155deg,#f6fcf9f5,#edf6f2ed);
+  }
+  html[lang=ar] body.specialist-video #sidebar .sidebar-collapse-toggle svg {
+    transform:rotate(180deg);
+  }
+  html[lang=ar].specialist-sidebar-collapsed body.specialist-video #sidebar .sidebar-collapse-toggle svg {
+    transform:none;
+  }
+}
+
+
+/* Native modal keeps keyboard focus inside the centered logout confirmation. */
+html.specialist-logout-open { overflow:hidden; }
+dialog.specialist-logout-dialog {
+  position:fixed; inset:0; margin:auto; box-sizing:border-box;
+  inline-size:min(420px,calc(100vw - 32px)); max-block-size:calc(100dvh - 32px);
+  padding:30px; overflow:auto; border:1px solid #ffffffdf; border-radius:26px;
+  background:linear-gradient(145deg,#fcfffd,#edf6f2); color:var(--ink,#163e3b);
+  box-shadow:0 24px 80px #102f3b33; text-align:center; font-family:var(--font-body);
+}
+.specialist-logout-dialog::backdrop {
+  background:rgba(15,47,46,.32); backdrop-filter:blur(9px); -webkit-backdrop-filter:blur(9px);
+}
+.specialist-logout-dialog form { margin:0; }
+.specialist-logout-icon {
+  display:grid; place-items:center; inline-size:58px; block-size:58px; margin-inline:auto;
+  margin-block-end:18px; border:1px solid #ffffff; border-radius:20px;
+  color:var(--sage-deep,#075e5a); background:var(--sage-tint,#d4f3ea);
+}
+.specialist-logout-icon svg { inline-size:28px; block-size:28px; }
+.specialist-logout-dialog h2 { margin-block:0 10px; font-size:22px; line-height:1.35; }
+.specialist-logout-dialog p { margin:0; font-size:13px; line-height:1.7; color:var(--ink-soft,#49645e); }
+.specialist-logout-actions { display:flex; gap:10px; margin-block-start:24px; }
+.specialist-logout-actions button {
+  flex:1; min-inline-size:0; min-block-size:44px; padding:10px 14px;
+  border:1px solid #b8d4c4; border-radius:12px; background:#ffffffb3;
+  color:var(--sage-deep,#075e5a); font:inherit; font-size:13px; font-weight:600; cursor:pointer;
+}
+.specialist-logout-actions .specialist-logout-confirm { background:var(--sage-deep,#075e5a); border-color:var(--sage-deep,#075e5a); color:white; }
+.specialist-logout-actions button:hover { filter:brightness(.96); }
+.specialist-logout-actions button:focus-visible { outline:2px solid var(--sage,#0b7a75); outline-offset:3px; }
+@media(max-width:400px) { dialog.specialist-logout-dialog { padding:24px 20px; } }

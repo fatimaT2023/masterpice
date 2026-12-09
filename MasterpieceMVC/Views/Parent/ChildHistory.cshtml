@@ -1,0 +1,17 @@
+@{
+    Layout = "_Layout";
+    ViewData["HtmlAttributes"] = @" lang=""en""";
+    ViewData["BodyAttributes"] = @"";
+}
+@section Head {
+
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Child profile | RAFIQ</title><script>
+// Older story links now open the same child profile setup and editing flow.
+const params=new URLSearchParams(location.search),child=params.get('child');
+location.replace(child?'onboarding.html?edit='+encodeURIComponent(child)+'&section=story'+(params.get('return')==='profile'?'&return=profile':''):'onboarding.html');
+</script><link rel="stylesheet" href="support-mode.css"><script src="support-services.js" defer></script><script src="support-mode.js" defer></script><script src="support-mode-ui.js" defer></script>
+}
+<p>Opening your child’s profile…</p><a asp-controller="Parent" asp-action="Onboarding">Open child profile setup</a>
+@section DocumentEnd {
+
+}

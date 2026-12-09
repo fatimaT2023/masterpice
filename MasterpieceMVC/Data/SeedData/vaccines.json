@@ -1,0 +1,170 @@
+[
+ {
+  "key": "bcg",
+  "en": "BCG (tuberculosis)",
+  "ar": "السل (BCG)",
+  "months": 0,
+  "dose": 1
+ },
+ {
+  "key": "hexa1",
+  "en": "Hexavalent – dose 1",
+  "ar": "السداسي – الجرعة ١",
+  "months": 2,
+  "dose": 1
+ },
+ {
+  "key": "rota1",
+  "en": "Rotavirus – dose 1",
+  "ar": "الروتا – الجرعة ١",
+  "months": 2,
+  "dose": 1
+ },
+ {
+  "key": "pcv1",
+  "en": "Pneumococcal (PCV13) – dose 1",
+  "ar": "المكورات الرئوية – الجرعة ١",
+  "months": 2,
+  "dose": 1
+ },
+ {
+  "key": "hexa2",
+  "en": "Hexavalent – dose 2",
+  "ar": "السداسي – الجرعة ٢",
+  "months": 3,
+  "dose": 2
+ },
+ {
+  "key": "opv1",
+  "en": "Oral polio – dose 1",
+  "ar": "شلل الأطفال الفموي – الجرعة ١",
+  "months": 3,
+  "dose": 1
+ },
+ {
+  "key": "rota2",
+  "en": "Rotavirus – dose 2",
+  "ar": "الروتا – الجرعة ٢",
+  "months": 3,
+  "dose": 2
+ },
+ {
+  "key": "hexa3",
+  "en": "Hexavalent – dose 3",
+  "ar": "السداسي – الجرعة ٣",
+  "months": 4,
+  "dose": 3
+ },
+ {
+  "key": "opv2",
+  "en": "Oral polio – dose 2",
+  "ar": "شلل الأطفال الفموي – الجرعة ٢",
+  "months": 4,
+  "dose": 2
+ },
+ {
+  "key": "rota3",
+  "en": "Rotavirus – dose 3",
+  "ar": "الروتا – الجرعة ٣",
+  "months": 4,
+  "dose": 3
+ },
+ {
+  "key": "pcv2",
+  "en": "Pneumococcal (PCV13) – dose 2",
+  "ar": "المكورات الرئوية – الجرعة ٢",
+  "months": 4,
+  "dose": 2
+ },
+ {
+  "key": "measles",
+  "en": "Measles",
+  "ar": "الحصبة",
+  "months": 9,
+  "dose": 1
+ },
+ {
+  "key": "opv3",
+  "en": "Oral polio – dose 3",
+  "ar": "شلل الأطفال الفموي – الجرعة ٣",
+  "months": 9,
+  "dose": 3
+ },
+ {
+  "key": "mmr1",
+  "en": "MMR – dose 1",
+  "ar": "الثلاثي الفيروسي (حصبة، نكاف، حصبة ألمانية) – الجرعة ١",
+  "months": 12,
+  "dose": 1
+ },
+ {
+  "key": "hepa1",
+  "en": "Hepatitis A – dose 1",
+  "ar": "التهاب الكبد أ – الجرعة ١",
+  "months": 12,
+  "dose": 1
+ },
+ {
+  "key": "pcv3",
+  "en": "Pneumococcal (PCV13) – booster",
+  "ar": "المكورات الرئوية – الجرعة المعززة",
+  "months": 12,
+  "dose": 1
+ },
+ {
+  "key": "varicella",
+  "en": "Chickenpox (varicella)",
+  "ar": "جدري الماء",
+  "months": 12,
+  "dose": 1
+ },
+ {
+  "key": "mmr2",
+  "en": "MMR – dose 2",
+  "ar": "الثلاثي الفيروسي – الجرعة ٢",
+  "months": 18,
+  "dose": 2
+ },
+ {
+  "key": "dtp_b",
+  "en": "DTP booster",
+  "ar": "الثلاثي البكتيري – جرعة معززة",
+  "months": 18,
+  "dose": 1
+ },
+ {
+  "key": "opv_b",
+  "en": "Oral polio booster",
+  "ar": "شلل الأطفال الفموي – جرعة معززة",
+  "months": 18,
+  "dose": 1
+ },
+ {
+  "key": "hepa2",
+  "en": "Hepatitis A – dose 2",
+  "ar": "التهاب الكبد أ – الجرعة ٢",
+  "months": 18,
+  "dose": 2
+ },
+ {
+  "key": "school_td",
+  "en": "Tetanus–diphtheria school booster",
+  "ar": "الكزاز والخناق – جرعة مدرسية",
+  "months": 72,
+  "dose": 1
+ },
+ {
+  "key": "school_opv",
+  "en": "Oral polio school booster",
+  "ar": "شلل الأطفال الفموي – جرعة مدرسية",
+  "months": 72,
+  "dose": 1
+ },
+ {
+  "key": "td10",
+  "en": "Tetanus–diphtheria (Td)",
+  "ar": "الكزاز والخناق (Td)",
+  "months": 180,
+  "dose": 1
+ }
+]

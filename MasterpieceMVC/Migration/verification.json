@@ -1,0 +1,311 @@
+{
+  "pages": [
+    {
+      "route": "/home/about.html",
+      "status": 200
+    },
+    {
+      "route": "/home/contact.html",
+      "status": 200
+    },
+    {
+      "route": "/home/index.html",
+      "status": 200
+    },
+    {
+      "route": "/public/about.html",
+      "status": 200
+    },
+    {
+      "route": "/public/caregiver-invitation.html",
+      "status": 200
+    },
+    {
+      "route": "/public/demo-accounts.html",
+      "status": 200
+    },
+    {
+      "route": "/public/demo-showcase.html",
+      "status": 200
+    },
+    {
+      "route": "/public/forgot-password.html",
+      "status": 200
+    },
+    {
+      "route": "/public/help-center.html",
+      "status": 200
+    },
+    {
+      "route": "/public/index.html",
+      "status": 200
+    },
+    {
+      "route": "/public/login.html",
+      "status": 200
+    },
+    {
+      "route": "/public/register.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/about-me.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/activities.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/ai-assistant.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/album.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/booking.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/bookings.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/challenges.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/child-history.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/child-profile.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/daily-activity.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/follow-up-request.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/getting-started.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/guide.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/health.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/invited-child.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/messages.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/milestones.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/onboarding.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/parent-dashboard.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/parent-preview.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/payment.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/play-on-screen.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/screening.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/settings.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/specialist-profile.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/specialist-report.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/specialists.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/start-guide.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/subscription.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/support-areas.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/support-detail.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/support-discovery.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/support-journey.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/support-practice.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/support-tools.html",
+      "status": 200
+    },
+    {
+      "route": "/parent/support-visit.html",
+      "status": 200
+    },
+    {
+      "route": "/specialist/availability.html",
+      "status": 200
+    },
+    {
+      "route": "/specialist/booking-details.html",
+      "status": 200
+    },
+    {
+      "route": "/specialist/clients.html",
+      "status": 200
+    },
+    {
+      "route": "/specialist/consultation.html",
+      "status": 200
+    },
+    {
+      "route": "/specialist/earnings.html",
+      "status": 200
+    },
+    {
+      "route": "/specialist/follow-up.html",
+      "status": 200
+    },
+    {
+      "route": "/specialist/messages.html",
+      "status": 200
+    },
+    {
+      "route": "/specialist/profile.html",
+      "status": 200
+    },
+    {
+      "route": "/specialist/report-form.html",
+      "status": 200
+    },
+    {
+      "route": "/specialist/schedule.html",
+      "status": 200
+    },
+    {
+      "route": "/specialist/specialist-bookings.html",
+      "status": 200
+    },
+    {
+      "route": "/specialist/specialist-dashboard.html",
+      "status": 200
+    },
+    {
+      "route": "/specialist/specialist-onboarding.html",
+      "status": 200
+    },
+    {
+      "route": "/specialist/specialist-settings.html",
+      "status": 200
+    },
+    {
+      "route": "/admin/admin-dashboard.html",
+      "status": 200
+    },
+    {
+      "route": "/admin/admin-settings.html",
+      "status": 200
+    },
+    {
+      "route": "/admin/ai-governance.html",
+      "status": 200
+    },
+    {
+      "route": "/admin/appearance.html",
+      "status": 200
+    },
+    {
+      "route": "/admin/billing-management.html",
+      "status": 200
+    },
+    {
+      "route": "/admin/bookings-management.html",
+      "status": 200
+    },
+    {
+      "route": "/admin/content-management.html",
+      "status": 200
+    },
+    {
+      "route": "/admin/reports-analytics.html",
+      "status": 200
+    },
+    {
+      "route": "/admin/specialist-approvals.html",
+      "status": 200
+    },
+    {
+      "route": "/admin/specialists-management.html",
+      "status": 200
+    },
+    {
+      "route": "/admin/support-requests.html",
+      "status": 200
+    },
+    {
+      "route": "/admin/users-management.html",
+      "status": 200
+    },
+    {
+      "route": "/meetingZoom/index.html",
+      "status": 200
+    }
+  ],
+  "issues": [],
+  "homepage": "http://localhost:5291/home/index.html",
+  "identityLoginStatus": 200,
+  "originalFilesVerified": 952,
+  "originalFilesChanged": [],
+  "frontendTestsPassed": 32,
+  "previewRedirectTestPassed": true
+}

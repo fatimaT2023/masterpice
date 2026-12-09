@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+
+
+<script src="parent-preview-bootstrap.js"></script><script src="../shared/family-access.js"></script><script src="../shared/account-status.js"></script><script src="../shared/account-access.js" defer></script>
+<script src="../public/rafiq-theme.js"></script>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Rafiq AI | RAFIQ</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <link
+    rel="stylesheet"
+    href="ai-assistant.css"
+  >
+  <link
+  rel="stylesheet"
+  href="notifications.css"
+>
+
+  <link rel="stylesheet" href="parent-cycle-glass.css">
+  <link rel="stylesheet" href="../public/rafiq-typography.css">
+<link rel="stylesheet" href="../public/rafiq-theme.css">
+<link rel="stylesheet" href="parent-sidebar.css">
+<script src="parent-setup-utils.js"></script>
+<script src="age-content.js"></script>
+<script src="age-context.js"></script>
+<link rel="stylesheet" href="age-context.css">
+<link rel="stylesheet" href="parent-background.css">
+<link rel="stylesheet" href="parent-layout.css">
+<link rel="stylesheet" href="../shared/site-language.css">
+<script src="../shared/membership.js"></script><link rel="stylesheet" href="../shared/membership.css"><script src="child-appearance.js"></script><link rel="stylesheet" href="parent-journey.css"><script src="parent-journey.js" defer></script><link rel="stylesheet" href="screening-flow.css"><link rel="stylesheet" href="ai-chat-refined.css"><link rel="stylesheet" href="parent-guidance.css"><link rel="stylesheet" href="parent-step-guide.css">
+
+</head>
+<body class="parent-cycle-video ai-chat-page">
+
+  <div class="parent-static-background" aria-hidden="true"></div>
+
+
+
+  <div class="app-shell">
+
+
+    <!-- =================================
+         SIDEBAR
+    ================================== -->
+
+    <div id="parentSidebarMount"></div>
+<script src="parent-sidebar.js"></script>
+
+
+    <div
+      class="sidebar-overlay"
+      id="sidebarOverlay"
+    ></div>
+
+
+    <!-- =================================
+         MAIN
+    ================================== -->
+
+    <main class="main-content">
+
+
+      <!-- Topbar -->
+
+      <header class="topbar">
+
+        <div class="topbar-left">
+
+          <button
+            type="button"
+            class="menu-button"
+            id="menuButton"
+          >
+            ☰
+          </button>
+
+
+          <div>
+
+            <!-- <span class="page-kicker">
+              RAFIQ AI
+            </span> -->
+
+            <h1>
+              Ask Rafiq
+            </h1>
+
+          </div>
+
+        </div>
+
+
+
+        <div id="chatUsage" aria-live="polite"></div></header>
+
+
+      <!-- =================================
+           CHAT PAGE
+      ================================== -->
+
+      <section class="chat-layout">
+
+
+        <!-- LEFT INFO PANEL -->
+
+        <aside class="context-panel">
+
+
+          <div class="context-header">
+
+            <!-- <span class="context-icon">
+              ✦
+            </span> -->
+
+            <div>
+
+              <span class="context-label">
+                PERSONALIZED FOR
+              </span>
+
+              <h2 id="contextChildName">
+                Your child
+              </h2>
+
+            </div>
+
+          </div>
+
+
+          <p
+            class="context-description"
+            id="contextDescription"
+          >
+            Rafiq uses the selected child's age
+            to personalize guidance.
+          </p>
+
+
+          <div class="context-data">
+
+            <div>
+
+              <span>Age</span>
+
+              <strong id="contextAge">
+                —
+              </strong>
+
+            </div>
+
+
+            <div>
+
+              <span>Stage</span>
+
+              <strong id="contextStage">
+                —
+              </strong>
+
+            </div>
+
+          </div>
+
+
+          <div class="divider"></div>
+
+
+          <span class="quick-title">
+            TRY ASKING
+          </span>
+
+
+          <div
+            class="quick-prompts"
+            id="quickPrompts"
+          ></div>
+
+
+          <div class="safety-mini-card">
+
+            <div class="safety-mini-icon">
+              i
+            </div>
+
+            <div>
+
+              <strong>
+                AI guidance only
+              </strong>
+
+              <p>
+                Rafiq does not provide medical
+                diagnosis or emergency services.
+              </p>
+
+            </div>
+
+          </div>
+
+
+          <button
+            type="button"
+            class="clear-chat-button"
+            id="clearChatButton"
+          >
+            Clear conversation
+          </button>
+
+          <details class="chat-privacy"><summary>About this chat</summary><p>Your AI conversation is private to your account. Only messages you save to the shared child record are visible to other caregivers. AI usage is shared by the family plan.</p></details></aside>
+
+
+        <!-- CHAT CARD -->
+
+        <section class="chat-card">
+
+
+          <!-- CHAT HEADER -->
+
+          <div class="chat-header">
+
+            <div class="assistant-profile">
+
+              <!-- <div class="assistant-avatar">
+                ✦
+              </div> -->
+
+              <div>
+
+                <strong>
+                  Rafiq AI
+                </strong>
+
+                <span>
+                  Educational preview · Parenting support
+                </span>
+
+              </div>
+
+            </div>
+
+
+            <div class="child-context-chip">
+
+              <span id="headerChildInitial">
+                ?
+              </span>
+
+              <div>
+
+                <small>
+                  Talking about
+                </small>
+
+                <strong id="headerChildName">
+                  Child
+                </strong>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <!-- MESSAGES -->
+
+          <div
+            class="messages"
+            id="messages" role="log" aria-label="Conversation"
+            aria-live="polite"
+          ></div>
+
+
+          <!-- TYPING -->
+
+          <div
+            class="typing-indicator"
+            id="typingIndicator"
+            hidden
+          >
+
+            <!-- <div class="message-avatar ai">
+              ✦
+            </div> -->
+
+            <div class="typing-bubble">
+
+              <span></span>
+              <span></span>
+              <span></span>
+
+            </div>
+
+          </div>
+
+
+          <!-- INPUT -->
+
+          <div class="chat-composer">
+
+            <form id="chatForm">
+
+              <div class="composer-wrapper">
+
+                <textarea
+                  id="messageInput" aria-label="Message Rafiq"
+                  rows="1"
+                  maxlength="500"
+                  placeholder="Ask Rafiq about your child..."
+                ></textarea>
+
+
+                <button
+                  type="submit"
+                  id="sendButton"
+                  class="send-button"
+                  aria-label="Send message"
+                >
+                  ↑
+                </button>
+
+              </div>
+
+
+              <div class="composer-footer">
+
+                <span>
+                  Rafiq AI can make mistakes.
+                  Use professional support when needed.
+                </span>
+
+                <span id="characterCount">
+                  0 / 500
+                </span>
+
+              </div>
+
+            </form>
+
+          </div>
+
+        </section>
+
+      </section>
+
+    </main>
+
+  </div>
+
+
+  <!-- =================================
+       EMERGENCY MODAL
+  ================================== -->
+
+  <div
+    class="emergency-overlay"
+    id="emergencyOverlay"
+    hidden
+  >
+
+    <div
+      class="emergency-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="emergencyTitle"
+    >
+
+      <div class="emergency-icon">
+        !
+      </div>
+
+
+      <span class="emergency-label">
+        URGENT SAFETY NOTICE
+      </span>
+
+
+      <h2 id="emergencyTitle">
+        This may need urgent medical attention.
+      </h2>
+
+
+      <p>
+        Rafiq cannot determine the seriousness
+        of an emergency through chat.
+      </p>
+
+
+      <div class="emergency-message">
+
+        If your child is having severe symptoms,
+        is in immediate danger, is unconscious,
+        cannot breathe normally, or you believe
+        this is an emergency, seek urgent medical
+        care or contact your local emergency
+        services now.
+
+      </div>
+
+
+      <p class="emergency-small">
+
+        Do not delay urgent care while waiting
+        for an AI response.
+
+      </p>
+
+
+      <button
+        type="button"
+        class="emergency-close"
+        id="emergencyClose"
+      >
+        I understand
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <script src="ai-demo-content.js"></script><script src="ai-assistant.js"></script>
+<script src="notifications.js"></script>
+<script src="../home/home-ar.js" defer></script><script src="../shared/site-ar.js" defer></script><script src="../shared/site-identity.js" defer></script><script src="parent-journey-ar.js" defer></script><script src="parent-step-guide.js" defer></script><script src="parent-guidance.js" defer></script><script src="../shared/site-language.js" defer></script>
+<script src="../shared/membership-ui.js"></script><script src="ai-quick.js"></script>
+
+</body>
+
+
+
+
+</html>

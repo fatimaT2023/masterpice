@@ -1,0 +1,394 @@
+[
+ {
+  "key": "moment-0-0",
+  "en": "A familiar voice",
+  "ar": "وت مألوف",
+  "min": 0,
+  "max": 2,
+  "goal": null
+ },
+ {
+  "key": "moment-0-1",
+  "en": "A tiny reading moment",
+  "ar": "حظة قراءة صغيرة",
+  "min": 0,
+  "max": 2,
+  "goal": null
+ },
+ {
+  "key": "moment-2-0",
+  "en": "A sound, then a pause",
+  "ar": "A sound, then a pause",
+  "min": 2,
+  "max": 4,
+  "goal": null
+ },
+ {
+  "key": "moment-2-1",
+  "en": "A picture together",
+  "ar": "ورة معًا",
+  "min": 2,
+  "max": 4,
+  "goal": null
+ },
+ {
+  "key": "moment-4-0",
+  "en": "Your little conversation",
+  "ar": "ديثكما الصغير",
+  "min": 4,
+  "max": 6,
+  "goal": null
+ },
+ {
+  "key": "moment-4-1",
+  "en": "A familiar tune",
+  "ar": "حن مألوف",
+  "min": 4,
+  "max": 6,
+  "goal": null
+ },
+ {
+  "key": "moment-6-0",
+  "en": "Follow that look",
+  "ar": "تبع نظرته",
+  "min": 6,
+  "max": 9,
+  "goal": null
+ },
+ {
+  "key": "moment-6-1",
+  "en": "Read a picture",
+  "ar": "Read a picture",
+  "min": 6,
+  "max": 9,
+  "goal": null
+ },
+ {
+  "key": "moment-9-0",
+  "en": "Peek-a-boo together",
+  "ar": "عبة الاختباء معًا",
+  "min": 9,
+  "max": 12,
+  "goal": null
+ },
+ {
+  "key": "moment-9-1",
+  "en": "A book and a few words",
+  "ar": "تاب وكلمات قليلة",
+  "min": 9,
+  "max": 12,
+  "goal": null
+ },
+ {
+  "key": "moment-12-0",
+  "en": "One page, their choice",
+  "ar": "فحة من اختياره",
+  "min": 12,
+  "max": 18,
+  "goal": null
+ },
+ {
+  "key": "moment-12-1",
+  "en": "Blocks, together",
+  "ar": "Blocks, together",
+  "min": 12,
+  "max": 18,
+  "goal": null
+ },
+ {
+  "key": "moment-18-0",
+  "en": "A pretend meal",
+  "ar": "جبة تخيلية",
+  "min": 18,
+  "max": 24,
+  "goal": null
+ },
+ {
+  "key": "moment-18-1",
+  "en": "A toy’s little story",
+  "ar": "صة صغيرة للعبة",
+  "min": 18,
+  "max": 24,
+  "goal": null
+ },
+ {
+  "key": "moment-24-0",
+  "en": "A picture conversation",
+  "ar": "ديث حول صورة",
+  "min": 24,
+  "max": 36,
+  "goal": null
+ },
+ {
+  "key": "moment-24-1",
+  "en": "A little helper",
+  "ar": "لمساعد الصغير",
+  "min": 24,
+  "max": 36,
+  "goal": null
+ },
+ {
+  "key": "moment-36-0",
+  "en": "What might happen next?",
+  "ar": "اذا قد يحدث بعد ذلك؟",
+  "min": 36,
+  "max": 48,
+  "goal": null
+ },
+ {
+  "key": "moment-36-1",
+  "en": "Find a match",
+  "ar": "Find a match",
+  "min": 36,
+  "max": 48,
+  "goal": null
+ },
+ {
+  "key": "moment-48-0",
+  "en": "Make a story together",
+  "ar": "صنعا قصة معًا",
+  "min": 48,
+  "max": 60,
+  "goal": null
+ },
+ {
+  "key": "moment-48-1",
+  "en": "Notice colors together",
+  "ar": "احظا الألوان معًا",
+  "min": 48,
+  "max": 60,
+  "goal": null
+ },
+ {
+  "key": "moment-60-0",
+  "en": "A rhyme for fun",
+  "ar": "افية للمرح",
+  "min": 60,
+  "max": 72,
+  "goal": null
+ },
+ {
+  "key": "moment-60-1",
+  "en": "Your child’s picture story",
+  "ar": "صة طفلك المصورة",
+  "min": 60,
+  "max": 72,
+  "goal": null
+ },
+ {
+  "key": "moment-72-0",
+  "en": "Let them teach you",
+  "ar": "عه يعلّمك",
+  "min": 72,
+  "max": 84,
+  "goal": null
+ },
+ {
+  "key": "moment-72-1",
+  "en": "A small task, together",
+  "ar": "همة صغيرة معًا",
+  "min": 72,
+  "max": 84,
+  "goal": null
+ },
+ {
+  "key": "play-hello-face",
+  "en": "A hello with your face",
+  "ar": "A hello with your face",
+  "min": 0,
+  "max": 6,
+  "goal": null
+ },
+ {
+  "key": "play-name-song",
+  "en": "A little name song",
+  "ar": "A little name song",
+  "min": 0,
+  "max": 6,
+  "goal": null
+ },
+ {
+  "key": "play-room-chat",
+  "en": "A gentle room chat",
+  "ar": "A gentle room chat",
+  "min": 0,
+  "max": 6,
+  "goal": null
+ },
+ {
+  "key": "play-quiet-hum",
+  "en": "A quiet humming moment",
+  "ar": "A quiet humming moment",
+  "min": 0,
+  "max": 6,
+  "goal": null
+ },
+ {
+  "key": "play-picture-name",
+  "en": "One picture, one word",
+  "ar": "One picture, one word",
+  "min": 0,
+  "max": 6,
+  "goal": null
+ },
+ {
+  "key": "play-sound-echo",
+  "en": "Echo a little sound",
+  "ar": "Echo a little sound",
+  "min": 6,
+  "max": 12,
+  "goal": null
+ },
+ {
+  "key": "play-toy-names",
+  "en": "Meet a familiar toy",
+  "ar": "Meet a familiar toy",
+  "min": 6,
+  "max": 12,
+  "goal": null
+ },
+ {
+  "key": "play-wave-hello",
+  "en": "A friendly hello wave",
+  "ar": "A friendly hello wave",
+  "min": 6,
+  "max": 12,
+  "goal": null
+ },
+ {
+  "key": "play-book-find",
+  "en": "Notice a book picture",
+  "ar": "Notice a book picture",
+  "min": 6,
+  "max": 12,
+  "goal": null
+ },
+ {
+  "key": "play-soft-beat",
+  "en": "A soft song beat",
+  "ar": "A soft song beat",
+  "min": 6,
+  "max": 12,
+  "goal": null
+ },
+ {
+  "key": "play-toy-in-out",
+  "en": "In and out together",
+  "ar": "In and out together",
+  "min": 12,
+  "max": 24,
+  "goal": null
+ },
+ {
+  "key": "play-animal-voices",
+  "en": "Who makes that sound?",
+  "ar": "Who makes that sound?",
+  "min": 12,
+  "max": 24,
+  "goal": null
+ },
+ {
+  "key": "play-toy-goodnight",
+  "en": "Goodnight, little toy",
+  "ar": "Goodnight, little toy",
+  "min": 12,
+  "max": 24,
+  "goal": null
+ },
+ {
+  "key": "play-two-pictures",
+  "en": "Choose a picture",
+  "ar": "Choose a picture",
+  "min": 12,
+  "max": 24,
+  "goal": null
+ },
+ {
+  "key": "play-rolling-ball",
+  "en": "A gentle ball exchange",
+  "ar": "A gentle ball exchange",
+  "min": 12,
+  "max": 24,
+  "goal": null
+ },
+ {
+  "key": "play-animal-guess",
+  "en": "An animal guessing game",
+  "ar": "An animal guessing game",
+  "min": 24,
+  "max": 48,
+  "goal": null
+ },
+ {
+  "key": "play-sock-character",
+  "en": "A sock with a voice",
+  "ar": "A sock with a voice",
+  "min": 24,
+  "max": 48,
+  "goal": null
+ },
+ {
+  "key": "play-colour-pairs",
+  "en": "Find two alike",
+  "ar": "Find two alike",
+  "min": 24,
+  "max": 48,
+  "goal": null
+ },
+ {
+  "key": "play-clap-pattern",
+  "en": "Copy my gentle claps",
+  "ar": "Copy my gentle claps",
+  "min": 24,
+  "max": 48,
+  "goal": null
+ },
+ {
+  "key": "play-toy-adventure",
+  "en": "A toy goes visiting",
+  "ar": "A toy goes visiting",
+  "min": 24,
+  "max": 48,
+  "goal": null
+ },
+ {
+  "key": "play-sound-detective",
+  "en": "Sound detectives",
+  "ar": "Sound detectives",
+  "min": 48,
+  "max": 84,
+  "goal": null
+ },
+ {
+  "key": "play-story-turns",
+  "en": "One sentence each",
+  "ar": "One sentence each",
+  "min": 48,
+  "max": 84,
+  "goal": null
+ },
+ {
+  "key": "play-draw-world",
+  "en": "Draw an imaginary place",
+  "ar": "Draw an imaginary place",
+  "min": 48,
+  "max": 84,
+  "goal": null
+ },
+ {
+  "key": "play-build-town",
+  "en": "Build a little town",
+  "ar": "Build a little town",
+  "min": 48,
+  "max": 84,
+  "goal": null
+ },
+ {
+  "key": "play-kind-character",
+  "en": "A character needs help",
+  "ar": "A character needs help",
+  "min": 48,
+  "max": 84,
+  "goal": null
+ }
+]

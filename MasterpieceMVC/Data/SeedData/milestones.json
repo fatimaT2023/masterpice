@@ -1,0 +1,667 @@
+[
+ {
+  "key": "cdc2:social:0",
+  "age": 2,
+  "area": "social",
+  "en": "Calms down when spoken to or picked up",
+  "ar": "بهدى لما تحكوا معه أو تحملوه"
+ },
+ {
+  "key": "cdc2:social:1",
+  "age": 2,
+  "area": "social",
+  "en": "Smiles when you talk to or smile at them",
+  "ar": "بيبتسم لما تحكوا معه أو تبتسموله"
+ },
+ {
+  "key": "cdc2:language:0",
+  "age": 2,
+  "area": "language",
+  "en": "Makes sounds other than crying",
+  "ar": "بيطلّع أصوات غير البكي"
+ },
+ {
+  "key": "cdc2:language:1",
+  "age": 2,
+  "area": "language",
+  "en": "Reacts to loud sounds",
+  "ar": "بينتبه للأصوات العالية"
+ },
+ {
+  "key": "cdc2:cognitive:0",
+  "age": 2,
+  "area": "cognitive",
+  "en": "Watches you as you move",
+  "ar": "بيتابعكم بعيونه وإنتو بتتحركوا"
+ },
+ {
+  "key": "cdc2:cognitive:1",
+  "age": 2,
+  "area": "cognitive",
+  "en": "Looks at a toy for several seconds",
+  "ar": "بيطّلع على لعبة كم ثانية"
+ },
+ {
+  "key": "cdc2:movement:0",
+  "age": 2,
+  "area": "movement",
+  "en": "Holds head up when on tummy",
+  "ar": "بيرفع راسه وهو على بطنه"
+ },
+ {
+  "key": "cdc2:movement:1",
+  "age": 2,
+  "area": "movement",
+  "en": "Moves both arms and both legs",
+  "ar": "بيحرّك إيديه وإجريه الثنتين"
+ },
+ {
+  "key": "cdc4:social:0",
+  "age": 4,
+  "area": "social",
+  "en": "Smiles on their own to get your attention",
+  "ar": "بيبتسم من حاله ليلفت انتباهكم"
+ },
+ {
+  "key": "cdc4:social:1",
+  "age": 4,
+  "area": "social",
+  "en": "Chuckles when you try to make them laugh",
+  "ar": "بيضحك ضحكة خفيفة لما تحاولوا تضحّكوه"
+ },
+ {
+  "key": "cdc4:language:0",
+  "age": 4,
+  "area": "language",
+  "en": "Makes cooing sounds like “oooo” and “aahh”",
+  "ar": "بيناغي بأصوات مثل «أووو» و«آآه»"
+ },
+ {
+  "key": "cdc4:language:1",
+  "age": 4,
+  "area": "language",
+  "en": "Turns head toward the sound of your voice",
+  "ar": "بيلفّ راسه باتجاه صوتكم"
+ },
+ {
+  "key": "cdc4:cognitive:0",
+  "age": 4,
+  "area": "cognitive",
+  "en": "Looks at their hands with interest",
+  "ar": "بيطّلع على إيديه باهتمام"
+ },
+ {
+  "key": "cdc4:cognitive:1",
+  "age": 4,
+  "area": "cognitive",
+  "en": "If hungry, opens mouth on seeing breast or bottle",
+  "ar": "إذا جوعان، بيفتح تمّه لما يشوف الرضعة"
+ },
+ {
+  "key": "cdc4:movement:0",
+  "age": 4,
+  "area": "movement",
+  "en": "Holds head steady without support when held",
+  "ar": "بيثبّت راسه بدون سند وإنتو حاملينه"
+ },
+ {
+  "key": "cdc4:movement:1",
+  "age": 4,
+  "area": "movement",
+  "en": "Brings hands to mouth",
+  "ar": "بيوصّل إيديه لتمّه"
+ },
+ {
+  "key": "cdc6:social:0",
+  "age": 6,
+  "area": "social",
+  "en": "Knows familiar people",
+  "ar": "بيعرف الناس اللي بيشوفهم دايمًا"
+ },
+ {
+  "key": "cdc6:social:1",
+  "age": 6,
+  "area": "social",
+  "en": "Laughs",
+  "ar": "بيضحك"
+ },
+ {
+  "key": "cdc6:language:0",
+  "age": 6,
+  "area": "language",
+  "en": "Takes turns making sounds with you",
+  "ar": "بيتبادل معكم الأصوات بالدور"
+ },
+ {
+  "key": "cdc6:language:1",
+  "age": 6,
+  "area": "language",
+  "en": "Makes squealing noises",
+  "ar": "بيطلّع أصوات صريخ فرح"
+ },
+ {
+  "key": "cdc6:cognitive:0",
+  "age": 6,
+  "area": "cognitive",
+  "en": "Reaches to grab a toy they want",
+  "ar": "بيمدّ إيده ليمسك لعبة بدّه إياها"
+ },
+ {
+  "key": "cdc6:cognitive:1",
+  "age": 6,
+  "area": "cognitive",
+  "en": "Puts things in their mouth to explore them",
+  "ar": "بيحط الأشياء بتمّه ليستكشفها"
+ },
+ {
+  "key": "cdc6:movement:0",
+  "age": 6,
+  "area": "movement",
+  "en": "Rolls from tummy to back",
+  "ar": "بيتقلّب من بطنه على ظهره"
+ },
+ {
+  "key": "cdc6:movement:1",
+  "age": 6,
+  "area": "movement",
+  "en": "Leans on hands to support themselves when sitting",
+  "ar": "بيتسنّد على إيديه وهو قاعد"
+ },
+ {
+  "key": "cdc9:social:0",
+  "age": 9,
+  "area": "social",
+  "en": "Is shy, clingy or fearful around strangers",
+  "ar": "بيخجل أو بيتعلّق فيكم أو بيخاف من الغريب"
+ },
+ {
+  "key": "cdc9:social:1",
+  "age": 9,
+  "area": "social",
+  "en": "Smiles or laughs when you play peek-a-boo",
+  "ar": "بيبتسم أو بيضحك لما تلعبوا معه «وين راح؟ هيّاه»"
+ },
+ {
+  "key": "cdc9:language:0",
+  "age": 9,
+  "area": "language",
+  "en": "Makes different sounds like “mamamama” and “babababa”",
+  "ar": "بيطلّع أصوات مختلفة مثل «مامامام» و«بابابا»"
+ },
+ {
+  "key": "cdc9:language:1",
+  "age": 9,
+  "area": "language",
+  "en": "Lifts arms up to be picked up",
+  "ar": "بيرفع إيديه ليطلب تحملوه"
+ },
+ {
+  "key": "cdc9:cognitive:0",
+  "age": 9,
+  "area": "cognitive",
+  "en": "Looks for objects when they drop out of sight",
+  "ar": "بيدوّر على الأشياء لما توقع وتختفي"
+ },
+ {
+  "key": "cdc9:cognitive:1",
+  "age": 9,
+  "area": "cognitive",
+  "en": "Bangs two things together",
+  "ar": "بيخبط شغلتين ببعض"
+ },
+ {
+  "key": "cdc9:movement:0",
+  "age": 9,
+  "area": "movement",
+  "en": "Gets to a sitting position by themselves",
+  "ar": "بيقعد لحاله"
+ },
+ {
+  "key": "cdc9:movement:1",
+  "age": 9,
+  "area": "movement",
+  "en": "Moves things from one hand to the other",
+  "ar": "بينقل الأشياء من إيد لإيد"
+ },
+ {
+  "key": "cdc12:social:0",
+  "age": 12,
+  "area": "social",
+  "en": "Plays games with you, like pat-a-cake",
+  "ar": "بيلعب معكم ألعاب مثل التصفيق"
+ },
+ {
+  "key": "cdc12:language:0",
+  "age": 12,
+  "area": "language",
+  "en": "Waves “bye-bye”",
+  "ar": "بيلوّح «باي»"
+ },
+ {
+  "key": "cdc12:language:1",
+  "age": 12,
+  "area": "language",
+  "en": "Understands “no”",
+  "ar": "بيفهم كلمة «لا»"
+ },
+ {
+  "key": "cdc12:cognitive:0",
+  "age": 12,
+  "area": "cognitive",
+  "en": "Puts something in a container",
+  "ar": "بيحط شي جوّا علبة"
+ },
+ {
+  "key": "cdc12:cognitive:1",
+  "age": 12,
+  "area": "cognitive",
+  "en": "Looks for things they see you hide",
+  "ar": "بيدوّر على أشياء شافكم تخبّوها"
+ },
+ {
+  "key": "cdc12:movement:0",
+  "age": 12,
+  "area": "movement",
+  "en": "Pulls up to stand",
+  "ar": "بيتسنّد وبيوقف"
+ },
+ {
+  "key": "cdc12:movement:1",
+  "age": 12,
+  "area": "movement",
+  "en": "Picks things up between thumb and pointer finger",
+  "ar": "بيلقط الأشياء بين الإبهام والسبّابة"
+ },
+ {
+  "key": "cdc15:social:0",
+  "age": 15,
+  "area": "social",
+  "en": "Copies other children while playing",
+  "ar": "بيقلّد الأطفال وهو بيلعب"
+ },
+ {
+  "key": "cdc15:social:1",
+  "age": 15,
+  "area": "social",
+  "en": "Shows you an object they like",
+  "ar": "بيفرجيكم شي بيحبه"
+ },
+ {
+  "key": "cdc15:language:0",
+  "age": 15,
+  "area": "language",
+  "en": "Tries to say one or two words besides “mama” or “dada”",
+  "ar": "بيحاول يقول كلمة أو كلمتين غير «ماما» و«بابا»"
+ },
+ {
+  "key": "cdc15:language:1",
+  "age": 15,
+  "area": "language",
+  "en": "Points to ask for something or to get help",
+  "ar": "بيأشّر ليطلب شي أو مساعدة"
+ },
+ {
+  "key": "cdc15:cognitive:0",
+  "age": 15,
+  "area": "cognitive",
+  "en": "Tries to use things the right way, like a cup or a book",
+  "ar": "بيحاول يستعمل الأشياء صح، مثل الكاسة أو الكتاب"
+ },
+ {
+  "key": "cdc15:cognitive:1",
+  "age": 15,
+  "area": "cognitive",
+  "en": "Stacks at least two small objects",
+  "ar": "بيركّب شغلتين صغار فوق بعض"
+ },
+ {
+  "key": "cdc15:movement:0",
+  "age": 15,
+  "area": "movement",
+  "en": "Takes a few steps on their own",
+  "ar": "بيمشي كم خطوة لحاله"
+ },
+ {
+  "key": "cdc15:movement:1",
+  "age": 15,
+  "area": "movement",
+  "en": "Uses fingers to feed themselves some food",
+  "ar": "بياكل شوية أكل بأصابعه"
+ },
+ {
+  "key": "cdc18:social:0",
+  "age": 18,
+  "area": "social",
+  "en": "Points to show you something interesting",
+  "ar": "بيأشّر ليفرجيكم شي لفت انتباهه"
+ },
+ {
+  "key": "cdc18:social:1",
+  "age": 18,
+  "area": "social",
+  "en": "Looks at a few pages in a book with you",
+  "ar": "بيقلّب معكم كم صفحة من كتاب"
+ },
+ {
+  "key": "cdc18:language:0",
+  "age": 18,
+  "area": "language",
+  "en": "Tries to say three or more words besides “mama” or “dada”",
+  "ar": "بيحاول يقول ٣ كلمات أو أكثر غير «ماما» و«بابا»"
+ },
+ {
+  "key": "cdc18:language:1",
+  "age": 18,
+  "area": "language",
+  "en": "Follows one-step directions without gestures",
+  "ar": "بينفّذ طلب من خطوة وحدة بدون إشارة"
+ },
+ {
+  "key": "cdc18:cognitive:0",
+  "age": 18,
+  "area": "cognitive",
+  "en": "Copies you doing chores, like sweeping",
+  "ar": "بيقلّدكم بشغل البيت، مثل الكنس"
+ },
+ {
+  "key": "cdc18:cognitive:1",
+  "age": 18,
+  "area": "cognitive",
+  "en": "Plays with toys in a simple way, like pushing a toy car",
+  "ar": "بيلعب بالألعاب بطريقة بسيطة، مثل يدفع سيارة"
+ },
+ {
+  "key": "cdc18:movement:0",
+  "age": 18,
+  "area": "movement",
+  "en": "Walks without holding on to anyone or anything",
+  "ar": "بيمشي بدون ما يمسك بحدا أو بشي"
+ },
+ {
+  "key": "cdc18:movement:1",
+  "age": 18,
+  "area": "movement",
+  "en": "Scribbles",
+  "ar": "بيشخبط"
+ },
+ {
+  "key": "cdc24:social:0",
+  "age": 24,
+  "area": "social",
+  "en": "Notices when others are hurt or upset",
+  "ar": "بينتبه لما حدا يتأذّى أو يزعل"
+ },
+ {
+  "key": "cdc24:social:1",
+  "age": 24,
+  "area": "social",
+  "en": "Looks at your face to see how to react in a new situation",
+  "ar": "بيطّلع على وجهكم ليعرف كيف يتصرف بموقف جديد"
+ },
+ {
+  "key": "cdc24:language:0",
+  "age": 24,
+  "area": "language",
+  "en": "Says at least two words together, like “more milk”",
+  "ar": "بيقول كلمتين مع بعض، مثل «كمان حليب»"
+ },
+ {
+  "key": "cdc24:language:1",
+  "age": 24,
+  "area": "language",
+  "en": "Points to at least two body parts when asked",
+  "ar": "بيأشّر على جزأين من جسمه لما تسألوه"
+ },
+ {
+  "key": "cdc24:cognitive:0",
+  "age": 24,
+  "area": "cognitive",
+  "en": "Holds something in one hand while using the other",
+  "ar": "بيمسك شي بإيد وبيستعمل الإيد الثانية"
+ },
+ {
+  "key": "cdc24:cognitive:1",
+  "age": 24,
+  "area": "cognitive",
+  "en": "Plays with more than one toy at the same time",
+  "ar": "بيلعب بأكثر من لعبة بنفس الوقت"
+ },
+ {
+  "key": "cdc24:movement:0",
+  "age": 24,
+  "area": "movement",
+  "en": "Kicks a ball",
+  "ar": "بيشوط الطابة"
+ },
+ {
+  "key": "cdc24:movement:1",
+  "age": 24,
+  "area": "movement",
+  "en": "Runs",
+  "ar": "بيركض"
+ },
+ {
+  "key": "cdc30:social:0",
+  "age": 30,
+  "area": "social",
+  "en": "Plays next to other children and sometimes with them",
+  "ar": "بيلعب جنب الأطفال وأحيانًا معهم"
+ },
+ {
+  "key": "cdc30:social:1",
+  "age": 30,
+  "area": "social",
+  "en": "Follows simple routines when told, like helping to pick up toys",
+  "ar": "بيتبع روتين بسيط لما تطلبوا، مثل يساعد يلمّ الألعاب"
+ },
+ {
+  "key": "cdc30:language:0",
+  "age": 30,
+  "area": "language",
+  "en": "Says about 50 words",
+  "ar": "بيقول حوالي ٥٠ كلمة"
+ },
+ {
+  "key": "cdc30:language:1",
+  "age": 30,
+  "area": "language",
+  "en": "Says two or more words with an action word, like “doggie run”",
+  "ar": "بيقول كلمتين أو أكثر مع فعل، مثل «الكلب بيركض»"
+ },
+ {
+  "key": "cdc30:cognitive:0",
+  "age": 30,
+  "area": "cognitive",
+  "en": "Uses things to pretend, like feeding a block to a doll",
+  "ar": "بيستعمل الأشياء بلعب التخيّل، مثل يطعمي الدمية"
+ },
+ {
+  "key": "cdc30:cognitive:1",
+  "age": 30,
+  "area": "cognitive",
+  "en": "Follows two-step instructions",
+  "ar": "بينفّذ طلب من خطوتين"
+ },
+ {
+  "key": "cdc30:movement:0",
+  "age": 30,
+  "area": "movement",
+  "en": "Takes some clothes off by themselves",
+  "ar": "بيشلح بعض أواعيه لحاله"
+ },
+ {
+  "key": "cdc30:movement:1",
+  "age": 30,
+  "area": "movement",
+  "en": "Jumps off the ground with both feet",
+  "ar": "بينطّ عن الأرض بإجريه الثنتين"
+ },
+ {
+  "key": "cdc36:social:0",
+  "age": 36,
+  "area": "social",
+  "en": "Calms down within 10 minutes after you leave, like at childcare",
+  "ar": "بيهدى خلال ١٠ دقايق بعد ما تتركوه، مثل بالحضانة"
+ },
+ {
+  "key": "cdc36:social:1",
+  "age": 36,
+  "area": "social",
+  "en": "Notices other children and joins them to play",
+  "ar": "بينتبه للأطفال وبينضمّ يلعب معهم"
+ },
+ {
+  "key": "cdc36:language:0",
+  "age": 36,
+  "area": "language",
+  "en": "Has a conversation with at least two back-and-forth exchanges",
+  "ar": "بيحكي معكم محادثة فيها تبادلين على الأقل"
+ },
+ {
+  "key": "cdc36:language:1",
+  "age": 36,
+  "area": "language",
+  "en": "Asks “who”, “what”, “where” or “why” questions",
+  "ar": "بيسأل «مين، شو، وين، ليش»"
+ },
+ {
+  "key": "cdc36:cognitive:0",
+  "age": 36,
+  "area": "cognitive",
+  "en": "Draws a circle when you show them how",
+  "ar": "بيرسم دائرة لما تفرجوه كيف"
+ },
+ {
+  "key": "cdc36:cognitive:1",
+  "age": 36,
+  "area": "cognitive",
+  "en": "Avoids touching hot objects when warned",
+  "ar": "بيبعد عن الأشياء السخنة لما تنبّهوه"
+ },
+ {
+  "key": "cdc36:movement:0",
+  "age": 36,
+  "area": "movement",
+  "en": "Strings items together, like large beads",
+  "ar": "بيلضم أشياء مع بعض، مثل الخرز الكبير"
+ },
+ {
+  "key": "cdc36:movement:1",
+  "age": 36,
+  "area": "movement",
+  "en": "Uses a fork",
+  "ar": "بيستعمل الشوكة"
+ },
+ {
+  "key": "cdc48:social:0",
+  "age": 48,
+  "area": "social",
+  "en": "Pretends to be something else during play",
+  "ar": "بيتخيّل حاله شي ثاني وهو بيلعب"
+ },
+ {
+  "key": "cdc48:social:1",
+  "age": 48,
+  "area": "social",
+  "en": "Comforts others who are hurt or sad",
+  "ar": "بيواسي اللي متأذّي أو زعلان"
+ },
+ {
+  "key": "cdc48:language:0",
+  "age": 48,
+  "area": "language",
+  "en": "Says sentences with four or more words",
+  "ar": "بيقول جمل فيها ٤ كلمات أو أكثر"
+ },
+ {
+  "key": "cdc48:language:1",
+  "age": 48,
+  "area": "language",
+  "en": "Talks about at least one thing that happened during their day",
+  "ar": "بيحكي عن شي صار معه بيومه"
+ },
+ {
+  "key": "cdc48:cognitive:0",
+  "age": 48,
+  "area": "cognitive",
+  "en": "Names a few colours of items",
+  "ar": "بيسمّي كم لون"
+ },
+ {
+  "key": "cdc48:cognitive:1",
+  "age": 48,
+  "area": "cognitive",
+  "en": "Tells what comes next in a well-known story",
+  "ar": "بيحكي شو بيصير بعدين بقصة بيعرفها"
+ },
+ {
+  "key": "cdc48:movement:0",
+  "age": 48,
+  "area": "movement",
+  "en": "Catches a large ball most of the time",
+  "ar": "بيمسك طابة كبيرة أغلب المرات"
+ },
+ {
+  "key": "cdc48:movement:1",
+  "age": 48,
+  "area": "movement",
+  "en": "Unbuttons some buttons",
+  "ar": "بيفكّ بعض الأزرار"
+ },
+ {
+  "key": "cdc60:social:0",
+  "age": 60,
+  "area": "social",
+  "en": "Follows rules or takes turns when playing games",
+  "ar": "بيلتزم بالقوانين أو بالدور لما يلعب"
+ },
+ {
+  "key": "cdc60:social:1",
+  "age": 60,
+  "area": "social",
+  "en": "Does simple chores at home",
+  "ar": "بيساعد بشغلات بسيطة بالبيت"
+ },
+ {
+  "key": "cdc60:language:0",
+  "age": 60,
+  "area": "language",
+  "en": "Tells a story they heard or made up, with at least two events",
+  "ar": "بيحكي قصة سمعها أو ألّفها فيها حدثين على الأقل"
+ },
+ {
+  "key": "cdc60:language:1",
+  "age": 60,
+  "area": "language",
+  "en": "Keeps a conversation going with more than three exchanges",
+  "ar": "بيكمّل محادثة فيها أكثر من ٣ تبادلات"
+ },
+ {
+  "key": "cdc60:cognitive:0",
+  "age": 60,
+  "area": "cognitive",
+  "en": "Counts to 10",
+  "ar": "بيعدّ لـ١٠"
+ },
+ {
+  "key": "cdc60:cognitive:1",
+  "age": 60,
+  "area": "cognitive",
+  "en": "Pays attention for 5 to 10 minutes during activities",
+  "ar": "بينتبه من ٥ لـ١٠ دقايق خلال الأنشطة"
+ },
+ {
+  "key": "cdc60:movement:0",
+  "age": 60,
+  "area": "movement",
+  "en": "Buttons some buttons",
+  "ar": "بيسكّر بعض الأزرار"
+ },
+ {
+  "key": "cdc60:movement:1",
+  "age": 60,
+  "area": "movement",
+  "en": "Hops on one foot",
+  "ar": "بينطّ على إجر وحدة"
+ }
+]

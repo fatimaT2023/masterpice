@@ -1,0 +1,527 @@
+[
+  {
+    "source": "home/about.html",
+    "controller": "Home",
+    "action": "About",
+    "route": "/home/about.html",
+    "view": "Views/Home/About.cshtml"
+  },
+  {
+    "source": "home/contact.html",
+    "controller": "Home",
+    "action": "Contact",
+    "route": "/home/contact.html",
+    "view": "Views/Home/Contact.cshtml"
+  },
+  {
+    "source": "home/index.html",
+    "controller": "Home",
+    "action": "Index",
+    "route": "/home/index.html",
+    "view": "Views/Home/Index.cshtml"
+  },
+  {
+    "source": "public/about.html",
+    "controller": "Public",
+    "action": "About",
+    "route": "/public/about.html",
+    "view": "Views/Public/About.cshtml"
+  },
+  {
+    "source": "public/caregiver-invitation.html",
+    "controller": "Public",
+    "action": "CaregiverInvitation",
+    "route": "/public/caregiver-invitation.html",
+    "view": "Views/Public/CaregiverInvitation.cshtml"
+  },
+  {
+    "source": "public/demo-accounts.html",
+    "controller": "Public",
+    "action": "DemoAccounts",
+    "route": "/public/demo-accounts.html",
+    "view": "Views/Public/DemoAccounts.cshtml"
+  },
+  {
+    "source": "public/demo-showcase.html",
+    "controller": "Public",
+    "action": "DemoShowcase",
+    "route": "/public/demo-showcase.html",
+    "view": "Views/Public/DemoShowcase.cshtml"
+  },
+  {
+    "source": "public/forgot-password.html",
+    "controller": "Public",
+    "action": "ForgotPassword",
+    "route": "/public/forgot-password.html",
+    "view": "Views/Public/ForgotPassword.cshtml"
+  },
+  {
+    "source": "public/help-center.html",
+    "controller": "Public",
+    "action": "HelpCenter",
+    "route": "/public/help-center.html",
+    "view": "Views/Public/HelpCenter.cshtml"
+  },
+  {
+    "source": "public/index.html",
+    "controller": "Public",
+    "action": "Index",
+    "route": "/public/index.html",
+    "view": "Views/Public/Index.cshtml"
+  },
+  {
+    "source": "public/login.html",
+    "controller": "Public",
+    "action": "Login",
+    "route": "/public/login.html",
+    "view": "Views/Public/Login.cshtml"
+  },
+  {
+    "source": "public/register.html",
+    "controller": "Public",
+    "action": "Register",
+    "route": "/public/register.html",
+    "view": "Views/Public/Register.cshtml"
+  },
+  {
+    "source": "parent/about-me.html",
+    "controller": "Parent",
+    "action": "AboutMe",
+    "route": "/parent/about-me.html",
+    "view": "Views/Parent/AboutMe.cshtml"
+  },
+  {
+    "source": "parent/activities.html",
+    "controller": "Parent",
+    "action": "Activities",
+    "route": "/parent/activities.html",
+    "view": "Views/Parent/Activities.cshtml"
+  },
+  {
+    "source": "parent/ai-assistant.html",
+    "controller": "Parent",
+    "action": "AiAssistant",
+    "route": "/parent/ai-assistant.html",
+    "view": "Views/Parent/AiAssistant.cshtml"
+  },
+  {
+    "source": "parent/album.html",
+    "controller": "Parent",
+    "action": "Album",
+    "route": "/parent/album.html",
+    "view": "Views/Parent/Album.cshtml"
+  },
+  {
+    "source": "parent/booking.html",
+    "controller": "Parent",
+    "action": "Booking",
+    "route": "/parent/booking.html",
+    "view": "Views/Parent/Booking.cshtml"
+  },
+  {
+    "source": "parent/bookings.html",
+    "controller": "Parent",
+    "action": "Bookings",
+    "route": "/parent/bookings.html",
+    "view": "Views/Parent/Bookings.cshtml"
+  },
+  {
+    "source": "parent/challenges.html",
+    "controller": "Parent",
+    "action": "Challenges",
+    "route": "/parent/challenges.html",
+    "view": "Views/Parent/Challenges.cshtml"
+  },
+  {
+    "source": "parent/child-history.html",
+    "controller": "Parent",
+    "action": "ChildHistory",
+    "route": "/parent/child-history.html",
+    "view": "Views/Parent/ChildHistory.cshtml"
+  },
+  {
+    "source": "parent/child-profile.html",
+    "controller": "Parent",
+    "action": "ChildProfile",
+    "route": "/parent/child-profile.html",
+    "view": "Views/Parent/ChildProfile.cshtml"
+  },
+  {
+    "source": "parent/daily-activity.html",
+    "controller": "Parent",
+    "action": "DailyActivity",
+    "route": "/parent/daily-activity.html",
+    "view": "Views/Parent/DailyActivity.cshtml"
+  },
+  {
+    "source": "parent/follow-up-request.html",
+    "controller": "Parent",
+    "action": "FollowUpRequest",
+    "route": "/parent/follow-up-request.html",
+    "view": "Views/Parent/FollowUpRequest.cshtml"
+  },
+  {
+    "source": "parent/getting-started.html",
+    "controller": "Parent",
+    "action": "GettingStarted",
+    "route": "/parent/getting-started.html",
+    "view": "Views/Parent/GettingStarted.cshtml"
+  },
+  {
+    "source": "parent/guide.html",
+    "controller": "Parent",
+    "action": "Guide",
+    "route": "/parent/guide.html",
+    "view": "Views/Parent/Guide.cshtml"
+  },
+  {
+    "source": "parent/health.html",
+    "controller": "Parent",
+    "action": "Health",
+    "route": "/parent/health.html",
+    "view": "Views/Parent/Health.cshtml"
+  },
+  {
+    "source": "parent/invited-child.html",
+    "controller": "Parent",
+    "action": "InvitedChild",
+    "route": "/parent/invited-child.html",
+    "view": "Views/Parent/InvitedChild.cshtml"
+  },
+  {
+    "source": "parent/messages.html",
+    "controller": "Parent",
+    "action": "Messages",
+    "route": "/parent/messages.html",
+    "view": "Views/Parent/Messages.cshtml"
+  },
+  {
+    "source": "parent/milestones.html",
+    "controller": "Parent",
+    "action": "Milestones",
+    "route": "/parent/milestones.html",
+    "view": "Views/Parent/Milestones.cshtml"
+  },
+  {
+    "source": "parent/onboarding.html",
+    "controller": "Parent",
+    "action": "Onboarding",
+    "route": "/parent/onboarding.html",
+    "view": "Views/Parent/Onboarding.cshtml"
+  },
+  {
+    "source": "parent/parent-dashboard.html",
+    "controller": "Parent",
+    "action": "ParentDashboard",
+    "route": "/parent/parent-dashboard.html",
+    "view": "Views/Parent/ParentDashboard.cshtml"
+  },
+  {
+    "source": "parent/parent-preview.html",
+    "controller": "Parent",
+    "action": "ParentPreview",
+    "route": "/parent/parent-preview.html",
+    "view": "Views/Parent/ParentPreview.cshtml"
+  },
+  {
+    "source": "parent/payment.html",
+    "controller": "Parent",
+    "action": "Payment",
+    "route": "/parent/payment.html",
+    "view": "Views/Parent/Payment.cshtml"
+  },
+  {
+    "source": "parent/play-on-screen.html",
+    "controller": "Parent",
+    "action": "PlayOnScreen",
+    "route": "/parent/play-on-screen.html",
+    "view": "Views/Parent/PlayOnScreen.cshtml"
+  },
+  {
+    "source": "parent/screening.html",
+    "controller": "Parent",
+    "action": "Screening",
+    "route": "/parent/screening.html",
+    "view": "Views/Parent/Screening.cshtml"
+  },
+  {
+    "source": "parent/settings.html",
+    "controller": "Parent",
+    "action": "Settings",
+    "route": "/parent/settings.html",
+    "view": "Views/Parent/Settings.cshtml"
+  },
+  {
+    "source": "parent/specialist-profile.html",
+    "controller": "Parent",
+    "action": "SpecialistProfile",
+    "route": "/parent/specialist-profile.html",
+    "view": "Views/Parent/SpecialistProfile.cshtml"
+  },
+  {
+    "source": "parent/specialist-report.html",
+    "controller": "Parent",
+    "action": "SpecialistReport",
+    "route": "/parent/specialist-report.html",
+    "view": "Views/Parent/SpecialistReport.cshtml"
+  },
+  {
+    "source": "parent/specialists.html",
+    "controller": "Parent",
+    "action": "Specialists",
+    "route": "/parent/specialists.html",
+    "view": "Views/Parent/Specialists.cshtml"
+  },
+  {
+    "source": "parent/start-guide.html",
+    "controller": "Parent",
+    "action": "StartGuide",
+    "route": "/parent/start-guide.html",
+    "view": "Views/Parent/StartGuide.cshtml"
+  },
+  {
+    "source": "parent/subscription.html",
+    "controller": "Parent",
+    "action": "Subscription",
+    "route": "/parent/subscription.html",
+    "view": "Views/Parent/Subscription.cshtml"
+  },
+  {
+    "source": "parent/support-areas.html",
+    "controller": "Parent",
+    "action": "SupportAreas",
+    "route": "/parent/support-areas.html",
+    "view": "Views/Parent/SupportAreas.cshtml"
+  },
+  {
+    "source": "parent/support-detail.html",
+    "controller": "Parent",
+    "action": "SupportDetail",
+    "route": "/parent/support-detail.html",
+    "view": "Views/Parent/SupportDetail.cshtml"
+  },
+  {
+    "source": "parent/support-discovery.html",
+    "controller": "Parent",
+    "action": "SupportDiscovery",
+    "route": "/parent/support-discovery.html",
+    "view": "Views/Parent/SupportDiscovery.cshtml"
+  },
+  {
+    "source": "parent/support-journey.html",
+    "controller": "Parent",
+    "action": "SupportJourney",
+    "route": "/parent/support-journey.html",
+    "view": "Views/Parent/SupportJourney.cshtml"
+  },
+  {
+    "source": "parent/support-practice.html",
+    "controller": "Parent",
+    "action": "SupportPractice",
+    "route": "/parent/support-practice.html",
+    "view": "Views/Parent/SupportPractice.cshtml"
+  },
+  {
+    "source": "parent/support-tools.html",
+    "controller": "Parent",
+    "action": "SupportTools",
+    "route": "/parent/support-tools.html",
+    "view": "Views/Parent/SupportTools.cshtml"
+  },
+  {
+    "source": "parent/support-visit.html",
+    "controller": "Parent",
+    "action": "SupportVisit",
+    "route": "/parent/support-visit.html",
+    "view": "Views/Parent/SupportVisit.cshtml"
+  },
+  {
+    "source": "specialist/availability.html",
+    "controller": "Specialist",
+    "action": "Availability",
+    "route": "/specialist/availability.html",
+    "view": "Views/Specialist/Availability.cshtml"
+  },
+  {
+    "source": "specialist/booking-details.html",
+    "controller": "Specialist",
+    "action": "BookingDetails",
+    "route": "/specialist/booking-details.html",
+    "view": "Views/Specialist/BookingDetails.cshtml"
+  },
+  {
+    "source": "specialist/clients.html",
+    "controller": "Specialist",
+    "action": "Clients",
+    "route": "/specialist/clients.html",
+    "view": "Views/Specialist/Clients.cshtml"
+  },
+  {
+    "source": "specialist/consultation.html",
+    "controller": "Specialist",
+    "action": "Consultation",
+    "route": "/specialist/consultation.html",
+    "view": "Views/Specialist/Consultation.cshtml"
+  },
+  {
+    "source": "specialist/earnings.html",
+    "controller": "Specialist",
+    "action": "Earnings",
+    "route": "/specialist/earnings.html",
+    "view": "Views/Specialist/Earnings.cshtml"
+  },
+  {
+    "source": "specialist/follow-up.html",
+    "controller": "Specialist",
+    "action": "FollowUp",
+    "route": "/specialist/follow-up.html",
+    "view": "Views/Specialist/FollowUp.cshtml"
+  },
+  {
+    "source": "specialist/messages.html",
+    "controller": "Specialist",
+    "action": "Messages",
+    "route": "/specialist/messages.html",
+    "view": "Views/Specialist/Messages.cshtml"
+  },
+  {
+    "source": "specialist/profile.html",
+    "controller": "Specialist",
+    "action": "Profile",
+    "route": "/specialist/profile.html",
+    "view": "Views/Specialist/Profile.cshtml"
+  },
+  {
+    "source": "specialist/report-form.html",
+    "controller": "Specialist",
+    "action": "ReportForm",
+    "route": "/specialist/report-form.html",
+    "view": "Views/Specialist/ReportForm.cshtml"
+  },
+  {
+    "source": "specialist/schedule.html",
+    "controller": "Specialist",
+    "action": "Schedule",
+    "route": "/specialist/schedule.html",
+    "view": "Views/Specialist/Schedule.cshtml"
+  },
+  {
+    "source": "specialist/specialist-bookings.html",
+    "controller": "Specialist",
+    "action": "SpecialistBookings",
+    "route": "/specialist/specialist-bookings.html",
+    "view": "Views/Specialist/SpecialistBookings.cshtml"
+  },
+  {
+    "source": "specialist/specialist-dashboard.html",
+    "controller": "Specialist",
+    "action": "SpecialistDashboard",
+    "route": "/specialist/specialist-dashboard.html",
+    "view": "Views/Specialist/SpecialistDashboard.cshtml"
+  },
+  {
+    "source": "specialist/specialist-onboarding.html",
+    "controller": "Specialist",
+    "action": "SpecialistOnboarding",
+    "route": "/specialist/specialist-onboarding.html",
+    "view": "Views/Specialist/SpecialistOnboarding.cshtml"
+  },
+  {
+    "source": "specialist/specialist-settings.html",
+    "controller": "Specialist",
+    "action": "SpecialistSettings",
+    "route": "/specialist/specialist-settings.html",
+    "view": "Views/Specialist/SpecialistSettings.cshtml"
+  },
+  {
+    "source": "admin/admin-dashboard.html",
+    "controller": "Admin",
+    "action": "AdminDashboard",
+    "route": "/admin/admin-dashboard.html",
+    "view": "Views/Admin/AdminDashboard.cshtml"
+  },
+  {
+    "source": "admin/admin-settings.html",
+    "controller": "Admin",
+    "action": "AdminSettings",
+    "route": "/admin/admin-settings.html",
+    "view": "Views/Admin/AdminSettings.cshtml"
+  },
+  {
+    "source": "admin/ai-governance.html",
+    "controller": "Admin",
+    "action": "AiGovernance",
+    "route": "/admin/ai-governance.html",
+    "view": "Views/Admin/AiGovernance.cshtml"
+  },
+  {
+    "source": "admin/appearance.html",
+    "controller": "Admin",
+    "action": "Appearance",
+    "route": "/admin/appearance.html",
+    "view": "Views/Admin/Appearance.cshtml"
+  },
+  {
+    "source": "admin/billing-management.html",
+    "controller": "Admin",
+    "action": "BillingManagement",
+    "route": "/admin/billing-management.html",
+    "view": "Views/Admin/BillingManagement.cshtml"
+  },
+  {
+    "source": "admin/bookings-management.html",
+    "controller": "Admin",
+    "action": "BookingsManagement",
+    "route": "/admin/bookings-management.html",
+    "view": "Views/Admin/BookingsManagement.cshtml"
+  },
+  {
+    "source": "admin/content-management.html",
+    "controller": "Admin",
+    "action": "ContentManagement",
+    "route": "/admin/content-management.html",
+    "view": "Views/Admin/ContentManagement.cshtml"
+  },
+  {
+    "source": "admin/reports-analytics.html",
+    "controller": "Admin",
+    "action": "ReportsAnalytics",
+    "route": "/admin/reports-analytics.html",
+    "view": "Views/Admin/ReportsAnalytics.cshtml"
+  },
+  {
+    "source": "admin/specialist-approvals.html",
+    "controller": "Admin",
+    "action": "SpecialistApprovals",
+    "route": "/admin/specialist-approvals.html",
+    "view": "Views/Admin/SpecialistApprovals.cshtml"
+  },
+  {
+    "source": "admin/specialists-management.html",
+    "controller": "Admin",
+    "action": "SpecialistsManagement",
+    "route": "/admin/specialists-management.html",
+    "view": "Views/Admin/SpecialistsManagement.cshtml"
+  },
+  {
+    "source": "admin/support-requests.html",
+    "controller": "Admin",
+    "action": "SupportRequests",
+    "route": "/admin/support-requests.html",
+    "view": "Views/Admin/SupportRequests.cshtml"
+  },
+  {
+    "source": "admin/users-management.html",
+    "controller": "Admin",
+    "action": "UsersManagement",
+    "route": "/admin/users-management.html",
+    "view": "Views/Admin/UsersManagement.cshtml"
+  },
+  {
+    "source": "meetingZoom/index.html",
+    "controller": "Meeting",
+    "action": "Index",
+    "route": "/meetingZoom/index.html",
+    "view": "Views/Meeting/Index.cshtml"
+  }
+]

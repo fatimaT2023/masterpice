@@ -1,0 +1,32 @@
+/* Specialist cycle extends the same RAFIQ video/glass theme as the parent cycle. */
+@import url('../parent/parent-cycle-glass.css');
+.specialist-video .specialist-topbar{background:rgba(var(--theme-background-rgb,255,250,240),.34);border-color:rgba(255,255,255,.62);backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);box-shadow:0 8px 30px rgba(15,47,46,.04)}
+.specialist-video :is(.availability-hero,.booking-hero,.clients-hero,.consultation-hero,.earnings-hero,.profile-hero,.report-hero,.schedule-hero,.settings-hero,.approval-banner,.status-banner){background:linear-gradient(120deg,rgba(231,223,255,.34),rgba(210,237,255,.25));border:1px solid rgba(255,255,255,.62);border-radius:24px;backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);box-shadow:0 18px 50px rgba(15,47,46,.08)}
+.specialist-video :is(.account-status-card,.appointments-card,.bookings-card,.breakdown-card,.cancelled-card,.case-card,.channel-card,.client-card,.complete-card,.content-card,.controls-card,.detail-card,.history-card,.metric-card,.payment-mobile-card,.preview-card,.reference-card,.report-card,.report-status-card,.schedule-card,.settings-card,.settings-nav-card,.specialist-mini-card,.state-card,.tabs-card,.week-card,.workspace-card,.payment-table,.form-panel){background:rgba(255,255,255,.34);border:1px solid rgba(255,255,255,.65);border-radius:24px;backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);box-shadow:0 18px 50px rgba(15,47,46,.07),inset 0 1px 0 rgba(255,255,255,.35)}
+.specialist-video :is(.hero-status-box,.today-box,.upload-box,.reason-box){background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.specialist-video :is(.approval-button,.availability-button,.complete-button,.consultation-button,.edit-profile-button,.open-button,.primary-case-button,.profile-button,.report-button,.submit-button,.view-booking-button){background:rgba(var(--theme-primary-rgb,11,122,117),.23);color:var(--sage-deep);border:1px solid rgba(var(--theme-primary-rgb,11,122,117),.32);backdrop-filter:blur(14px) saturate(145%);box-shadow:0 10px 25px rgba(var(--theme-primary-rgb,11,122,117),.10),inset 0 1px 0 rgba(255,255,255,.45)}
+.specialist-video :is(.draft-button,.refresh-button,.secondary-case-button,.today-button){background:rgba(255,255,255,.38);border-color:rgba(255,255,255,.65);color:var(--ink)}
+.specialist-video :is(.day-button,.settings-nav-button){background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.6);color:var(--ink)}
+.specialist-video :is(.day-button,.settings-nav-button).active{background:rgba(231,223,255,.5);border-color:rgba(var(--theme-secondary-rgb,143,122,242),.28);color:var(--lav-ink)}
+.specialist-video .danger-button{background:rgba(255,220,203,.5);color:var(--peach-ink);border-color:rgba(166,58,23,.2)}
+.specialist-video .confirmation-modal{background:rgba(var(--theme-background-rgb,255,250,240),.82);border:1px solid rgba(255,255,255,.75);backdrop-filter:blur(26px) saturate(145%);-webkit-backdrop-filter:blur(26px) saturate(145%);box-shadow:0 28px 80px rgba(15,47,46,.18)}
+.specialist-video .payment-table th,.specialist-video .payment-table td{background:transparent;border-color:rgba(15,47,46,.10)}
+.specialist-video .brand-panel{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.55);backdrop-filter:blur(20px) saturate(145%);box-shadow:0 18px 50px rgba(15,47,46,.07)}
+.specialist-video>.onboarding-page{position:relative;z-index:1}
+@media(max-width:560px){.specialist-video :is(.content-card,.schedule-card,.settings-card,.form-panel,.profile-card){border-radius:20px}}
+
+/* Quiet, static workspace background across the specialist cycle. */
+html body.specialist-video{--specialist-workspace-background:radial-gradient(ellipse at 8% 12%,rgba(152,216,207,.28),transparent 52%),radial-gradient(ellipse at 96% 80%,rgba(199,186,232,.24),transparent 52%),linear-gradient(150deg,#f8fafb,#f2f6f7);background:#f5f7f8;isolation:isolate}
+body.specialist-video>.specialist-static-background{
+ position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:var(--specialist-workspace-background);
+}
+html body.specialist-video :is(.main-content,.page-body,.page-content,.dashboard-body){background:transparent}
+html body.specialist-video :is(.availability-hero,.booking-hero,.clients-hero,.consultation-hero,.earnings-hero,.profile-hero,.report-hero,.schedule-hero,.settings-hero,.approval-banner,.status-banner){background:linear-gradient(120deg,rgba(255,255,255,.68),rgba(233,244,241,.5));border-color:rgba(255,255,255,.88);box-shadow:0 10px 30px #284e4810}
+html body.specialist-video :is(.account-status-card,.appointments-card,.bookings-card,.breakdown-card,.cancelled-card,.case-card,.channel-card,.client-card,.complete-card,.content-card,.controls-card,.detail-card,.history-card,.metric-card,.payment-mobile-card,.preview-card,.reference-card,.report-card,.report-status-card,.schedule-card,.settings-card,.settings-nav-card,.state-card,.tabs-card,.week-card,.workspace-card,.payment-table,.section-card,.dashboard-card,.form-section){background:rgba(255,255,255,.62);border-color:rgba(255,255,255,.88);backdrop-filter:blur(18px) saturate(115%);-webkit-backdrop-filter:blur(18px) saturate(115%);box-shadow:0 10px 30px #284e4810,inset 0 1px 0 #ffffffb3}
+@media print{body.specialist-video>.specialist-static-background{display:none}html body.specialist-video{background:white}}
+
+/* The welcome, application steps and approval status share the workspace backdrop. */
+html body.specialist-setup-page{background:var(--specialist-workspace-background);background-attachment:fixed;min-height:100dvh}
+html body.specialist-setup-page :is(.app-shell,.main-content,.onboarding-page,.form-panel){background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+@media print{html body.specialist-setup-page{background:white}}

@@ -1,0 +1,160 @@
+Object.assign(window.RafiqHomeArabic=window.RafiqHomeArabic||{},{
+  "Your child’s next steps | RAFIQ": "خطوات طفلكم الجايّة | رفيق",
+  "Review child profile": "مراجعة ملف الطفل",
+  "Child profile setup": "تجهيز ملف الطفل",
+  "✓ · Child details": "✓ · بيانات الطفل",
+  "✓ · Their story": "✓ · حكاية الطفل",
+  "3 · Your family’s next steps": "٣ · خطوات العيلة الجايّة",
+  "FROM KNOWING YOUR CHILD TO SUPPORTING THEM": "من التعرّف على طفلكم لدعمه",
+  "Here’s how Rafiq can help": "هيك رفيق بقدر يساعدكم",
+  "You have shared your child’s story. Let’s turn it into a simple starting path you can shape together.": "حكيتولنا عن طفلكم. هسّا نرتّب بداية بسيطة بتقدروا تختاروها وتعدّلوها سوا.",
+  "A starting point for your child": "بداية مناسبة لطفلكم",
+  "What guides the play ideas?": "على شو بنختار أفكار اللعب؟",
+  "Your child’s age, the play readiness you recorded, and the areas you choose below.": "عمر طفلكم، وجاهزيته للعب اللي سجّلتوها، والمجالات اللي بتختاروها هون.",
+  "What stays in their profile?": "شو بضل بملف الطفل؟",
+  "Health and family background stay as a reference. They are not used to infer a diagnosis or decide which skill your child lacks.": "التاريخ الصحي والعائلي بضل مرجع، وما بنستخدمه لنستنتج تشخيص أو نقرر إنه طفلكم ناقصه مهارة.",
+  "What you told us you would like help with": "شو حكيتولنا إنكم بدكم مساعدة فيه",
+  "01 · CHOOSE YOUR FOCUS": "٠١ · اختاروا مجال الاهتمام",
+  "What would you like to support through play?": "شو بتحبّوا ندعم من خلال اللعب؟",
+  "Choose any areas you would like to explore": "اختاروا المجالات اللي بتحبّوا تستكشفوها",
+  "Update my starting idea": "تحديث فكرة البداية",
+  "02 · START WITH ONE SHARED MOMENT": "٠٢ · نبدأ بلحظة لعب سوا",
+  "Your first play idea": "أول فكرة لعب إلكم",
+  "Follow your child’s pace. You can stop or try another time. Follow any instructions from your care team.": "امشوا حسب راحة طفلكم. بتقدروا توقفوا أو تجربوا بوقت ثاني، واتّبعوا تعليمات فريق الرعاية.",
+  "Start our guided activity": "نبدأ النشاط خطوة بخطوة",
+  "03 · NOTICE, SAVE AND REVISIT": "٠٣ · نلاحظ ونسجّل ونرجع نتابع",
+  "What happens after you play?": "شو بعد ما نلعب؟",
+  "Notice their response": "لاحظوا تفاعل الطفل",
+  "What caught their interest? What help felt comfortable? There is no score to achieve.": "شو لفت انتباهه؟ وأي مساعدة كانت مريحة إله؟ ما في علامة لازم يحققها.",
+  "Keep your observation": "احفظوا ملاحظتكم",
+  "Save a small note in your child’s growth journal so you can revisit it over time.": "سجّلوا ملاحظة صغيرة بسجل الطفل عشان ترجعولها مع الوقت.",
+  "Choose support when you need it": "اختاروا المساعدة وقت الحاجة",
+  "If something worries you, organize your concern and choose whether to speak with a specialist. Your notes are shared only when you choose.": "إذا في إشي مقلقكم، رتّبوا ملاحظاتكم وقرروا إذا بدكم تحكوا مع مختص. الملاحظات بتنشارك بس باختياركم.",
+  "I’d like to record an observation first": "بدي أسجّل ملاحظة أول",
+  "I have a concern to discuss": "عندي موضوع مقلقني",
+  "Keep this starting path and open my family home": "حفظ البداية وفتح رئيسية العيلة",
+  "Edit my child’s answers": "تعديل إجابات ملف الطفل",
+  "This is an educational starting path, not an assessment, a treatment plan or a promise of progress. You can change your focus anytime.": "هاي بداية تثقيفية، مش تقييم أو خطة علاج أو وعد بنتيجة. بتقدروا تغيّروا مجال الاهتمام بأي وقت.",
+  "Review your child’s date of birth to see age-specific ideas.": "راجعوا تاريخ ولادة طفلكم عشان تظهر أفكار مناسبة للعمر.",
+  "Your previous choices are selected below. These are your preferences, not skills assessed as missing.": "اختياراتكم السابقة محددة هون. هاي تفضيلاتكم، مش مهارات تم تقييمها كناقصة.",
+  "You have not chosen a focus yet. Explore the areas below, or leave them open for a general age-appropriate play idea.": "لسّا ما اخترتوا مجال محدد. استكشفوا المجالات، أو اتركوها مفتوحة لفكرة لعب عامة مناسبة للعمر.",
+  "No suitable play idea is available from the current profile. Review age and readiness, or start by recording an observation.": "ما في فكرة لعب مناسبة متاحة حسب الملف الحالي. راجعوا العمر والجاهزية، أو ابدؤوا بتسجيل ملاحظة.",
+  "A saved activity no longer matches the current readiness. Review the profile or record an observation first.": "في نشاط محفوظ ما عاد بناسب الجاهزية الحالية. راجعوا الملف أو سجّلوا ملاحظة أول.",
+  "An age-matched idea using the play readiness saved in your child’s profile.": "فكرة مناسبة للعمر حسب جاهزية اللعب المحفوظة بملف طفلكم.",
+  "Your focus never overrides age, readiness or current specialist guidance.": "مجال الاهتمام ما بتجاوز العمر أو الجاهزية أو توجيه المختص الحالي.",
+  "Your focus is saved for this child. You can change it anytime.": "انحفظ مجال الاهتمام لهالطفل، وبتقدروا تغيّروه بأي وقت.",
+  "We could not save your starting path. Please try again.": "ما قدرنا نحفظ البداية. جرّبوا مرة ثانية.",
+  "We could not load your child’s starting path. Please try again.": "ما قدرنا نفتح خطوات طفلكم. جرّبوا مرة ثانية.",
+  "This child profile is unavailable.": "ملف هالطفل مش متاح.",
+  "Saved observations could not be read.": "ما قدرنا نقرأ الملاحظات المحفوظة.",
+  "Choose an available next step.": "اختاروا خطوة متاحة.",
+  "Little steps, together.": "خطوات صغيرة، سوا."
+});
+
+Object.assign(window.RafiqHomeArabic,{"Review age and readiness or choose another next step.":"راجعوا العمر والجاهزية أو اختاروا خطوة ثانية."});
+
+Object.assign(window.RafiqHomeArabic,{
+ 'Your child’s profile is ready | RAFIQ':'ملف طفلكم جاهز | رفيق',
+ '✓ · Profile ready':'✓ · الملف جاهز',
+ '’s profile is ready':'، ملفه جاهز',
+ 'What we saved about':'شو حفظنا عن',
+ 'Everything is kept in':'كل المعلومات محفوظة بملف',
+ '’s profile. You can change it any time. We never share it with a specialist unless you choose to.':'. بتقدروا تعدّلوا المعلومات بأي وقت. ما بنشاركها مع مختص إلا باختياركم.',
+ 'Open':'افتحوا ملف',
+ '’s profile':'',
+ 'Open child profile':'فتح ملف الطفل',
+ 'Save a note about':'سجّلوا ملاحظة عن',
+ '’s profile still has room. You can finish it any time.':'، ملفه لسه فيه مساحة تحكوا أكثر. بتقدروا تكمّلوه بأي وقت.',
+ 'Continue the profile':'كمّلوا الملف',
+ 'Age and stage':'العمر والمرحلة',
+ 'Health and allergies':'الصحة والحساسية',
+ 'Feeding and sleep':'التغذية والنوم',
+ 'Play and interests':'اللعب والاهتمامات',
+ 'What you’d like help with':'شو بتحبّوا نساعدكم فيه',
+ 'Not recorded yet':'لسّه ما سجّلتوا معلومات',
+ 'Add':'إضافة','Edit':'تعديل',
+ 'Your next step':'خطوتكم الجايّة',
+ 'Start the first activity':'ابدؤوا أول نشاط',
+ 'Record a first observation':'سجّلوا أول ملاحظة',
+ 'A small observation is a good beginning':'ملاحظة بسيطة بداية حلوة',
+ 'No suitable activity is available for the current age and play readiness. You can begin with an observation.':'حاليًا ما في نشاط متاح بناسب العمر وجاهزية اللعب المسجّلة. بتقدروا تبدؤوا بملاحظة.',
+ 'I have a concern I’d like to talk about':'في موضوع مقلقنا وبنحب نحكي عنه',
+ 'Go to my home page':'الذهاب للرئيسية',
+ 'Why this activity?':'ليش هالنشاط؟',
+ 'Change what you’d like to support':'غيّروا المجال اللي بتحبّوا تدعموه',
+ 'Suggestions use age and reported play readiness. Diagnoses and health notes never decide activity safety automatically.':'الاقتراحات بتعتمد على العمر وجاهزية اللعب اللي سجّلتوها. التشخيصات والملاحظات الصحية ما بتحدّد أمان النشاط تلقائيًا.',
+ 'Caregiver-led and supported':'بقيادة الأهل ومساعدتهم','Shared participation':'مشاركة سوا','More child-led participation':'الطفل بقود اللعب أكثر حسب راحته',
+ 'Yes':'نعم','No':'لا','Other':'غير هيك','Comfortable for us':'مريح إلنا','We would like support':'بنحب مساعدة','Usually settled':'غالبًا مريح','It varies':'بتغيّر',
+ 'Breast milk':'حليب الأم','Formula':'حليب صناعي','Mixed':'النوعين','We would like to review the record':'بنحب نراجع السجل',
+ 'Sleep':'النوم','Feeding':'التغذية','Speech':'النطق','Behaviour':'السلوك','Play':'اللعب','General growth':'النمو بشكل عام',
+ 'Comfortable with my help':'مرتاح بمساعدتنا','Not comfortable with this right now':'مش مرتاح فيها هالفترة','A few minutes, or less':'كم دقيقة، أو أقل'
+});
+Object.assign(window.RafiqHomeArabic,{'Allergies':'الحساسية','Current care':'المتابعة الحالية','Medicines':'الأدوية','Hospital care':'المستشفى','Hearing':'السمع','Vision':'النظر','Care instructions':'تعليمات الرعاية','Milk':'الحليب','Solid foods':'الأكل','Meals':'الوجبات','Food preferences':'تفضيلات الأكل','Feeding comfort':'الراحة بالتغذية','Naps':'القيلولة','Sleep support':'شو بيساعد بالنوم','Sleep comfort':'الراحة بالنوم','Hearing and vision':'السمع والنظر'});
+Object.assign(window.RafiqHomeArabic,{
+ 'A familiar voice':'صوت مألوف','A tiny reading moment':'لحظة قراءة صغيرة','A sound, then a pause':'صوت وبعده استراحة','A picture together':'صورة نشوفها سوا','Your little conversation':'حواركم الصغير','A familiar tune':'نغمة مألوفة','Follow that look':'نتابع نظراته','Read a picture':'نقرأ صورة','Peek-a-boo together':'نلعب بخ سوا','A book and a few words':'كتاب وكم كلمة','One page, their choice':'صفحة باختيار طفلكم','Blocks, together':'مكعبات سوا','A pretend meal':'وجبة من الخيال','A toy’s little story':'حكاية لعبة صغيرة','A picture conversation':'حوار عن صورة','A little helper':'مساعد صغير','What might happen next?':'شو ممكن يصير بعدين؟','Find a match':'نلاقي شيئين متشابهين','Make a story together':'نألف حكاية سوا','Notice colors together':'نلاحظ الألوان سوا','A rhyme for fun':'قافية للتسلية','Your child’s picture story':'حكاية طفلكم بالصور','Let them teach you':'خلّوا طفلكم يعلّمكم','A small task, together':'مهمة صغيرة سوا'
+});
+Object.assign(window.RafiqHomeArabic,{
+ 'How Rafiq helps you':'كيف رفيق بساعدكم','Play together':'نلعب سوا','A simple 5-minute activity. You save how your child reacted.':'نشاط بسيط بخمس دقايق، وبعده بتسجّلوا كيف تفاعل طفلكم.','Path: activity':'المسار: نشاط مع طفلي','Follow your child’s growth':'تابعوا نمو طفلكم','Keep notes, health records and vaccines in one place.':'خلّوا الملاحظات والسجلات الصحية والمطاعيم بمكان واحد.','Path: growth journal and health':'المسار: سجل النمو والصحة','When something worries you':'لما في إشي مقلقكم','Describe it, review it, and decide if you want to talk to a specialist.':'احكوا عنه وراجعوه، وبعدين اختاروا إذا بتحبّوا تحكوا مع مختص.','Path: concern':'المسار: عندي قلق','Materials':'شو بنحتاج','What will happen':'شو رح نعمل','Get ready':'نجهّز','Save how it went':'نسجّل كيف كانت التجربة','Your attention; a book only if mentioned':'انتباهكم؛ وكتاب إذا انذكر بالخطوات','Only the age-suitable items mentioned below':'بس الأدوات المناسبة للعمر المذكورة بالخطوات'
+});
+/* Concrete previews for the original shared-play library. Extra activities use stepsAr. */
+(() => {
+ const arabic=[
+ 'اختاروا وقت يكون طفلكم صاحي ومرتاح. احكوا بهدوء عن اللي بتعملوه، وبعدها خذوا وقفة. مش مطلوب منه يرد.',
+ 'اقرؤوا فقرة قصيرة بصوت هادي وطفلكم صاحي ومسند بشكل مريح. وقفوا وقت ما يحتاج استراحة.',
+ 'إذا طفلكم طلع صوت، ردّوا عليه بهدوء وخذوا وقفة. امشوا حسب اهتمامه بدون ما تطلبوا منه أداء معيّن.',
+ 'امسكوا كتاب صور واحكوا عن صورة ملوّنة وطفلكم صاحي ومرتاح. تابعوا نظره ووقفوا إذا لفّ وجهه.',
+ 'اسمعوا لطفلكم وهو صاحي. قلّدوا صوته بلطف، ضيفوا كم كلمة وخذوا وقفة.',
+ 'غنّوا أغنية قصيرة مألوفة وطفلكم صاحي ومسند بشكل مريح. انتبهوا لإشارات إنه بده استراحة.',
+ 'لاحظوا إشي طفلكم بتطلّع عليه. أشيروا إله وسمّوه بهدوء، وضلّوا جنبه وتابعوا اهتمامه.',
+ 'امسكوا كتاب واحكوا عن صورة. إذا طفلكم طلع صوت، ردّوا واتركوا مجال لدور ثاني.',
+ 'غطّوا عيونكم بإيديكم، وبعدين اكشفوها وحيّوا طفلكم. خلّوا وجهه مكشوف وامشوا حسب راحته.',
+ 'امسكوا كتاب وأشيروا لصورة وسمّوها. اتركوا مجال لأصوات طفلكم وإشاراته أو لاستراحة.',
+ 'خلّوا طفلكم يختار صفحة وإنتوا ماسكين الكتاب. سمّوا شغلة لفتت انتباهه، والإشارات والأصوات مرحّب فيها.',
+ 'قدّموا مكعبات سليمة ومناسبة للعمر بدون قطع صغيرة. استكشفوها أو حطّوها سوا بإشرافكم وبدون هدف بناء مطلوب.',
+ 'استخدموا لعبة مناسبة للعمر وملعقة لعب آمنة، وتظاهروا بإطعام حيوان لعبة. اعرضوا عليه دور بدون إلزام، وضلّوا مشرفين طول الوقت.',
+ 'استخدموا دمية أو حيوان لعبة مناسب للعمر لتمثيل روتين مألوف. خلّوا طفلكم يقود أو يتفرّج، وأبعدوا القطع الصغيرة.',
+ 'تصفّحوا كتاب مناسب للعمر سوا. احكوا عن اللي بهمّ طفلكم واتركوا مجال لكلماته وإشاراته وأسئلته.',
+ 'اعرضوا على طفلكم يحط قطع قماش نظيفة بسلة جنبكم. شاركوه وقدّروا مساعدته، وأبعدوا مواد التنظيف والأغراض الصغيرة.',
+ 'وقفوا عند صورة بكتاب واسألوا شو ممكن يصير بعدين. اسمعوا لأي فكرة، واحكوا فكرتكم إذا بحب يسمع.',
+ 'تطلّعوا على صور بكتاب سوا. اعرضوا على طفلكم يلاقي شغلتين متشابهات، وورّوه مثال وخلوها خفيفة.',
+ 'اقرؤوا جزء قصير من كتاب. تناوبوا باقتراح شو ممكن يصير بعدين؛ ما في نهاية واحدة صح.',
+ 'شوفوا أغراض آمنة قريبة واحكوا عن الألوان اللي بلاحظها طفلكم. سمّوا الألوان بشكل طبيعي بدون اختبار.',
+ 'اختاروا كلمة مألوفة واقترحوا قافية. اعرضوا قافية ثانية أو ألّفوا كلمة مضحكة سوا؛ هاد لعب مش اختبار.',
+ 'خلّوا طفلكم يحكي حكاية من صور كتاب. اسمعوا وضيفوا دور إذا حب يشارككم؛ مش مطلوب يقرأ النص.',
+ 'اطلبوا من طفلكم يورجيكم أو يشرح إشي بحبّه. اسمعوا باهتمام وخلّوه يختار قديش يحب يشارك.',
+ 'اختاروا مهمة بسيطة وآمنة سوا، مثل ترتيب أغراض مائدة ما بتنكسر. خلّوا طفلكم يقترح خطة وساعدوه، وأبعدوا الحرارة والأدوات الحادة ومواد التنظيف.'
+ ];
+ (window.RafiqDailyMoments?.library||[]).slice(0,24).forEach((item,i)=>{if(item.steps?.[0])window.RafiqHomeArabic[item.steps[0]]=arabic[i];});
+})();
+Object.assign(window.RafiqHomeArabic,{'Your attention; hold any book or toy yourself.':'انتباهكم؛ إنتوا امسكوا أي كتاب أو لعبة.','Only the age-suitable items mentioned in the steps.':'بس الأدوات المناسبة للعمر المذكورة بالخطوات.'});
+(() => {
+ const arabic=[
+ 'وقت يكون طفلكم صاحي ومرتاح، ابتسموا بهدوء واحكوله مرحبًا. استنّوا ولاحظوا تفاعله؛ مش مطلوب منه يرد.',
+ 'غنّوا اسم طفلكم بهدوء بلحن قصير. استنّوا بعد كل جملة ووقفوا إذا لفّ وجهه أو بان عليه التعب.',
+ 'ضلّوا جنب طفلكم وهو مسنود ومرتاح، واحكوا بهدوء عن غرض قريب. اتركوا فترات هدوء بين الجمل.',
+ 'دندنوا لحن مألوف بصوت هادي وإنتوا جنب طفلكم. امشوا حسب راحته وانهوا اللحظة وقت يحتاج يرتاح.',
+ 'امسكوا كتاب صور مناسب للرضع وطفلكم صاحي. سمّوا صورة وحدة بدون ما تطلبوا منه يتطلّع أو يرد.',
+ 'وقت طفلكم يطلع صوت وهو مرتاح، قلّدوه بهدوء مرة وحدة. استنّوا وخلّوه يقرر إذا بده يكمّل.',
+ 'امسكوا لعبة مألوفة ومناسبة لعمره بمكان يشوفها براحة. سمّوها وبعدين تابعوا اللي لفت انتباهه.',
+ 'لوّحوا لطفلكم واحكوا اسمه بهدوء. استنّوا؛ نظرته وابتسامته أو لفّ وجهه كلها إشارات بتساعدكم تفهموه.',
+ 'امسكوا كتاب رضّع متين وأشيروا لصورة مألوفة. سمّوها وخلّوا طفلكم يتطلّع أو يمد إيده على راحته.',
+ 'غنّوا أغنية قصيرة مألوفة واخبطوا على ركبتكم بخفّة. استنّوا بين المقاطع وتابعوا اهتمام طفلكم.',
+ 'جهّزوا وعاء واسع ما بينكسر ومكعبات كبيرة مناسبة للعمر بدون قطع صغيرة. تناوبوا تدخّلوا قطعة وتطلّعوها.',
+ 'شوفوا صورة حيوان مألوف وقلّدوا صوته بهدوء. خلّوا طفلكم يرد بنظرة أو صوت أو إشارة.',
+ 'اختاروا لعبة قماش مألوفة مناسبة للعمر وبدون قطع مفكوكة. تخيّلوا إنها نعسانة وخلّوا طفلكم يودّعها بطريقته.',
+ 'اعرضوا صورتين مألوفتين بكتاب متين. تابعوا الصورة اللي انتبهلها طفلكم واحكوا عنها كلمات بسيطة بدون اختبار.',
+ 'اقعدوا بأرض فاضية مع الدعم المعتاد لطفلكم. دحرجوا كرة طرية كبيرة بينكم بهدوء وساعدوه حسب حاجته.',
+ 'قلّدوا صوت حيوان بهدوء وخلّوا طفلكم يخمّن أو يأشّر أو يشارك. بدّلوا الأدوار إذا حب وساعدوه بتلميحات.',
+ 'استخدموا جراب نظيف بدون زينة أو قطع مفكوكة كدمية بإيدكم. خلّوها تحكي تحية مضحكة واعرضوا على طفلكم يرد.',
+ 'جهّزوا ألعاب كبيرة وآمنة بلونين. دوروا سوا على قطعتين بنفس اللون وتقبّلوا أي طريقة بصنّف فيها طفلكم.',
+ 'صفّقوا إيقاع قصير وخفيف واستنّوا. خلّوا طفلكم يقلّده أو يخترع غيره أو يسمع بس، وبعدين تابعوا اختياره.',
+ 'اختاروا لعبتين كبيرتين ومألوفتين وتخيّلوا وحدة بتزور الثانية. خلّوا طفلكم يختار شو بصير بكلمات أو إشارات.',
+ 'اقعدوا سوا واسمعوا الأصوات العادية حواليكم. تناوبوا بوصف اللي سمعتوه، ومش لازم تعرفوا مصدر كل صوت.',
+ 'بلّشوا قصة خيالية بجملة قصيرة. تناوبوا تضيفوا جملة أو رسمة أو إشارة، وانهوا وقت طفلكم يحب.',
+ 'جهّزوا ورق وأدوات رسم مناسبة للعمر. ارسموا مكان خيالي سوا وخلّوا طفلكم يحكي أو يأشّر للجزء اللي بحبّه.',
+ 'استخدموا مكعبات كبيرة مناسبة للعمر على سطح فاضي. ابنوا مكان صغير سوا وخلّوا طفلكم يقرر شو كل جزء بيمثّل.',
+ 'تخيّلوا شخصية بتحتاج مساعدة بسيطة بيومها. مثّلوا طرق مختلفة تساعدوها وتقبّلوا أفكار طفلكم بدون تقييم.'
+ ];(window.RafiqDailyMoments?.library||[]).slice(24).forEach((item,i)=>{if(item.steps?.[0])window.RafiqHomeArabic[item.steps[0]]=arabic[i];});
+})();
+Object.assign(window.RafiqHomeArabic,{'Welcome to Rafiq | RAFIQ':'أهلًا فيكم برفيق | رفيق','Welcome to Rafiq':'أهلًا فيكم برفيق','’s profile is saved':'، ملفه محفوظ','What you can do with Rafiq':'شو بتقدروا تعملوا مع رفيق','Also: messages, appointments, family sharing and your plan are in the top menu.':'وكمان: الرسائل والمواعيد ومشاركة العيلة وخطتكم موجودة بالقائمة فوق.','How to use Rafiq':'كيف تستخدموا رفيق','How to start':'كيف تبدؤوا','Try your first activity':'جرّبوا أول نشاط','Come back to the home page any time':'ارجعوا للرئيسية بأي وقت','Save a first note':'سجّلوا أول ملاحظة','Everything about':'كل معلومات','is kept in their profile. You can change it any time. We never share it with a specialist unless you choose to.':'محفوظة بملفه. بتقدروا تعدّلوها بأي وقت، وما بنشاركها مع مختص إلا باختياركم.'});
+Object.assign(window.RafiqHomeArabic,{'Also: My specialists, appointments, family sharing and your plan are in the top menu.':'وكمان: مختصّيني والمواعيد ومشاركة العيلة وخطتكم موجودة بالقائمة فوق.'});

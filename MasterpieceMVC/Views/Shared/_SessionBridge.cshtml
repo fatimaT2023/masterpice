@@ -1,0 +1,130 @@
+@using System.Text.Json
+@using MasterpieceMVC.Models.Entities
+@using MasterpieceMVC.Services
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@inject UserManager<ApplicationUser> UserManager
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@inject ParentPageData ParentData
+@inject SpecialistPageData SpecialistData
+@inject AdminPageData AdminData
+@inject MasterpieceMVC.Data.ApplicationDbContext Db
+@*
+    Puts the signed-in user and their data (read from the database) into the page, before any page script runs.
+    - window.RafiqServerData: used by wwwroot/shared/rafiq-data.js (RafiqData), which the page scripts use
+      instead of browser storage for business data.
+    - TEMPORARY (until day 8): rafiqRole / rafiqParentUserId ... are still copied to sessionStorage for the page
+      scripts that read them. They are written FROM the server on every page; changing them in the browser
+      grants nothing, because every controller is protected with [Authorize(Roles = ...)].
+*@
+@{
+    object? me = null;
+    string? meId = null;
+    string? meRole = null;
+    var keys = new List<string>();
+    var prefixes = new List<string>();
+    var values = new Dictionary<string, string?>();
+
+    if (User.Identity?.IsAuthenticated == true)
+    {
+        var user = await UserManager.GetUserAsync(User);
+        if (user != null)
+        {
+            var roles = await UserManager.GetRolesAsync(user);
+            var role = roles.Contains(AppRoles.Admin) ? "admin"
+                     : roles.Contains(AppRoles.Specialist) ? "specialist"
+                     : "parent";
+            meId = user.Id;
+            meRole = role;
+            me = new { id = user.Id, fullName = user.FullName, email = user.Email, role };
+
+            if (role == "parent")
+            {
+                keys.AddRange(ParentPageData.Keys);
+                prefixes.AddRange(ParentPageData.Prefixes);
+                values = await ParentData.BuildAsync(user);
+            }
+            else if (role == "specialist")
+            {
+                keys.AddRange(SpecialistPageData.Keys);
+                prefixes.AddRange(SpecialistPageData.Prefixes);
+                values = await SpecialistData.BuildAsync(user);
+            }
+            else
+            {
+                keys.AddRange(AdminPageData.Keys);
+                prefixes.AddRange(SpecialistPageData.DirectoryPrefixes);
+                values = await AdminData.BuildAsync();
+            }
+        }
+    }
+
+    // The invitation page shows the invitation from the link, even before the invited person signs in.
+    var invite = Context.Request.Query["invite"].ToString();
+    if (!string.IsNullOrEmpty(invite) && invite.Length <= 64)
+    {
+        var first = await Db.FamilyInvitations.AsNoTracking().FirstOrDefaultAsync(i => i.Token == invite);
+        if (first != null)
+        {
+            var group = await Db.FamilyInvitations.Include(i => i.Child).Include(i => i.Family).AsNoTracking()
+                .Where(i => i.Token == invite || (first.GroupId != null && i.GroupId == first.GroupId && i.Email == first.Email))
+                .ToListAsync();
+            var list = JsonSerializer.Deserialize<List<JsonElement>>(values.GetValueOrDefault("rafiqCaregiverInvitationsPreview") ?? "[]") ?? [];
+            var known = list.Select(e => e.GetProperty("id").GetString()).ToHashSet();
+            var merged = list.Cast<object>().Concat(group.Where(i => !known.Contains(i.Token)).Select(ParentPageData.InvitationToClient));
+            values["rafiqCaregiverInvitationsPreview"] = JsonSerializer.Serialize(merged, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+            if (!keys.Contains("rafiqCaregiverInvitationsPreview")) keys.Add("rafiqCaregiverInvitationsPreview");
+        }
+    }
+
+    var server = new
+    {
+        me = meId,
+        role = meRole,
+        token = Antiforgery.GetAndStoreTokens(Context).RequestToken,
+        keys,
+        prefixes,
+        values
+    };
+    // Safe inside <script>: the serializer escapes <, >, & and quotes.
+    var serverJson = JsonSerializer.Serialize(server);
+    var meJson = JsonSerializer.Serialize(me);
+}
+<script>window.RafiqServerData = @Html.Raw(serverJson);</script>
+<script src="/shared/rafiq-data.js" asp-append-version="true"></script>
+<script>
+(function () {
+  'use strict';
+  var me = @Html.Raw(meJson);
+  var keys = ['rafiqRole', 'rafiqParentUserId', 'rafiqSpecialistRegistrationUserId', 'rafiqAdminEmail', 'rafiqServerUserId'];
+  try {
+    if (!me) {
+      keys.forEach(function (k) { sessionStorage.removeItem(k); });
+    } else {
+      if (sessionStorage.getItem('rafiqServerUserId') !== me.id) {
+        keys.concat(['rafiqSpecialistId']).forEach(function (k) { sessionStorage.removeItem(k); });
+      }
+      sessionStorage.setItem('rafiqServerUserId', me.id);
+      sessionStorage.setItem('rafiqRole', me.role);
+      if (me.role === 'parent') sessionStorage.setItem('rafiqParentUserId', me.id);
+      if (me.role === 'specialist') sessionStorage.setItem('rafiqSpecialistRegistrationUserId', me.id);
+      if (me.role === 'admin') sessionStorage.setItem('rafiqAdminEmail', me.email);
+    }
+  } catch (e) { /* storage blocked: the server session still works */ }
+
+  // Sign-out is a real POST to AccountController.Logout (with the anti-forgery token).
+  window.RafiqLogout = function () {
+    try { sessionStorage.clear(); } catch (e) { }
+    var form = document.createElement('form');
+    form.method = 'post';
+    form.action = '/account/logout';
+    var input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = '__RequestVerificationToken';
+    input.value = window.RafiqServerData.token;
+    form.appendChild(input);
+    (document.body || document.documentElement).appendChild(form);
+    form.submit();
+  };
+})();
+</script>
