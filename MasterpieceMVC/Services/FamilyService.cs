@@ -45,9 +45,12 @@ public class FamilyService(ApplicationDbContext db)
     public Task<bool> CanAccessChildAsync(int childId, string userId) =>
         AccessibleChildren(userId).AnyAsync(c => c.ChildId == childId);
 
-    // Only the family owner (primary caregiver) manages a child: archive, restore, invite, revoke.
+    // The primary caregiver manages a child (archive, restore, invite, revoke): the family owner,
+    // or the linked caregiver an administrator assigned instead (Child.PrimaryManagerId).
     public Task<bool> CanManageChildAsync(int childId, string userId) =>
-        db.Children.AnyAsync(c => c.ChildId == childId && c.Family.UserId == userId);
+        db.Children.AnyAsync(c => c.ChildId == childId && (c.PrimaryManagerId == null ? c.Family.UserId == userId : c.PrimaryManagerId == userId));
+
+    public static string PrimaryManagerId(Child child) => child.PrimaryManagerId ?? child.Family.UserId;
 
     public async Task<Subscription?> ActiveSubscriptionAsync(int familyId)
     {

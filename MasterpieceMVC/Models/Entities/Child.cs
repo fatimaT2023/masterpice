@@ -34,6 +34,14 @@ public class Child
     public DateTime? ArchivedAt { get; set; }
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
+    // Added (day 7b): the caregiver responsible for this child (null = the family owner), set by an administrator,
+    // and a hold when that person's account was deactivated and nobody took over yet.
+    [MaxLength(450)]
+    public string? PrimaryManagerId { get; set; }
+    [ForeignKey(nameof(PrimaryManagerId))]
+    public ApplicationUser? PrimaryManager { get; set; }
+    public bool ResponsibilityHold { get; set; }
+
     public int FamilyId { get; set; }
     [ForeignKey(nameof(FamilyId))]
     public Family Family { get; set; } = null!;

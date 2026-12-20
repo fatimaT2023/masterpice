@@ -13,6 +13,10 @@ public class TicketMessage
     public string Body { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+    // Added (day 7b): "admin" for the support team, otherwise the requester's role.
+    [MaxLength(20)]
+    public string AuthorRole { get; set; } = "parent";
+
     public int TicketId { get; set; }
     [ForeignKey(nameof(TicketId))]
     public SupportTicket SupportTicket { get; set; } = null!;

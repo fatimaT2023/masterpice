@@ -10,7 +10,8 @@ namespace MasterpieceMVC.Services;
 // (same field names as before). Views/Shared/_SessionBridge.cshtml puts the result in the page; nothing is read
 // from browser storage any more.
 public class ParentPageData(ApplicationDbContext db, FamilyService families, SpecialistPageData specialists, BookingService bookings,
-    ChildRecordService records, ReportService reports, MessagingService messaging, NotificationService notices, AiAssistantService assistant)
+    ChildRecordService records, ReportService reports, MessagingService messaging, NotificationService notices, AiAssistantService assistant,
+    SupportService support)
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -24,7 +25,7 @@ public class ParentPageData(ApplicationDbContext db, FamilyService families, Spe
     // Keys the page scripts use, served from the database for parents (see wwwroot/shared/rafiq-data.js).
     public static readonly string[] Keys =
         ["rafiqUsers", .. FamilyKeys, .. SpecialistPageData.DirectoryKeys, "rafiqBookings", "rafiqMeetingRooms", "rafiqPayments", "rafiqSpecialistReports",
-         "rafiqDirectConversations", "rafiqCareConnections", "rafiqCareReviews", "rafiqNotifications", "rafiqAIUsage"];
+         "rafiqDirectConversations", "rafiqCareConnections", "rafiqCareReviews", "rafiqNotifications", "rafiqAIUsage", "rafiqSupportTickets"];
     public static readonly string[] Prefixes =
     [
         "rafiqParentProfile_", "rafiqConcernJourney_", "rafiqScreeningJourney_", "rafiqConcernArea_", .. SpecialistPageData.DirectoryPrefixes,
@@ -110,6 +111,7 @@ public class ParentPageData(ApplicationDbContext db, FamilyService families, Spe
         await messaging.FillAsync(data, messaging.ForParent(me.Id));
         await notices.FillAsync(data, me);
         await assistant.FillAsync(data, me, children);
+        await support.FillAsync(data, me.Id);   // own help-center requests (read-only here; saved by SupportController)
         return data;
     }
 
@@ -193,7 +195,8 @@ public class ParentPageData(ApplicationDbContext db, FamilyService families, Spe
         result["expectedDueDate"] = c.ExpectedDueDate?.ToString("yyyy-MM-dd") ?? "";
         result["familyId"] = FamilyService.FamilyClientId(c.Family);
         result["parentId"] = c.Family.UserId;
-        result["primaryManagerId"] = c.Family.UserId;
+        result["primaryManagerId"] = FamilyService.PrimaryManagerId(c);
+        if (c.ResponsibilityHold) result["responsibilityHold"] = true; else result.Remove("responsibilityHold");
         result["createdAt"] = c.CreatedAt.ToString("o");
         result["updatedAt"] = c.UpdatedAt.ToString("o");
         if (c.ArchivedAt.HasValue) result["archivedAt"] = c.ArchivedAt.Value.ToString("o"); else result.Remove("archivedAt");

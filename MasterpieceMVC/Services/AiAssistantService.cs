@@ -154,8 +154,9 @@ public partial class AiAssistantService(ApplicationDbContext db, FamilyService f
         var lower = question.ToLowerInvariant();
         if (EmergencyWords.Any(w => lower.Contains(w))) return (EmergencyAnswer, true);
         var rules = await db.AiSafetyRules.AsNoTracking().Where(r => r.IsActive).ToListAsync();
-        var hit = rules.FirstOrDefault(r => r.TriggerText.Length > 0 && lower.Contains(r.TriggerText.ToLowerInvariant()));
-        return hit == null ? null : (hit.Response, hit.Severity is "high" or "emergency");
+        // Each rule holds one trigger phrase per line (admin AI governance page).
+        var hit = rules.FirstOrDefault(r => AdminContentService.Terms(r.TriggerText).Any(t => lower.Contains(t.ToLowerInvariant())));
+        return hit == null ? null : (hit.Response, hit.Severity is "critical" or "high" || hit.Action is "emergency" or "urgent_support");
     }
 
     private async Task<string> SystemPromptAsync(Child child)
@@ -210,7 +211,7 @@ public partial class AiAssistantService(ApplicationDbContext db, FamilyService f
             {
                 var body = new JsonObject
                 {
-                    ["model"] = model, ["stream"] = false, ["messages"] = messages.DeepClone(),
+                    ["model"] = model, ["stream"] = false, ["think"] = false, ["messages"] = messages.DeepClone(),
                     ["options"] = new JsonObject { ["num_predict"] = maxTokens, ["temperature"] = 0.4 }
                 };
                 using var response = await client.PostAsJsonAsync(url, body, limit.Token);

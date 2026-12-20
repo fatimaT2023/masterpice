@@ -112,6 +112,11 @@ namespace MasterpieceMVC.Data
             builder.Entity<Notification>().HasIndex(x => x.ClientId).IsUnique();
             builder.Entity<AiChatMessage>().HasIndex(x => x.ClientId).IsUnique();
 
+            // Support and the admin's AI governance lists (day 7b).
+            builder.Entity<SupportTicket>().HasIndex(x => x.ClientId).IsUnique();
+            builder.Entity<AiKnowledgeEntry>().HasIndex(x => x.ClientId).IsUnique();
+            builder.Entity<AiSafetyRule>().HasIndex(x => x.ClientId).IsUnique();
+
             // SQL Server rejects multiple cascade paths (e.g. Booking -> Child and Booking -> User).
             // Our tables use Restrict; Identity's own tables keep their cascade rules.
             foreach (var fk in builder.Model.GetEntityTypes()

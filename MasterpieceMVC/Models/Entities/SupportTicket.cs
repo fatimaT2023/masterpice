@@ -25,5 +25,15 @@ public class SupportTicket
     [ForeignKey(nameof(UserId))]
     public ApplicationUser User { get; set; } = null!;
 
+    // Added (day 7b): the page's ticket id, who asked (parent / specialist) and the contact name and e-mail they gave.
+    [MaxLength(64)]
+    public string? ClientId { get; set; }
+    [MaxLength(20)]
+    public string RequesterRole { get; set; } = "parent";
+    [MaxLength(100)]
+    public string? Name { get; set; }
+    [MaxLength(254)]
+    public string? Email { get; set; }
+
     public ICollection<TicketMessage> TicketMessages { get; set; } = new List<TicketMessage>();
 }

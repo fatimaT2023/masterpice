@@ -35,6 +35,17 @@ public class NotificationService(ApplicationDbContext db, FamilyService families
         await db.SaveChangesAsync();
     }
 
+    // A notice for one account only (e.g. a reply from the support team).
+    public async Task ForUserAsync(string userId, string type, string title, string message, string? link)
+    {
+        db.Notifications.Add(new Notification
+        {
+            ClientId = "n_" + Guid.NewGuid().ToString("N"), Type = type, Title = Clip(title, 200), Body = Clip(message, 1000), Link = link,
+            UserId = userId, DataJson = new JsonObject { ["ownerId"] = userId, ["readBy"] = new JsonObject() }.ToJsonString()
+        });
+        await db.SaveChangesAsync();
+    }
+
     private async Task<List<string>> MyFamilyClientIdsAsync(string userId)
     {
         var owners = await db.Families.Where(f => f.UserId == userId || db.FamilyMembers.Any(m => m.FamilyId == f.FamilyId && m.UserId == userId))

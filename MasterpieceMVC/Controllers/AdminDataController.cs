@@ -12,7 +12,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MasterpieceMVC.Controllers;
 
-// Saves made by the admin pages: specialist approvals, account activation, platform settings and the audit log.
+// Saves made by the admin pages: specialist approvals, account activation, platform settings, the audit log,
+// the AI knowledge base and safety rules, the content lists and each child's primary caregiver.
 // Normal MVC POST actions (shared/rafiq-data.js, anti-forgery token). Every decision is recorded in AdminActions.
 [Authorize(Roles = AppRoles.Admin)]
 [Route("admin/data")]
@@ -20,6 +21,7 @@ public partial class AdminDataController(
     ApplicationDbContext db,
     FamilyService families,
     BookingService bookings,
+    AdminContentService content,
     UserManager<ApplicationUser> userManager,
     ILogger<AdminDataController> logger) : Controller
 {
@@ -151,6 +153,17 @@ public partial class AdminDataController(
                 paused.Add(FamilyService.FamilyClientId(family));
             }
             impact["families"] = paused;
+
+            // Children this person was responsible for wait for an administrator to assign someone else
+            // (the page may already have handed some of them to another caregiver just before this).
+            var held = new JsonArray();
+            foreach (var child in await db.Children.Include(c => c.Family)
+                         .Where(c => c.ArchivedAt == null && (c.PrimaryManagerId == user.Id || (c.PrimaryManagerId == null && c.Family.UserId == user.Id))).ToListAsync())
+            {
+                child.ResponsibilityHold = true;
+                held.Add(child.ClientId);
+            }
+            impact["children"] = held;
         }
 
         db.AdminActions.Add(new AdminAction
@@ -265,6 +278,56 @@ public partial class AdminDataController(
             ClientId = clientId, FamilyId = family.FamilyId, FromUserId = FamilyService.BillingUserId(family), ToUserId = to,
             Status = "pending", AdminRequested = true
         });
+        await db.SaveChangesAsync();
+        return Ok();
+    }
+
+    // ---------------- AI governance and content ----------------
+
+    [HttpPost("ai-knowledge")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AiKnowledge([FromForm] string? json) => await WithAdmin(a => content.SaveKnowledgeAsync(a, json));
+
+    [HttpPost("ai-safety")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AiSafety([FromForm] string? json) => await WithAdmin(a => content.SaveSafetyAsync(a, json));
+
+    [HttpPost("content")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveContent([FromForm] string? key, [FromForm] string? json) => await WithAdmin(a => content.SaveContentAsync(a, key, json));
+
+    private async Task<IActionResult> WithAdmin(Func<ApplicationUser, Task<AdminContentService.Result>> save)
+    {
+        var admin = await userManager.GetUserAsync(User);
+        if (admin == null) return Unauthorized();
+        var r = await save(admin);
+        return r.Status == 200 ? Ok() : StatusCode(r.Status, r.Message);
+    }
+
+    // ---------------- Primary caregiver of a child (family directory page) ----------------
+
+    // The page sends the child with primaryManagerId / responsibilityHold changed. The new caregiver must be an
+    // active account already linked to the child (the family owner or someone who accepted an invitation for it).
+    [HttpPost("child-primary")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChildPrimary([FromForm] string json)
+    {
+        if (Parse(json) is not JsonObject input) return BadRequest("The child could not be read.");
+        var child = await db.Children.Include(c => c.Family).FirstOrDefaultAsync(c => c.ClientId == Str(input, "id"));
+        if (child == null) return NotFound("This child profile no longer exists.");
+        var to = Str(input, "primaryManagerId");
+        var hold = input["responsibilityHold"] is JsonValue h && h.TryGetValue<bool>(out var hv) && hv;
+        if (to != null && to != FamilyService.PrimaryManagerId(child))
+        {
+            var person = await userManager.FindByIdAsync(to);
+            var linked = person != null && (child.Family.UserId == to ||
+                await db.FamilyInvitations.AnyAsync(i => i.ChildId == child.ChildId && i.Status == "accepted" && i.AcceptedUserId == to));
+            if (!linked || person!.Status == "inactive" || await userManager.IsInRoleAsync(person, AppRoles.Admin))
+                return BadRequest("Choose an active caregiver already linked to this child.");
+            child.PrimaryManagerId = to == child.Family.UserId ? null : to;
+        }
+        child.ResponsibilityHold = hold;
+        child.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
         return Ok();
     }

@@ -53,6 +53,8 @@ builder.Services.AddScoped<MasterpieceMVC.Services.AdminPageData>();
 builder.Services.AddScoped<MasterpieceMVC.Services.NotificationService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.MessagingService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.AiAssistantService>();
+builder.Services.AddScoped<MasterpieceMVC.Services.SupportService>();
+builder.Services.AddScoped<MasterpieceMVC.Services.AdminContentService>();
 // The assistant asks the Ollama server on this machine; models are tried in the order of Ai:Models.
 builder.Services.AddHttpClient("ollama", client => client.Timeout = Timeout.InfiniteTimeSpan);
 

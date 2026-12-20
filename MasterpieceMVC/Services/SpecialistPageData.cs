@@ -9,7 +9,7 @@ namespace MasterpieceMVC.Services;
 
 // What a signed-in specialist's pages read from the database, and the specialist directory used by every role.
 public class SpecialistPageData(ApplicationDbContext db, SpecialistDirectory directory, BookingService bookings, ReportService reports,
-    MessagingService messaging)
+    MessagingService messaging, SupportService support)
 {
     // Served to parents, specialists and admins.
     public static readonly string[] DirectoryKeys =
@@ -19,7 +19,7 @@ public class SpecialistPageData(ApplicationDbContext db, SpecialistDirectory dir
     public static readonly string[] DirectoryPrefixes = ["rafiqAvailability_"];
 
     public static readonly string[] Keys = ["rafiqUsers", .. DirectoryKeys, "rafiqBookings", "rafiqMeetingRooms", "rafiqConsultations",
-        "rafiqSpecialistReports", "rafiqChildren", "rafiqDirectConversations", "rafiqCareConnections", "rafiqCareReviews"];
+        "rafiqSpecialistReports", "rafiqChildren", "rafiqDirectConversations", "rafiqCareConnections", "rafiqCareReviews", "rafiqSupportTickets"];
 
     // Directory prefixes plus what families share with a following specialist (observations, activity profile).
     public static readonly string[] Prefixes = [.. DirectoryPrefixes, "rafiqAgeObservations_", "rafiqActivityProfile_"];
@@ -28,10 +28,11 @@ public class SpecialistPageData(ApplicationDbContext db, SpecialistDirectory dir
     {
         var data = new Dictionary<string, string?>
         {
-            ["rafiqUsers"] = ParentPageData.Serialize(new[] { ParentPageData.UserToClient(me, "specialist") })
+            ["rafiqUsers"] = ParentPageData.Serialize(new[] { ParentPageData.UserToClient(me, "specialist") }),
         };
         var own = await directory.Query().AsNoTracking().FirstOrDefaultAsync(s => s.UserId == me.Id);
         await FillDirectoryAsync(data, own);
+        await support.FillAsync(data, me.Id);   // own help-center requests
         // My appointments only (with my session notes).
         var ownId = own?.SpecialistId ?? -1;
         await bookings.FillAsync(data, bookings.Query().Where(b => b.SpecialistId == ownId), withNotes: true);
@@ -82,12 +83,14 @@ public class SpecialistPageData(ApplicationDbContext db, SpecialistDirectory dir
 // What the admin pages read: every account, every specialist (with review details and documents),
 // families and plans (no clinical records), the audit log and platform settings.
 public class AdminPageData(ApplicationDbContext db, SpecialistDirectory directory, ParentPageData parents, BookingService bookings, ReportService reports,
+    SupportService support, AdminContentService content,
     Microsoft.AspNetCore.Identity.UserManager<ApplicationUser> userManager)
 {
     public static readonly string[] Keys =
     [
         "rafiqUsers", .. ParentPageData.FamilyKeys, .. SpecialistPageData.DirectoryKeys,
-        "rafiqAccountActionAudit", "rafiqAdminSettings", "rafiqBookings", "rafiqMeetingRooms", "rafiqPayments", "rafiqSpecialistReports"
+        "rafiqAccountActionAudit", "rafiqAdminSettings", "rafiqBookings", "rafiqMeetingRooms", "rafiqPayments", "rafiqSpecialistReports",
+        "rafiqSupportTickets", AdminContentService.KnowledgeKey, AdminContentService.SafetyKey, .. AdminContentService.ContentKeys
     ];
 
     public async Task<Dictionary<string, string?>> BuildAsync()
@@ -119,6 +122,9 @@ public class AdminPageData(ApplicationDbContext db, SpecialistDirectory director
         data["rafiqSpecialistProfile"] = null;
         data["rafiqCommissionRate"] = (await directory.CommissionRateAsync()).ToString(CultureInfo.InvariantCulture);
         data["rafiqAdminSettings"] = await directory.SettingAsync("adminSettings");
+        // Help-center requests (the overview counts open ones), the assistant's knowledge and safety rules, content lists.
+        await support.FillAsync(data, null);
+        await content.FillAsync(data);
 
         // Audit log and the latest activation decision of each account.
         var emails = users.ToDictionary(u => u.Id, u => u.Email);
