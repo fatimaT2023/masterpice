@@ -16,6 +16,7 @@ namespace MasterpieceMVC.Data
         public DbSet<Plan> Plans => Set<Plan>();
         public DbSet<Subscription> Subscriptions => Set<Subscription>();
         public DbSet<Payment> Payments => Set<Payment>();
+        public DbSet<PaymentAttempt> PaymentAttempts => Set<PaymentAttempt>();
         public DbSet<Notification> Notifications => Set<Notification>();
 
         // Children
@@ -116,6 +117,8 @@ namespace MasterpieceMVC.Data
             builder.Entity<SupportTicket>().HasIndex(x => x.ClientId).IsUnique();
             builder.Entity<AiKnowledgeEntry>().HasIndex(x => x.ClientId).IsUnique();
             builder.Entity<AiSafetyRule>().HasIndex(x => x.ClientId).IsUnique();
+            builder.Entity<PaymentAttempt>().HasIndex(x => x.MessageId).IsUnique().HasFilter("[MessageId] IS NOT NULL");
+            builder.Entity<PaymentAttempt>().HasIndex(x => x.EndToEnd).IsUnique();
 
             // SQL Server rejects multiple cascade paths (e.g. Booking -> Child and Booking -> User).
             // Our tables use Restrict; Identity's own tables keep their cascade rules.

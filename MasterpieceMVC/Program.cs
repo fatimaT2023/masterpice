@@ -55,6 +55,13 @@ builder.Services.AddScoped<MasterpieceMVC.Services.MessagingService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.AiAssistantService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.SupportService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.AdminContentService>();
+builder.Services.AddScoped<MasterpieceMVC.Services.CheckoutService>();
+// Payments go to the JoPACC (CliQ) sandbox: no real money moves. Address and paths are in JoPacc in appsettings.json.
+builder.Services.AddHttpClient<MasterpieceMVC.Services.JoPaccService>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["JoPacc:BaseUrl"] ?? throw new InvalidOperationException("JoPacc:BaseUrl is missing."));
+    client.Timeout = TimeSpan.FromSeconds(builder.Configuration.GetValue("JoPacc:TimeoutSeconds", 20));
+});
 // The assistant asks the Ollama server on this machine; models are tried in the order of Ai:Models.
 builder.Services.AddHttpClient("ollama", client => client.Timeout = Timeout.InfiniteTimeSpan);
 

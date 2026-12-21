@@ -1,4 +1,5 @@
-/* Frontend demonstration only. No money is collected or transferred. */
+/* Session payments through CliQ (JoPACC sandbox, shared/cliq-pay.js) and the finance view of bookings.
+   The server records the payment after JoPACC confirms it; no real money moves in the sandbox. */
 (() => {
   'use strict';
   const read = (key, fallback) => {
@@ -28,33 +29,51 @@
     if (changed) save('rafiqBookings', bookings);
     return bookings;
   }
-  function checkout(amount, details = {}) {
+  Object.assign(window.RafiqHomeArabic = window.RafiqHomeArabic || {}, {
+    'Pay before your session': 'ادفعوا قبل الجلسة',
+    'CliQ · JoPACC sandbox': 'كليك · بيئة JoPACC التجريبية',
+    'Your appointment is confirmed once CliQ confirms the payment. No real money moves in the sandbox.': 'موعدكم بيتأكد لما كليك يأكّد الدفع. ما في مصاري حقيقية بتتحرك بالبيئة التجريبية.',
+    'I understand this payment goes through the JoPACC sandbox.': 'بفهم إنه هالدفع بيصير على بيئة JoPACC التجريبية.',
+    'Awaiting payment': 'بانتظار الدفع', 'Back': 'رجوع',
+    'Sending the request to CliQ...': 'عم نبعت الطلب لكليك...', 'Waiting for JoPACC to confirm...': 'عم نستنى تأكيد JoPACC...',
+    'Paid. Reference: ': 'تم الدفع. الرقم المرجعي: '
+  });
+  // bookingId: the appointment being paid. Resolves with the recorded payment, or null if the family went back.
+  function checkout(amount, details = {}, bookingId = '') {
     return new Promise(resolve => {
       const price = Number(amount);
-      if (!Number.isFinite(price) || price < 0) { resolve(null); return; }
+      if (!Number.isFinite(price) || price < 0 || !bookingId || !window.RafiqCliQ) { resolve(null); return; }
       const dialog = document.createElement('dialog');
       dialog.className = 'sf-dialog';
-      dialog.innerHTML = `<form method="dialog"><h2>Pay before your session</h2><p>Orange Money · Demo checkout</p><strong class="sf-amount">${money(price)}</strong><p>Your appointment is confirmed after demo payment. No money will leave your wallet.</p><label><input type="checkbox" required> I understand this payment is simulated.</label><p role="status" class="sf-message">Awaiting payment</p><div class="sf-actions"><button type="button" data-cancel>Back</button><button type="button" data-fail>Simulate failure</button><button type="submit">Pay ${money(price)} · Demo</button></div></form>`;
-      dialog.setAttribute('aria-label','Confirm demo payment');
-      const summary=document.createElement('dl');summary.className='sf-checkout-summary';
-      for(const [label,value] of Object.entries(details)){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=String(value);dd.setAttribute('data-user-content','');summary.append(dt,dd);}
+      dialog.innerHTML = `<form method="dialog"><h2>Pay before your session</h2><p>CliQ · JoPACC sandbox</p><strong class="sf-amount">${money(price)}</strong><p>Your appointment is confirmed once CliQ confirms the payment. No real money moves in the sandbox.</p><label><input type="checkbox" required> I understand this payment goes through the JoPACC sandbox.</label><p role="status" class="sf-message">Awaiting payment</p><div class="sf-actions"><button type="button" data-cancel>Back</button><button type="submit" data-pay>Pay ${money(price)} · CliQ</button></div></form>`;
+      dialog.setAttribute('aria-label', 'Pay with CliQ');
+      const summary = document.createElement('dl'); summary.className = 'sf-checkout-summary';
+      for (const [label, value] of Object.entries(details)) { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = label; dd.textContent = String(value); dd.setAttribute('data-user-content', ''); summary.append(dt, dd); }
       dialog.querySelector('.sf-amount').after(summary);
-      let settled = false;
+      const message = dialog.querySelector('.sf-message'), payButton = dialog.querySelector('[data-pay]'), back = dialog.querySelector('[data-cancel]');
+      let settled = false, busy = false;
       const finish = value => { if (settled) return; settled = true; clearTimeout(timeout); dialog.close(); dialog.remove(); resolve(value); };
-      const timeout = setTimeout(() => finish(null), 10 * 60 * 1000);
-      dialog.querySelector('[data-cancel]').onclick = () => finish(null);
-      dialog.addEventListener('cancel', e => { e.preventDefault(); finish(null); });
-      dialog.querySelector('[data-fail]').onclick = () => {
-        dialog.querySelector('.sf-message').textContent = 'Demo payment failed. Your booking is not confirmed. Retry or go back.';
-      };
-      dialog.querySelector('form').onsubmit = e => {
+      const timeout = setTimeout(() => { if (!busy) finish(null); }, 10 * 60 * 1000);
+      back.onclick = () => { if (!busy) finish(null); };
+      dialog.addEventListener('cancel', e => { e.preventDefault(); if (!busy) finish(null); });
+      dialog.querySelector('form').onsubmit = async e => {
         e.preventDefault();
-        const commissionRate = rate();
-        const commission = round(price * commissionRate / 100);
-        finish({ payerId:RafiqData.identity('rafiqParentUserId')||null,payerName:window.RafiqFamily?.actor().name||'Caregiver',refundTo:'original_payment_method',provider: 'orange_money_demo', status: 'paid', amount: price,
-          commissionRate, commission, specialistNet: round(price - commission),
-          payoutStatus: 'held', reference: 'DEMO-' + crypto.randomUUID(),
-          paidAt: new Date().toISOString() });
+        if (busy) return;
+        busy = true; payButton.disabled = true; back.disabled = true;
+        try {
+          const paid = await window.RafiqCliQ.pay('session', bookingId, step => {
+            if (step === 'sending') message.textContent = 'Sending the request to CliQ...';
+            if (step === 'confirming') message.textContent = 'Waiting for JoPACC to confirm...';
+          });
+          message.textContent = 'Paid. Reference: ' + paid.reference;
+          finish({ payerId: paid.payerId, payerName: window.RafiqFamily?.actor().name || 'Caregiver', refundTo: 'original_payment_method',
+            provider: 'cliq', status: 'paid', amount: Number(paid.amount), commissionRate: Number(paid.commissionRate),
+            commission: Number(paid.commission), specialistNet: Number(paid.specialistNet), payoutStatus: paid.payoutStatus || 'held',
+            reference: paid.reference, paidAt: paid.paidAt, isSandbox: true });
+        } catch (error) {
+          message.textContent = error.message;
+          busy = false; payButton.disabled = false; back.disabled = false;
+        }
       };
       document.body.append(dialog); dialog.showModal();
     });

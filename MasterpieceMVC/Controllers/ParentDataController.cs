@@ -395,7 +395,7 @@ public partial class ParentDataController(
         return Ok();
     }
 
-    // The page sends the family's plan record. The server decides dates and the price; card details are never sent or stored.
+    // The page sends the family's plan record. Here it can only turn renewal on or off; buying Plus goes through CheckoutController.
     [HttpPost("membership")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SaveMembership([FromForm] string json)
@@ -414,27 +414,15 @@ public partial class ParentDataController(
 
         if (active == null || active.Plan.MonthlyPrice == 0)
         {
-            if (!wantsPlus) return Ok();
-            var plus = await db.Plans.FirstAsync(p => p.Name == "Plus");
-            var start = DateOnly.FromDateTime(DateTime.UtcNow);
-            var subscription = new Subscription { FamilyId = family.FamilyId, PlanId = plus.PlanId, Status = "active", StartDate = start, EndDate = start.AddMonths(1), CancelAtPeriodEnd = cancel };
-            db.Subscriptions.Add(subscription);
-            db.Payments.Add(new Payment
-            {
-                Subscription = subscription, UserId = me.Id, Amount = plus.MonthlyPrice, Currency = "JOD", Status = "paid",
-                CommissionRate = 0, Commission = 0, SpecialistNet = 0, PaidAt = DateTime.UtcNow
-            });
-            logger.LogInformation("Family {Family} upgraded to Plus by {User}.", family.FamilyId, me.Id);
+            // Plus starts only through CliQ (JoPACC): CheckoutController records the subscription after payment.
+            return wantsPlus ? BadRequest("Pay for RAFIQ Plus through CliQ first.") : Ok();
         }
-        else
-        {
-            active.CancelAtPeriodEnd = cancel;   // renewal on/off; benefits stay until the end date
-        }
+        active.CancelAtPeriodEnd = cancel;   // renewal on/off; benefits stay until the end date
         await db.SaveChangesAsync();
         return Ok();
     }
 
-    // ---------------- Appointments (request, cancel, new time, demo payment, review) ----------------
+    // ---------------- Appointments (request, cancel, new time, review; payment is in CheckoutController) ----------------
 
     [HttpPost("booking")]
     [ValidateAntiForgeryToken]

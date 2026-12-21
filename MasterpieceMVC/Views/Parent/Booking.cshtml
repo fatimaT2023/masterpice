@@ -118,7 +118,7 @@
       >
 
 
-        <p class="booking-intro">Choose how and when to meet. Review all details before continuing to demo payment.</p>
+        <p class="booking-intro">Choose how and when to meet. Review all details before sending the request.</p>
         <div class="booking-layout">
 
           <!-- LEFT -->
@@ -470,7 +470,7 @@
 
 
             <p class="summary-note">
-              Send a request first. You confirm with a demo payment only after the specialist accepts. No real money is collected.
+              Send a request first. You pay with CliQ (JoPACC sandbox) only after the specialist accepts. No real money moves.
             </p>
 
           </aside>
@@ -616,7 +616,7 @@
           </div>
 
 
-          <section class="booking-next"><h3>What happens next?</h3><p>The specialist can accept, suggest another time, or decline. After acceptance you confirm with a demo payment. Nothing is emailed and no real money is collected.</p><div class="confirmation-details"><div><span>Session type</span><strong id="confirmedType"></strong></div><div><span>Session fee (demo, after acceptance)</span><strong id="confirmedPayment"></strong></div></div><p>Track the request in My appointments. You will see the specialist's reply there and in your notifications.</p><a id="confirmedMessageLink" class="view-bookings-button" asp-controller="Parent" asp-action="Bookings">View my appointment</a></section>
+          <section class="booking-next"><h3>What happens next?</h3><p>The specialist can accept, suggest another time, or decline. After acceptance you pay with CliQ (JoPACC sandbox). No real money moves.</p><div class="confirmation-details"><div><span>Session type</span><strong id="confirmedType"></strong></div><div><span>Session fee (demo, after acceptance)</span><strong id="confirmedPayment"></strong></div></div><p>Track the request in My appointments. You will see the specialist's reply there and in your notifications.</p><a id="confirmedMessageLink" class="view-bookings-button" asp-controller="Parent" asp-action="Bookings">View my appointment</a></section>
 <div class="success-actions">
 
             <a
@@ -651,7 +651,7 @@
   <p>Check these details before continuing.</p>
   <dl id="reviewDetails"></dl>
   <h3>Note shared with your specialist</h3><p id="reviewReason" class="review-reason"></p>
-  <p class="review-demo">Nothing is paid now. The specialist replies first; if they accept, you confirm with a demo payment. No real money is collected.</p>
+  <p class="review-demo">Nothing is paid now. The specialist replies first; if they accept, you pay with CliQ (JoPACC sandbox). No real money moves.</p>
   <div class="review-actions"><button type="button" id="reviewEdit">Back to edit</button><button type="button" id="reviewContinue">Send request</button></div>
 </dialog>
 <script src="booking-review.js"></script>

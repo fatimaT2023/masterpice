@@ -1,5 +1,5 @@
 /* Phase 5 parent tracker for My appointments: exact status, a short progress line and the one
-   next action that fits (cancel, answer a proposed time, confirm with demo payment, read the
+   next action that fits (cancel, answer a proposed time, pay with CliQ (JoPACC sandbox), read the
    report, request again). Changes go through RafiqAppointments only. Load before bookings.js. */
 (() => {
  'use strict';
@@ -11,12 +11,12 @@
   cancel:p('Cancel request','ألغوا الطلب'),cancelAppt:p('Cancel appointment','ألغوا الموعد'),confirmCancel:p('Yes, cancel','أيوه، ألغوا'),keep:p('Keep it','خلّوه'),
   sureCancel:p('Cancel this request? The specialist will see that you cancelled.','نلغي هالطلب؟ المختص رح يشوف إنكم ألغيتوه.'),
   acceptTime:p('Accept new time','اقبلوا الوقت الجديد'),declineTime:p('Decline','ارفضوا'),
-  pay:p('Confirm with demo payment','أكّدوا بالدفع التجريبي'),payHelp:p('Simulated payment. No real money is collected.','دفع تجريبي. ما في فلوس حقيقية.'),
+  pay:p('Pay with CliQ','ادفعوا عن طريق كليك'),payHelp:p('CliQ through the JoPACC sandbox. No real money moves.','كليك عن طريق بيئة JoPACC التجريبية. ما في فلوس حقيقية بتتحرك.'),
   payCancelled:p('Payment was not completed. Your appointment is still accepted; you can confirm later.','الدفع ما اكتمل. الموعد لسه مقبول؛ بتقدروا تأكّدوا بعدين.'),
   report:p('Read the follow-up report','اقرأوا تقرير المتابعة'),reportPending:p('Report not ready yet','التقرير لسه مش جاهز'),
   rate:p('Rate this session','قيّموا هالجلسة'),rateHelp:p('Your rating appears on the specialist’s profile. The comment is optional.','تقييمكم بيظهر على صفحة المختص. التعليق اختياري.'),stars:p('Stars','النجوم'),comment:p('Comment (optional)','تعليق (اختياري)'),send:p('Send rating','ابعتوا التقييم'),yourRating:p('Your rating','تقييمكم'),
   again:p('Request another time','اطلبوا وقت ثاني'),browse:p('Browse specialists','تصفّحوا المختصين'),
-  done:{review:p('Thank you. Your rating was sent.','شكراً. انبعت تقييمكم.'),cancel:p('Cancelled. The specialist can see this change.','انلغى. المختص بيشوف هالتغيير.'),acceptProposal:p('New time accepted. Confirm with the demo payment when ready.','قبلتوا الوقت الجديد. أكّدوا بالدفع التجريبي لما تكونوا جاهزين.'),declineProposal:p('You declined the new time. The request is closed.','رفضتوا الوقت الجديد. الطلب انسكّر.'),pay:p('Confirmed. The session is booked (demo).','تأكدت الجلسة (عرض).')},
+  done:{review:p('Thank you. Your rating was sent.','شكراً. انبعت تقييمكم.'),cancel:p('Cancelled. The specialist can see this change.','انلغى. المختص بيشوف هالتغيير.'),acceptProposal:p('New time accepted. Confirm with the demo payment when ready.','قبلتوا الوقت الجديد. أكّدوا بالدفع التجريبي لما تكونوا جاهزين.'),declineProposal:p('You declined the new time. The request is closed.','رفضتوا الوقت الجديد. الطلب انسكّر.'),pay:p('Paid with CliQ. The session is confirmed.','انْدفع عن طريق كليك. الجلسة تأكدت.')},
   demo:p('Demo: nothing is emailed or texted. Updates show here and in your notifications.','عرض: ما في إيميل ولا رسائل. التحديثات بتظهر هون وبالإشعارات.')
  };
  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
@@ -53,7 +53,7 @@
   if(state==='pending')actions.append(button(t(copy.cancel),'is-ghost',()=>confirmCancel(b.id,actions)));
   if(state==='reschedule_proposed')actions.append(button(t(copy.acceptTime),'is-primary',()=>run(b.id,'acceptProposal')),button(t(copy.declineTime),'is-ghost',()=>run(b.id,'declineProposal')));
   if(state==='accepted'){
-   if(A().paymentDue(b)){const pay=button(t(copy.pay),'is-primary',async()=>{pay.disabled=true;try{const payment=await window.RafiqFinance?.checkout(Number(b.price),{Child:b.childName,Specialist:b.specialistName,Date:b.date,Time:b.time});if(!payment){changed(b.id,t(copy.payCancelled));return;}run(b.id,'pay',{payment});}finally{pay.disabled=false;}});actions.append(pay,el('small','appt-small',t(copy.payHelp)));}
+   if(A().paymentDue(b)){const pay=button(t(copy.pay),'is-primary',async()=>{pay.disabled=true;try{const payment=await window.RafiqFinance?.checkout(Number(b.price),{Child:b.childName,Specialist:b.specialistName,Date:b.date,Time:b.time},b.id);if(!payment){changed(b.id,t(copy.payCancelled));return;}run(b.id,'pay',{payment});}finally{pay.disabled=false;}});actions.append(pay,el('small','appt-small',t(copy.payHelp)));}
    actions.append(button(t(copy.cancelAppt),'is-ghost',()=>confirmCancel(b.id,actions)));
   }
   if(state==='completed'){if(report){const a=el('a','appt-btn is-primary',t(copy.report));a.href='specialist-report.html';a.dataset.reportBooking=b.id;actions.append(a);}else actions.append(el('span','appt-small',t(copy.reportPending)));actions.append(reviewBox(b));}

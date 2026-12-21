@@ -23,13 +23,13 @@ Object.assign(window.RafiqHomeArabic=window.RafiqHomeArabic||{},{
  'In-person & Online':'حضوري وعن بعد',
  'In-person':'حضوري',
  'Review your request':'راجعوا طلبكم',
- 'Nothing is paid now. The specialist replies first; if they accept, you confirm with a demo payment. No real money is collected.':'ما في دفع هلّق. المختص بيرد أول؛ إذا قبل، بتأكّدوا بدفع تجريبي. ما في فلوس حقيقية.',
+ 'Nothing is paid now. The specialist replies first; if they accept, you pay with CliQ (JoPACC sandbox). No real money moves.':'ما في دفع هلّق. المختص بيرد أول؛ إذا قبل، بتدفعوا عن طريق كليك (بيئة JoPACC التجريبية). ما في فلوس حقيقية بتتحرك.',
  'Send request':'ابعتوا الطلب',
  'Review request':'راجعوا الطلب',
  'REQUEST SENT':'انبعت الطلب',
  'Your request was sent.':'طلبكم انبعت.',
- 'Send a request first. You confirm with a demo payment only after the specialist accepts. No real money is collected.':'ابعتوا طلب أول. بتأكّدوا بدفع تجريبي بس بعد ما يقبل المختص. ما في فلوس حقيقية.',
- 'The specialist can accept, suggest another time, or decline. After acceptance you confirm with a demo payment. Nothing is emailed and no real money is collected.':'المختص بيقدر يقبل أو يقترح وقت ثاني أو يعتذر. بعد القبول بتأكّدوا بدفع تجريبي. ما في إيميل ولا فلوس حقيقية.',
+ 'Send a request first. You pay with CliQ (JoPACC sandbox) only after the specialist accepts. No real money moves.':'ابعتوا طلب أول. بتدفعوا عن طريق كليك (بيئة JoPACC التجريبية) بس بعد ما يقبل المختص. ما في فلوس حقيقية بتتحرك.',
+ 'The specialist can accept, suggest another time, or decline. After acceptance you pay with CliQ (JoPACC sandbox). No real money moves.':'المختص بيقدر يقبل أو يقترح وقت ثاني أو يعتذر. بعد القبول بتدفعوا عن طريق كليك (بيئة JoPACC التجريبية). ما في فلوس حقيقية بتتحرك.',
  'Session fee (demo, after acceptance)':'رسوم الجلسة (عرض، بعد القبول)',
  'Track the request in My appointments. You will see the specialist\x27s reply there and in your notifications.':'تابعوا الطلب بمواعيدي. رد المختص بيظهر هناك وبالإشعارات.'
 });

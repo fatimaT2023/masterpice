@@ -66,3 +66,9 @@ html body.parent-cycle-video.payment-page .order-summary{position:sticky;inset-b
 .payment-page .success-actions{gap:12px}.payment-page .success-actions a{min-height:44px;font-size:12px}
 @media(max-width:767px){html body.parent-cycle-video.payment-page .main-content{padding:24px 16px 40px}.payment-page .payment-layout{grid-template-columns:minmax(0,1fr);gap:18px}.payment-page .checkout-header h1{font-size:28px}.payment-page .checkout-header p{font-size:12px}.payment-page .checkout-header{align-items:start}.payment-page .checkout-steps{gap:16px;justify-content:space-between}.payment-page .checkout-steps li{font-size:10px;gap:6px}.payment-page .checkout-steps li>span{width:21px;height:21px;flex:0 0 21px}.payment-page .checkout-form-card,html body.parent-cycle-video.payment-page .order-summary{padding:22px;position:static}.payment-page .back-button{padding-inline:0;font-size:11px}.payment-page .method-button{padding-inline:7px}.payment-page .method-button strong{font-size:11px}.payment-page .checkout-price{margin-block:16px}.payment-page .success-actions{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.payment-page *{scroll-behavior:auto}}
+
+/* CliQ (JoPACC) steps */
+.cliq-steps{margin:.75rem 0 0;padding-inline-start:1.25rem;font-size:.9rem;line-height:1.7;color:inherit}
+.cliq-steps li.is-current{font-weight:600}
+.cliq-steps li.is-done{color:#1f7a5a}
+.cliq-steps li.is-done::marker{content:"✓  "}

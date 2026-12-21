@@ -27,6 +27,8 @@ public class Payment
     public DateTime? PaidAt { get; set; }
     [MaxLength(100)]
     public string? Reference { get; set; }
+    [MaxLength(30)]
+    public string? Method { get; set; }                      // cliq (JoPACC); null = older demo payment
     public DateTime? TransferredAt { get; set; }
     public DateTime? RefundedAt { get; set; }
 

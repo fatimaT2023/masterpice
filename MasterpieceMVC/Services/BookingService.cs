@@ -108,9 +108,9 @@ public partial class BookingService(ApplicationDbContext db, FamilyService famil
             {
                 ["status"] = p.Status, ["amount"] = p.Amount, ["currency"] = p.Currency,
                 ["commissionRate"] = p.CommissionRate * 100, ["commission"] = p.Commission, ["specialistNet"] = p.SpecialistNet,
-                ["payoutStatus"] = p.PayoutStatus, ["reference"] = p.Reference, ["provider"] = "orange_money_demo",
+                ["payoutStatus"] = p.PayoutStatus, ["reference"] = p.Reference, ["provider"] = MethodName(p),
                 ["paidAt"] = p.PaidAt?.ToString("o"), ["payerId"] = p.UserId, ["refundTo"] = "original_payment_method",
-                ["transferredAt"] = p.TransferredAt?.ToString("o"), ["refundedAt"] = p.RefundedAt?.ToString("o"), ["isDemo"] = true
+                ["transferredAt"] = p.TransferredAt?.ToString("o"), ["refundedAt"] = p.RefundedAt?.ToString("o"), ["isDemo"] = p.Method == null, ["isSandbox"] = p.Method == "cliq"
             };
         }
         else
@@ -200,6 +200,29 @@ public partial class BookingService(ApplicationDbContext db, FamilyService famil
         }
     }
 
+    // Records a session payment that CliQ (JoPACC) confirmed. The price and commission come from the database.
+    public async Task<Payment?> RecordSessionPaymentAsync(Booking b, string userId, string reference, string method)
+    {
+        if (b.Status != Confirmed || PaymentOf(b) != null) return null;
+        var rate = await directory.CommissionRateAsync();
+        var commission = Math.Round(b.Price * rate / 100, 2);
+        var payment = new Payment
+        {
+            BookingId = b.BookingId, UserId = userId, Amount = b.Price, Currency = b.Specialist.Currency, Status = "paid",
+            CommissionRate = rate / 100, Commission = commission, SpecialistNet = b.Price - commission,
+            PayoutStatus = "held", PaidAt = DateTime.UtcNow, Reference = reference, Method = method
+        };
+        db.Payments.Add(payment);
+        b.Payments.Add(payment);
+        var data = SpecialistDirectory.ParseObject(b.DataJson);
+        Log(data, "parent", "pay", new JsonObject { ["method"] = method, ["reference"] = reference });
+        b.DataJson = data.ToJsonString();
+        b.UpdatedAt = DateTime.UtcNow;
+        return payment;
+    }
+
+    public static string MethodName(Payment p) => p.Method ?? "orange_money_demo";
+
     // Session and plan payments: rafiqPayments (read-only for the pages).
     public static JsonObject PaymentToClient(Payment p) => new()
     {
@@ -214,7 +237,8 @@ public partial class BookingService(ApplicationDbContext db, FamilyService famil
         ["amount"] = p.Amount,
         ["currency"] = p.Currency,
         ["status"] = p.Status,
-        ["method"] = "orange_money_demo",
+        ["method"] = p.Method == "cliq" ? "CliQ · JoPACC sandbox" : "Demo payment",
+        ["reference"] = p.Reference,
         ["commission"] = p.Commission,
         ["specialistNet"] = p.SpecialistNet,
         ["payoutStatus"] = p.PayoutStatus,
@@ -332,22 +356,9 @@ public partial class BookingService(ApplicationDbContext db, FamilyService famil
             return await SaveAsync(b, data);
         }
 
-        // Demo payment after the specialist accepted.
+        // Payment after the specialist accepted: only CheckoutService records it, after CliQ (JoPACC) confirms.
         if (b.Status == Confirmed && Str(input["sessionPayment"] as JsonObject, "status") == "paid" && PaymentOf(b) == null)
-        {
-            if (input["sessionPayment"]?["amount"] is JsonValue a && a.TryGetValue<decimal>(out var amount) && amount != b.Price)
-                return Result.Bad("The session fee changed. Reload the page and review it again.");
-            var rate = await directory.CommissionRateAsync();
-            var commission = Math.Round(b.Price * rate / 100, 2);
-            db.Payments.Add(new Payment
-            {
-                BookingId = b.BookingId, UserId = me.Id, Amount = b.Price, Currency = b.Specialist.Currency, Status = "paid",
-                CommissionRate = rate / 100, Commission = commission, SpecialistNet = b.Price - commission,
-                PayoutStatus = "held", PaidAt = DateTime.UtcNow, Reference = "DEMO-" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()
-            });
-            Log(data, "parent", "pay");
-            return await SaveAsync(b, data);
-        }
+            return Result.Bad("Pay for this session through CliQ first.");
 
         // Review, once, after the session was completed.
         if (b.Status == Completed && input["review"] is JsonObject review && b.Review == null)

@@ -17,7 +17,7 @@
  const labels={pending:p('Pending','بانتظار الرد'),accepted:p('Accepted','مقبول'),rejected:p('Rejected','مرفوض'),reschedule_proposed:p('New time proposed','موعد جديد مقترح'),completed:p('Completed','مكتمل'),cancelled:p('Cancelled','ملغي')};
  const help={
   pending:p('Waiting for the specialist to reply. You can cancel any time.','بانتظار رد المختص. بتقدروا تلغوا أي وقت.'),
-  accepted:p('The specialist accepted. Confirm with the demo payment to hold the session.','المختص وافق. أكّدوا بالدفع التجريبي لتثبيت الجلسة.'),
+  accepted:p('The specialist accepted. Pay with CliQ to hold the session.','المختص وافق. ادفعوا عن طريق كليك لتثبيت الجلسة.'),
   acceptedPaid:p('Confirmed. Join or prepare from the appointment details.','مؤكد. جهّزوا أو انضموا من تفاصيل الموعد.'),
   rejected:p('The specialist could not take this request. You can choose another time or specialist.','المختص ما قدر ياخد هالطلب. بتقدروا تختاروا وقت أو مختص ثاني.'),
   reschedule_proposed:p('The specialist suggested another time. Accept it or decline.','المختص اقترح وقت ثاني. اقبلوه أو ارفضوه.'),

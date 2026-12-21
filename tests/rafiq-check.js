@@ -15,6 +15,9 @@ insert @u select Id from AspNetUsers where Email like 'd7b[_]%@rafiq.test';
 delete TicketMessages where TicketId in (select TicketId from SupportTickets where UserId in (select Id from @u));
 delete SupportTickets where UserId in (select Id from @u);
 delete Notifications where UserId in (select Id from @u);
+delete PaymentAttempts where UserId in (select Id from @u);
+delete Payments where UserId in (select Id from @u);
+delete Bookings where ClientId='bk_t7b';
 delete AiChatMessages where ChildId in (select ChildId from Children where ClientId='child_t7b');
 delete FamilyInvitations where ChildId in (select ChildId from Children where ClientId='child_t7b');
 delete Children where ClientId='child_t7b';
@@ -241,6 +244,56 @@ async function login(c, email) {
   const home = await p1.page('/parent/parent-dashboard.html');
   check('no identity kept in sessionStorage by the bridge', !/sessionStorage\.setItem\('rafiqRole'/.test(home.html));
   check('identity served by the server', home.data?.role === 'parent' && home.data?.me === P1);
+
+  // ---------- payment through CliQ (JoPACC sandbox; needs internet) ----------
+  const pay1 = await p1.page('/parent/payment.html'), pay2 = await p2.page('/parent/payment.html');
+  const FAM = 'family_' + P1;
+  r = await p1.form('/parent/data/membership', { json: JSON.stringify({ familyId: FAM, plan: 'plus', status: 'active' }) }, pay1.token);
+  check('Plus cannot start without CliQ', r.status === 400, r.status);
+  r = await p1.form('/parent/checkout/start', { kind: 'nothing', target: FAM }, pay1.token);
+  check('unknown payment kind rejected', r.status === 400, r.status);
+  r = await guest.req('/parent/checkout/start', { method: 'POST' });
+  check('guest cannot start a payment', r.status === 302 || r.status === 401 || r.status === 400, r.status);
+  r = await p2.form('/parent/checkout/start', { kind: 'subscription', target: FAM }, pay2.token);
+  check('only the billing manager pays for Plus', r.status === 400 || r.status === 403, r.status);
+  r = await p1.form('/parent/checkout/start', { kind: 'subscription', target: FAM }, pay1.token);
+  const st = r.status === 200 ? await r.json() : null;
+  check('Plus payment request accepted by JoPACC', !!st?.messageId && Number(st.amount) === 5 && st.currency === 'JOD', r.status + ' ' + (st ? '' : await r.text().catch(() => '')));
+  if (st?.messageId) {
+    r = await p2.form('/parent/checkout/confirm', { messageId: st.messageId }, pay2.token);
+    check("another parent cannot confirm someone else's payment", r.status === 404, r.status);
+    r = await p1.form('/parent/checkout/confirm', { messageId: st.messageId }, pay1.token);
+    const paid = r.status === 200 ? await r.json() : null;
+    check('JoPACC confirms, Plus payment recorded', paid?.status === 'paid' && paid.reference === st.messageId && paid.method === 'cliq', r.status);
+    check('Plus active in the database', sql(`select count(*) from Subscriptions s join Plans p on p.PlanId=s.PlanId join Families f on f.FamilyId=s.FamilyId where f.UserId='${P1}' and p.Name='Plus' and s.Status='active'`) === '1');
+    check('payment row has method cliq and JoPACC reference', sql(`select count(*) from Payments where UserId='${P1}' and Method='cliq' and Reference='${st.messageId}'`) === '1');
+    r = await p1.form('/parent/checkout/confirm', { messageId: st.messageId }, pay1.token);
+    check('confirming twice does not pay twice', r.status === 200 && sql(`select count(*) from Payments where UserId='${P1}'`) === '1', r.status);
+    r = await p1.form('/parent/checkout/start', { kind: 'subscription', target: FAM }, pay1.token);
+    check('no second Plus payment while active', r.status === 400, r.status);
+  }
+  // A session the specialist accepted (status confirmed), price 12.50.
+  sql(`insert Bookings(SessionDate,SessionTime,ConsultationType,Status,Price,CreatedAt,ChildId,UserId,SpecialistId,ClientId,DataJson,UpdatedAt)
+       select dateadd(day,5,cast(getdate() as date)),'10:00','online','confirmed',12.50,sysutcdatetime(),ChildId,'${P1}',(select top 1 SpecialistId from Specialists where VerificationStatus='approved'),'bk_t7b','{}',sysutcdatetime() from Children where ClientId='child_t7b'`);
+  const bk = await p1.page('/parent/bookings.html');
+  r = await p1.form('/parent/data/booking', { json: JSON.stringify({ id: 'bk_t7b', status: 'confirmed', sessionPayment: { status: 'paid', amount: 12.5 } }) }, bk.token);
+  check('session cannot be marked paid without CliQ', r.status === 400, r.status);
+  r = await p1.form('/parent/checkout/start', { kind: 'session', target: 'bk_t7b' }, bk.token);
+  const ss = r.status === 200 ? await r.json() : null;
+  check('session payment request accepted by JoPACC', !!ss?.messageId && Number(ss.amount) === 12.5, r.status);
+  if (ss?.messageId) {
+    r = await p1.form('/parent/checkout/confirm', { messageId: ss.messageId }, bk.token);
+    const sp1 = r.status === 200 ? await r.json() : null;
+    const rate = Number(sp1?.commissionRate);
+    check('session paid, commission and held payout from the server', sp1?.status === 'paid' && sp1.payoutStatus === 'held' && Math.abs(Number(sp1.commission) - Math.round(12.5 * rate) / 100) < 0.011 && Math.abs(Number(sp1.specialistNet) + Number(sp1.commission) - 12.5) < 0.001, JSON.stringify(sp1));
+    r = await p1.form('/parent/data/booking', { json: JSON.stringify({ id: 'bk_t7b', status: 'confirmed', sessionPayment: { status: 'paid', amount: 12.5 } }) }, bk.token);
+    check('page sync after CliQ payment is accepted', r.status === 200, r.status);
+    const again = await p1.page('/parent/bookings.html');
+    const served = JSON.parse(again.data?.values?.rafiqBookings || '[]').find(b => b.id === 'bk_t7b');
+    check('booking served with CliQ payment', served?.sessionPayment?.provider === 'cliq' && served.sessionPayment.reference === ss.messageId, JSON.stringify(served?.sessionPayment || null));
+    r = await p1.form('/parent/checkout/start', { kind: 'session', target: 'bk_t7b' }, bk.token);
+    check('paid session cannot be paid again', r.status === 400, r.status);
+  }
 
   console.log(`RESULT ${pass} passed, ${fail} failed`);
   console.log(sql(CLEAN));
