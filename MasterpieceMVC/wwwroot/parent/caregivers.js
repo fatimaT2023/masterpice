@@ -42,7 +42,7 @@ try{
   const ids=[...form.querySelectorAll('[name="childIds"]:checked')].map(input=>input.value);if(!ids.length)throw Error('Select at least one child.');
   const groupId=crypto.randomUUID();let created=0;
   for(const id of ids){const target=window.RafiqFamily.child(id);if(!window.RafiqFamily.canManage(target))throw Error('Only the primary caregiver can invite or remove caregivers.');if(api.read().some(r=>r.childId===id&&r.email===data.email.trim().toLowerCase()&&['accepted','pending'].includes(api.status(r))))continue;api.create({...data,groupId,childId:id,childName:target.name||'Your child',ownerId:target.parentId||'legacy-browser'});created++;}
-  if(!created)throw Error('The selected children already have a pending or accepted invitation for this email.');render();form.reset();form.hidden=true;$('caregiverInviteToggle').setAttribute('aria-expanded','false');feedback('Preview invitation created. No email was sent.');
+  if(!created)throw Error('The selected children already have a pending or accepted invitation for this email.');render();form.reset();form.hidden=true;$('caregiverInviteToggle').setAttribute('aria-expanded','false');feedback(window.RafiqServerData?.emailReady?'Invitation created and emailed. It is valid for 7 days.':'Invitation created. Share its link yourself: email is not set up.');
  }catch(error){feedback(error.message);}});
  window.addEventListener('focus',()=>{try{render();}catch(error){feedback(error.message);}});
  window.addEventListener('storage',event=>{if(event.key==='rafiqCaregiverInvitationsPreview')try{render();}catch(error){feedback(error.message);}});

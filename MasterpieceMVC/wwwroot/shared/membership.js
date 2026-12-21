@@ -18,8 +18,11 @@
  function downgrade(){return renewal(true);}
  function remaining(){const usage=read('rafiqAIUsage',{}),used=Number(usage[familyId()+'|'+dateKey()])||0;return Math.max(0,state().aiLimit-used);}
  function consumeAI(){if(!remaining())return false;const usage=read('rafiqAIUsage',{}),key=familyId()+'|'+dateKey();usage[key]=(Number(usage[key])||0)+1;RafiqData.setItem('rafiqAIUsage',JSON.stringify(usage));return true;}
+
+ // Answers from the child's own records are free (the server does not count them either).
+ function refundAI(){const usage=read('rafiqAIUsage',{}),key=familyId()+'|'+dateKey();usage[key]=Math.max(0,(Number(usage[key])||0)-1);RafiqData.setItem('rafiqAIUsage',JSON.stringify(usage));window.dispatchEvent(new Event('rafiq:ai-usage'));}
  function canAdd(children,id=familyId()){const count=window.RafiqFamily?window.RafiqFamily.familyChildren(id).length:children.length;return count<state(new Date(),id).children;}
  function prompt(feature){let dialog=document.getElementById('membershipPrompt');if(dialog)dialog.remove();dialog=document.createElement('dialog');dialog.id='membershipPrompt';dialog.className='membership-prompt';const heading=document.createElement('h2'),copy=document.createElement('p'),actions=document.createElement('div'),close=document.createElement('button'),upgrade=document.createElement('a');heading.textContent=state().active?'Your plan limit has been reached':'More room with Rafiq Plus';copy.textContent=feature;close.type='button';close.textContent='Not now';close.onclick=()=>dialog.close();upgrade.href='subscription.html';upgrade.textContent='View plans';actions.append(close,upgrade);dialog.append(heading,copy,actions);document.body.append(dialog);dialog.showModal();}
 
- window.RafiqMembership={config,owner,familyId,state,activate,downgrade,renewal,remaining,consumeAI,canAdd,prompt};
+ window.RafiqMembership={config,owner,familyId,state,activate,downgrade,renewal,remaining,consumeAI,refundAI,canAdd,prompt};
 })();

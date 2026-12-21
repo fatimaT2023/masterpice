@@ -13,7 +13,7 @@ namespace MasterpieceMVC.Services;
 //   specialist:  accept / decline / propose another time / complete (after the session started and was paid)
 //   admin:       record the specialist transfer / record the refund of a cancelled paid session
 // Prices, commission, dates of each step and history are worked out here, never taken from the browser.
-public partial class BookingService(ApplicationDbContext db, FamilyService families, SpecialistDirectory directory, NotificationService notices)
+public partial class BookingService(ApplicationDbContext db, FamilyService families, SpecialistDirectory directory, NotificationService notices, EmailService email)
 {
     public const string Requested = "requested", Confirmed = "confirmed", Proposed = "reschedule_proposed",
         Completed = "completed", Cancelled = "cancelled";
@@ -425,7 +425,17 @@ public partial class BookingService(ApplicationDbContext db, FamilyService famil
             b.Status = Confirmed;
             data["acceptedAt"] = now;
             Log(data, "specialist", "accept");
-            return await SaveAsync(b, data, "Appointment confirmed", b.Specialist.User.FullName + " confirmed the session on " + DateText(b.SessionDate) + ".");
+            var saved = await SaveAsync(b, data, "Appointment confirmed", b.Specialist.User.FullName + " confirmed the session on " + DateText(b.SessionDate) + ".");
+            if (saved == Result.Ok)
+            {
+                var to = await db.Users.Where(u => u.Id == b.UserId && u.Status == "active").Select(u => u.Email).FirstOrDefaultAsync();
+                var arTime = b.SessionTime.ToString("h:mm", Inv) + (b.SessionTime.Hour < 12 ? " صباحًا" : " مساءً");
+                email.Queue(to, "تأكد موعدكم · Your RAFIQ appointment is confirmed",
+                    $"تأكدت جلستكم مع {b.Specialist.User.FullName} يوم {b.SessionDate.ToString("d/M/yyyy", Inv)} الساعة {arTime}. افتحوا مواعيدكم لتشوفوا التفاصيل والدفع.",
+                    $"{b.Specialist.User.FullName} confirmed your session on {b.SessionDate.ToString("d MMMM yyyy", Inv)} at {TimeText(b.SessionTime)}. Open your appointments for the details and payment.",
+                    "مواعيدي", "My appointments", "/parent/bookings.html");
+            }
+            return saved;
         }
         if (b.Status == Requested && status is Cancelled or "canceled")
         {

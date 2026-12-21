@@ -2,7 +2,7 @@
 'use strict';
 const api=window.RafiqCaregiverPreview,$=id=>document.getElementById(id),id=new URLSearchParams(location.search).get('invite');
 function render(){try{
- const record=api.read().find(item=>item.id===id);if(!record)throw Error('Invitation not found. Open a preview invitation from caregiver management in the same browser.');
+ const record=api.read().find(item=>item.id===id);if(!record)throw Error('Invitation not found. Sign in with the email address that received it, or ask for a new invitation.');
  $('invitationError').hidden=true;$('invitationContent').hidden=false;
  $('invitedChild').textContent=api.read().filter(r=>r.id===id||(record.groupId&&r.groupId===record.groupId&&r.email===record.email)).map(r=>r.childName).join(' · ');$('invitedEmail').textContent=record.email;
  $('invitedRelationship').textContent=({mother:'Mother',father:'Father',guardian:'Guardian',other:'Other caregiver'})[record.relationship];
@@ -13,7 +13,7 @@ function render(){try{
  $('invitationAuth').hidden=state!=='pending'||matches;
  $('invitationActions').hidden=state!=='pending'||!matches;
  const query='?invite='+encodeURIComponent(id);
- $('invitationRegister').href='register.html'+query+'&role=parent';$('invitationLogin').href='login.html'+query;
+ $('invitationRegister').href='register.html'+query+'&role=parent';$('invitationLogin').href='login.html?returnUrl='+encodeURIComponent('/public/caregiver-invitation.html'+query);
  $('openInvitedChild').href='../parent/parent-dashboard.html';$('openInvitedChild').hidden=state!=='accepted'||!matches;
  $('invitationBack').hidden=!user||user.id!==record.ownerId;
  $('invitationStatus').textContent=({pending:matches?'Review the invitation details before accepting.':'Sign in or create an account with the invited email to continue.',accepted:'Invitation accepted. Open your child’s workspace.',declined:'Invitation declined.',cancelled:'This invitation was cancelled.',revoked:'Access to this child has been removed.',expired:'This invitation has expired. Ask the primary caregiver for a new invitation.'})[state];

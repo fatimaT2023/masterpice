@@ -594,7 +594,7 @@ window.RafiqHomeArabic = {
   "Choice before sharing.": "الاختيار قبل المشاركة.",
   "Parents should be able to review what they choose to include when preparing a conversation with a specialist.": "من حق الأهل مراجعة ما يختارون مشاركته عند التحضير لحوار مع أخصائي.",
   "Clear about what is real.": "وضوح عمّا هو حقيقي.",
-  "Accounts, bookings, messages and records are saved on the server, and the assistant answers with a local AI model. Card payments are simulated, so no money is charged.": "الحسابات والحجوزات والرسائل والسجلات محفوظة على الخادم، والمساعد يجيب بنموذج ذكاء اصطناعي محلي. الدفع بالبطاقة محاكاة، فلا تُخصم أي مبالغ.",
+  "Accounts, bookings, messages and records are saved on the server, and the assistant answers with an AI model. Card payments are simulated, so no money is charged.": "الحسابات والحجوزات والرسائل والسجلات محفوظة على الخادم، والمساعد يجيب بنموذج ذكاء اصطناعي. الدفع بالبطاقة محاكاة، فلا تُخصم أي مبالغ.",
   "A PAUSE FOR CONNECTION": "لحظة للتواصل",
   "Sometimes, the next step is simply being there.": "أحيانًا، الخطوة التالية هي إنك تكون موجودًا.",
   "Reading, playing and listening together are the kinds of everyday moments we want RAFIQ to make room for.": "القراءة واللعب والإنصات معًا من اللحظات اليومية اللي بدنا نترك إلها مساحة في رفيق.",

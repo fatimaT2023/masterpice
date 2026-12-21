@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using MasterpieceMVC.Data;
@@ -12,11 +11,11 @@ namespace MasterpieceMVC.Services;
 //  - The daily question allowance comes from the family plan (Plan.DailyActivities) and is counted here,
 //    so clearing the browser does not reset it.
 //  - Safety rules (built-in emergency words + the admin's AiSafetyRules) answer before any model is asked.
-//  - The question goes to the Ollama server with the admin's knowledge entries and the site's specialties;
-//    the models in Ai:Models are tried in order. If none answers, the page falls back to its built-in answers.
-//  - Only the child's first name and age are sent to the model: no family names, e-mails or other records.
-public partial class AiAssistantService(ApplicationDbContext db, FamilyService families, IHttpClientFactory http,
-    IConfiguration config, ILogger<AiAssistantService> log)
+//  - Questions about the child's own records (age, next appointment, next vaccine) are answered from the database.
+//  - Other questions go to a model with the admin's knowledge entries and the site's specialties (AiModelClient:
+//    Groq when a key is set, then Ollama). If none answers, the page falls back to its built-in answers.
+//  - Only the child's first name and age are added to the question: no family names, e-mails or other records.
+public partial class AiAssistantService(ApplicationDbContext db, FamilyService families, AiModelClient models, IConfiguration config)
 {
     public const string ChatPrefix = "rafiqChat_";
     public const int MaxQuestion = 1000;
@@ -113,6 +112,16 @@ public partial class AiAssistantService(ApplicationDbContext db, FamilyService f
             return new Answer(200, null, rule.Value.Text, "safety", await RemainingAsync(child.FamilyId), rule.Value.Emergency);
         }
 
+        // The child's own records: exact and instant, no model and no allowance used.
+        var record = await RecordAnswerAsync(child, text);
+        if (record != null)
+        {
+            Store(me, child, questionId!, "user", text, null);
+            Store(me, child, replyId!, "ai", record, "record");
+            await db.SaveChangesAsync();
+            return new Answer(200, null, record, "record", await RemainingAsync(child.FamilyId));
+        }
+
         var limit = await DailyLimitAsync(child.FamilyId);
         if (await UsedTodayAsync(child.FamilyId) >= limit)
             return new Answer(429, limit > 3
@@ -128,7 +137,7 @@ public partial class AiAssistantService(ApplicationDbContext db, FamilyService f
             .OrderByDescending(m => m.CreatedAt).Take(HistoryTurns).ToListAsync();
         history.Reverse();
 
-        var (reply, model) = await AskModelsAsync(await SystemPromptAsync(child), history, text, cancel);
+        var (reply, model) = await AskModelsAsync(await SystemPromptAsync(child, IsArabic(text)), history, text, cancel);
         var remaining = await RemainingAsync(child.FamilyId);
         if (reply == null) return new Answer(200, null, null, null, remaining);   // page uses its built-in answer
 
@@ -159,7 +168,9 @@ public partial class AiAssistantService(ApplicationDbContext db, FamilyService f
         return hit == null ? null : (hit.Response, hit.Severity is "critical" or "high" || hit.Action is "emergency" or "urgent_support");
     }
 
-    private async Task<string> SystemPromptAsync(Child child)
+    internal static bool IsArabic(string text) => text.Any(c => c is >= '\u0600' and <= '\u06FF');
+
+    private async Task<string> SystemPromptAsync(Child child, bool arabic)
     {
         var today = DateOnly.FromDateTime(JordanNow());
         var months = (today.Year - child.DateOfBirth.Year) * 12 + today.Month - child.DateOfBirth.Month - (today.Day < child.DateOfBirth.Day ? 1 : 0);
@@ -172,66 +183,132 @@ public partial class AiAssistantService(ApplicationDbContext db, FamilyService f
 
         return $"""
             You are "Rafiq", a warm assistant for parents of young children (0–6 years) on the RAFIQ platform in Jordan.
-            Answer in the same language the parent writes in (Arabic, including Levantine/Jordanian dialect, or English).
+            {(arabic
+                ? "Write the whole answer in simple Arabic that a Jordanian family understands, and address the parents in the plural (احكوا، جربوا، احجزوا)."
+                : "Write the whole answer in English only, even if earlier messages are in Arabic.")}
             Write plain text only: no Markdown, no ** or # symbols. Use a simple numbered list for steps.
-            Keep answers short and practical: a short reassurance or explanation, then 2–4 simple steps the family can try at home.
+            Keep answers short: at most 90 words. A simple question gets one or two sentences.
+            When the family asks for help, give one sentence of explanation, then 2 or 3 simple steps to try at home.
+            Your scope is the child's growth, play, routines and care, and how to use RAFIQ. For anything else, say kindly
+            in one sentence that you can only help with the child.
+            You cannot see appointments, vaccines or reports, and you cannot book or change anything. Never claim you did.
             Rules:
             - You do not diagnose and you do not prescribe medicines or doses. You may describe what is common at an age.
             - When something sounds worrying, or the parent is unsure, suggest booking the right specialist on RAFIQ.
               The specialties on RAFIQ are: {string.Join(", ", specialties)}.
               Match the concern to the right one (for example: speech or late talking → Speech & Language; movement and daily skills → Occupational Therapy).
+            - Home safety for every idea: never cover the child or their face (no blankets, scarves or bags over the child), no small parts,
+              strings, balloons, hard or sharp things, nothing loose in the bed, babies sleep on their back, an adult stays within reach.
+              For peekaboo or hiding games, hide the toy or the parent's own face behind their hands, never the child.
+            - When a skill seems late, never tell the family to wait weeks or months. Say it may be normal and that a doctor or specialist can check it now.
             - For any danger sign (breathing problems, seizures, poisoning, injury, high fever in a baby) tell them to seek emergency care now.
             - Never ask for or repeat personal details. Do not invent facts about the platform.
-            Child: {firstName}, {months} months old.
+            Child: {firstName}, {months} months old. The parents already know this; every step must be safe and realistic for exactly this age.
             {(facts.Length > 0 ? "Platform guidance written by the RAFIQ team (prefer it over your own knowledge):\n" + facts : "")}
             """;
     }
 
-    [GeneratedRegex("<think>.*?</think>", RegexOptions.Singleline)]
-    private static partial Regex ThinkBlock();
-
     private async Task<(string? Text, string? Model)> AskModelsAsync(string system, List<AiChatMessage> history, string question, CancellationToken cancel)
     {
-        var url = (config["Ai:OllamaUrl"] ?? "http://localhost:11434").TrimEnd('/') + "/api/chat";
-        var models = config.GetSection("Ai:Models").Get<string[]>() ?? [];
-        var timeout = TimeSpan.FromSeconds(config.GetValue("Ai:TimeoutSeconds", 90));
-        var maxTokens = config.GetValue("Ai:MaxAnswerTokens", 600);
-
         var messages = new JsonArray { new JsonObject { ["role"] = "system", ["content"] = system } };
         foreach (var m in history)
             messages.Add(new JsonObject { ["role"] = m.Sender == "user" ? "user" : "assistant", ["content"] = m.Content });
         messages.Add(new JsonObject { ["role"] = "user", ["content"] = question });
 
-        var client = http.CreateClient("ollama");
-        foreach (var model in models.Where(m => !string.IsNullOrWhiteSpace(m)))
-        {
-            using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
-            limit.CancelAfter(timeout);
-            try
-            {
-                var body = new JsonObject
-                {
-                    ["model"] = model, ["stream"] = false, ["think"] = false, ["messages"] = messages.DeepClone(),
-                    ["options"] = new JsonObject { ["num_predict"] = maxTokens, ["temperature"] = 0.4 }
-                };
-                using var response = await client.PostAsJsonAsync(url, body, limit.Token);
-                if (!response.IsSuccessStatusCode)
-                {
-                    log.LogWarning("Ollama model {Model} answered {Status}", model, (int)response.StatusCode);
-                    continue;
-                }
-                var json = await response.Content.ReadFromJsonAsync<JsonObject>(limit.Token);
-                var text = ThinkBlock().Replace(json?["message"]?["content"]?.GetValue<string>() ?? "", "").Replace("**", "").Trim();
-                if (text.Length > 0) return (text.Length > MaxStored ? text[..MaxStored] : text, model);
-            }
-            catch (Exception e) when (e is HttpRequestException or TaskCanceledException or OperationCanceledException or System.Text.Json.JsonException)
-            {
-                if (cancel.IsCancellationRequested) break;
-                log.LogWarning("Ollama model {Model} did not answer: {Error}", model, e.Message);
-            }
-        }
-        return (null, null);
+        var (text, model) = await models.AskAsync(messages, null, config.GetValue("Ai:MaxAnswerTokens", 350), 0.4, cancel);
+        text = text?.Replace("**", "").Trim();
+        if (string.IsNullOrEmpty(text)) return (null, null);
+        return (text.Length > MaxStored ? text[..MaxStored] : text, model);
     }
+
+    // ---------- answers from the child's own records ----------
+
+    // Only short, clear questions match; anything longer or mixed ("the next vaccine, but she has a fever") goes to the model.
+    private async Task<string?> RecordAnswerAsync(Child child, string question)
+    {
+        if (question.Length > 60) return null;
+        var arabic = IsArabic(question);
+        var q = Punctuation().Replace(question.ToLowerInvariant(), " ")
+            .Replace('أ', 'ا').Replace('إ', 'ا').Replace('آ', 'ا').Replace('ى', 'ي').Replace('ة', 'ه');
+        q = Spaces().Replace(q, " ").Trim();
+        var name = FirstName(child);
+
+        if (AgeQuestion().IsMatch(q)) return arabic
+            ? $"عمر {name} {AgeText(child, true)}، حسب تاريخ الميلاد المحفوظ عنا."
+            : $"{name} is {AgeText(child, false)} old, from the birth date saved in the profile.";
+
+        if (AppointmentQuestion().IsMatch(q))
+        {
+            var now = JordanNow();
+            var (today, time) = (DateOnly.FromDateTime(now), TimeOnly.FromDateTime(now));
+            var next = await db.Bookings.AsNoTracking().Include(b => b.Specialist).ThenInclude(s => s.User)
+                .Where(b => b.ChildId == child.ChildId && (b.Status == BookingService.Confirmed || b.Status == BookingService.Requested || b.Status == BookingService.Proposed)
+                    && (b.SessionDate > today || (b.SessionDate == today && b.SessionTime >= time)))
+                .OrderBy(b => b.SessionDate).ThenBy(b => b.SessionTime).FirstOrDefaultAsync();
+            if (next == null) return arabic
+                ? $"ما في موعد جاي محجوز لـ {name}. بتقدروا تحجزوا من صفحة المختصين."
+                : $"There is no upcoming appointment for {name}. You can book one from the Specialists page.";
+            var culture = new System.Globalization.CultureInfo(arabic ? "ar-JO" : "en-GB");
+            culture.DateTimeFormat.Calendar = new System.Globalization.GregorianCalendar();
+            var day = next.SessionDate.ToString(arabic ? "dddd d'/'M'/'yyyy" : "dddd d MMMM yyyy", culture);
+            var hour = next.SessionTime.ToString("h:mm", System.Globalization.CultureInfo.InvariantCulture) +
+                (arabic ? (next.SessionTime.Hour < 12 ? " صباحًا" : " مساءً") : (next.SessionTime.Hour < 12 ? " AM" : " PM"));
+            var sure = next.Status == BookingService.Confirmed;
+            return arabic
+                ? $"موعد {name} الجاي يوم {day} الساعة {hour} مع {next.Specialist.User.FullName}." + (sure ? "" : " الموعد لسا بانتظار التأكيد.") + " التفاصيل بصفحة حجوزاتي."
+                : $"{name}'s next appointment is on {day} at {hour} with {next.Specialist.User.FullName}." + (sure ? "" : " It is still waiting for confirmation.") + " Details are in My Bookings.";
+        }
+
+        if (VaccineQuestion().IsMatch(q))
+        {
+            var age = AgeMonths(child);
+            var saved = await db.ChildVaccinations.AsNoTracking().Where(v => v.ChildId == child.ChildId && v.DeletedAt == null && v.VaccineId != null)
+                .Select(v => v.VaccineId!.Value).ToListAsync();
+            var open = await db.Vaccines.AsNoTracking().Where(v => !saved.Contains(v.VaccineId)).OrderBy(v => v.DueAgeMonths).ThenBy(v => v.VaccineId).ToListAsync();
+            var coming = open.Where(v => v.DueAgeMonths > age).ToList();
+            var late = open.Count - coming.Count;
+            var parts = new List<string>();
+            if (coming.Count > 0)
+            {
+                var due = coming[0].DueAgeMonths;
+                var names = string.Join(arabic ? "، " : ", ", coming.Where(v => v.DueAgeMonths == due).Select(v => arabic ? v.NameAr : v.NameEn));
+                parts.Add(arabic ? $"المطاعيم الجاية لـ {name} على عمر {MonthsText(due, true)}: {names}." : $"{name}'s next vaccines are at {MonthsText(due, false)}: {names}.");
+            }
+            else parts.Add(arabic ? "ما في مطاعيم جاية بالجدول الموجود عنا." : "There are no further vaccines in the schedule we have.");
+            if (late > 0) parts.Add(arabic
+                ? "وفي مطاعيم لعمر أصغر مش مسجّلة عنا. إذا أخذها الطفل، سجّلوها بصفحة الصحة، وإذا لأ، اسألوا المركز الصحي."
+                : "Some vaccines for earlier ages are not recorded here. If they were given, add them on the Health page; if not, ask your health centre.");
+            parts.Add(arabic ? "تأكدوا من الموعد من دفتر المطاعيم أو المركز الصحي." : "Check the date with the vaccination card or your health centre.");
+            return string.Join(" ", parts);
+        }
+        return null;
+    }
+
+    private static string AgeText(Child child, bool arabic)
+    {
+        var months = AgeMonths(child);
+        if (months > 0) return MonthsText(months, arabic);
+        return arabic ? "أقل من شهر" : "less than a month";
+    }
+
+    private static string MonthsText(int months, bool arabic)
+    {
+        var (y, m) = months < 24 && months != 12 ? (0, months) : (months / 12, months % 12);
+        if (!arabic) return string.Join(" and ", new[] { y > 0 ? y + (y == 1 ? " year" : " years") : "", m > 0 ? m + (m == 1 ? " month" : " months") : "" }.Where(p => p != ""));
+        var years = y switch { 0 => "", 1 => "سنة", 2 => "سنتين", <= 10 => y + " سنين", _ => y + " سنة" };
+        var rest = m switch { 0 => "", 1 => "شهر", 2 => "شهرين", <= 10 => m + " أشهر", _ => m + " شهر" };
+        return string.Join(" و", new[] { years, rest }.Where(p => p != ""));
+    }
+
+    [GeneratedRegex(@"[^\p{L}\p{Nd}\s]")] private static partial Regex Punctuation();
+    [GeneratedRegex(@"\s+")] private static partial Regex Spaces();
+    // These run on text with أإآ→ا, ى→ي and ة→ه.
+    [GeneratedRegex(@"^((كم|قديش|شو|ما|ما هو) (صار )?عمر (بنتي|ابني|طفلي|طفلتي|الطفل|البنت|الولد)( هلا| الان| هسا)?|how old is my (child|son|daughter|baby)( now)?)$")]
+    private static partial Regex AgeQuestion();
+    [GeneratedRegex(@"^((متي|امتي|ايمتي|ايمت|شو|ما|ما هو|وين) (عنا |عندي |هو )?(موعد|موعدي|موعدنا|الموعد|الجلسه|جلستي|جلستنا) ?(الجاي|الجايه|القادم|القادمه|التالي)?( .{0,12})?|(when|what) is (my|our|the) next (appointment|session|booking))$")]
+    private static partial Regex AppointmentQuestion();
+    [GeneratedRegex(@"^((متي|امتي|ايمتي|ايمت|شو|ما|ما هو) (هو )?(المطعوم|المطاعيم|التطعيم|اللقاح|مطعوم|مطاعيم) ?(الجاي|الجايه|القادم|القادمه|التالي)?( (لبنتي|لابني|لطفلي|لطفلتي))?|(when|what) (is|are) (my child s |the )?next (vaccine|vaccines|vaccination))$")]
+    private static partial Regex VaccineQuestion();
 
     // ---------- shared by the AI tools (AiToolsService) ----------
 
@@ -255,47 +332,16 @@ public partial class AiAssistantService(ApplicationDbContext db, FamilyService f
         return facts.Length > 4000 ? facts[..4000] : facts;
     }
 
-    // Asks the models in order for an answer that follows a JSON schema (Ollama structured output).
-    // Returns null when no model gave a readable answer; the caller decides the fallback.
+    // An answer that follows a JSON schema. Null when no model gave a readable answer; the caller decides the fallback.
     public async Task<(JsonObject? Json, string? Model)> AskJsonAsync(string system, string user, JsonObject schema, int maxTokens, CancellationToken cancel)
     {
-        var url = (config["Ai:OllamaUrl"] ?? "http://localhost:11434").TrimEnd('/') + "/api/chat";
-        var models = config.GetSection("Ai:Models").Get<string[]>() ?? [];
-        var timeout = TimeSpan.FromSeconds(config.GetValue("Ai:TimeoutSeconds", 90));
-        var client = http.CreateClient("ollama");
-        foreach (var model in models.Where(m => !string.IsNullOrWhiteSpace(m)))
+        var messages = new JsonArray
         {
-            using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
-            limit.CancelAfter(timeout);
-            try
-            {
-                var body = new JsonObject
-                {
-                    ["model"] = model, ["stream"] = false, ["think"] = false, ["format"] = schema.DeepClone(),
-                    ["messages"] = new JsonArray
-                    {
-                        new JsonObject { ["role"] = "system", ["content"] = system },
-                        new JsonObject { ["role"] = "user", ["content"] = user }
-                    },
-                    ["options"] = new JsonObject { ["num_predict"] = maxTokens, ["temperature"] = 0.3 }
-                };
-                using var response = await client.PostAsJsonAsync(url, body, limit.Token);
-                if (!response.IsSuccessStatusCode)
-                {
-                    log.LogWarning("Ollama model {Model} answered {Status}", model, (int)response.StatusCode);
-                    continue;
-                }
-                var json = await response.Content.ReadFromJsonAsync<JsonObject>(limit.Token);
-                var text = ThinkBlock().Replace(json?["message"]?["content"]?.GetValue<string>() ?? "", "").Trim();
-                if (JsonNode.Parse(text) is JsonObject result) return (result, model);
-            }
-            catch (Exception e) when (e is HttpRequestException or TaskCanceledException or OperationCanceledException or System.Text.Json.JsonException or InvalidOperationException)
-            {
-                if (cancel.IsCancellationRequested) break;
-                log.LogWarning("Ollama model {Model} did not give a structured answer: {Error}", model, e.Message);
-            }
-        }
-        return (null, null);
+            new JsonObject { ["role"] = "system", ["content"] = system },
+            new JsonObject { ["role"] = "user", ["content"] = user }
+        };
+        var (text, model) = await models.AskAsync(messages, schema, maxTokens, 0.3, cancel);
+        return text == null ? (null, null) : (JsonNode.Parse(text) as JsonObject, model);
     }
 
     // ---------- the chat itself ----------

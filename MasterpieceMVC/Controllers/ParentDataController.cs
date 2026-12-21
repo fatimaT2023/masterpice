@@ -25,6 +25,7 @@ public partial class ParentDataController(
     MessagingService messaging,
     NotificationService notices,
     AiAssistantService assistant,
+    EmailService email,
     UserManager<ApplicationUser> userManager,
     SignInManager<ApplicationUser> signInManager,
     ILogger<ParentDataController> logger) : Controller
@@ -249,24 +250,36 @@ public partial class ParentDataController(
             if (status != "pending") return Ok();   // records the server creates itself are not accepted from the page
             var child = await db.Children.Include(c => c.Family).FirstOrDefaultAsync(c => c.ClientId == Str(input, "childId"));
             if (child == null || child.Family.UserId != me.Id) return BadRequest("This child is not linked to your account.");
-            var email = Str(input, "email")?.Trim().ToLowerInvariant();
-            if (email == null || !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(email)) return BadRequest("Please enter a valid email address.");
-            if (email == myEmail) return BadRequest("You cannot invite yourself.");
+            var invited = Str(input, "email")?.Trim().ToLowerInvariant();
+            if (invited == null || !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(invited)) return BadRequest("Please enter a valid email address.");
+            if (invited == myEmail) return BadRequest("You cannot invite yourself.");
             var relationship = Str(input, "relationship");
             if (!Relationships.Contains(relationship)) return BadRequest("Please choose the relationship.");
             var now = DateTime.UtcNow;
-            if (await db.FamilyInvitations.AnyAsync(i => i.ChildId == child.ChildId && i.Email == email &&
+            if (await db.FamilyInvitations.AnyAsync(i => i.ChildId == child.ChildId && i.Email == invited &&
                     (i.Status == "accepted" || (i.Status == "pending" && i.ExpiresAt > now))))
                 return BadRequest("This person already has a pending or accepted invitation.");
 
+            var group = Trim(Str(input, "groupId"), 64);
+            // Several children in one invitation: one e-mail. At most 10 invitation e-mails a day from one account.
+            var sendEmail = !(group != null && await db.FamilyInvitations.AnyAsync(i => i.GroupId == group && i.Email == invited && i.InvitedByUserId == me.Id))
+                && await db.FamilyInvitations.CountAsync(i => i.InvitedByUserId == me.Id && i.Status != "accepted" && i.CreatedAt > now.AddDays(-1)) < 10;
             db.FamilyInvitations.Add(new FamilyInvitation
             {
-                Token = token, GroupId = Trim(Str(input, "groupId"), 64), FamilyId = child.FamilyId, ChildId = child.ChildId,
-                Email = email, Relationship = relationship!, Status = "pending", InvitedByUserId = me.Id,
+                Token = token, GroupId = group, FamilyId = child.FamilyId, ChildId = child.ChildId,
+                Email = invited, Relationship = relationship!, Status = "pending", InvitedByUserId = me.Id,
                 CreatedAt = now, ExpiresAt = now.AddDays(7)
             });
             await db.SaveChangesAsync();
             logger.LogInformation("Invitation {Token} created for child {Child}.", token, child.ChildId);
+            if (sendEmail)
+            {
+                var childName = AiAssistantService.FirstName(child);
+                email.Queue(invited, "دعوة من رفيق · RAFIQ invitation",
+                    $"وصلتكم دعوة من {me.FullName} لمتابعة ملف {childName} على رفيق. ادخلوا أو سجّلوا بهاد الإيميل نفسه. الدعوة صالحة 7 أيام.",
+                    $"{me.FullName} invited you to follow {childName}'s record on RAFIQ. Sign in or register with this same email address. The invitation is valid for 7 days.",
+                    "فتح الدعوة", "Open invitation", "/public/caregiver-invitation.html?invite=" + token);
+            }
             return Ok();
         }
 

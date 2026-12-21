@@ -35,7 +35,7 @@
     const undo = el('button', 'is-ghost', t('Undo', 'تراجع'));
     undo.type = 'button';
     undo.hidden = true;
-    const note = el('p', 'ai-note', t('Drafted with a local AI model. You are responsible for the final report.', 'المسودة من نموذج ذكاء اصطناعي محلي. التقرير النهائي مسؤوليتك.'));
+    const note = el('p', 'ai-note', t('Drafted with an AI model. You are responsible for the final report.', 'المسودة من نموذج ذكاء اصطناعي. التقرير النهائي مسؤوليتك.'));
     let before = null;
 
     const fill = values => fields.forEach(f => { f.value = values[f.id] ?? ''; f.dispatchEvent(new Event('input', { bubbles: true })); });

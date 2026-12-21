@@ -11,9 +11,6 @@ public class PublicController : Controller
     [HttpGet("/public/caregiver-invitation.html")]
     public IActionResult CaregiverInvitation() => View();
 
-    [HttpGet("/public/forgot-password.html")]
-    public IActionResult ForgotPassword() => View();
-
     [HttpGet("/public/help-center.html")]
     public IActionResult HelpCenter() => View();
 

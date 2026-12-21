@@ -1,9 +1,13 @@
 using MasterpieceMVC.Models;
 using MasterpieceMVC.Models.Entities;
 using MasterpieceMVC.Models.ViewModels;
+using MasterpieceMVC.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.Caching.Memory;
+using System.Text;
 
 namespace MasterpieceMVC.Controllers;
 
@@ -12,6 +16,8 @@ namespace MasterpieceMVC.Controllers;
 public class AccountController(
     UserManager<ApplicationUser> userManager,
     SignInManager<ApplicationUser> signInManager,
+    EmailService email,
+    IMemoryCache cache,
     ILogger<AccountController> logger) : Controller
 {
     private const string LoginView = "~/Views/Public/Login.cshtml";
@@ -133,6 +139,66 @@ public class AccountController(
             ? RedirectToAction("SpecialistOnboarding", "Specialist")
             : RedirectToAction("Onboarding", "Parent");
     }
+
+    // ---------- Forgotten password ----------
+
+    [HttpGet("/public/forgot-password.html")]
+    [AllowAnonymous]
+    public IActionResult ForgotPassword() => View("~/Views/Public/ForgotPassword.cshtml");
+
+    // The answer is the same whether the account exists or not.
+    [HttpPost("/public/forgot-password.html")]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SendResetLink([FromForm] string? address)
+    {
+        address = (address ?? "").Trim().ToLowerInvariant();
+        if (address.Length > 256 || !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(address)) return BadRequest();
+        if (!email.Ready) return StatusCode(StatusCodes.Status503ServiceUnavailable);
+        // One link a minute for an address, and 20 an hour from one computer.
+        if (TooMany("reset:" + address, 1, TimeSpan.FromMinutes(1)) ||
+            TooMany("reset-ip:" + HttpContext.Connection.RemoteIpAddress, 20, TimeSpan.FromHours(1)))
+            return StatusCode(StatusCodes.Status429TooManyRequests);
+
+        var user = await userManager.FindByEmailAsync(address);
+        if (user != null && user.Status != "inactive")
+        {
+            var token = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(await userManager.GeneratePasswordResetTokenAsync(user)));
+            email.Queue(user.Email, "إعادة تعيين كلمة السر · Reset your RAFIQ password",
+                "وصلنا طلب لتغيير كلمة سر حسابكم في رفيق. الرابط بيشتغل مرة وحدة ولمدة ساعة. إذا ما طلبتوا هاد، تجاهلوا الرسالة وكلمة السر بتضل زي ما هي.",
+                "We received a request to change your RAFIQ password. The link works once, for one hour. If you did not ask for it, ignore this message and your password stays the same.",
+                "تغيير كلمة السر", "Reset password", $"/public/forgot-password.html?uid={Uri.EscapeDataString(user.Id)}&token={token}");
+        }
+        return Ok();
+    }
+
+    [HttpPost("/public/reset-password")]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ResetPassword([FromForm] string? uid, [FromForm] string? token, [FromForm] string? password)
+    {
+        string plain;
+        try { plain = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(token ?? "")); }
+        catch (FormatException) { return BadRequest("link"); }
+        var user = string.IsNullOrEmpty(uid) ? null : await userManager.FindByIdAsync(uid);
+        if (user == null || user.Status == "inactive" || plain.Length == 0) return BadRequest("link");
+
+        // Also changes the security stamp: the link cannot be used again and other open sessions end.
+        var result = await userManager.ResetPasswordAsync(user, plain, password ?? "");
+        if (!result.Succeeded)
+            return BadRequest(result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.InvalidToken)) ? "link" : "password");
+        await userManager.SetLockoutEndDateAsync(user, null);
+        await userManager.ResetAccessFailedCountAsync(user);
+        logger.LogInformation("Password of user {Id} was reset by e-mail link.", user.Id);
+        return Ok();
+    }
+
+    private bool TooMany(string key, int max, TimeSpan window)
+    {
+        var used = cache.GetOrCreate(key, e => { e.AbsoluteExpirationRelativeToNow = window; return new Counter(); })!;
+        return Interlocked.Increment(ref used.Value) > max;
+    }
+    private sealed class Counter { public int Value; }
 
     // ---------- Logout ----------
 

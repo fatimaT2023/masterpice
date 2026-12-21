@@ -1,4 +1,4 @@
-/* After the session: Rafiq explains the specialist's report in plain words (AiToolsController, local model).
+/* After the session: Rafiq explains the specialist's report in plain words (AiToolsController).
    The explanation is saved with the report once per language, so opening the report again does not ask the model. */
 (function () {
   'use strict';
@@ -25,7 +25,7 @@
     status.setAttribute('role', 'status');
     const explain = el('button', '', t('Explain this report simply', 'اشرحولي التقرير'));
     explain.type = 'button';
-    const note = el('p', 'ai-note', t('A simplified explanation by a local AI model. The specialist\'s report is the reference.', 'شرح مبسّط من نموذج ذكاء اصطناعي محلي. المرجع هو تقرير المختص.'));
+    const note = el('p', 'ai-note', t('A simplified explanation by an AI model. The specialist\'s report is the reference.', 'شرح مبسّط من نموذج ذكاء اصطناعي. المرجع هو تقرير المختص.'));
 
     const list = (heading, items) => {
       if (!items || !items.length) return;

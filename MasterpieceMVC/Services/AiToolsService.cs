@@ -6,7 +6,7 @@ using Microsoft.Extensions.Caching.Memory;
 
 namespace MasterpieceMVC.Services;
 
-// Three AI tools around a session, all on the local Ollama models (AiAssistantService.AskJsonAsync):
+// Three AI tools around a session, through AiAssistantService.AskJsonAsync (Groq or Ollama):
 //   1. Before:  questions a family can ask the specialist (from the booking reason, the child's age, the
 //               specialty and the milestones marked "not yet"). The family edits them and saves them for the specialist.
 //   2. During:  the specialist's quick notes become a draft report (summary, observations, recommendations,
@@ -64,7 +64,7 @@ public class AiToolsService(
             {Knowledge(await assistant.KnowledgeAsync("parent"))}
             """;
         var user = $"""
-            Child: {AiAssistantService.FirstName(b.Child)}, {Age(b.Child)}.
+            Child: {AiAssistantService.FirstName(b.Child)}, {Age(b.Child, arabic)}.
             Specialist: {specialty}. Session: {b.ConsultationType}.
             The family's reason for booking: {reason}
             Milestones the family marked "not yet": {(notYet.Count > 0 ? string.Join("; ", notYet) : "(none marked)")}
@@ -121,9 +121,10 @@ public class AiToolsService(
         if (notes.Length > MaxNotes) return Outcome.Bad("Keep the notes under " + MaxNotes + " characters.");
         if (!Use(me.UserId)) return Outcome.Busy;
 
+        var arabicNotes = AiAssistantService.IsArabic(notes);
         var system = $"""
             You turn a child development specialist's quick session notes into a clear draft report for the child's family.
-            Write in the same language as the notes (Arabic or English). Plain text, no Markdown.
+            Write everything in {(arabicNotes ? "Arabic" : "English")}, the language of the notes. Plain text, no Markdown.
             Use ONLY what the notes say. Never add findings, scores, diagnoses or medicines that are not in the notes.
             If the notes do not cover a part, keep that part short and general instead of inventing details.
             summary: 2 to 4 sentences about the session. observations: 2 to 5 short points.
@@ -131,7 +132,7 @@ public class AiToolsService(
             {Knowledge(await assistant.KnowledgeAsync("specialist"))}
             """;
         var user = $"""
-            Child: {AiAssistantService.FirstName(b.Child)}, {Age(b.Child)}.
+            Child: {AiAssistantService.FirstName(b.Child)}, {Age(b.Child, arabicNotes)}.
             Specialty: {b.Specialist.Specialty.NameEn}. Session type: {b.ConsultationType}.
             Specialist's notes:
             {notes}
@@ -179,7 +180,7 @@ public class AiToolsService(
             askSpecialist: 1 to 3 questions about words or points that ARE in the report and may be unclear to a parent.
             """;
         var user = $"""
-            Child: {AiAssistantService.FirstName(child)}, {Age(child)}.
+            Child: {AiAssistantService.FirstName(child)}, {Age(child, key == "ar")}.
             Specialty: {report.Booking.Specialist.Specialty.NameEn}.
             Summary: {Clip(report.Summary, 1800)}
             Observations: {Clip(report.Observations, 2200)}
@@ -232,12 +233,12 @@ public class AiToolsService(
     }
 
     // The age written out, so the model copies it instead of doing arithmetic.
-    private static string Age(Child child)
+    private static string Age(Child child, bool arabic)
     {
         var m = AiAssistantService.AgeMonths(child);
         var (y, r) = (m / 12, m % 12);
         var ar = y == 0 ? m + " شهر" : (y == 1 ? "سنة" : y == 2 ? "سنتين" : y + " سنين") + (r > 0 ? " و" + r + " شهر" : "");
-        return $"{m} months old (in English: {y} years {r} months; in Arabic write exactly: {ar})";
+        return arabic ? $"{m} months old (if you mention the age, write exactly: {ar})" : $"{m} months old ({y} years {r} months)";
     }
 
     private static string Knowledge(string facts) =>

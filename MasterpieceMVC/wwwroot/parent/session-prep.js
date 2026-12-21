@@ -41,7 +41,7 @@
     const save = el('button', '', t('Save for the specialist', 'احفظها للمختص'));
     save.type = 'button';
     save.hidden = !current;
-    const note = el('p', 'ai-note', t('Suggestions come from a local AI model and are not medical advice.', 'الاقتراحات من نموذج ذكاء اصطناعي محلي، ومش نصيحة طبية.'));
+    const note = el('p', 'ai-note', t('Suggestions come from an AI model and are not medical advice.', 'الاقتراحات من نموذج ذكاء اصطناعي، ومش نصيحة طبية.'));
 
     suggest.addEventListener('click', async () => {
       suggest.disabled = save.disabled = true;

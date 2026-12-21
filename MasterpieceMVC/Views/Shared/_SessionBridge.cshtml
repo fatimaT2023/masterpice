@@ -8,6 +8,7 @@
 @inject ParentPageData ParentData
 @inject SpecialistPageData SpecialistData
 @inject AdminPageData AdminData
+@inject EmailService Email
 @inject MasterpieceMVC.Data.ApplicationDbContext Db
 @*
     Puts the signed-in user and their data (read from the database) into the page, before any page script runs.
@@ -84,6 +85,7 @@
         email = (me == null ? null : ((dynamic)me).email),
         name = (me == null ? null : ((dynamic)me).fullName),
         token = Antiforgery.GetAndStoreTokens(Context).RequestToken,
+        emailReady = Email.Ready,
         keys,
         prefixes,
         values

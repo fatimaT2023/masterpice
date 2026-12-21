@@ -665,7 +665,7 @@ document.addEventListener(
       const finish=()=>{typingIndicator.hidden=true;sendButton.disabled=false;messageInput.focus();};
       askServer(cleanText,asked.id,replyId).then(result=>{
         finish();
-        if(result.answer){addMessage('ai',result.answer,{id:replyId});if(result.emergency)showEmergencyModal();return;}
+        if(result.answer){if(result.source==='record')window.RafiqMembership.refundAI();addMessage('ai',result.answer,{id:replyId});if(result.emergency)showEmergencyModal();return;}
         // No AI model answered: show the built-in answer and keep it with the chat.
         const response=generateMockResponse(cleanText);
         const reply=addMessage('ai',response.text[lang],{id:replyId,demoText:response.text,demoServiceKey:response.key});

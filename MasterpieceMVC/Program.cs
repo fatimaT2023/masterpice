@@ -13,7 +13,7 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     {
-        // No e-mail service in this project, so accounts are usable right after sign-up.
+        // Accounts are usable right after sign-up; the address is not confirmed first.
         options.SignIn.RequireConfirmedAccount = false;
         options.User.RequireUniqueEmail = true;
 
@@ -42,6 +42,13 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.Configure<SecurityStampValidatorOptions>(options =>
     options.ValidationInterval = TimeSpan.FromMinutes(1));
 
+// Password reset links work for one hour.
+builder.Services.Configure<DataProtectionTokenProviderOptions>(options => options.TokenLifespan = TimeSpan.FromHours(1));
+
+// E-mails (password reset, caregiver invitations, confirmed appointments): one queue for the whole site.
+builder.Services.AddSingleton<MasterpieceMVC.Services.EmailService>();
+builder.Services.AddHostedService(s => s.GetRequiredService<MasterpieceMVC.Services.EmailService>());
+
 builder.Services.AddScoped<MasterpieceMVC.Services.FamilyService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.ParentPageData>();
 builder.Services.AddScoped<MasterpieceMVC.Services.SpecialistDirectory>();
@@ -64,8 +71,9 @@ builder.Services.AddHttpClient<MasterpieceMVC.Services.JoPaccService>(client =>
     client.BaseAddress = new Uri(builder.Configuration["JoPacc:BaseUrl"] ?? throw new InvalidOperationException("JoPacc:BaseUrl is missing."));
     client.Timeout = TimeSpan.FromSeconds(builder.Configuration.GetValue("JoPacc:TimeoutSeconds", 20));
 });
-// The assistant asks the Ollama server on this machine; models are tried in the order of Ai:Models.
-builder.Services.AddHttpClient("ollama", client => client.Timeout = Timeout.InfiniteTimeSpan);
+// AI answers come from Groq when a key is set, otherwise from Ollama on this machine (AiModelClient sets the time limits).
+builder.Services.AddScoped<MasterpieceMVC.Services.AiModelClient>();
+builder.Services.AddHttpClient("ai", client => client.Timeout = Timeout.InfiniteTimeSpan);
 
 builder.Services.AddControllersWithViews(options =>
     // Every POST form must carry the anti-forgery token.

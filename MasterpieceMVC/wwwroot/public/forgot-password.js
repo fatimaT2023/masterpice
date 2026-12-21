@@ -1,6 +1,6 @@
 /* =========================================================
    RAFIQ FORGOT PASSWORD
-   Frontend-only recovery demonstration
+   Sends the reset link by e-mail and sets the new password (AccountController)
    ========================================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -51,8 +51,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const resendFeedback =
     document.getElementById("resendFeedback");
 
-  const previewResetButton =
-    document.getElementById("previewResetButton");
 
   const resetBackButton =
     document.getElementById("resetBackButton");
@@ -180,7 +178,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "Check your inbox",
 
       sentInstructions:
-        "We sent password reset instructions to:",
+        "If this email has a RAFIQ account, a reset link valid for one hour is on its way to:",
 
       didntReceive:
         "Didn't receive the email?",
@@ -188,32 +186,24 @@ document.addEventListener("DOMContentLoaded", () => {
       resendEmail:
         "Resend Email",
 
-      demoOnly:
-        "FRONTEND DEMO ONLY",
 
-      previewTitle:
-        "Preview the reset experience",
 
-      previewText:
-        "This simulates the screen a user would see after opening a valid reset link.",
 
-      previewReset:
-        "Preview Reset Password",
 
       back:
         "Back",
 
       demoResetEyebrow:
-        "DEMO RESET PASSWORD",
+        "RESET PASSWORD",
 
       createNewPassword:
         "Create a new password",
 
       newPasswordDescription:
-        "Choose a strong password for this frontend reset demonstration.",
+        "Choose a strong password you do not use anywhere else.",
 
       tokenNotice:
-        "Demo only — no real reset token or account change is being used.",
+        "The link works once. Other devices will be signed out.",
 
       newPassword:
         "New Password",
@@ -243,7 +233,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "Password updated successfully.",
 
       passwordUpdatedText:
-        "This frontend demo is complete. You can now return to the RAFIQ login page.",
+        "You can now log in with your new password.",
 
       accountReady:
         "Your account is ready",
@@ -265,6 +255,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
       confirmPasswordPlaceholder:
         "Repeat your new password",
+
+      tooSoon:
+        "A link was just requested. Wait a minute, then try again.",
+
+      sendFailed:
+        "We could not send the email right now. Please try again later.",
+
+      linkInvalid:
+        "This link has expired or was already used. Go back and request a new one.",
 
       emailInvalid:
         "Please enter a valid email address.",
@@ -323,7 +322,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "هل نسيت كلمة المرور؟",
 
       forgotDescription:
-        "لا تقلق. أدخل البريد الإلكتروني المرتبط بحساب رفيق وسنقوم بمحاكاة إرسال تعليمات إعادة تعيين كلمة المرور.",
+        "لا تقلق. أدخل البريد الإلكتروني المرتبط بحساب رفيق وسنرسل لك رابطًا لإعادة تعيين كلمة المرور.",
 
       stepEmail:
         "أدخل البريد",
@@ -353,7 +352,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "تحقق من بريدك",
 
       sentInstructions:
-        "تم إرسال تعليمات إعادة تعيين كلمة المرور إلى:",
+        "إذا كان لهذا البريد حساب في رفيق، فسيصله رابط صالح لمدة ساعة:",
 
       didntReceive:
         "لم تصلك الرسالة؟",
@@ -361,32 +360,24 @@ document.addEventListener("DOMContentLoaded", () => {
       resendEmail:
         "إعادة إرسال البريد",
 
-      demoOnly:
-        "عرض تجريبي للواجهة فقط",
 
-      previewTitle:
-        "معاينة تجربة إعادة التعيين",
 
-      previewText:
-        "يحاكي هذا الشاشة التي سيشاهدها المستخدم بعد فتح رابط استعادة صالح.",
 
-      previewReset:
-        "معاينة إعادة تعيين كلمة المرور",
 
       back:
         "رجوع",
 
       demoResetEyebrow:
-        "إعادة تعيين تجريبية",
+        "إعادة تعيين كلمة المرور",
 
       createNewPassword:
         "أنشئ كلمة مرور جديدة",
 
       newPasswordDescription:
-        "اختر كلمة مرور قوية لهذا العرض التجريبي.",
+        "اختر كلمة مرور قوية لا تستخدمها في موقع آخر.",
 
       tokenNotice:
-        "للعرض فقط — لا يوجد رمز استعادة حقيقي ولا يتم تعديل حساب فعلي.",
+        "الرابط يعمل مرة واحدة، وسيتم تسجيل الخروج من الأجهزة الأخرى.",
 
       newPassword:
         "كلمة المرور الجديدة",
@@ -416,7 +407,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "تم تحديث كلمة المرور بنجاح.",
 
       passwordUpdatedText:
-        "اكتمل العرض التجريبي ويمكنك الآن العودة إلى صفحة تسجيل الدخول في رفيق.",
+        "يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.",
 
       accountReady:
         "حسابك جاهز",
@@ -438,6 +429,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
       confirmPasswordPlaceholder:
         "أعد كتابة كلمة المرور",
+
+      tooSoon:
+        "تم طلب رابط قبل قليل. انتظر دقيقة ثم حاول مرة أخرى.",
+
+      sendFailed:
+        "تعذر إرسال البريد حاليًا. حاول مرة أخرى لاحقًا.",
+
+      linkInvalid:
+        "انتهت صلاحية هذا الرابط أو تم استخدامه. ارجع واطلب رابطًا جديدًا.",
 
       emailInvalid:
         "يرجى إدخال بريد إلكتروني صحيح.",
@@ -668,50 +668,81 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   );
 
-  function startSendReset() {
+  // Opened from the e-mail: ?uid=...&token=...
+  const linkParams =
+    new URLSearchParams(window.location.search);
+
+  // Sends a form to the site and returns the HTTP status and text (0 = no connection).
+  async function post(path, fields) {
+
+    try {
+      const response = await fetch(path, {
+        method: "POST",
+        body: new URLSearchParams({
+          __RequestVerificationToken:
+            window.RafiqServerData.token,
+          ...fields
+        })
+      });
+
+      return {
+        status: response.status,
+        text: await response.text()
+      };
+
+    } catch (error) {
+      return { status: 0, text: "" };
+    }
+  }
+
+  function sendLink() {
+
+    return post(
+      "/public/forgot-password.html",
+      { address: submittedEmailAddress }
+    );
+  }
+
+  function sendError(status) {
+
+    const text = translations[currentLanguage];
+
+    return status === 429
+      ? text.tooSoon
+      : status === 400
+        ? text.emailInvalid
+        : text.sendFailed;
+  }
+
+  async function startSendReset() {
 
     requestSubmitting = true;
 
     submittedEmailAddress =
       emailInput.value.trim();
 
-    setStatus(
-      requestStatus
-    );
+    setStatus(requestStatus);
 
     sendResetButton.disabled = true;
-
-    sendResetButton.classList.add(
-      "is-loading"
-    );
-
+    sendResetButton.classList.add("is-loading");
     sendLoadingText.textContent =
-      translations[currentLanguage]
-        .sending;
+      translations[currentLanguage].sending;
 
-    /*
-      Frontend-only fake delay.
-      No API or email service is called.
-    */
-    window.setTimeout(
-      () => {
+    const { status } = await sendLink();
 
-        sendResetButton.classList.remove(
-          "is-loading"
-        );
+    sendResetButton.classList.remove("is-loading");
+    sendResetButton.disabled = false;
+    requestSubmitting = false;
 
-        sendResetButton.disabled = false;
+    if (status !== 200) {
+      setStatus(requestStatus, sendError(status), "error");
+      return;
+    }
 
-        requestSubmitting = false;
+    submittedEmail.textContent =
+      submittedEmailAddress;
 
-        submittedEmail.textContent =
-          submittedEmailAddress;
-
-        showState(successState);
-
-      },
-      950
-    );
+    showState(successState);
   }
 
   /* =======================================================
@@ -720,7 +751,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   resendButton.addEventListener(
     "click",
-    () => {
+    async () => {
 
       if (resendSubmitting) {
         return;
@@ -742,41 +773,23 @@ document.addEventListener("DOMContentLoaded", () => {
         translations[currentLanguage]
           .sending;
 
+      const { status } = await sendLink();
+
+      resendButton.disabled = false;
+      resendButton.classList.remove("is-loading");
+      resendSubmitting = false;
+
+      const message = status === 200
+        ? translations[currentLanguage].resetEmailSentAgain
+        : sendError(status);
+
+      resendFeedback.textContent = message;
+      resendFeedback.classList.add("show");
+      showToast(message);
+
       window.setTimeout(
-        () => {
-
-          resendButton.disabled = false;
-
-          resendButton.classList.remove(
-            "is-loading"
-          );
-
-          resendSubmitting = false;
-
-          resendFeedback.textContent =
-            translations[currentLanguage]
-              .resetEmailSentAgain;
-
-          resendFeedback.classList.add(
-            "show"
-          );
-
-          showToast(
-            translations[currentLanguage]
-              .resetEmailSentAgain
-          );
-
-          window.setTimeout(
-            () => {
-              resendFeedback.classList.remove(
-                "show"
-              );
-            },
-            2600
-          );
-
-        },
-        750
+        () => resendFeedback.classList.remove("show"),
+        5000
       );
     }
   );
@@ -811,31 +824,14 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* =======================================================
-     DEMO RESET NAVIGATION
+     RESET NAVIGATION
      ======================================================= */
-
-  previewResetButton.addEventListener(
-    "click",
-    () => {
-
-      clearResetForm();
-
-      showState(resetState);
-
-      window.setTimeout(
-        () => {
-          newPasswordInput.focus();
-        },
-        100
-      );
-    }
-  );
 
   resetBackButton.addEventListener(
     "click",
     () => {
 
-      showState(successState);
+      showState(requestState);
     }
   );
 
@@ -1248,52 +1244,59 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      startDemoReset();
+      startReset();
     }
   );
 
-  function startDemoReset() {
+  async function startReset() {
 
     resetSubmitting = true;
 
-    setStatus(
-      resetStatus
-    );
+    setStatus(resetStatus);
 
-    resetPasswordButton.disabled =
-      true;
-
-    resetPasswordButton.classList.add(
-      "is-loading"
-    );
-
+    resetPasswordButton.disabled = true;
+    resetPasswordButton.classList.add("is-loading");
     resetLoadingText.textContent =
-      translations[currentLanguage]
-        .updating;
+      translations[currentLanguage].updating;
 
-    /*
-      Frontend-only reset demonstration.
-      No real password is changed.
-    */
-    window.setTimeout(
-      () => {
-
-        resetPasswordButton.disabled =
-          false;
-
-        resetPasswordButton.classList.remove(
-          "is-loading"
-        );
-
-        resetSubmitting = false;
-
-        showState(
-          resetSuccessState
-        );
-
-      },
-      950
+    const { status, text } = await post(
+      "/public/reset-password",
+      {
+        uid: linkParams.get("uid") || "",
+        token: linkParams.get("token") || "",
+        password: newPasswordInput.value
+      }
     );
+
+    resetPasswordButton.disabled = false;
+    resetPasswordButton.classList.remove("is-loading");
+    resetSubmitting = false;
+
+    if (status !== 200) {
+      const messages = translations[currentLanguage];
+
+      setStatus(
+        resetStatus,
+        text === "link"
+          ? messages.linkInvalid
+          : text === "password"
+            ? messages.passwordRequirementsError
+            : messages.sendFailed,
+        "error"
+      );
+      return;
+    }
+
+    clearResetForm();
+
+    // The used link leaves the address bar.
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname
+    );
+
+    showState(resetSuccessState);
   }
 
   function clearResetForm() {
@@ -1663,7 +1666,9 @@ document.addEventListener("DOMContentLoaded", () => {
   updatePasswordStrength();
 
   showState(
-    requestState
+    linkParams.get("token")
+      ? resetState
+      : requestState
   );
 
 });

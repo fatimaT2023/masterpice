@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  if(page==='ai-assistant.html'){
   const form=document.getElementById('chatForm');if(!form)return;
-  const update=()=>note.textContent=api.remaining()+' of '+api.state().aiLimit+' Rafiq questions remaining for this family today.';update();const usage=document.getElementById('chatUsage');if(usage)usage.append(note);else form.before(note);form.addEventListener('submit',()=>queueMicrotask(update));window.addEventListener('storage',update);
+  const update=()=>note.textContent=api.remaining()+' of '+api.state().aiLimit+' Rafiq questions remaining for this family today.';update();const usage=document.getElementById('chatUsage');if(usage)usage.append(note);else form.before(note);form.addEventListener('submit',()=>queueMicrotask(update));window.addEventListener('storage',update);window.addEventListener('rafiq:ai-usage',update);
  }
  if(page==='onboarding.html'&&!new URLSearchParams(location.search).has('edit')){note.textContent='Free includes 1 child profile. Plus supports up to 5. Existing profiles and records remain accessible after a plan ends.';document.getElementById('childForm')?.before(note);
   let children=[];try{children=window.RafiqSetup.readChildren();}catch{}
