@@ -1,7 +1,7 @@
 (() => {
  'use strict';
  const C=window.RafiqAboutCopy,M=window.RafiqAboutMe;
- const lang=()=>RafiqData.getItem('rafiqLanguage_'+sessionStorage.getItem('rafiqParentUserId'))||RafiqData.getItem('rafiqLanguage')||'ar';
+ const lang=()=>RafiqData.getItem('rafiqLanguage_'+RafiqData.identity('rafiqParentUserId'))||RafiqData.getItem('rafiqLanguage')||'ar';
  const tr=s=>lang()==='ar'?(C.messages[s]||s):s;window.RafiqAboutTranslate=tr;
  const text=(key,vars={})=>Object.entries(vars).reduce((s,[k,v])=>s.replaceAll('{'+k+'}',v),tr(C.ui[key]));
  const el=(tag,value)=>{const n=document.createElement(tag);if(value)n.textContent=value;return n;};

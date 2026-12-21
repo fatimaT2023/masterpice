@@ -17,9 +17,7 @@ document.addEventListener(
     */
 
     const role =
-      sessionStorage.getItem(
-        "rafiqRole"
-      );
+      RafiqData.identity('rafiqRole');
 
 
     if (
@@ -91,9 +89,7 @@ document.addEventListener(
     // =====================================
 
     const adminName =
-      sessionStorage.getItem(
-        "rafiqAdminName"
-      ) ||
+      RafiqData.identity('rafiqAdminName') ||
       "RAFIQ Admin";
 
 

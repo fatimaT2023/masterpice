@@ -92,7 +92,7 @@
   'A LITTLE MORE ABOUT YOUR CHILD':'نتعرّف على طفلك أكثر',
   'Help us understand their world, one small step at a time. You can skip any question and update their story whenever you like.':'خلّينا نتعرّف على عالم طفلك خطوة خطوة. بتقدروا تتركوا أي سؤال وتعدّلوا المعلومات بأي وقت.',
   'You choose what to share':'إنتوا بتختاروا شو تحكوا',
-  'Health and family questions are optional. Answers stay in this browser and are not automatically shared with a specialist. Play suggestions use age and reported readiness, not a diagnosis from health history.':'أسئلة الصحة والعيلة اختيارية. الإجابات بتنحفظ بهالمتصفح وما بتنشارك تلقائيًا مع المختص. اقتراحات اللعب بتعتمد على العمر والجاهزية، مش تشخيص من التاريخ الصحي.',
+  'Health and family questions are optional. Answers are saved to your account and are not automatically shared with a specialist. Play suggestions use age and reported readiness, not a diagnosis from health history.':'أسئلة الصحة والعيلة اختيارية. الإجابات بتنحفظ بحسابك وما بتنشارك تلقائيًا مع المختص. اقتراحات اللعب بتعتمد على العمر والجاهزية، مش تشخيص من التاريخ الصحي.',
   'Previous':'السابق',
   'Save and finish later':'حفظ ومتابعة لاحقًا',
   'Child profile setup':'تجهيز ملف الطفل'

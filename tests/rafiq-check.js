@@ -1,0 +1,247 @@
+// RAFIQ end-to-end check (day 8). Run the site first, then from the solution folder:
+//   node tests/rafiq-check.js            (default http://localhost:5391)
+//   node tests/rafiq-check.js http://localhost:5291
+// Needs Node 18+, sqlcmd and the local RafiqDB (Windows authentication).
+// It creates throwaway accounts d7b_*@rafiq.test with a test-only password, checks every page per role,
+// support requests, the AI knowledge base / safety rules, content lists and the primary caregiver,
+// then deletes everything it created.
+const { execFileSync } = require('child_process');
+const BASE = process.argv[2] || 'http://localhost:5391', PASS = 'Day3Test2026';
+let pass = 0, fail = 0;
+const check = (name, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  ' + extra)); };
+const CLEAN = `set nocount on;
+declare @u table(Id nvarchar(450));
+insert @u select Id from AspNetUsers where Email like 'd7b[_]%@rafiq.test';
+delete TicketMessages where TicketId in (select TicketId from SupportTickets where UserId in (select Id from @u));
+delete SupportTickets where UserId in (select Id from @u);
+delete Notifications where UserId in (select Id from @u);
+delete AiChatMessages where ChildId in (select ChildId from Children where ClientId='child_t7b');
+delete FamilyInvitations where ChildId in (select ChildId from Children where ClientId='child_t7b');
+delete Children where ClientId='child_t7b';
+delete AiKnowledgeEntries where ClientId like 'knowledge[_]t7b%' or UserId in (select Id from @u);
+delete AiSafetyRules where ClientId like 'safety[_]t7b%' or UserId in (select Id from @u);
+delete AppSettings where SettingKey like 'content:%' and UpdatedByUserId in (select Id from @u);
+delete AppSettings where SettingKey like 'ai:saved%' and UpdatedByUserId in (select Id from @u);
+delete AdminActions where UserId in (select Id from @u) or TargetUserId in (select Id from @u);
+delete Subscriptions where FamilyId in (select FamilyId from Families where UserId in (select Id from @u));
+delete FamilyMembers where UserId in (select Id from @u) or FamilyId in (select FamilyId from Families where UserId in (select Id from @u));
+delete Families where UserId in (select Id from @u);
+delete SpecialistLanguages where SpecialistId in (select SpecialistId from Specialists where UserId in (select Id from @u));
+delete SpecialistSupportAreas where SpecialistId in (select SpecialistId from Specialists where UserId in (select Id from @u));
+delete Specialists where UserId in (select Id from @u);
+delete AspNetUserRoles where UserId in (select Id from @u);
+delete AspNetUsers where Id in (select Id from @u);
+select 'left: users=' + str((select count(*) from AspNetUsers where Email like 'd7b[_]%')) + ' tickets=' + str((select count(*) from SupportTickets)) + ' kb=' + str((select count(*) from AiKnowledgeEntries)) + ' rules=' + str((select count(*) from AiSafetyRules));
+`;
+const sql = q => execFileSync('sqlcmd', ['-S', '.', '-d', 'RafiqDB', '-E', '-I', '-h', '-1', '-W', '-Q', 'set nocount on; ' + q], { encoding: 'utf8' }).trim();
+
+function client() {
+  const jar = {};
+  const cookie = () => Object.entries(jar).map(([k, v]) => k + '=' + v).join('; ');
+  async function req(path, opt = {}) {
+    const r = await fetch(BASE + path, { ...opt, redirect: 'manual', headers: { ...(opt.headers || {}), cookie: cookie() } });
+    for (const c of r.headers.getSetCookie?.() || []) { const [kv] = c.split(';'); const i = kv.indexOf('='); jar[kv.slice(0, i)] = kv.slice(i + 1); }
+    return r;
+  }
+  async function page(path) {
+    const r = await req(path); const html = await r.text();
+    const token = (html.match(/"token":"([^"]+)"/) || html.match(/name="__RequestVerificationToken"[^>]*value="([^"]+)"/) || [])[1];
+    const m = html.match(/window\.RafiqServerData\s*=\s*(\{.*?\});\s*<\/script>/s);
+    let data = null; try { data = m && JSON.parse(m[1]); } catch {}
+    return { status: r.status, html, token, data };
+  }
+  async function form(path, fields, token) {
+    return req(path, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ __RequestVerificationToken: token, ...fields }) });
+  }
+  return { req, page, form, jar };
+}
+
+async function register(c, name, email, role) {
+  const p = await c.page('/public/register.html');
+  const r = await c.form('/public/register.html', { FullName: name, Email: email, Phone: '0791234567', Password: PASS, ConfirmPassword: PASS, Role: role, Terms: 'true' }, p.token);
+  return r.status;
+}
+async function login(c, email) {
+  const p = await c.page('/public/login.html');
+  return (await c.form('/public/login.html', { Email: email, Password: PASS }, p.token)).status;
+}
+
+(async () => {
+  sql(CLEAN);
+  const p1 = client(), p2 = client(), sp = client(), ad0 = client(), ad = client(), guest = client();
+  check('register parent 1', (await register(p1, 'D7b Parent One', 'd7b_p1@rafiq.test', 'parent')) === 302);
+  check('register parent 2', (await register(p2, 'D7b Parent Two', 'd7b_p2@rafiq.test', 'parent')) === 302);
+  check('register specialist', (await register(sp, 'D7b Specialist', 'd7b_s@rafiq.test', 'specialist')) === 302);
+  check('register admin-to-be', (await register(ad0, 'D7b Admin', 'd7b_a@rafiq.test', 'parent')) === 302);
+  const id = e => sql(`select Id from AspNetUsers where Email='${e}'`);
+  const P1 = id('d7b_p1@rafiq.test'), P2 = id('d7b_p2@rafiq.test'), A = id('d7b_a@rafiq.test');
+  sql(`delete AspNetUserRoles where UserId='${A}'; insert AspNetUserRoles(UserId,RoleId) select '${A}', Id from AspNetRoles where Name='Admin'`);
+  // A family and child for parent 1; parent 2 linked to the child by an accepted invitation.
+  sql(`if not exists(select 1 from Families where UserId='${P1}') insert Families(Name,CreatedAt,UserId,BillingPaused) values('D7b family',sysutcdatetime(),'${P1}',0);
+       insert Children(Name,DateOfBirth,Gender,BornEarly,CreatedAt,FamilyId,ClientId,UpdatedAt,ResponsibilityHold)
+         select 'Sami Test','2023-03-01','male',0,sysutcdatetime(),FamilyId,'child_t7b',sysutcdatetime(),0 from Families where UserId='${P1}';
+       insert FamilyInvitations(Token,Email,Relationship,Permission,Status,CreatedAt,ExpiresAt,FamilyId,ChildId,InvitedByUserId,AcceptedUserId)
+         select 'inv_t7b','d7b_p2@rafiq.test','other','contribute','accepted',sysutcdatetime(),dateadd(day,7,sysutcdatetime()),FamilyId,ChildId,'${P1}','${P2}' from Children where ClientId='child_t7b'`);
+  check('admin login (new cookie with role)', (await login(ad, 'd7b_a@rafiq.test')) === 302);
+
+  // ---------- support ----------
+  const g = await guest.req('/support/tickets');
+  check('guest list -> 401', g.status === 401, g.status);
+  const hp1 = await p1.page('/public/help-center.html?from=parent');
+  check('help center opens for parent', hp1.status === 200 && !!hp1.token, hp1.status);
+  let r = await p1.form('/support/tickets/create', { name: 'Parent One', email: 'd7b_p1@rafiq.test', category: 'booking', subject: 'Cannot see my booking', message: 'I booked yesterday and it is not listed.' }, hp1.token);
+  const t1 = r.status === 200 ? await r.json() : null;
+  check('parent creates ticket', !!t1 && t1.status === 'new' && t1.ownerId === P1 && t1.requesterRole === 'parent' && t1.messages.length === 1, r.status);
+  r = await p1.form('/support/tickets/create', { name: 'x', email: 'bad', category: 'booking', subject: 's', message: 'm' }, hp1.token);
+  check('bad email rejected', r.status === 400, r.status);
+  r = await p1.form('/support/tickets/create', { name: 'x', email: 'a@b.co', category: 'hack', subject: 's', message: 'm' }, hp1.token);
+  check('bad category rejected', r.status === 400, r.status);
+  r = await p1.form('/support/tickets/create', { name: 'Parent One', email: 'a@b.co', category: 'other', subject: 's' }, hp1.token);
+  check('missing message rejected', r.status === 400, r.status);
+  r = await p1.form('/support/tickets/create', { name: 'x', email: 'a@b.co', category: 'other', subject: 's', message: 'm' }, 'bad-token');
+  check('bad anti-forgery token rejected', r.status === 400, r.status);
+  r = await p1.req('/support/tickets');
+  let list = await r.json();
+  check('parent lists own ticket', list.length === 1 && list[0].id === t1.id);
+  const hp2 = await p2.page('/public/help-center.html?from=parent');
+  r = await p2.req('/support/tickets'); list = await r.json();
+  check('other parent sees none', Array.isArray(list) && list.length === 0);
+  r = await p2.form('/support/tickets/reply', { id: t1.id, body: 'sneaky' }, hp2.token);
+  check('other parent cannot reply', r.status === 404, r.status);
+  r = await p2.req('/support/tickets?admin=true');
+  check('parent cannot list all', r.status === 403, r.status);
+  r = await p2.form('/support/tickets/reply', { id: t1.id, body: 'sneaky', admin: 'true' }, hp2.token);
+  check('parent cannot reply as admin', r.status === 403, r.status);
+  r = await p2.form('/support/tickets/status', { id: t1.id, status: 'resolved' }, hp2.token);
+  check('parent cannot change status', r.status === 403, r.status);
+  r = await p1.form('/support/tickets/reply', { id: t1.id, body: 'Booking id is 42.' }, hp1.token);
+  check('owner replies', r.status === 200 && (await r.json()).messages.at(-1).authorRole === 'parent', r.status);
+  const hsp = await sp.page('/public/help-center.html?from=specialist');
+  r = await sp.form('/support/tickets/create', { name: 'Spec', email: 'd7b_s@rafiq.test', category: 'profile', subject: 'Profile photo', message: 'Upload fails.' }, hsp.token);
+  const t2 = r.status === 200 ? await r.json() : null;
+  check('specialist creates ticket', !!t2 && t2.requesterRole === 'specialist', r.status);
+
+  const adm = await ad.page('/admin/support-requests.html');
+  check('admin support page opens', adm.status === 200 && !!adm.token, adm.status);
+  r = await ad.req('/support/tickets?admin=true'); list = await r.json();
+  check('admin lists all', list.filter(t => [t1.id, t2.id].includes(t.id)).length === 2);
+  r = await ad.form('/support/tickets/reply', { id: t1.id, body: 'We found it, please refresh.', admin: 'true' }, adm.token);
+  let t = r.status === 200 ? await r.json() : {};
+  check('admin replies -> in_progress', t.status === 'in_progress' && t.messages?.at(-1).authorRole === 'admin', r.status);
+  r = await ad.form('/support/tickets/status', { id: t1.id, status: 'done' }, adm.token);
+  check('bad status rejected', r.status === 400, r.status);
+  r = await ad.form('/support/tickets/status', { id: t1.id, status: 'resolved' }, adm.token);
+  check('admin resolves', r.status === 200 && (await r.json()).status === 'resolved', r.status);
+  const notes = sql(`select count(*) from Notifications where UserId='${P1}' and Type='support'`);
+  check('parent got 2 support notices', notes === '2', notes);
+  const pd = await p1.page('/parent/parent-dashboard.html');
+  const served = JSON.parse(pd.data?.values?.rafiqSupportTickets || '[]');
+  check('parent page serves own tickets', served.length === 1 && served[0].status === 'resolved', pd.status);
+  const nserved = JSON.parse(pd.data?.values?.rafiqNotifications || '[]');
+  check('parent page serves support notice', nserved.some(n => n.type === 'support'));
+
+  // ---------- AI governance ----------
+  let ag = await ad.page('/admin/ai-governance.html');
+  check('admin AI page opens', ag.status === 200, ag.status);
+  const knowledge = [{ id: 'knowledge_t7b', title: 'Screen time', category: 'Behavior', ageGroup: 'all', content: 'Keep screens under one hour a day for young children.', sourceLabel: 'Test', status: 'active', createdAt: new Date().toISOString(), extra: 'kept' },
+                     { id: 'knowledge_t7b_off', title: 'Inactive entry', category: 'X', ageGroup: 'all', content: 'Not used.', status: 'inactive' }];
+  r = await ad.form('/admin/data/ai-knowledge', { json: JSON.stringify(knowledge) }, ag.token);
+  check('save knowledge', r.status === 200, r.status + ' ' + await r.text());
+  check('knowledge rows in DB', sql(`select count(*) from AiKnowledgeEntries where ClientId like 'knowledge_t7b%'`) === '2');
+  r = await ad.form('/admin/data/ai-knowledge', { json: JSON.stringify([{ id: 'k_bad', title: '', content: '' }]) }, ag.token);
+  check('empty knowledge entry rejected', r.status === 400, r.status);
+  const rules = [{ id: 'safety_t7b', title: 'Test red flag', severity: 'critical', triggerTerms: ['swallowed a battery', 'بلع بطارية'], action: 'emergency', response: 'Go to the emergency room now.', status: 'active' }];
+  r = await ad.form('/admin/data/ai-safety', { json: JSON.stringify(rules) }, ag.token);
+  check('save safety rules', r.status === 200, r.status + ' ' + await r.text());
+  check('safety trigger stored per line', sql(`select len(TriggerText)-len(replace(TriggerText,char(10),'')) from AiSafetyRules where ClientId='safety_t7b' and TriggerText like 'swallowed a battery'+char(10)+'%' and unicode(substring(TriggerText,21,1))=1576`) === '1');
+  r = await ad.form('/admin/data/ai-safety', { json: JSON.stringify([{ id: 's_bad', triggerTerms: ['ab'], response: 'x' }]) }, ag.token);
+  check('too-short trigger rejected', r.status === 400, r.status);
+  ag = await ad.page('/admin/ai-governance.html');
+  const kServed = JSON.parse(ag.data?.values?.rafiqAIKnowledgeBase || '[]');
+  check('knowledge served back with extra field', kServed.some(k => k.id === 'knowledge_t7b' && k.extra === 'kept' && k.status === 'active'));
+  const sServed = JSON.parse(ag.data?.values?.rafiqAISafetyRules || '[]');
+  check('safety served back with terms', sServed.some(s => s.id === 'safety_t7b' && s.triggerTerms.length === 2));
+  // The assistant answers the admin's rule before any model, without counting.
+  const ai = await p1.page('/parent/ai-assistant.html');
+  r = await p1.form('/parent/data/ai-ask', { childId: 'child_t7b', id: 'q_t7b1', replyId: 'a_t7b1', question: 'My son swallowed a battery what do I do' }, ai.token);
+  let ans = r.status === 200 ? await r.json() : {};
+  check('safety rule answers first', ans.answer === 'Go to the emergency room now.' && ans.emergency === true, r.status + ' ' + JSON.stringify(ans));
+  r = await p1.form('/parent/data/ai-ask', { childId: 'child_t7b', id: 'q_t7b2', replyId: 'a_t7b2', question: 'ابني بلع بطارية' }, ai.token);
+  ans = r.status === 200 ? await r.json() : {};
+  check('Arabic trigger works', ans.answer === 'Go to the emergency room now.', JSON.stringify(ans));
+  // Removing a rule from the list removes it from the database.
+  r = await ad.form('/admin/data/ai-safety', { json: '[]' }, ag.token);
+  check('emptying safety list removes rows', r.status === 200 && sql(`select count(*) from AiSafetyRules where ClientId='safety_t7b'`) === '0');
+  ag = await ad.page('/admin/ai-governance.html');
+  check('emptied list served as [] (not re-seeded)', ag.data?.values?.rafiqAISafetyRules === '[]', ag.data?.values?.rafiqAISafetyRules);
+  r = await p1.form('/admin/data/ai-safety', { json: '[]' }, ai.token);
+  check('parent cannot save admin data', r.status === 302 || r.status === 403, r.status);
+
+  // ---------- content ----------
+  const cm = await ad.page('/admin/content-management.html');
+  check('content page opens', cm.status === 200, cm.status);
+  const ms = [{ id: 'm_t7b', title: 'Walks alone', ageGroup: '12-18' }];
+  r = await ad.form('/admin/data/content', { key: 'rafiqContentMilestones', json: JSON.stringify(ms) }, cm.token);
+  check('save content list', r.status === 200, r.status);
+  r = await ad.form('/admin/data/content', { key: 'rafiqUsers', json: '[]' }, cm.token);
+  check('unknown content key rejected', r.status === 400, r.status);
+  r = await ad.form('/admin/data/content', { key: 'rafiqContentMilestones', json: '{bad' }, cm.token);
+  check('bad content JSON rejected', r.status === 400, r.status);
+  const cm2 = await ad.page('/admin/content-management.html');
+  check('content served back', cm2.data?.values?.rafiqContentMilestones === JSON.stringify(ms));
+  const ov = await ad.page('/admin/admin-dashboard.html');
+  check('admin overview gets support tickets', JSON.parse(ov.data?.values?.rafiqSupportTickets || '[]').length >= 2);
+
+  // ---------- primary caregiver ----------
+  const fd = await ad.page('/admin/users-management.html');
+  const kids = JSON.parse(fd.data?.values?.rafiqChildren || '[]');
+  const kid = kids.find(k => k.id === 'child_t7b');
+  check('child served with owner as primary', kid?.primaryManagerId === P1, kid?.primaryManagerId);
+  const S = id('d7b_s@rafiq.test');
+  r = await ad.form('/admin/data/child-primary', { json: JSON.stringify({ id: 'child_t7b', primaryManagerId: S, responsibilityHold: false }) }, fd.token);
+  check('unlinked person rejected', r.status === 400, r.status);
+  r = await ad.form('/admin/data/child-primary', { json: JSON.stringify({ id: 'child_t7b', primaryManagerId: P2, responsibilityHold: false }) }, fd.token);
+  check('linked caregiver assigned', r.status === 200 && sql(`select PrimaryManagerId from Children where ClientId='child_t7b'`) === P2, r.status);
+  const p2page = await p2.page('/parent/parent-dashboard.html');
+  const kid2 = JSON.parse(p2page.data?.values?.rafiqChildren || '[]').find(k => k.id === 'child_t7b');
+  check('caregiver sees self as primary', kid2?.primaryManagerId === P2);
+  // Deactivating the primary caregiver puts the child on hold.
+  r = await ad.form('/admin/data/account-status', { json: JSON.stringify({ accountId: P2, status: 'inactive', reason: 'Test deactivation', role: 'parent' }) }, fd.token);
+  check('deactivate caregiver', r.status === 200, r.status);
+  check('child put on hold', sql(`select ResponsibilityHold from Children where ClientId='child_t7b'`) === '1');
+  r = await ad.form('/admin/data/child-primary', { json: JSON.stringify({ id: 'child_t7b', primaryManagerId: P2, responsibilityHold: false }) }, fd.token);
+  check('hold cleared for same person allowed only as hold change', r.status === 200);
+  r = await ad.form('/admin/data/child-primary', { json: JSON.stringify({ id: 'child_t7b', primaryManagerId: P1, responsibilityHold: false }) }, fd.token);
+  check('owner reassigned (stored as null)', r.status === 200 && sql(`select isnull(PrimaryManagerId,'NULL') from Children where ClientId='child_t7b'`) === 'NULL', r.status);
+
+  // ---------- every page, per role ----------
+  const routes = {
+    guest: ['/home/index.html','/home/about.html','/home/contact.html','/public/index.html','/public/about.html','/public/caregiver-invitation.html','/public/forgot-password.html','/public/help-center.html','/public/login.html','/public/register.html'],
+    parent: '/parent/about-me.html /parent/activities.html /parent/ai-assistant.html /parent/album.html /parent/booking.html /parent/bookings.html /parent/challenges.html /parent/child-history.html /parent/child-profile.html /parent/daily-activity.html /parent/follow-up-request.html /parent/getting-started.html /parent/guide.html /parent/health.html /parent/invited-child.html /parent/messages.html /parent/milestones.html /parent/onboarding.html /parent/parent-dashboard.html /parent/payment.html /parent/play-on-screen.html /parent/screening.html /parent/settings.html /parent/specialist-profile.html /parent/specialist-report.html /parent/specialists.html /parent/start-guide.html /parent/subscription.html /parent/support-areas.html /parent/support-detail.html /parent/support-discovery.html /parent/support-journey.html /parent/support-practice.html /parent/support-tools.html /parent/support-visit.html'.split(' '),
+    specialist: '/specialist/availability.html /specialist/booking-details.html /specialist/clients.html /specialist/consultation.html /specialist/earnings.html /specialist/follow-up.html /specialist/messages.html /specialist/profile.html /specialist/report-form.html /specialist/schedule.html /specialist/specialist-bookings.html /specialist/specialist-dashboard.html /specialist/specialist-onboarding.html /specialist/specialist-settings.html'.split(' '),
+    admin: '/admin/admin-dashboard.html /admin/admin-settings.html /admin/ai-governance.html /admin/appearance.html /admin/billing-management.html /admin/bookings-management.html /admin/content-management.html /admin/reports-analytics.html /admin/specialist-approvals.html /admin/specialists-management.html /admin/support-requests.html /admin/users-management.html'.split(' ')
+  };
+  const who = { guest, parent: p1, specialist: sp, admin: ad };
+  for (const [role, list] of Object.entries(routes)) {
+    const bad = [];
+    for (const path of list) {
+      const res = await who[role].req(path);
+      const ok = res.status === 200 || (res.status === 302 && role !== 'admin');   // parent/specialist pages may send to onboarding
+      if (!ok) bad.push(path + ' ' + res.status);
+      await res.arrayBuffer();
+    }
+    check(`${role}: ${list.length} pages open`, bad.length === 0, bad.join(', '));
+  }
+  // Signed-out visitors and other roles are kept out.
+  for (const [role, path] of [['guest', '/parent/parent-dashboard.html'], ['guest', '/admin/admin-dashboard.html'], ['parent', '/admin/admin-dashboard.html'], ['parent', '/specialist/specialist-dashboard.html'], ['specialist', '/parent/health.html']]) {
+    const res = await who[role].req(path);
+    check(`${role} kept out of ${path}`, res.status === 302 && !/^\/(parent|admin|specialist)\//.test(new URL(res.headers.get('location'), BASE).pathname), res.status + ' ' + res.headers.get('location'));
+  }
+  const home = await p1.page('/parent/parent-dashboard.html');
+  check('no identity kept in sessionStorage by the bridge', !/sessionStorage\.setItem\('rafiqRole'/.test(home.html));
+  check('identity served by the server', home.data?.role === 'parent' && home.data?.me === P1);
+
+  console.log(`RESULT ${pass} passed, ${fail} failed`);
+  console.log(sql(CLEAN));
+})().catch(e => { try { sql(CLEAN); } catch {} console.error(e); console.log(`RESULT ${pass} passed, ${fail + 1} failed`); });

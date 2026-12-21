@@ -1,6 +1,6 @@
 (() => {
  'use strict';const M=window.RafiqSupportJourney,C=window.RafiqSupportJourneyCopy;
- const lang=()=>RafiqData.getItem('rafiqLanguage_'+sessionStorage.getItem('rafiqParentUserId'))||RafiqData.getItem('rafiqLanguage')||document.documentElement.lang||'ar';
+ const lang=()=>RafiqData.getItem('rafiqLanguage_'+RafiqData.identity('rafiqParentUserId'))||RafiqData.getItem('rafiqLanguage')||document.documentElement.lang||'ar';
  const t=(id,child={},vars={})=>Object.entries({name:child.name||'',...vars}).reduce((text,[key,value])=>text.replaceAll('{'+key+'}',String(value)),C[id][lang()==='ar'?'ar':'en']);
  const node=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n;};
  const button=(id,fn)=>{const b=node('button',t(id));b.type='button';b.onclick=fn;return b;};

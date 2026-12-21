@@ -269,12 +269,18 @@
     if (isServerKey(key)) return Object.prototype.hasOwnProperty.call(values, key) ? values[key] : null;
     return browser ? browser.getItem(key) : null;
   }
+  // The server writes JSON with its own escaping (e.g. \u0627 for Arabic letters); a page that reads a value and
+  // writes the same data back must not cause a save, so equal content counts as unchanged.
+  function sameJson(a, b) {
+    if (a === null || b === null) return false;
+    try { return JSON.stringify(JSON.parse(a)) === JSON.stringify(JSON.parse(b)); } catch (e) { return false; }
+  }
   function setItem(key, value) {
     key = String(key); value = String(value);
     if (isServerKey(key)) {
       var old = getItem(key);
       values[key] = value;
-      if (old !== value) sync(key, old, value);
+      if (old !== value && !sameJson(old, value)) sync(key, old, value);
       return;
     }
     if (browser) browser.setItem(key, value);
@@ -296,7 +302,21 @@
     return list;
   }
 
+  // The signed-in account, as the older page scripts name it (they used to read these from sessionStorage).
+  function identity(key) {
+    var role = cfg.role || null, me = cfg.me || null;
+    switch (key) {
+      case 'rafiqRole': return role;
+      case 'rafiqParentUserId': return role === 'parent' ? me : null;
+      case 'rafiqSpecialistRegistrationUserId': return role === 'specialist' ? me : null;
+      case 'rafiqAdminEmail': return role === 'admin' ? (cfg.email || null) : null;
+      case 'rafiqAdminName': return role === 'admin' ? (cfg.name || null) : null;
+      default: return null;
+    }
+  }
+
   window.RafiqData = {
+    identity: identity,
     getItem: getItem,
     setItem: setItem,
     removeItem: removeItem,

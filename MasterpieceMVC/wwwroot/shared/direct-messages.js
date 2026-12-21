@@ -6,7 +6,7 @@
  const specialists=()=>{const list=array('rafiqSpecialists'),current=read('rafiqSpecialistProfile',null);if(current?.id&&!list.some(p=>p.id===current.id))list.push(current);return list.filter(s=>!window.RafiqAccountStatus?.inactive({...s,role:'specialist'}));};
  function identity(role){
   if(role==='specialist'){const access=window.RafiqSpecialistAccess;if(!access?.approved||!access.profile||window.RafiqAccountStatus?.inactive({...access.profile,role:'specialist'}))throw Error('Specialist approval is required to open messages.');return {role,id:access.profile.id,name:access.profile.fullName||'Specialist'};}
-  const id=sessionStorage.getItem('rafiqParentUserId'),account=id?array('rafiqUsers').find(u=>u.id===id&&u.role==='parent'):null;
+  const id=RafiqData.identity('rafiqParentUserId'),account=id?array('rafiqUsers').find(u=>u.id===id&&u.role==='parent'):null;
   if(id&&!account)throw Error('Please sign in again to open messages.');
   if(account&&window.RafiqAccountStatus?.inactive(account))throw Error('This account is deactivated. Contact support.');
   if(account)return {role,id:account.id,name:account.fullName||'Parent'};
@@ -18,7 +18,7 @@
  function start(viewer,specialistId,childId){
   if(viewer.role!=='parent')throw Error('Parents start conversations with their specialist.');
   const specialist=specialists().find(s=>s.id===specialistId&&s.status==='approved'&&s.verificationStatus!=='rejected');if(!specialist)throw Error('This specialist is not currently available for messages.');
-  const owner=sessionStorage.getItem('rafiqParentUserId')||'legacy-browser';
+  const owner=RafiqData.identity('rafiqParentUserId')||'legacy-browser';
   const child=array('rafiqChildren').find(c=>c.id===childId&&(window.RafiqFamily?window.RafiqFamily.canAccess(c,owner):(c.parentId===owner||(owner==='legacy-browser'&&!c.parentId))));if(!child)throw Error('Choose a child before starting a conversation.');
   const all=array(key);let thread=all.find(t=>t.specialistId===specialistId&&t.childId===child.id);
   if(!thread){thread={id:crypto.randomUUID(),parentId:child.parentId||viewer.id,parentName:window.RafiqFamily?.user(child.parentId)?.fullName||viewer.name,specialistId,specialistName:specialist.fullName||'Specialist',childId:child.id,childName:child.name||'Your child',messages:[],readAt:{},updatedAt:new Date().toISOString()};all.push(thread);RafiqData.setItem(key,JSON.stringify(all));}

@@ -4,7 +4,7 @@
   'use strict';
   const ar = () => (document.documentElement.lang || 'ar') !== 'en';
   const x = (en, a) => (ar() ? a : en);
-  const key = () => 'rafiqHomeTourSeen_' + (sessionStorage.getItem('rafiqParentUserId') || 'parent');
+  const key = () => 'rafiqHomeTourSeen_' + (RafiqData.identity('rafiqParentUserId') || 'parent');
   const steps = () => [
     ['#familyJourney', x('Your journey', 'هاي رحلتكم'), x('Four stations. “You are here” shows where you are, and ✓ marks what you finished.', 'أربع محطات. «أنتم هون» بتبيّن وين إنتوا، و✓ بتعلّم اللي خلّصتوه.')],
     ['#nextBestAction', x('Your next step', 'هاي خطوتكم الجاية'), x('One clear thing to do now, with why it helps. Start here every time.', 'إشي واحد واضح تعملوه هلّق، مع ليش بيفيد. ابدأوا من هون كل مرة.')],

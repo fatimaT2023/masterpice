@@ -8,7 +8,7 @@
   const byId=id=>document.getElementById(id);
   const make=(tag,text)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;return el;};
   const params=new URLSearchParams(location.search),hint=params.get('from');
-  const role=sessionStorage.getItem('rafiqRole');
+  const role=RafiqData.identity('rafiqRole');
   const signedIn=['parent','admin','specialist'].includes(role);
   let audience=signedIn?(role==='specialist'?'specialist':'parent'):(hint==='specialist'?'specialist':'parent');
   // The shared support API reads "from" as an identity fallback. Consume the
@@ -38,7 +38,7 @@
   byId('helpAudienceSwitch').hidden=signedIn;byId('helpAccountLinks').hidden=signedIn;byId('helpBack').hidden=!signedIn;
   byId('helpBack').href=role==='specialist'?'../specialist/specialist-dashboard.html':'../parent/parent-dashboard.html';
   function stored(key,fallback){try{return JSON.parse(RafiqData.getItem(key))||fallback;}catch{return fallback;}}
-  const id=role==='specialist'?(sessionStorage.getItem('rafiqSpecialistId')||sessionStorage.getItem('rafiqSpecialistRegistrationUserId')):sessionStorage.getItem(role==='admin'?'rafiqAdminId':'rafiqParentUserId');
+  const id=role==='specialist'?(sessionStorage.getItem('rafiqSpecialistId')||RafiqData.identity('rafiqSpecialistRegistrationUserId')):(role==='parent'?RafiqData.identity('rafiqParentUserId'):null);
   const account=stored('rafiqUsers',[]).find(u=>u.id===id&&u.role===role);
   const profile=account||(signedIn?stored(role==='specialist'?'rafiqSpecialistProfile':role==='parent'?'rafiqParentProfile':'rafiqAdminProfile',{}):{});
   const name=profile.fullName||profile.name||'',email=profile.email||'';

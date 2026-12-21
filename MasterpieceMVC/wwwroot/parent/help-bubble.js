@@ -7,7 +7,7 @@
   'use strict';
   if (window.top !== window && window.parent?.document?.getElementById('rafiqHelp')) { /* nested frames: fine */ }
   const page = location.pathname.split('/').pop() || 'parent-dashboard.html';
-  if (page === 'ai-assistant.html' || page === 'onboarding.html' || page === 'parent-preview.html') return;
+  if (page === 'ai-assistant.html' || page === 'onboarding.html') return;
   const p = (en, ar) => ({ en, ar });
   const ar = () => (document.documentElement.lang || 'ar') !== 'en';
   const t = v => (v && typeof v === 'object' ? v[ar() ? 'ar' : 'en'] : v);

@@ -13,9 +13,9 @@
     Puts the signed-in user and their data (read from the database) into the page, before any page script runs.
     - window.RafiqServerData: used by wwwroot/shared/rafiq-data.js (RafiqData), which the page scripts use
       instead of browser storage for business data.
-    - TEMPORARY (until day 8): rafiqRole / rafiqParentUserId ... are still copied to sessionStorage for the page
-      scripts that read them. They are written FROM the server on every page; changing them in the browser
-      grants nothing, because every controller is protected with [Authorize(Roles = ...)].
+    - Who is signed in (role, id, e-mail, name) is read by the page scripts with RafiqData.identity(...), from
+      the same server data. Nothing about the account is kept in the browser's storage; every controller is
+      protected with [Authorize(Roles = ...)] anyway.
 *@
 @{
     object? me = null;
@@ -81,6 +81,8 @@
     {
         me = meId,
         role = meRole,
+        email = (me == null ? null : ((dynamic)me).email),
+        name = (me == null ? null : ((dynamic)me).fullName),
         token = Antiforgery.GetAndStoreTokens(Context).RequestToken,
         keys,
         prefixes,
@@ -96,21 +98,11 @@
 (function () {
   'use strict';
   var me = @Html.Raw(meJson);
-  var keys = ['rafiqRole', 'rafiqParentUserId', 'rafiqSpecialistRegistrationUserId', 'rafiqAdminEmail', 'rafiqServerUserId'];
+  // The signed-in identity comes from window.RafiqServerData (RafiqData.identity); older copies are removed.
   try {
-    if (!me) {
-      keys.forEach(function (k) { sessionStorage.removeItem(k); });
-    } else {
-      if (sessionStorage.getItem('rafiqServerUserId') !== me.id) {
-        keys.concat(['rafiqSpecialistId']).forEach(function (k) { sessionStorage.removeItem(k); });
-      }
-      sessionStorage.setItem('rafiqServerUserId', me.id);
-      sessionStorage.setItem('rafiqRole', me.role);
-      if (me.role === 'parent') sessionStorage.setItem('rafiqParentUserId', me.id);
-      if (me.role === 'specialist') sessionStorage.setItem('rafiqSpecialistRegistrationUserId', me.id);
-      if (me.role === 'admin') sessionStorage.setItem('rafiqAdminEmail', me.email);
-    }
-  } catch (e) { /* storage blocked: the server session still works */ }
+    ['rafiqRole', 'rafiqParentUserId', 'rafiqSpecialistRegistrationUserId', 'rafiqAdminEmail', 'rafiqAdminName', 'rafiqServerUserId'].forEach(function (k) { sessionStorage.removeItem(k); });
+    if (!me) sessionStorage.removeItem('rafiqSpecialistId');
+  } catch (e) { /* storage blocked: nothing to clear */ }
 
   // Sign-out is a real POST to AccountController.Logout (with the anti-forgery token).
   window.RafiqLogout = function () {

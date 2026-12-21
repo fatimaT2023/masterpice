@@ -6,7 +6,7 @@
   const current=window.RafiqDirectMessages.identity(viewer.role);
   if(current.id!==viewer.id)throw Error('Please sign in again.');
   const thread=window.RafiqDirectMessages.list(current).find(t=>t.id===id);if(!thread)throw Error('Conversation not found.');
-  const child=read('rafiqChildren').find(c=>c.id===thread.childId&&(c.parentId===thread.parentId||(viewer.role==='parent'&&window.RafiqFamily?.canAccess(c,viewer.id))||(!c.parentId&&!sessionStorage.getItem('rafiqParentUserId')&&viewer.role==='parent')));
+  const child=read('rafiqChildren').find(c=>c.id===thread.childId&&(c.parentId===thread.parentId||(viewer.role==='parent'&&window.RafiqFamily?.canAccess(c,viewer.id))||(!c.parentId&&!RafiqData.identity('rafiqParentUserId')&&viewer.role==='parent')));
   if(!child)throw Error('This child is not linked to this parent.');return thread;
  }
  const scopes=value=>allowed.filter(name=>Array.isArray(value)&&value.includes(name));

@@ -1765,8 +1765,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       id:
         bookingId,
-      parentId: currentChild.parentId || sessionStorage.getItem('rafiqParentUserId') || RafiqData.getItem('rafiqMessagingParentId') || null,
-      createdBy: sessionStorage.getItem('rafiqParentUserId') || null,
+      parentId: currentChild.parentId || RafiqData.identity('rafiqParentUserId') || RafiqData.getItem('rafiqMessagingParentId') || null,
+      createdBy: RafiqData.identity('rafiqParentUserId') || null,
 
 
       status:
@@ -1947,7 +1947,7 @@ document.addEventListener("DOMContentLoaded", () => {
           bookingError.focus();return;
         }
         window.RafiqBookingJourney.step(3);
-        confirmedBooking=window.RafiqAppointments.request({child:currentChild,specialist:latest,consultationType:selectedType,date:selectedDate,time:selectedTime,note:bookingReason.value,parentId:currentChild.parentId||sessionStorage.getItem('rafiqParentUserId')||null,createdBy:sessionStorage.getItem('rafiqParentUserId')||null});
+        confirmedBooking=window.RafiqAppointments.request({child:currentChild,specialist:latest,consultationType:selectedType,date:selectedDate,time:selectedTime,note:bookingReason.value,parentId:currentChild.parentId||RafiqData.identity('rafiqParentUserId')||null,createdBy:RafiqData.identity('rafiqParentUserId')||null});
       } catch (error) {
         window.RafiqBookingJourney.step(1);bookingError.textContent=error?.message||'We could not send your request. Please try again.';bookingError.focus();
         return;

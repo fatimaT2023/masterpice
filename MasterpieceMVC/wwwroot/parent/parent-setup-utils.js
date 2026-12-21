@@ -32,7 +32,7 @@ function readAllChildren() {
  if(!Array.isArray(value)||value.some(child=>!child||typeof child.id!=='string'))throw new Error('Invalid child profiles');
  return value;
 }
-function parentOwner(){return sessionStorage.getItem('rafiqParentUserId')||'legacy-browser';}
+function parentOwner(){return RafiqData.identity('rafiqParentUserId')||'legacy-browser';}
 function ownsChild(child){return window.RafiqFamily.primary(child);}
 function readChildren(){return readAllChildren().filter(child=>!child.archivedAt&&window.RafiqFamily.canAccess(child)).map(child=>({...child,relationship:window.RafiqFamily.relationship(child)}));}
 function writeChildren(children){

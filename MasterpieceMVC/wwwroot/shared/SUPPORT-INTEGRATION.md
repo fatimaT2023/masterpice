@@ -30,4 +30,4 @@ Rules (`Services/SupportService.cs`):
 
 `rafiqSupportTickets` is also served read-only in the page data: the user's own requests for parents and specialists, and all requests for the admin overview.
 
-`shared/support-config.js` is no longer used.
+The old local-preview settings file was removed (day 8).

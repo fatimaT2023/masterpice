@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  get('financeConfirmSave').addEventListener('click',()=>{
   if(!pendingAction)return;const {id,action,amount}=pendingAction,rows=api.reconcile(),booking=rows.find(b=>b.id===id);
   if(!booking?.sessionPayment||!eligible(booking,action)||(action==='transfer'?Number(booking.sessionPayment.specialistNet):Number(booking.sessionPayment.amount))!==amount){get('financeConfirmError').textContent='This record changed. Cancel and review it again.';return;}
-  const p=booking.sessionPayment,at=new Date().toISOString(),by=sessionStorage.getItem('rafiqAdminEmail')||'Preview administrator';
+  const p=booking.sessionPayment,at=new Date().toISOString(),by=RafiqData.identity('rafiqAdminEmail')||'Preview administrator';
   if(action==='transfer'){p.payoutStatus='transferred';p.transferredAt=at;p.transferredBy=by;}
   else{p.status='refunded';p.refundedAt=at;p.refundedBy=by;p.payoutStatus='void';}
   p.auditTrail=[...(p.auditTrail||[]),{action,amount,currency:'JOD',at,by}];

@@ -11,7 +11,7 @@
  const hosted=['https:','http:'].includes(location.protocol)&&!['localhost','127.0.0.1','[::1]'].includes(location.hostname);
  if(hosted)input.value=new URL('../public/register.html?role=parent',location.href).href;input.required=true;
  form.addEventListener('submit',event=>{
-  event.preventDefault();if(sessionStorage.getItem('rafiqRole')!=='admin')return;if(!form.reportValidity())return;
+  event.preventDefault();if(RafiqData.identity('rafiqRole')!=='admin')return;if(!form.reportValidity())return;
   preview.hidden=false;draft.hidden=true;draft.removeAttribute('href');get('copyInvite').disabled=true;message.value='';
   try{
    const name=get('inviteName').value.trim(),email=get('inviteEmail').value.trim().toLowerCase();if(!name)throw Error('Enter the parent’s name.');

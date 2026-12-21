@@ -18,7 +18,7 @@
  {
   "key": "moment-2-0",
   "en": "A sound, then a pause",
-  "ar": "A sound, then a pause",
+  "ar": "صوت وبعده وقفة",
   "min": 2,
   "max": 4,
   "goal": null
@@ -58,7 +58,7 @@
  {
   "key": "moment-6-1",
   "en": "Read a picture",
-  "ar": "Read a picture",
+  "ar": "نحكي عن صورة",
   "min": 6,
   "max": 9,
   "goal": null
@@ -90,7 +90,7 @@
  {
   "key": "moment-12-1",
   "en": "Blocks, together",
-  "ar": "Blocks, together",
+  "ar": "مكعبات سوا",
   "min": 12,
   "max": 18,
   "goal": null
@@ -138,7 +138,7 @@
  {
   "key": "moment-36-1",
   "en": "Find a match",
-  "ar": "Find a match",
+  "ar": "نلاقي الأشياء المتشابهة",
   "min": 36,
   "max": 48,
   "goal": null
@@ -194,7 +194,7 @@
  {
   "key": "play-hello-face",
   "en": "A hello with your face",
-  "ar": "A hello with your face",
+  "ar": "تحية بوجهك",
   "min": 0,
   "max": 6,
   "goal": null
@@ -202,7 +202,7 @@
  {
   "key": "play-name-song",
   "en": "A little name song",
-  "ar": "A little name song",
+  "ar": "أغنية صغيرة باسمه",
   "min": 0,
   "max": 6,
   "goal": null
@@ -210,7 +210,7 @@
  {
   "key": "play-room-chat",
   "en": "A gentle room chat",
-  "ar": "A gentle room chat",
+  "ar": "حكي هادي عن الغرفة",
   "min": 0,
   "max": 6,
   "goal": null
@@ -218,7 +218,7 @@
  {
   "key": "play-quiet-hum",
   "en": "A quiet humming moment",
-  "ar": "A quiet humming moment",
+  "ar": "لحظة دندنة هادية",
   "min": 0,
   "max": 6,
   "goal": null
@@ -226,7 +226,7 @@
  {
   "key": "play-picture-name",
   "en": "One picture, one word",
-  "ar": "One picture, one word",
+  "ar": "صورة وحدة وكلمة",
   "min": 0,
   "max": 6,
   "goal": null
@@ -234,7 +234,7 @@
  {
   "key": "play-sound-echo",
   "en": "Echo a little sound",
-  "ar": "Echo a little sound",
+  "ar": "نردّد صوت صغير",
   "min": 6,
   "max": 12,
   "goal": null
@@ -242,7 +242,7 @@
  {
   "key": "play-toy-names",
   "en": "Meet a familiar toy",
-  "ar": "Meet a familiar toy",
+  "ar": "نتعرّف على لعبة مألوفة",
   "min": 6,
   "max": 12,
   "goal": null
@@ -250,7 +250,7 @@
  {
   "key": "play-wave-hello",
   "en": "A friendly hello wave",
-  "ar": "A friendly hello wave",
+  "ar": "تلويحة مرحبا",
   "min": 6,
   "max": 12,
   "goal": null
@@ -258,7 +258,7 @@
  {
   "key": "play-book-find",
   "en": "Notice a book picture",
-  "ar": "Notice a book picture",
+  "ar": "نلاحظ صورة بكتاب",
   "min": 6,
   "max": 12,
   "goal": null
@@ -266,7 +266,7 @@
  {
   "key": "play-soft-beat",
   "en": "A soft song beat",
-  "ar": "A soft song beat",
+  "ar": "إيقاع أغنية هادي",
   "min": 6,
   "max": 12,
   "goal": null
@@ -274,7 +274,7 @@
  {
   "key": "play-toy-in-out",
   "en": "In and out together",
-  "ar": "In and out together",
+  "ar": "ندخل ونطلع سوا",
   "min": 12,
   "max": 24,
   "goal": null
@@ -282,7 +282,7 @@
  {
   "key": "play-animal-voices",
   "en": "Who makes that sound?",
-  "ar": "Who makes that sound?",
+  "ar": "مين بيعمل هالصوت؟",
   "min": 12,
   "max": 24,
   "goal": null
@@ -290,7 +290,7 @@
  {
   "key": "play-toy-goodnight",
   "en": "Goodnight, little toy",
-  "ar": "Goodnight, little toy",
+  "ar": "تصبح على خير يا لعبة",
   "min": 12,
   "max": 24,
   "goal": null
@@ -298,7 +298,7 @@
  {
   "key": "play-two-pictures",
   "en": "Choose a picture",
-  "ar": "Choose a picture",
+  "ar": "نختار صورة",
   "min": 12,
   "max": 24,
   "goal": null
@@ -306,7 +306,7 @@
  {
   "key": "play-rolling-ball",
   "en": "A gentle ball exchange",
-  "ar": "A gentle ball exchange",
+  "ar": "نتبادل الكرة بهدوء",
   "min": 12,
   "max": 24,
   "goal": null
@@ -314,7 +314,7 @@
  {
   "key": "play-animal-guess",
   "en": "An animal guessing game",
-  "ar": "An animal guessing game",
+  "ar": "لعبة نخمن الحيوان",
   "min": 24,
   "max": 48,
   "goal": null
@@ -322,7 +322,7 @@
  {
   "key": "play-sock-character",
   "en": "A sock with a voice",
-  "ar": "A sock with a voice",
+  "ar": "جراب إله صوت",
   "min": 24,
   "max": 48,
   "goal": null
@@ -330,7 +330,7 @@
  {
   "key": "play-colour-pairs",
   "en": "Find two alike",
-  "ar": "Find two alike",
+  "ar": "نلاقي شيئين متشابهين",
   "min": 24,
   "max": 48,
   "goal": null
@@ -338,7 +338,7 @@
  {
   "key": "play-clap-pattern",
   "en": "Copy my gentle claps",
-  "ar": "Copy my gentle claps",
+  "ar": "نقلّد التصفيق الخفيف",
   "min": 24,
   "max": 48,
   "goal": null
@@ -346,7 +346,7 @@
  {
   "key": "play-toy-adventure",
   "en": "A toy goes visiting",
-  "ar": "A toy goes visiting",
+  "ar": "لعبة بتروح زيارة",
   "min": 24,
   "max": 48,
   "goal": null
@@ -354,7 +354,7 @@
  {
   "key": "play-sound-detective",
   "en": "Sound detectives",
-  "ar": "Sound detectives",
+  "ar": "محققين الأصوات",
   "min": 48,
   "max": 84,
   "goal": null
@@ -362,7 +362,7 @@
  {
   "key": "play-story-turns",
   "en": "One sentence each",
-  "ar": "One sentence each",
+  "ar": "كل واحد جملة",
   "min": 48,
   "max": 84,
   "goal": null
@@ -370,7 +370,7 @@
  {
   "key": "play-draw-world",
   "en": "Draw an imaginary place",
-  "ar": "Draw an imaginary place",
+  "ar": "نرسم مكان خيالي",
   "min": 48,
   "max": 84,
   "goal": null
@@ -378,7 +378,7 @@
  {
   "key": "play-build-town",
   "en": "Build a little town",
-  "ar": "Build a little town",
+  "ar": "نبني بلدة صغيرة",
   "min": 48,
   "max": 84,
   "goal": null
@@ -386,7 +386,7 @@
  {
   "key": "play-kind-character",
   "en": "A character needs help",
-  "ar": "A character needs help",
+  "ar": "شخصية بتحتاج مساعدة",
   "min": 48,
   "max": 84,
   "goal": null

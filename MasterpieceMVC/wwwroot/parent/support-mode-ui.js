@@ -18,7 +18,7 @@
  roles:['Developmental pediatrician: development and health. Speech specialist: communication and language. Occupational therapist: participation in daily routines. Psychologist: emotional support. Behavior specialist: understanding everyday behavior.','طبيب أطفال نمائي: النمو والصحة. أخصائي نطق: التواصل واللغة. علاج وظيفي: المشاركة بالروتين اليومي. أخصائي نفسي: الدعم النفسي. أخصائي سلوك: فهم السلوك اليومي.']
  };
  Object.values(copy).forEach(([en,ar])=>{(window.RafiqHomeArabic=window.RafiqHomeArabic||{})[en]=ar;});
- function ar(){const id=sessionStorage.getItem('rafiqParentUserId');return (RafiqData.getItem('rafiqLanguage_'+id)||RafiqData.getItem('rafiqLanguage')||document.documentElement.lang)==='ar';}
+ function ar(){const id=RafiqData.identity('rafiqParentUserId');return (RafiqData.getItem('rafiqLanguage_'+id)||RafiqData.getItem('rafiqLanguage')||document.documentElement.lang)==='ar';}
  function text(key,name=''){return copy[key][ar()?1:0].replaceAll('{name}',name);}
  function node(tag,value){const el=document.createElement(tag);if(value)el.textContent=value;return el;}
  function button(key,fn,name){const el=node('button',text(key,name));el.type='button';el.className='today-secondary';el.onclick=fn;return el;}

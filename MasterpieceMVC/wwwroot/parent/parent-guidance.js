@@ -42,13 +42,13 @@ function shouldTour(account,storage=RafiqData){if(!account)return false;try{retu
 function seenTour(account,storage=RafiqData){if(account)try{storage.setItem(tourKey(account),'true');}catch{}}
 // Album photos already live in IndexedDB. Read only keys, never image blobs or a new completion flag.
 async function memories(childId){if(!window.indexedDB)return 0;try{if(indexedDB.databases&&!(await indexedDB.databases()).some(db=>db.name==='rafiqChildAlbums'))return 0;return await new Promise(resolve=>{const request=indexedDB.open('rafiqChildAlbums');request.onupgradeneeded=()=>request.transaction.abort();request.onerror=request.onblocked=()=>resolve(0);request.onsuccess=()=>{const db=request.result;if(!db.objectStoreNames.contains('photos')){db.close();resolve(0);return;}const tx=db.transaction('photos','readonly'),read=tx.objectStore('photos').index('childId').getAllKeys(childId);read.onsuccess=()=>resolve(read.result.length);read.onerror=()=>resolve(0);tx.oncomplete=tx.onabort=()=>db.close();};});}catch{return 0;}}
-function welcomeRedirect(child,children,storage=RafiqData,session=sessionStorage,account=session.getItem('rafiqParentUserId')){if(!account||children.length!==1||child.setupCompletedAt)return null;try{if(session.getItem('rafiqFirstWelcomeChildId_'+account)!==child.id||storage.getItem('rafiqWelcomeSeen_'+account+'_'+child.id)==='true')return null;return 'getting-started.html?child='+encodeURIComponent(child.id);}catch{return null;}}
+function welcomeRedirect(child,children,storage=RafiqData,session=sessionStorage,account=RafiqData.identity('rafiqParentUserId')){if(!account||children.length!==1||child.setupCompletedAt)return null;try{if(session.getItem('rafiqFirstWelcomeChildId_'+account)!==child.id||storage.getItem('rafiqWelcomeSeen_'+account+'_'+child.id)==='true')return null;return 'getting-started.html?child='+encodeURIComponent(child.id);}catch{return null;}}
 window.RafiqParentGuidance={hints,progress,shouldTour,seenTour,memories,welcomeRedirect};
 document.addEventListener('DOMContentLoaded',async()=>{
  const page=location.pathname.split('/').pop(),main=document.querySelector('main');if(!main)return;
  const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
  if(hints[page]&&!window.RafiqParentStepGuide?.has(page)){const hint=el('p',hints[page]);hint.className='parent-page-hint';let title=main.querySelector('h1');if(!title&&page==='messages.html'){title=el('h1',tourCards[1][0]);main.prepend(title);}title=title||main.querySelector('h2');if(title)title.after(hint);else main.prepend(hint);}
- const account=sessionStorage.getItem('rafiqParentUserId');let child;try{child=window.RafiqSetup.readChildren().find(c=>c.id===window.RafiqFamily.selected());}catch{}
+ const account=RafiqData.identity('rafiqParentUserId');let child;try{child=window.RafiqSetup.readChildren().find(c=>c.id===window.RafiqFamily.selected());}catch{}
  let checklist=null,checkBody=null,memCount=0;
  const hiddenKey='rafiqStartHereHidden_'+account+'_'+child?.id;
  const writeHidden=value=>{try{RafiqData.setItem(hiddenKey,String(value));}catch{}};

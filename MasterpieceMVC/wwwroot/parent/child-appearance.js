@@ -18,7 +18,7 @@
  apply('');sync();
  document.addEventListener('DOMContentLoaded',()=>{sync();const form=document.getElementById('childForm');form?.addEventListener('change',event=>{if(event.target.matches('input[name="gender"]'))sync();});form?.addEventListener('reset',()=>queueMicrotask(sync));});
  window.addEventListener('pageshow',sync);
- window.addEventListener('storage',event=>{if(event.key===null||['rafiqChildren','rafiqCurrentChildId'].includes(event.key)||event.key===('rafiqCurrentChildId_'+sessionStorage.getItem('rafiqParentUserId')))sync();});
+ window.addEventListener('storage',event=>{if(event.key===null||['rafiqChildren','rafiqCurrentChildId'].includes(event.key)||event.key===('rafiqCurrentChildId_'+RafiqData.identity('rafiqParentUserId')))sync();});
  // The preview and family workspace retain account-scoped selection, including BFCache returns.
  document.addEventListener('rafiq:family-change',sync);
  document.addEventListener('rafiq-child-change',sync);

@@ -7,9 +7,7 @@ document.addEventListener(
     // =====================================
 
     const role =
-      sessionStorage.getItem(
-        "rafiqRole"
-      );
+      RafiqData.identity('rafiqRole');
 
 
     if (
@@ -384,9 +382,7 @@ document.addEventListener(
     // =====================================
 
     adminSidebarName.textContent =
-      sessionStorage.getItem(
-        "rafiqAdminName"
-      ) ||
+      RafiqData.identity('rafiqAdminName') ||
       "RAFIQ Admin";
 
 

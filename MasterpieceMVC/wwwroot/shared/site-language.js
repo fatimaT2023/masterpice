@@ -2,7 +2,7 @@
    layers are retained. Dynamic preview messages use the same dictionary. */
 (() => {
   'use strict';
-  const languageKey=sessionStorage.getItem('rafiqRole')==='parent'&&sessionStorage.getItem('rafiqParentUserId')?'rafiqLanguage_'+sessionStorage.getItem('rafiqParentUserId'):'rafiqLanguage';
+  const languageKey=RafiqData.identity('rafiqRole')==='parent'&&RafiqData.identity('rafiqParentUserId')?'rafiqLanguage_'+RafiqData.identity('rafiqParentUserId'):'rafiqLanguage';
   const messages = window.RafiqHomeArabic || {};
   const privateValues = new Set();
   let privateScan = -Infinity;

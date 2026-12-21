@@ -183,7 +183,7 @@ document.addEventListener(
     // Resolve only the specialist registered in this tab; never use another account.
     function readRegistrationAccount() {
       try {
-        const id = sessionStorage.getItem('rafiqSpecialistRegistrationUserId');
+        const id = RafiqData.identity('rafiqSpecialistRegistrationUserId');
         if (!id) return null;
         const users = JSON.parse(RafiqData.getItem('rafiqUsers') || '[]');
         return Array.isArray(users) ? users.find(user => user?.id === id && user.role === 'specialist') || null : null;
@@ -774,16 +774,6 @@ document.addEventListener(
         JSON.stringify(
           specialists
         )
-      );
-
-
-      /*
-        Mock current session.
-      */
-
-      sessionStorage.setItem(
-        "rafiqRole",
-        "specialist"
       );
 
 

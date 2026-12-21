@@ -1,31 +1,87 @@
-# MasterpieceMVC
+# رفيق (RAFIQ): الباك اند
 
-نسخة MVC مستقلة من واجهات رفيق، على .NET 10 مع إعداد Individual Accounts وEF Core Code First الموجود في القالب.
+منصة لمتابعة نمو الأطفال من الولادة لعمر 6 سنين. فيها ثلاثة أدوار:
+- **أهل:** ملف الطفل، السجل الصحي، الأنشطة، الحجوزات، الرسائل، المساعد الذكي.
+- **أخصائي:** المواعيد، التقارير، المتابعة مع الأهالي.
+- **أدمن:** الموافقات، الحسابات، الدعم الفني، إعدادات المساعد، المحتوى.
 
-## الفتح في Visual Studio
+## التقنيات
 
-1. افتحي C:\Users\user\Desktop\MasterpieceMVC\MasterpieceMVC.sln.
-2. إذا كانت النسخة القديمة من المشروع مفتوحة في Visual Studio، وافقي على Reload عند ظهور تنبيه الملفات الخارجية، أو أغلقي الحل وافتحيه من جديد.
-3. اختاري MasterpieceMVC كـStartup Project.
-4. اختاري profile باسم http ثم Ctrl+F5. يبدأ الموقع من الهوم تلقائيًا على http://localhost:5291.
-5. ملف https متاح كذلك كما أنشأه Visual Studio، ويحتاج شهادة تطوير موثوقة على جهازك؛ التحقق الحالي أجري عبر http.
+- ASP.NET Core MVC على .NET 10 (Controllers وRazor Views وViewModels، بدون Web API).
+- EF Core 10، بأسلوب Code First، مع SQL Server وMigrations.
+- ASP.NET Identity بثلاثة أدوار: Parent وSpecialist وAdmin. كل طلب POST محمي بـ Anti-Forgery Token.
+- Ollama للمساعد الذكي: نموذج `qwen3.5:4b` أولًا، وإذا فشل `gemma3:4b`. التشغيل محلي ومجاني.
 
-## التشغيل من Terminal
+## هيكل المشروع
 
-من مجلد Solution:
+| المجلد | المحتوى |
+|---|---|
+| `Controllers/` | صفحات كل دور (`ParentController` وغيره)، وأكشنات الحفظ (`ParentDataController` و`SpecialistDataController` و`AdminDataController`)، و`SupportController` |
+| `Services/` | قواعد العمل كلها، مثل `BookingService` و`MessagingService` و`NotificationService` و`AiAssistantService` و`SupportService` و`AdminContentService` |
+| `Models/Entities/` | جداول قاعدة البيانات |
+| `Data/` | `ApplicationDbContext` والـ Migrations وبيانات البداية (`SeedData/`) |
+| `Views/` | صفحات Razor |
+| `Views/Shared/_SessionBridge.cshtml` | يضع بيانات المستخدم من قاعدة البيانات داخل الصفحة عند رسمها |
+| `wwwroot/shared/rafiq-data.js` | تقرأ منه سكربتات الصفحات بيانات السيرفر، ويرسل التعديلات لأكشنات MVC مع الـ Token |
+| `tests/rafiq-check.js` | فحص شامل للمشروع (انظر تحت) |
 
-```sh
-dotnet restore MasterpieceMVC.sln
-dotnet build MasterpieceMVC.sln
+## التشغيل لأول مرة
+
+1. ثبّت SQL Server، أو استخدم SQL Server Express أو LocalDB. سلسلة الاتصال موجودة في `appsettings.json`، وقيمتها `Server=.;Database=RafiqDB`.
+2. انسخ `MasterpieceMVC/appsettings.Development.example.json` باسم `appsettings.Development.json`، وضع فيه إيميلات وكلمات سر حسابات البداية (أدمن، أهل، أخصائي).
+   هذا الملف لا يُرفع على GitHub.
+3. افتح `MasterpieceMVC.sln` في Visual Studio، واختر الـ profile `http`، ثم اضغط Ctrl+F5.
+   - قاعدة البيانات والجداول تُنشأ تلقائيًا (Migrations).
+   - البيانات الأساسية تُضاف تلقائيًا: التخصصات، المراحل، المطاعيم، الأنشطة، الباقات، حسابات البداية.
+4. يفتح الموقع على `http://localhost:5291`.
+
+من سطر الأوامر:
+
+```powershell
 dotnet run --project MasterpieceMVC/MasterpieceMVC.csproj --launch-profile http
 ```
 
-## الوثائق والاختبارات
+## المساعد الذكي (Ollama)
 
-- Migration/REPORT-AR.md: ما نُقل، ما تغيّر، التحقق وحدوده وحالة Code First.
-- Migration/PAGE-MAPPING.md: خريطة جميع الصفحات إلى Controllers وViews.
-- Migration/verification.json: فحص Routes والأصول وبصمات الأصل.
-- node --test MasterpieceMVC/Migration/tests/*.test.cjs: اختبار تحويل المعاينة، من مجلد Solution.
-- من MasterpieceMVC/Migration/FrontendFixture: node --test tests/*.test.cjs لاختبارات لقطة النقل. هذه لقطة تحقق وليست مصدر صفحات التطبيق؛ مصدر الواجهات الحي في Views والأصول في wwwroot.
+```powershell
+ollama pull qwen3.5:4b
+```
 
-نجاح نقل الواجهات لا يعني ربط الحسابات أو بيانات الأطفال والحجوزات بقاعدة البيانات بعد. تفاصيل هذا الفصل في التقرير.
+```powershell
+ollama pull gemma3:4b
+```
+
+- يجب أن يكون Ollama شغالًا على `http://localhost:11434`. الإعدادات في `appsettings.json`، في قسم `Ai`.
+- إذا لم يرد أي نموذج، يعرض المساعد إجابات جاهزة.
+- قواعد الأمان (الطوارئ وقواعد الأدمن) ترد فورًا دون أن يُسأل النموذج.
+
+## الفحص الشامل
+
+شغّل الموقع أولًا، ثم نفّذ من مجلد الـ Solution:
+
+```powershell
+node tests/rafiq-check.js http://localhost:5291
+```
+
+**ما يفحصه:**
+- كل الصفحات لكل دور، ومنع كل دور من صفحات غيره.
+- الدعم الفني.
+- قاعدة معرفة المساعد وقواعد الأمان.
+- المحتوى.
+- تعيين المسؤول الأساسي عن الطفل.
+
+**ما يحتاجه:** Node 18 أو أحدث، و`sqlcmd`، وقاعدة `RafiqDB` على نفس الجهاز.
+
+ينشئ حسابات تجريبية `d7b_*@rafiq.test`، ويحذف كل ما أنشأه في النهاية.
+
+## ما هو حقيقي وما هو محاكاة
+
+- **حقيقي ومحفوظ في قاعدة البيانات:** الحسابات، العائلات والدعوات، ملفات الأطفال والسجلات الصحية، الحجوزات والتقارير، الرسائل والمتابعة، الإشعارات، المساعد، الدعم الفني، وكل قرارات الأدمن.
+- **محاكاة:** الدفع بالبطاقة، فلا تُخصم مبالغ. رسائل الدعوة بالبريد لا تُرسل حاليًا، ويشارك الأهل رابط الدعوة بأنفسهم.
+- **الرسائل الجديدة:** تظهر عند فتح الصفحة أو تحديثها، وليس لحظيًا.
+
+## وثائق إضافية
+
+- `MasterpieceMVC/Migration/PAGE-MAPPING.md`: خريطة الصفحات إلى الـ Controllers والـ Views.
+- `MasterpieceMVC/Migration/REPORT-AR.md`: تقرير تحويل الواجهات إلى MVC.
+- `MasterpieceMVC/wwwroot/shared/SUPPORT-INTEGRATION.md`: تفاصيل الدعم الفني.

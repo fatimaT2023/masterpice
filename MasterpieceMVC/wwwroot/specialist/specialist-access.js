@@ -2,7 +2,7 @@
 (()=>{'use strict';
  const read=(storage,key,fallback)=>{try{return JSON.parse(storage.getItem(key)||'null')??fallback;}catch{return fallback;}};
  const users=read(RafiqData,'rafiqUsers',[]),directory=read(RafiqData,'rafiqSpecialists',[]);
- const userId=sessionStorage.getItem('rafiqSpecialistRegistrationUserId');
+ const userId=RafiqData.identity('rafiqSpecialistRegistrationUserId');
  const user=Array.isArray(users)?users.find(u=>u?.id===userId&&u.role==='specialist'):null;
  const id=sessionStorage.getItem('rafiqSpecialistId')||(!user?RafiqData.getItem('rafiqCurrentSpecialistId'):null);
  const saved=read(RafiqData,'rafiqSpecialistProfile',null);

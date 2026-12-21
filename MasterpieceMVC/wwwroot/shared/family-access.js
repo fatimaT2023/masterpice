@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const array=key=>{const value=JSON.parse(RafiqData.getItem(key)||'[]');if(!Array.isArray(value))throw Error('Saved family data could not be read.');return value;};
-const owner=()=>sessionStorage.getItem('rafiqParentUserId')||'legacy-browser';
+const owner=()=>RafiqData.identity('rafiqParentUserId')||'legacy-browser';
 function user(id=owner()){return array('rafiqUsers').find(u=>u.id===id&&u.role==='parent')||null;}
 function primary(child,id=owner()){return child.parentId===id||(id==='legacy-browser'&&!child.parentId);}
 function links(){return array('rafiqCaregiverInvitationsPreview');}

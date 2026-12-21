@@ -65,9 +65,6 @@ public class ParentController : Controller
     [HttpGet("/parent/parent-dashboard.html")]
     public IActionResult ParentDashboard() => View();
 
-    [HttpGet("/parent/parent-preview.html")]
-    public IActionResult ParentPreview() => View();
-
     [HttpGet("/parent/payment.html")]
     public IActionResult Payment() => View();
 

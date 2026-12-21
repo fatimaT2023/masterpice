@@ -65,7 +65,7 @@ Object.assign(window.RafiqHomeArabic=window.RafiqHomeArabic||{},{
 Object.assign(window.RafiqHomeArabic,{
   "Messages":"الرسائل","STAY CONNECTED":"خلّيك على تواصل","Conversations":"المحادثات","Search conversations":"ابحث في المحادثات",
   "Read messages from families and reply in one place.":"اقرأ رسائل العائلات ورد عليها من مكان واحد.",
-  "Local preview: conversations are saved in this browser only. Cross-device messaging is not connected.":"معاينة محلية: المحادثات محفوظة في هذا المتصفح فقط. المراسلة بين الأجهزة غير مفعّلة.",
+  "Conversations are saved to your RAFIQ account. Refresh the page to see new messages.":"المحادثات محفوظة في حسابك على رفيق. حدّث الصفحة لرؤية الرسائل الجديدة.",
   "New conversations from parents will appear here.":"المحادثات الجديدة من الأهل بتظهر هون.","No conversations yet.":"لا توجد محادثات بعد.",
   "Your conversations, together.":"محادثاتك في مكان واحد.","Select a conversation to read messages and reply.":"اختر محادثة لقراءة الرسائل والرد.",
   "Message history":"سجل الرسائل","Your message":"رسالتك","Write your message…":"اكتب رسالتك…","Send message":"إرسال الرسالة",

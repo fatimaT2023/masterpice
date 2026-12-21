@@ -3,7 +3,7 @@
   const root = document.getElementById('supportPortal');
   if (!root) return;
   const admin = root.dataset.admin === 'true', api = window.RafiqSupport;
-  if (admin && sessionStorage.getItem('rafiqRole') && sessionStorage.getItem('rafiqRole') !== 'admin') {
+  if (admin && RafiqData.identity('rafiqRole') && RafiqData.identity('rafiqRole') !== 'admin') {
     location.replace('../public/login.html');
     return;
   }

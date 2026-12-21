@@ -8,13 +8,13 @@
 ========================================= */
 
 function getRafiqNotifications() {
- try{const all=JSON.parse(RafiqData.getItem('rafiqNotifications')||'[]'),id=window.RafiqFamily?.owner()||sessionStorage.getItem('rafiqParentUserId')||'legacy-browser';const prefs=JSON.parse(RafiqData.getItem('rafiqNotificationPreferences_'+id)||'{}');return all.filter(n=>{
+ try{const all=JSON.parse(RafiqData.getItem('rafiqNotifications')||'[]'),id=window.RafiqFamily?.owner()||RafiqData.identity('rafiqParentUserId')||'legacy-browser';const prefs=JSON.parse(RafiqData.getItem('rafiqNotificationPreferences_'+id)||'{}');return all.filter(n=>{
  const accessible=n.childId?window.RafiqFamily?.canAccessId(n.childId):n.familyId?window.RafiqFamily?.member(n.familyId):n.ownerId?n.ownerId===id:id==='legacy-browser';
  const category=n.type==='message'?'messages':n.type==='subscription'?'familyPlan':['booking','cancelled'].includes(n.type)?'appointments':'childUpdates';return accessible&&prefs[category]!==false;
  }).map(n=>({...n,read:!!n.readBy?.[id]}));}catch{return [];}
 }
 function saveRafiqNotifications(notifications){
- const id=window.RafiqFamily?.owner()||sessionStorage.getItem('rafiqParentUserId')||'legacy-browser',all=JSON.parse(RafiqData.getItem('rafiqNotifications')||'[]');
+ const id=window.RafiqFamily?.owner()||RafiqData.identity('rafiqParentUserId')||'legacy-browser',all=JSON.parse(RafiqData.getItem('rafiqNotifications')||'[]');
  for(const notification of notifications){const index=all.findIndex(n=>n.id===notification.id);const previous=index<0?{}:all[index];const record={...previous,...notification,read:false,readBy:{...previous.readBy,[id]:!!notification.read}};if(index<0)all.unshift(record);else all[index]=record;}
  RafiqData.setItem('rafiqNotifications',JSON.stringify(all));window.dispatchEvent(new Event('rafiqNotificationsChanged'));
 }
@@ -65,7 +65,7 @@ function createRafiqNotification({
 
     childId,
     familyId,
-    ownerId: !childId&&!familyId?(window.RafiqFamily?.owner()||sessionStorage.getItem("rafiqParentUserId")||"legacy-browser"):null,
+    ownerId: !childId&&!familyId?(window.RafiqFamily?.owner()||RafiqData.identity('rafiqParentUserId')||"legacy-browser"):null,
     createdBy: window.RafiqFamily?.owner()||null,
 
     read:

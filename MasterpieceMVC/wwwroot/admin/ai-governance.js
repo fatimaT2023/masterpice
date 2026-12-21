@@ -5,9 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // =====================================================
 
   const role =
-    sessionStorage.getItem(
-      "rafiqRole"
-    );
+    RafiqData.identity('rafiqRole');
 
 
   if (
@@ -378,9 +376,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // =====================================================
 
   const adminName =
-    sessionStorage.getItem(
-      "rafiqAdminName"
-    ) ||
+    RafiqData.identity('rafiqAdminName') ||
     "RAFIQ Admin";
 
 

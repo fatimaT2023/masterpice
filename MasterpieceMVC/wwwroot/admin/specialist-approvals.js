@@ -7,9 +7,7 @@ document.addEventListener(
     // =====================================
 
     const role =
-      sessionStorage.getItem(
-        "rafiqRole"
-      );
+      RafiqData.identity('rafiqRole');
 
 
     if (
@@ -96,9 +94,7 @@ document.addEventListener(
     // =====================================
 
     const adminName =
-      sessionStorage.getItem(
-        "rafiqAdminName"
-      ) ||
+      RafiqData.identity('rafiqAdminName') ||
       "RAFIQ Admin";
 
 
@@ -1277,7 +1273,7 @@ document.addEventListener(
       document.getElementById('reviewContactEmail').textContent='Application updates email: '+(specialist.notificationEmail||specialist.email||'Not recorded');
       document.getElementById('reviewChecklistError').textContent='';document.getElementById('changesRequestForm').hidden=true;
     }
-    function reviewRecord(){return {reviewChecklist:Object.fromEntries([...document.querySelectorAll('[data-verification]')].map(input=>[input.dataset.verification,input.checked])),reviewEvidence:document.getElementById('reviewEvidence').value.trim(),reviewedBy:sessionStorage.getItem('rafiqAdminEmail')||'Preview administrator'};}
+    function reviewRecord(){return {reviewChecklist:Object.fromEntries([...document.querySelectorAll('[data-verification]')].map(input=>[input.dataset.verification,input.checked])),reviewEvidence:document.getElementById('reviewEvidence').value.trim(),reviewedBy:RafiqData.identity('rafiqAdminEmail')||'Preview administrator'};}
     function reviewIsComplete(){
       const record=reviewRecord(),evidence=document.getElementById('reviewEvidence');
       const incomplete=[...document.querySelectorAll('[data-verification]')].find(input=>!input.checked);
@@ -1580,7 +1576,7 @@ document.addEventListener(
               ? {
                   ...specialist,
                   ...changes,
-                  reviewHistory:[...(specialist.reviewHistory||[]),{status:changes.status,reason:changes.changesRequestReason||changes.rejectionReason||null,at:new Date().toISOString(),by:changes.reviewedBy||sessionStorage.getItem('rafiqAdminEmail')||'Preview administrator'}]
+                  reviewHistory:[...(specialist.reviewHistory||[]),{status:changes.status,reason:changes.changesRequestReason||changes.rejectionReason||null,at:new Date().toISOString(),by:changes.reviewedBy||RafiqData.identity('rafiqAdminEmail')||'Preview administrator'}]
                 }
               : specialist
         );

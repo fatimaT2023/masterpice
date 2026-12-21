@@ -10,7 +10,7 @@ try{
  child=children.find(item=>item.id===requested)||children.find(item=>item.id===(window.RafiqFamily ? window.RafiqFamily.selected() : RafiqData.getItem('rafiqCurrentChildId')))||children[0];
  (window.RafiqFamily ? window.RafiqFamily.select(child.id) : RafiqData.setItem('rafiqCurrentChildId',child.id));
  // Only the transient first-child creation marker may open Welcome automatically.
- const welcome=window.RafiqParentGuidance?.welcomeRedirect(child,children);if(welcome){sessionStorage.removeItem('rafiqFirstWelcomeChildId_'+sessionStorage.getItem('rafiqParentUserId'));location.replace(welcome);return;}
+ const welcome=window.RafiqParentGuidance?.welcomeRedirect(child,children);if(welcome){sessionStorage.removeItem('rafiqFirstWelcomeChildId_'+RafiqData.identity('rafiqParentUserId'));location.replace(welcome);return;}
  model=window.RafiqToday.build(child);
 }catch{fail('We couldn’t read your saved profile in this browser. Check that browser storage is available, then reload this page.');return;}
 const initial=Array.from(child.name||'?')[0].toUpperCase(), age=window.RafiqSetup.formatAge(model.age);

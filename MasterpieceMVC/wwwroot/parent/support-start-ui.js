@@ -1,7 +1,7 @@
 (() => {
  'use strict';
  const C=window.RafiqSupportStartContent,M=window.RafiqSupportStart;
- function language(){return RafiqData.getItem('rafiqLanguage_'+sessionStorage.getItem('rafiqParentUserId'))||RafiqData.getItem('rafiqLanguage')||document.documentElement.lang||'ar';}
+ function language(){return RafiqData.getItem('rafiqLanguage_'+RafiqData.identity('rafiqParentUserId'))||RafiqData.getItem('rafiqLanguage')||document.documentElement.lang||'ar';}
  function t(block,child={},key,vars={}){let value=block[language()==='ar'?'ar':'en'];if(key)value=value[key];return Object.entries({name:child.name||'',...vars}).reduce((s,[k,v])=>s.replaceAll('{'+k+'}',String(v)),value);}
  const u=(id,child,vars)=>t(C.ui[id],child,null,vars);
  function node(tag,text){const el=document.createElement(tag);if(text)el.textContent=text;return el;}

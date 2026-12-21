@@ -51,7 +51,7 @@
         e.preventDefault();
         const commissionRate = rate();
         const commission = round(price * commissionRate / 100);
-        finish({ payerId:sessionStorage.getItem('rafiqParentUserId')||null,payerName:window.RafiqFamily?.actor().name||'Caregiver',refundTo:'original_payment_method',provider: 'orange_money_demo', status: 'paid', amount: price,
+        finish({ payerId:RafiqData.identity('rafiqParentUserId')||null,payerName:window.RafiqFamily?.actor().name||'Caregiver',refundTo:'original_payment_method',provider: 'orange_money_demo', status: 'paid', amount: price,
           commissionRate, commission, specialistNet: round(price - commission),
           payoutStatus: 'held', reference: 'DEMO-' + crypto.randomUUID(),
           paidAt: new Date().toISOString() });

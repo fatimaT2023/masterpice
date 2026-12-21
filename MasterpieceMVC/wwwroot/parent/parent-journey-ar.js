@@ -90,7 +90,7 @@ Object.assign(window.RafiqHomeArabic=window.RafiqHomeArabic||{},{
   "Save & continue →": "حفظ ومتابعة ←",
   "See my next step →": "عرض الخطوة التالية ←",
   "← Back": "← رجوع",
-  "You can go back and change an answer. Your draft is saved in this browser when you continue.": "يمكنك الرجوع وتعديل أي إجابة. مسودتك تُحفظ بأمان في هذا المتصفح عند المتابعة.",
+  "You can go back and change an answer. Your draft is saved to your account when you continue.": "يمكنك الرجوع وتعديل أي إجابة. مسودتك تُحفظ بأمان في حسابك عند المتابعة.",
   "Speak to a specialist without finishing": "التحدث مع أخصائي دون إكمال الأسئلة",
   "YOUR OBSERVATION SUMMARY": "ملخص ملاحظاتك",
   "Your observations are ready to discuss": "ملاحظاتك مرتبة وجاهزة للمناقشة",
@@ -116,7 +116,7 @@ Object.assign(window.RafiqHomeArabic=window.RafiqHomeArabic||{},{
   "Open publisher guidance ↗": "فتح إرشادات النموذج الأصلي ↗",
   "Open original SWYC form ↗": "فتح استمارة SWYC الأصلية ↗",
   "The original form is a separate tool. This observation summary is not its result; Rafiq does not score the external form.": "النموذج الأصلي أداة خارجية منفصلة. هذا الملخص لا يمثل نتيجة رقمية له ولا تحتسب المنصة درجات للفحص الخارجي.",
-  "Your saved observations are private to this browser.": "ملاحظاتك المحفوظة خاصة ومحفوظة في هذا المتصفح بأمان.",
+  "Your saved observations are private to your family account.": "ملاحظاتك المحفوظة خاصة ومحفوظة بأمان في حساب عائلتك.",
   
   /* Topics */
   "Speech & communication": "النطق والتواصل",
@@ -315,7 +315,7 @@ Object.assign(window.RafiqHomeArabic=window.RafiqHomeArabic||{},{
   "Review visits and specialist reports.": "راجع زيارات وتقارير الأخصائيين.",
   "Development questions": "متابعة التطور والقلق",
   "Describe a concern and record your observations.": "صف ما يقلقك وسجّل ملاحظاتك.",
-  "Profile details are saved in this browser.": "تفاصيل الملف محفوظة في هذا المتصفح.",
+  "Profile details are saved to your RAFIQ account.": "تفاصيل الملف محفوظة في حسابك على رفيق.",
   "Following specialists": "الأخصائيون المتابعون",
   "Find a specialist": "البحث عن أخصائي",
   "No following specialists yet.": "لا يوجد أخصائيون متابعون بعد.",
