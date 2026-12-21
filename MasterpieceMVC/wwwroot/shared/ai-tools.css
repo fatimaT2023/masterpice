@@ -1,0 +1,14 @@
+/* Rafiq AI tools: questions before a session, report draft, report explained */
+.ai-tool{margin:.9rem 0;padding:1rem 1.1rem;border-radius:16px;background:linear-gradient(135deg,#f3f8f5,#eef4fb);border:1px solid #d6e6dd}
+.ai-tool h3{margin:0 0 .35rem;font-size:1rem;display:flex;gap:.4rem;align-items:center}
+.ai-tool p{margin:.25rem 0;font-size:.9rem;line-height:1.6}
+.ai-tool .ai-badge{font-size:.7rem;font-weight:600;padding:.1rem .5rem;border-radius:999px;background:#dcefe4;color:#1f6b4f}
+.ai-tool textarea{width:100%;min-height:7rem;margin:.5rem 0;padding:.6rem .75rem;border-radius:12px;border:1px solid #c9d8cf;font:inherit;font-size:.9rem;line-height:1.6;background:#fff}
+.ai-tool ul,.ai-tool ol{margin:.35rem 0 .6rem;padding-inline-start:1.3rem;font-size:.9rem;line-height:1.7}
+.ai-tool .ai-actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.4rem}
+.ai-tool button{border:0;border-radius:999px;padding:.5rem 1rem;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;background:#1f6b4f;color:#fff}
+.ai-tool button.is-ghost{background:#fff;color:#1f6b4f;border:1px solid #b9d3c5}
+.ai-tool button:disabled{opacity:.6;cursor:wait}
+.ai-tool .ai-status{font-size:.82rem;color:#4d6358;min-height:1.2em}
+.ai-tool .ai-note{font-size:.78rem;color:#5f6f67}
+.ai-tool h4{margin:.7rem 0 .2rem;font-size:.9rem}

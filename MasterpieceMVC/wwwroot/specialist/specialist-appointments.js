@@ -10,7 +10,7 @@
   propose:p('Propose another time','اقترحوا وقت ثاني'),proposeHelp:p('The family can accept or decline. Demo: no email is sent.','العيلة بتقدر تقبل أو ترفض. عرض: ما في إيميل.'),
   date:p('Date','التاريخ'),time:p('Time','الوقت'),note:p('Note to the family (optional)','ملاحظة للعيلة (اختياري)'),send:p('Send proposal','ابعتوا الاقتراح'),
   waiting:p('You proposed {0}. Waiting for the family to answer.','اقترحتوا {0}. بانتظار رد العيلة.'),
-  paid:p('The family confirmed with the demo payment.','العيلة أكّدت بالدفع التجريبي.'),due:p('Accepted. Waiting for the family’s demo payment to confirm.','مقبول. بانتظار الدفع التجريبي من العيلة للتأكيد.'),
+  paid:p('The family paid with CliQ (JoPACC sandbox).','العيلة دفعت عن طريق كليك (بيئة JoPACC التجريبية).'),due:p('Accepted. Waiting for the family to pay with CliQ.','مقبول. بانتظار دفع العيلة عن طريق كليك.'),
   complete:p('Mark session completed','علّموا الجلسة مكتملة'),completeAsk:p('Mark this session as completed? You can then write the follow-up report.','نعلّم الجلسة مكتملة؟ بعدها بتقدروا تكتبوا تقرير المتابعة.'),yes:p('Yes, completed','أيوه، مكتملة'),no:p('Not yet','لسه'),
   demoComplete:p('Demo: you can mark it completed before the session time.','عرض: بتقدروا تعلّموها مكتملة قبل وقت الجلسة.'),
   write:p('Write the follow-up report','اكتبوا تقرير المتابعة'),view:p('View the submitted report','شوفوا التقرير المرسل'),sent:p('Report sent to the family.','التقرير انبعت للعيلة.'),

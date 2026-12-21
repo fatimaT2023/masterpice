@@ -97,7 +97,7 @@ public partial class BookingService(ApplicationDbContext db, FamilyService famil
             ["isDemo"] = false
         };
         foreach (var key in new[] { "history", "proposal", "acceptedAt", "declinedAt", "declineReason", "cancelledBy",
-                     "cancelledByName", "cancelledAt", "cancelReason", "completedAt" })
+                     "cancelledByName", "cancelledAt", "cancelReason", "completedAt", "familyQuestions", "familyQuestionsAt" })
             if (data[key] != null) r[key] = data[key]!.DeepClone();
 
         var p = PaymentOf(b);

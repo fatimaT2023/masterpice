@@ -233,6 +233,71 @@ public partial class AiAssistantService(ApplicationDbContext db, FamilyService f
         return (null, null);
     }
 
+    // ---------- shared by the AI tools (AiToolsService) ----------
+
+    public static int AgeMonths(Child child)
+    {
+        var today = DateOnly.FromDateTime(JordanNow());
+        return Math.Max(0, (today.Year - child.DateOfBirth.Year) * 12 + today.Month - child.DateOfBirth.Month - (today.Day < child.DateOfBirth.Day ? 1 : 0));
+    }
+
+    public static string FirstName(Child child) =>
+        child.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "the child";
+
+    // The admin's knowledge entries for an audience ("parent" or "specialist"), as short lines for a prompt.
+    public async Task<string> KnowledgeAsync(string audience)
+    {
+        var plural = audience + "s";
+        var rows = await db.AiKnowledgeEntries.AsNoTracking()
+            .Where(k => k.IsActive && (k.Audience == "" || k.Audience == "all" || k.Audience == audience || k.Audience == plural))
+            .OrderBy(k => k.EntryId).Select(k => new { k.Title, k.Content }).ToListAsync();
+        var facts = string.Join("\n", rows.Select(k => "- " + k.Title + ": " + k.Content));
+        return facts.Length > 4000 ? facts[..4000] : facts;
+    }
+
+    // Asks the models in order for an answer that follows a JSON schema (Ollama structured output).
+    // Returns null when no model gave a readable answer; the caller decides the fallback.
+    public async Task<(JsonObject? Json, string? Model)> AskJsonAsync(string system, string user, JsonObject schema, int maxTokens, CancellationToken cancel)
+    {
+        var url = (config["Ai:OllamaUrl"] ?? "http://localhost:11434").TrimEnd('/') + "/api/chat";
+        var models = config.GetSection("Ai:Models").Get<string[]>() ?? [];
+        var timeout = TimeSpan.FromSeconds(config.GetValue("Ai:TimeoutSeconds", 90));
+        var client = http.CreateClient("ollama");
+        foreach (var model in models.Where(m => !string.IsNullOrWhiteSpace(m)))
+        {
+            using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+            limit.CancelAfter(timeout);
+            try
+            {
+                var body = new JsonObject
+                {
+                    ["model"] = model, ["stream"] = false, ["think"] = false, ["format"] = schema.DeepClone(),
+                    ["messages"] = new JsonArray
+                    {
+                        new JsonObject { ["role"] = "system", ["content"] = system },
+                        new JsonObject { ["role"] = "user", ["content"] = user }
+                    },
+                    ["options"] = new JsonObject { ["num_predict"] = maxTokens, ["temperature"] = 0.3 }
+                };
+                using var response = await client.PostAsJsonAsync(url, body, limit.Token);
+                if (!response.IsSuccessStatusCode)
+                {
+                    log.LogWarning("Ollama model {Model} answered {Status}", model, (int)response.StatusCode);
+                    continue;
+                }
+                var json = await response.Content.ReadFromJsonAsync<JsonObject>(limit.Token);
+                var text = ThinkBlock().Replace(json?["message"]?["content"]?.GetValue<string>() ?? "", "").Trim();
+                if (JsonNode.Parse(text) is JsonObject result) return (result, model);
+            }
+            catch (Exception e) when (e is HttpRequestException or TaskCanceledException or OperationCanceledException or System.Text.Json.JsonException or InvalidOperationException)
+            {
+                if (cancel.IsCancellationRequested) break;
+                log.LogWarning("Ollama model {Model} did not give a structured answer: {Error}", model, e.Message);
+            }
+        }
+        return (null, null);
+    }
+
     // ---------- the chat itself ----------
 
     // Messages the page keeps on its own (emergency replies and the built-in answers when no model answered).

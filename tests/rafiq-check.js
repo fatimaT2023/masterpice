@@ -17,7 +17,10 @@ delete SupportTickets where UserId in (select Id from @u);
 delete Notifications where UserId in (select Id from @u);
 delete PaymentAttempts where UserId in (select Id from @u);
 delete Payments where UserId in (select Id from @u);
-delete Bookings where ClientId='bk_t7b';
+delete ReportRecommendations where ReportId in (select ReportId from Reports where BookingId in (select BookingId from Bookings where ClientId like 'bk%[_]t7b'));
+delete Reports where BookingId in (select BookingId from Bookings where ClientId like 'bk%[_]t7b');
+delete Bookings where ClientId like 'bk%[_]t7b';
+delete ChildMilestones where ChildId in (select ChildId from Children where ClientId='child_t7b');
 delete AiChatMessages where ChildId in (select ChildId from Children where ClientId='child_t7b');
 delete FamilyInvitations where ChildId in (select ChildId from Children where ClientId='child_t7b');
 delete Children where ClientId='child_t7b';
@@ -293,6 +296,64 @@ async function login(c, email) {
     check('booking served with CliQ payment', served?.sessionPayment?.provider === 'cliq' && served.sessionPayment.reference === ss.messageId, JSON.stringify(served?.sessionPayment || null));
     r = await p1.form('/parent/checkout/start', { kind: 'session', target: 'bk_t7b' }, bk.token);
     check('paid session cannot be paid again', r.status === 400, r.status);
+  }
+
+  // ---------- AI tools around a session (local Ollama; skipped when Ollama is not running) ----------
+  const ollama = await fetch('http://localhost:11434/api/tags').then(x => x.ok).catch(() => false);
+  sql(`insert Specialists(Bio,ExperienceYears,Qualification,LicenseNumber,SessionFee,Currency,OffersOnline,OffersInPerson,VerificationStatus,CredentialFileName,ApprovedAt,UserId,SpecialtyId,ClientId,CreatedAt,ProfileJson,ReviewJson,UpdatedAt)
+         select top 1 Bio,ExperienceYears,Qualification,'T7B-1',SessionFee,Currency,OffersOnline,OffersInPerson,'approved',null,sysutcdatetime(),'${S}',SpecialtyId,'specialist_t7b',sysutcdatetime(),replace(ProfileJson,ClientId,'specialist_t7b'),null,sysutcdatetime() from Specialists where VerificationStatus='approved';
+       insert SpecialistLanguages(Language,SpecialistId) select 'ar',SpecialistId from Specialists where ClientId='specialist_t7b';
+       insert SpecialistSupportAreas(SpecialistId,SupportAreaId) select SpecialistId,(select top 1 SupportAreaId from SupportAreas) from Specialists where ClientId='specialist_t7b';
+       insert ChildMilestones(Status,CheckedAt,ChildId,MilestoneId) select 'not_yet',sysutcdatetime(),ChildId,50 from Children where ClientId='child_t7b';
+       insert Bookings(SessionDate,SessionTime,ConsultationType,Status,Reason,Price,CreatedAt,ChildId,UserId,SpecialistId,ClientId,DataJson,UpdatedAt)
+         select dateadd(day,6,cast(getdate() as date)),'11:00','online','confirmed',N'He says only a few words and points instead of talking.',15,sysutcdatetime(),ChildId,'${P1}',(select SpecialistId from Specialists where ClientId='specialist_t7b'),'bk3_t7b','{}',sysutcdatetime() from Children where ClientId='child_t7b';
+       insert Bookings(SessionDate,SessionTime,ConsultationType,Status,Reason,Price,CreatedAt,ChildId,UserId,SpecialistId,ClientId,DataJson,UpdatedAt)
+         select dateadd(day,-3,cast(getdate() as date)),'11:00','online','completed',N'Speech follow-up',15,sysutcdatetime(),ChildId,'${P1}',(select SpecialistId from Specialists where ClientId='specialist_t7b'),'bk2_t7b','{}',sysutcdatetime() from Children where ClientId='child_t7b';
+       insert Reports(Summary,Observations,FollowUpPlan,Status,SubmittedAt,BookingId,DataJson)
+         select N'Expressive language below age expectations; good receptive language and joint attention.',N'Uses about 15 words' + char(10) + N'Fronting of /k/ and /g/' + char(10) + N'Good eye contact and turn taking','Review in 4 weeks.','submitted',sysutcdatetime(),BookingId,JSON_MODIFY('{}','$.specialistNote',N'Sami enjoyed the picture cards.') from Bookings where ClientId='bk2_t7b';
+       insert ReportRecommendations(OrderNo,Text,ReportId) select 1,N'Model two-word phrases during play.',ReportId from Reports r join Bookings b on b.BookingId=r.BookingId where b.ClientId='bk2_t7b';`);
+  const bk1 = await p1.page('/parent/bookings.html');
+  r = await guest.req('/parent/ai/session-questions', { method: 'POST' });
+  check('guest cannot use the AI tools', r.status === 302 || r.status === 401 || r.status === 400, r.status);
+  const sf = await sp.page('/specialist/report-form.html');
+  r = await sp.form('/parent/ai/session-questions', { bookingId: 'bk3_t7b' }, sf.token);
+  check('specialist cannot use the parent AI tools', r.status === 302 || r.status === 403, r.status);
+  r = await p1.form('/specialist/ai/report-draft', { bookingId: 'bk3_t7b', notes: 'x'.repeat(40) }, bk1.token);
+  check('parent cannot use the specialist draft', r.status === 302 || r.status === 403, r.status);
+  r = await p1.form('/parent/ai/session-questions', { bookingId: 'bk2_t7b' }, bk1.token);
+  check('no questions for a finished session', r.status === 400, r.status);
+  r = await p1.form('/parent/ai/save-questions', { bookingId: 'bk3_t7b', text: 'x'.repeat(1600) }, bk1.token);
+  check('too long questions rejected', r.status === 400, r.status);
+  r = await p1.form('/parent/ai/save-questions', { bookingId: 'bk3_t7b', text: '1. How many words should he say now?' }, bk1.token);
+  check('family saves questions for the specialist', r.status === 200, r.status);
+  const sb = await sp.page('/specialist/booking-details.html');
+  const sbk = JSON.parse(sb.data?.values?.rafiqBookings || '[]').find(b => b.id === 'bk3_t7b');
+  check('specialist sees the family questions', sbk?.familyQuestions === '1. How many words should he say now?', JSON.stringify(sbk?.familyQuestions));
+  r = await sp.form('/specialist/ai/report-draft', { bookingId: 'bk3_t7b', notes: 'short' }, sf.token);
+  check('draft needs real notes', r.status === 400, r.status);
+  r = await sp.form('/specialist/ai/report-draft', { bookingId: 'bk2_t7b', notes: 'good eye contact, about 15 words, fronting k and g' }, sf.token);
+  check('no draft for a submitted report', r.status === 400, r.status);
+  if (!ollama) console.log('SKIP AI answers: Ollama is not running on http://localhost:11434');
+  else {
+    r = await p1.form('/parent/ai/session-questions', { bookingId: 'bk3_t7b', lang: 'en' }, bk1.token);
+    const qa = r.status === 200 ? await r.json() : null;
+    check('AI suggests questions before the session', qa?.questions?.length >= 1, r.status);
+    r = await sp.form('/specialist/ai/report-draft', { bookingId: 'bk3_t7b', notes: 'good eye contact, about 15 words, fronting k and g, mother cooperative, picture cards worked. Home: name objects, two-word phrases. Review in one month.' }, sf.token);
+    const dr = r.status === 200 ? await r.json() : null;
+    check('AI drafts the report from notes', !!dr?.summary && typeof dr.recommendations === 'string' && dr.recommendations.length > 0, r.status);
+    check('the draft is not saved as a report', sql("select count(*) from Reports r join Bookings b on b.BookingId=r.BookingId where b.ClientId='bk3_t7b'") === '0');
+    const rp = await p1.page('/parent/specialist-report.html');
+    let t0 = Date.now();
+    r = await p1.form('/parent/ai/explain-report', { reportId: 'report_bk2_t7b', lang: 'en' }, rp.token);
+    const ex = r.status === 200 ? await r.json() : null;
+    check('AI explains the report in plain words', !!ex?.meaning && Array.isArray(ex.atHome), r.status);
+    t0 = Date.now();
+    r = await p1.form('/parent/ai/explain-report', { reportId: 'report_bk2_t7b', lang: 'en' }, rp.token);
+    const ex2 = r.status === 200 ? await r.json() : null;
+    check('explanation saved with the report (second time instant)', ex2?.meaning === ex?.meaning && Date.now() - t0 < 3000, Date.now() - t0 + 'ms');
+    const rp2 = await p1.page('/parent/specialist-report.html');
+    const served = JSON.parse(rp2.data?.values?.rafiqSpecialistReports || '[]').find(x => x.id === 'report_bk2_t7b');
+    check('report served with its explanation', served?.aiExplain?.en?.meaning === ex?.meaning);
   }
 
   console.log(`RESULT ${pass} passed, ${fail} failed`);
