@@ -1,0 +1,27 @@
+/* Top bar of the home, About and Contact pages: one flat bar, clear over the hero, white once the page scrolls. */
+.rafiq-home .navbar,.rafiq-home .navbar.scrolled{top:0;left:0;right:0;height:76px;padding:0 clamp(20px,5.2vw,96px);display:flex;align-items:center;justify-content:space-between;gap:32px;border:0;border-radius:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transition:background .25s,box-shadow .25s,height .25s}
+.rafiq-home .navbar.scrolled,.rafiq-home .navbar.menu-active{height:66px;background:rgba(255,255,255,.96);box-shadow:0 1px 0 rgba(18,63,56,.1)}
+.rafiq-home .navbar .brand{gap:11px}
+.rafiq-home .navbar .rq-logo{width:38px;height:38px;display:block;flex:none}
+.rafiq-home .navbar .brand-text{font:600 25px/1 'Fraunces',Georgia,serif!important;font-variation-settings:'SOFT' 100;letter-spacing:-.01em;text-transform:lowercase;color:#123f38}
+.rafiq-home .desktop-nav{gap:clamp(20px,2.5vw,40px)}
+.rafiq-home .desktop-nav a{font-size:15px;font-weight:500;color:#2c4a43}
+.rafiq-home .desktop-nav a:hover{color:#0b6b61;opacity:1}
+.rafiq-home .desktop-nav a::after{bottom:7px}
+.rafiq-home .navbar .nav-actions{gap:clamp(14px,1.7vw,26px)}
+.rafiq-home .navbar .login-link{font-size:15px;font-weight:500;color:#2c4a43}.rafiq-home .navbar .login-link:hover{color:#0b6b61}
+/* The language button shows only the language you can switch to. */
+.rafiq-home .navbar .home-language{position:static;padding:0;border:0;background:none;box-shadow:none}
+.rafiq-home .navbar .home-language button{min-height:44px;padding:0 4px;font-size:15px;font-weight:500;color:#2c4a43}
+.rafiq-home .navbar .home-language button:hover{color:#0b6b61}
+.rafiq-home .navbar .home-language button[aria-pressed=true]{display:none}
+html[lang=ar] .rafiq-home .navbar{direction:rtl}html[lang=ar] .rafiq-home .navbar .brand{direction:rtl}
+html[lang=ar] .rafiq-home .navbar .brand-text{font:600 25px/1.2 'El Messiri','Noto Sans Arabic',sans-serif!important;letter-spacing:0}
+@media(max-width:1200px){.rafiq-home .desktop-nav{display:none}.rafiq-home .navbar .menu-button{display:flex}.rafiq-home .mobile-menu{display:flex}.rafiq-home .navbar .nav-actions{margin-left:0;margin-inline-start:auto}}
+@media(max-width:600px){
+  .rafiq-home .navbar,.rafiq-home .navbar.scrolled{height:64px;padding:0 18px;gap:10px}
+  .rafiq-home .navbar .nav-actions{gap:12px}.rafiq-home .navbar .nav-actions .login-link{display:none}
+  .rafiq-home .navbar .rq-logo{width:34px;height:34px}.rafiq-home .navbar .brand-text,html[lang=ar] .rafiq-home .navbar .brand-text{font-size:22px!important}
+  .rafiq-home .navbar .home-language button{font-size:14px}
+}
+.skip-link:not(:focus){position:absolute;transform:translateY(-200%)}

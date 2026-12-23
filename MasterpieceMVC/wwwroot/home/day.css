@@ -1,0 +1,79 @@
+/* For parents: "A day with RAFIQ". The blue room goes from morning to night as you scroll (day.js). */
+.rafiq-home #parents.dy-story{position:relative;height:420svh;padding:0;background:transparent!important;color:#123f38!important;z-index:2;--ink:#123f38;--n:0}
+.rafiq-home #parents.dy-story::before{display:none}
+.dy-stage{position:sticky;top:0;height:100svh;overflow:clip}
+.dy-sky{position:absolute;inset:0;pointer-events:none}
+.dy-warm{background:radial-gradient(ellipse 70% 55% at 50% 30%,rgba(255,222,190,.75),transparent 70%),linear-gradient(#fdebdc 0,rgba(246,230,218,.85) 42%,transparent 66%);opacity:0}
+.dy-night{background:radial-gradient(ellipse 60% 45% at 50% 38%,rgba(70,110,170,.45),transparent 70%),linear-gradient(#0f2440 0,#1b3658 69.6%,#2a4668 70%,#22395a 100%);opacity:0}
+.dy-night::after{content:'';position:absolute;left:-10%;right:-10%;bottom:0;height:30%;border-radius:100px 100px 0 0;background:linear-gradient(#2f4d72,#223a5c)}
+.dy-stars{position:absolute;inset:0 0 32%;opacity:0;pointer-events:none}
+.dy-stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.8);animation:dyTwinkle 3s ease-in-out infinite}
+@keyframes dyTwinkle{50%{opacity:.25;transform:scale(.6)}}
+.dy-orb{position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff4c9,#ffc96b 70%);box-shadow:0 0 60px 18px rgba(255,200,110,.45);pointer-events:none}
+.dy-orb::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 38% 38%,#fff,#dfe8f5 70%);box-shadow:0 0 50px 12px rgba(220,232,255,.35);opacity:var(--n)}
+.dy-orb::before{content:'';position:absolute;z-index:1;width:70%;height:70%;right:-6%;top:-8%;border-radius:50%;background:#16304f;opacity:var(--n)}
+
+.dy-head{position:absolute;left:0;right:0;top:clamp(90px,13svh,128px);text-align:center;z-index:5;padding:0 20px}
+.dy-eyebrow{margin:0 0 12px;font-size:11px;font-weight:700;letter-spacing:.16em;color:#0b6b61;transition:color .4s}
+#parents .dy-head h2{margin:0;font-family:'Fraunces',Georgia,serif!important;font-variation-settings:'SOFT' 100;font-size:clamp(30px,min(3.6vw,6.4svh),58px);font-weight:600;line-height:1.08;letter-spacing:-.03em;color:#123f38;transition:color .4s}
+#parents .dy-head h2 em{font-style:italic;font-weight:500;color:#0b7a75;transition:color .4s}
+#parents.is-night .dy-head h2{color:#f2f6fb}
+#parents.is-night .dy-head h2 em{color:#9fe0d4}
+#parents.is-night .dy-eyebrow{color:#9fe0d4}
+
+.dy-moment{position:absolute;inset:0;z-index:4;opacity:0;pointer-events:none}
+.dy-moment.is-on{pointer-events:auto}
+.dy-time{position:absolute;left:50%;top:calc(clamp(90px,13svh,128px) + clamp(100px,15svh,150px));transform:translateX(-50%);padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.85);font-size:12px;font-weight:700;letter-spacing:.08em;color:#0b6b61;white-space:nowrap}
+.dy-card{position:absolute;width:min(380px,86vw);padding:22px 24px;border-radius:24px;background:#fff;box-shadow:0 30px 60px -30px rgba(18,50,45,0.35)}
+.dy-label{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.14em;color:#c06a43}
+#parents .dy-card h3{margin:0 0 8px;font-family:'Fraunces',Georgia,serif!important;font-variation-settings:'SOFT' 100;font-size:clamp(22px,1.9vw,28px);font-weight:600;line-height:1.15;color:#123f38}
+.dy-card p{margin:0;font-size:15px;line-height:1.55;color:#4b6660}
+.dy-m1 .dy-card{left:50%;top:56%;transform:translate(-50%,-50%)}
+.dy-m1 .dy-card::after{content:'✦';position:absolute;right:20px;top:14px;font-size:26px;color:#ffb59e}
+.dy-photo{position:absolute;left:36%;top:60%;width:min(260px,24vw,34svh);margin:0;padding:12px 12px 46px;background:#fff;border-radius:6px;box-shadow:0 30px 60px -24px rgba(30,60,90,.5);transform:translate(-50%,-50%) rotate(-5deg)}
+.dy-photo img{display:block;width:100%!important;height:auto!important;max-height:none;aspect-ratio:1/1;object-fit:cover;border-radius:3px}
+.dy-photo span{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-family:'Fraunces',Georgia,serif;font-style:italic;font-size:17px;color:#5b4a42}
+.dy-m2 .dy-card{left:64%;top:58%;transform:translate(-50%,-50%)}
+.dy-m2 .dy-label{color:#0b7a75}
+.dy-baby{position:absolute;--bw:min(40svh,30vw);left:calc(50% - 196px - var(--bw)*.5);bottom:max(12svh,calc(clamp(22px,5svh,52px) + 62px));width:var(--bw);height:calc(var(--bw) * 1.25)}
+.dy-baby canvas{position:absolute;left:2.5%;top:.9%;width:95%;height:88.1%}
+.dy-baby img{position:absolute;left:7.75%;top:4.5%;width:84.5%;height:84.5%;display:none}
+.dy-baby.is-still img{display:block}.dy-baby.is-still canvas{display:none}
+.dy-zz{position:absolute;left:62%;top:6%;font-family:'Fraunces',Georgia,serif;font-weight:600;color:#dfe8f5;pointer-events:none}
+.dy-zz i{position:absolute;font-style:normal;opacity:0;animation:dyZ 3.6s ease-out infinite}
+.dy-zz i:nth-child(2){animation-delay:1.2s;font-size:1.3em}.dy-zz i:nth-child(3){animation-delay:2.4s;font-size:1.6em}
+@keyframes dyZ{0%{opacity:0;transform:translate(0,0)}20%{opacity:.9}100%{opacity:0;transform:translate(34px,-60px)}}
+.dy-m3 .dy-card{left:calc(50% + min(40svh,30vw)*.5);top:56%;transform:translate(-50%,-50%);background:rgba(255,255,255,.96)}
+.dy-m3 .dy-label{color:#4d6fa3}
+.dy-end{position:absolute;left:0;right:0;bottom:clamp(22px,5svh,52px);z-index:6;display:flex;justify-content:center;opacity:0;pointer-events:none}
+.dy-end.is-on{pointer-events:auto}
+
+html[lang=ar] #parents .dy-head h2,html[lang=ar] #parents .dy-card h3{font-family:'El Messiri','Noto Sans Arabic',sans-serif!important;font-weight:700;letter-spacing:0;line-height:1.35}
+html[lang=ar] #parents .dy-head h2 em{font-style:normal}
+html[lang=ar] .dy-card{direction:rtl;text-align:right}
+html[lang=ar] .dy-m1 .dy-card::after{right:auto;left:20px}
+html[lang=ar] .dy-photo{left:64%;transform:translate(-50%,-50%) rotate(5deg)}
+html[lang=ar] .dy-m2 .dy-card{left:36%}
+html[lang=ar] .dy-baby{left:auto;right:calc(50% - 196px - var(--bw)*.5)}
+html[lang=ar] .dy-m3 .dy-card{left:calc(50% - min(40svh,30vw)*.5)}
+
+@media(max-width:800px){
+  .dy-time{top:calc(84px + 96px)}
+  #parents .dy-head h2{font-size:clamp(26px,7.4vw,36px)}
+  .dy-head{top:84px}
+  .dy-m1 .dy-card{top:58%}
+  .dy-photo,html[lang=ar] .dy-photo{left:50%;top:44%;width:min(210px,52vw);padding:9px 9px 36px}
+  .dy-photo span{font-size:14px;bottom:9px}
+  .dy-m2 .dy-card,html[lang=ar] .dy-m2 .dy-card,.dy-m3 .dy-card,html[lang=ar] .dy-m3 .dy-card{left:50%;top:auto;bottom:4svh;transform:translateX(-50%);padding:16px 18px}
+  .dy-baby,html[lang=ar] .dy-baby{left:50%;right:auto;bottom:auto;top:30%;width:min(30svh,56vw);height:calc(min(30svh,56vw) * 1.25);transform:translateX(-50%)}
+  .dy-card p{font-size:14px}
+  .dy-end{bottom:3svh}
+  .dy-m3 .dy-card,html[lang=ar] .dy-m3 .dy-card{bottom:calc(3svh + 66px)}
+  .dy-baby,html[lang=ar] .dy-baby{top:27%}
+}
+@media(prefers-reduced-motion:reduce){
+  .rafiq-home #parents.dy-story{height:auto}
+  .dy-stage{position:relative;height:auto;padding:150px 20px 60px;display:grid;gap:22px;justify-items:center}
+  .dy-sky,.dy-stars,.dy-orb,.dy-time,.dy-photo,.dy-baby{display:none}
+  .dy-head,.dy-moment,.dy-card,.dy-end{position:static;opacity:1;transform:none;pointer-events:auto}
+}

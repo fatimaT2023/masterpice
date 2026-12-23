@@ -1,0 +1,52 @@
+/* "Choose a photo" window: big preview beside the choices, everything visible without scrolling. */
+html body dialog.child-avatar-dialog{--av:var(--child-theme-accent,#28675f);--av-rgb:var(--child-theme-rgb,40,103,95);--av-ink:color-mix(in srgb,var(--av) 38%,#16211f);
+ inset:0;margin:auto;width:min(720px,calc(100vw - 32px));max-width:none;height:fit-content;max-height:calc(100dvh - 24px);overflow:auto;padding:26px 28px;border:1px solid #fff;border-radius:30px;background:rgba(255,255,255,.97);box-shadow:0 40px 90px -30px rgba(var(--av-rgb),.6);color:var(--av-ink);font-family:"Figtree","Noto Sans Arabic","Segoe UI",sans-serif}
+.child-avatar-dialog::backdrop{background:rgba(var(--child-theme-rgb,40,103,95),.22);backdrop-filter:blur(8px)}
+.child-avatar-dialog *{box-sizing:border-box}
+.child-avatar-dialog [hidden]{display:none!important}
+.child-avatar-dialog form{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px 30px;margin:0}
+.av-head{grid-column:1/-1;display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.child-avatar-dialog h2{margin:0;font-family:"Fraunces",Georgia,serif!important;font-weight:600;font-size:26px;line-height:1.3;color:var(--av-ink)}
+html[lang=ar] .child-avatar-dialog h2{font-family:"El Messiri","Noto Sans Arabic",sans-serif!important;font-weight:700}
+.child-avatar-dialog p{margin:2px 0 0;font-size:14px;line-height:1.6;color:#5a6664}
+.child-avatar-dialog button{font-family:inherit;cursor:pointer}
+.av-close{flex:none;display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:rgba(var(--av-rgb),.1);color:var(--av);font-size:17px}
+.av-stage{display:grid;justify-items:center;align-content:start;gap:12px;min-width:0}
+.av-stage canvas,.av-preview{width:200px;height:200px;border-radius:50%;border:6px solid #fff;overflow:hidden;box-shadow:0 20px 38px -18px rgba(var(--av-rgb),.65);touch-action:none}
+.av-stage canvas{cursor:grab}
+.av-preview{display:grid;place-items:center;background:rgba(var(--av-rgb),.12);font-size:64px;font-weight:700;color:var(--av)}
+.av-face{background:center 8%/124% auto no-repeat!important;color:transparent!important}
+.av-face.is-girl{background-color:#fce1eb!important;background-image:url("assets/onboarding/baby-girl.png")!important}
+.av-face.is-boy{background-color:#dceefb!important;background-image:url("../home/assets/hero/sit-front-cutout.png")!important}
+.av-stage video{width:200px;height:200px;object-fit:cover;border-radius:50%;border:6px solid #fff;box-shadow:0 20px 38px -18px rgba(var(--av-rgb),.65)}
+.av-zoom{display:grid;gap:4px;width:100%;font-size:13.5px;text-align:center;color:#5a6664}.av-zoom input{width:100%;accent-color:var(--av)}
+.av-choices{display:grid;gap:18px;align-content:start;min-width:0}
+.av-upload{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.av-upload button,.av-shoot{display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:8px 14px;border:1.5px solid rgba(var(--av-rgb),.25);border-radius:18px;background:rgba(var(--av-rgb),.07);color:var(--av);font-size:15px;font-weight:700}
+.av-upload button:hover{background:rgba(var(--av-rgb),.13)}
+.av-upload svg{width:21px;height:21px;flex:none}
+.child-avatar-dialog fieldset{min-width:0;margin:0;padding:0;border:0}
+.child-avatar-dialog legend{margin:0 0 9px;padding:0;font-size:14.5px;font-weight:700;color:var(--av-ink)}
+.av-options{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}
+.av-options button{display:grid;place-items:center;aspect-ratio:1;min-width:0;min-height:0;padding:0;border:0;border-radius:50%;overflow:hidden;font-size:18px;font-weight:700;color:var(--av);transition:transform .2s}
+.av-options button:hover{transform:translateY(-3px)}
+.av-options svg{display:block}
+.av-colors{display:flex;gap:11px;flex-wrap:wrap}
+.av-colors button{width:36px;height:36px;min-height:0;padding:0;border:0;border-radius:50%}
+:is(.av-options,.av-colors) button[aria-pressed=true]{outline:3px solid var(--av);outline-offset:2px}
+.child-avatar-dialog :is(button,input,canvas):focus-visible{outline:3px solid rgba(var(--av-rgb),.55);outline-offset:3px}
+.av-status:empty{display:none}.child-avatar-dialog p.av-status{margin:0;font-weight:600;color:#a1341f}
+.av-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;padding-top:16px;border-top:1px solid rgba(var(--av-rgb),.14)}
+.av-actions button{min-height:48px;padding:0 24px;border-radius:999px;border:1.5px solid rgba(var(--av-rgb),.25);background:#fff;color:var(--av);font-size:15px;font-weight:700}
+.av-actions [data-save]{min-width:150px;border-color:var(--av);background:var(--av);color:#fff}.av-actions [data-save]:disabled{opacity:.5}
+body.child-avatar-open{overflow:hidden}
+@media(max-width:640px){
+ html body dialog.child-avatar-dialog{padding:18px 16px;border-radius:26px}
+ .child-avatar-dialog form{grid-template-columns:minmax(0,1fr);gap:14px}
+ .child-avatar-dialog h2{font-size:22px}
+ .av-stage canvas,.av-preview,.av-stage video{width:150px;height:150px}
+ .av-options{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+ .av-upload button{font-size:14px;padding:6px 8px}
+ .av-actions button{flex:1;min-width:0!important}
+}
+@media(prefers-reduced-motion:reduce){.av-options button{transition:none}}

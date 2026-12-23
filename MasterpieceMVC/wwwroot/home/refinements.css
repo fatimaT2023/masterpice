@@ -69,26 +69,6 @@
 .rafiq-home .button.secondary:hover { background: rgba(255,255,255,.95); }
 .rafiq-home .button:active { transform: translateY(0); }
 
-/* Retain the central character and glass panel; make the message legible. */
-.hero-scroll .hero-content.glass {
-  background: linear-gradient(135deg, rgba(255,255,255,.72), rgba(245,252,255,.48));
-  border-color: rgba(255,255,255,.9);
-  box-shadow: 0 20px 60px rgba(15,47,46,.075), inset 0 1px 0 #fff;
-  padding: 30px;
-}
-.hero-scroll #hero-title { font-size: clamp(32px, 2.7vw, 42px); line-height: 1.16; }
-.hero-scroll .hero-description { font-size: 15px; line-height: 1.8; }
-.hero-scroll .hero-actions { gap: 10px; }
-.hero-scroll .hero-actions .button { font-size: 12px; padding: 13px 14px; }
-.hero-scroll .hero-bottom a {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 44px;
-  color: var(--sage-deep);
-  font-size: 12px;
-}
-.hero-scroll .hero-bottom a::before { content: '↓'; font-size: 17px; }
 
 /* Give the final sections a shared rhythm without altering their layouts. */
 .completion .rc-header { margin-bottom: clamp(34px, 4vw, 56px); }
@@ -140,18 +120,10 @@
   .completion .rc-booking-track { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 28px; }
 }
 @media (min-width: 601px) and (max-width: 850px) {
-  .hero-scroll .hero-content.glass { padding: 24px; }
-  .hero-scroll .hero-description { font-size: 14px; }
-  .hero-scroll .hero-actions .button { width: 100%; }
   .completion .rc-plan-stack { flex-direction: column; }
   .completion .rc-plan-stack article { width: 100%; }
 }
 @media (max-width: 600px) {
-  .hero-scroll .hero-content.glass { padding: 22px 24px; }
-  .hero-scroll #hero-title { font-size: 29px; }
-  .hero-scroll .hero-description { font-size: 14px; line-height: 1.7; margin-bottom: 18px; }
-  .hero-scroll .hero-actions { flex-wrap: wrap; }
-  .hero-scroll .hero-actions .button { font-size: 12px; padding: 12px 10px; min-height: 46px; }
   .rafiq-home .menu-button { min-width: 44px; min-height: 44px; align-items: center; justify-content: center; }
   .completion .rc-plan-stack { gap: 18px; }
   .completion .rc-plan-stack article,
@@ -161,11 +133,6 @@
   #faq.rc-faq summary { font-size: 16px; line-height: 1.55; gap: 18px; }
 }
 @media (max-width: 600px) and (max-height: 740px) {
-  .hero-scroll .hero-content.glass { padding: 17px 20px; }
-  .hero-scroll #hero-title { font-size: 25px; margin-bottom: 12px; }
-  .hero-scroll .hero-description { font-size: 12px; line-height: 1.65; margin-bottom: 12px; }
-  .hero-scroll .intro-label { margin-bottom: 12px !important; }
-  .hero-scroll .hero-actions .button { min-height: 44px; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .rafiq-home :where(a, button, summary),

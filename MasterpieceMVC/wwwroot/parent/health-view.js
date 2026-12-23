@@ -1,49 +1,62 @@
-/* Phase 4 health overview: what is recorded for this child, at a glance, with the
-   existing actions. Values are shown as the family entered them; nothing is
-   interpreted, scheduled or compared. Demo fixtures (isDemo) are labelled.
-   Requires parent-services-kit.js and health-records.js. */
+/* Health page: the header, and the height/weight and doctor-notes cards beside the vaccines.
+   Values are shown as the family entered them; nothing is interpreted. */
 (() => {
- 'use strict';
- const K=window.RafiqServicesKit,{p,t,num,el}=K;
- const copy={
-  title:p('{0}’s health at a glance','صحة {0} بلمحة'),
-  lead:p('Only what your family saved. The vaccination schedule below follows the Jordan Ministry of Health programme; it is a guide, not a medical record.','بس اللي حفظته عيلتكم. جدول المطاعيم تحت حسب برنامج وزارة الصحة الأردنية، وهو دليل مش سجل طبي.'),
-  vaccines:p('Vaccines received','المطاعيم اللي أخذها'),noVaccine:p('None saved yet. An empty list does not mean a vaccine was missed.','لسه ما في ولا وحدة محفوظة. القائمة الفاضية ما بتعني إنه فات مطعوم.'),lastVaccine:p('Latest: {0}','آخر واحد: {0}'),
-  measure:p('Height and weight','الطول والوزن'),noMeasure:p('No measurement saved yet.','لسه ما في قياس محفوظ.'),measuredOn:p('Measured {0}','انقاس {0}'),
-  notes:p('Health notes','ملاحظات صحية'),noNotes:p('Visits, questions, symptoms or medicine notes in your words.','زيارات أو أسئلة أو أعراض أو أدوية، بكلامكم.'),notesHelp:p('{0} checkup · {1} symptom · {2} medicine','{0} فحص · {1} أعراض · {2} أدوية'),
-  visits:p('Appointments','المواعيد'),noVisit:p('No upcoming appointment for this child.','ما في موعد جاي لهالطفل.'),nextVisit:p('Next: {0}','الجاي: {0}'),
-  add:p('Add','أضيفوا'),show:p('Show','اعرضوا'),open:p('Open appointments','افتحوا المواعيد'),find:p('Find a specialist','لاقوا مختص'),
-  demo:p('Demo example','مثال تجريبي'),demoHelp:p('Records marked “Demo example” are fictional preview data, not this child’s real information.','السجلات المعلّمة «مثال تجريبي» هي بيانات عرض وهمية، مش معلومات حقيقية عن الطفل.'),
-  cm:p('cm','سم'),kg:p('kg','كغ')
- };
- const fill=(s,...v)=>v.reduce((out,x,i)=>out.split('{'+i+'}').join(x),s);
- let state=null;
- function read(type){try{return window.RafiqHealthRecords.read(type,state.child.id).filter(r=>!r._deletedAt);}catch{return [];}}
- function upcoming(){try{const rows=JSON.parse(RafiqData.getItem('rafiqBookings')||'[]');const today=new Date();today.setHours(0,0,0,0);return (Array.isArray(rows)?rows:[]).filter(b=>b?.childId===state.child.id&&!/cancel|declin|reject/i.test(b.status||'')&&b.date&&new Date(b.date+'T12:00:00')>=today).sort((a,b)=>String(a.date+a.time).localeCompare(String(b.date+b.time)))[0]||null;}catch{return null;}}
- function show(type){const f=document.getElementById('healthRecordFilter');if(!f)return;f.value=type;f.dispatchEvent(new Event('change'));document.getElementById('healthHistory')?.scrollIntoView({block:'start'});}
- function add(type){document.querySelector('[data-record="'+type+'"]')?.click();}
- const btn=(text,fn)=>{const b=el('button',undefined,text);b.type='button';b.addEventListener('click',fn);return b;};
- function tile(icon,title,value,help,actions,isText=false){const li=el('li','ps-tile');const h=el('div','ps-tile-head');h.append(K.icon(icon),el('strong',undefined,title));li.append(h,el('span','ps-value'+(isText?' is-text':''),value));if(help)li.append(el('p',undefined,help));const a=el('div','ps-tile-actions');a.append(...actions);li.append(a);return li;}
- function render(){
-  if(!state)return;const {child}=state;
-  let panel=document.getElementById('healthOverview');
-  if(!panel){panel=el('section','ps-panel');panel.id='healthOverview';panel.dataset.noTranslate='';panel.setAttribute('aria-labelledby','healthOverviewTitle');const content=document.getElementById('healthContent');content?.prepend(panel);}
-  const vaccines=read('vaccine').sort((a,b)=>String(b.date).localeCompare(String(a.date))),growth=read('growth').sort((a,b)=>String(b.date).localeCompare(String(a.date))),notes=read('note');
-  const head=el('header'),txt=el('div'),h=el('h2');h.id='healthOverviewTitle';h.append(...fill(t(copy.title),'\u0000').split('\u0000').flatMap((s,i)=>i?[K.name(child),s]:[s]));txt.append(h,el('p','ps-lead',t(copy.lead)));head.append(K.icon('heart'),txt);
-  const tiles=el('ul','ps-tiles');
-  const lastV=vaccines[0];
-  tiles.append(tile('syringe',t(copy.vaccines),num(vaccines.length),lastV?fill(t(copy.lastVaccine),(lastV.name||'')+' · '+K.date(lastV.date)):t(copy.noVaccine),[btn(t(copy.add),()=>add('vaccine')),...(vaccines.length?[btn(t(copy.show),()=>show('vaccine'))]:[])]));
-  const m=growth[0];const mv=m?[m.height!=null&&m.height!==''?num(Number(m.height))+' '+t(copy.cm):'',m.weight!=null&&m.weight!==''?num(Number(m.weight))+' '+t(copy.kg):''].filter(Boolean).join(' · '):'—';
-  tiles.append(tile('ruler',t(copy.measure),mv,m?fill(t(copy.measuredOn),K.date(m.date)):t(copy.noMeasure),[btn(t(copy.add),()=>add('growth')),...(growth.length?[btn(t(copy.show),()=>show('growth'))]:[])],!!m));
-  const c=k=>num(notes.filter(n=>n.category===k).length);
-  tiles.append(tile('note',t(copy.notes),num(notes.length),notes.length?fill(t(copy.notesHelp),c('checkup'),c('symptom'),c('medication')):t(copy.noNotes),[btn(t(copy.add),()=>add('note')),...(notes.length?[btn(t(copy.show),()=>show('note'))]:[])]));
-  const next=upcoming();
-  tiles.append(tile('calendar',t(copy.visits),next?K.date(next.date)+(next.time?' · '+next.time:''):'—',next?fill(t(copy.nextVisit),next.specialistName||''):t(copy.noVisit),[K.link(t(copy.open),'bookings.html'),K.link(t(copy.find),'specialists.html?specialty=pediatrician')],!!next));
-  const parts=[head,tiles];
-  if([...vaccines,...growth,...notes].some(r=>r.isDemo))parts.push(el('p','ps-source',t(copy.demoHelp)));
-  panel.replaceChildren(...parts);
- }
- function decorate(article,record){if(!record?.isDemo)return;const b=el('span','ps-badge is-demo',t(copy.demo));b.dataset.noTranslate='';article.querySelector('h3')?.after(b);}
- function mount(child,rerender){state={child,rerender};render();K.onLang(()=>{render();state.rerender?.();});}
- window.RafiqHealthView={mount,refresh:render,decorate,copy};
+  'use strict';
+  const K = window.RafiqServicesKit, { p, el } = K, ar = () => K.lang() === 'ar', say = (en, arabic) => ar() ? arabic : en;
+  const date = value => new Date(String(value).length === 10 ? value + 'T12:00:00' : value).toLocaleDateString(ar() ? 'ar-JO-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const short = value => new Date(value + 'T12:00:00').toLocaleDateString(ar() ? 'ar-JO-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short' });
+  const has = v => v != null && v !== '';
+  const demo = () => { const b = el('span', 'hp-demo', say('Demo example', 'مثال تجريبي')); b.dataset.noTranslate = ''; return b; };
+  let state = null;
+  const read = type => { try { return window.RafiqHealthRecords.read(type, state.child.id).filter(r => !r._deletedAt).sort((a, b) => String(b.date).localeCompare(String(a.date))); } catch { return []; } };
+  const button = (cls, text, click) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = click; return b; };
+
+  function card(icon, title, addText, type) {
+    const box = el('section', 'cr-card hp-side-card'), head = el('header'), h = el('h2', '', title);
+    head.append(K.icon(icon, 'hp-icon', 21), h); box.append(head);
+    const actions = el('div', 'hp-actions');
+    actions.append(button('screen-flow-secondary', addText, () => window.RafiqHealthJournal.open(type)));
+    return { box, actions };
+  }
+  function growth() {
+    const rows = read('growth'), { box, actions } = card('ruler', say('Height and weight', 'الطول والوزن'), say('Add a measurement', 'أضيفوا قياس'), 'growth');
+    if (!rows.length) box.append(el('p', 'hp-hint', say('Copy the numbers from your last visit to the doctor.', 'انقلوا الأرقام من آخر زيارة للطبيب.')));
+    else {
+      const values = el('dl', 'hp-values');
+      for (const [key, label, unit] of [['height', say('Height', 'الطول'), say('cm', 'سم')], ['weight', say('Weight', 'الوزن'), say('kg', 'كغ')]]) {
+        const withValue = rows.filter(r => has(r[key])), last = withValue[0]; if (!last) continue;
+        const change = withValue[1] ? Math.round((last[key] - withValue[1][key]) * 100) / 100 : 0, item = el('div'), value = el('dd', '', last[key] + ' ');
+        value.append(el('small', '', unit)); item.append(el('dt', '', label), value);
+        if (change > 0) item.append(el('dd', 'hp-change', '\u200e+' + change + ' ' + unit + say(' since ', ' من ') + short(withValue[1].date)));
+        values.append(item);
+      }
+      box.append(values, el('p', 'hp-hint', say('Measured on ', 'انقاس بتاريخ ') + date(rows[0].date)));
+      if (rows.some(r => r.isDemo)) box.append(demo());
+    }
+    box.append(actions); return box;
+  }
+  function notes() {
+    const rows = read('note'), { box, actions } = card('note', say('Doctor visits and notes', 'زيارات الطبيب والملاحظات'), say('Add a note', 'أضيفوا ملاحظة'), 'note');
+    if (!rows.length) box.append(el('p', 'hp-hint', say('What the doctor said, a medicine, or a question for the next visit.', 'شو حكى الطبيب، دوا، أو سؤال للزيارة الجاي.')));
+    else {
+      const list = el('ul', 'hp-notes');
+      for (const row of rows.slice(0, 2)) {
+        const li = el('li'), open = button('', '', () => window.RafiqHealthJournal.open('note', row)), title = el('strong', '', row.title || say('Health note', 'ملاحظة صحية'));
+        title.dataset.userContent = ''; open.append(title, el('span', '', date(row.date))); li.append(open); if (row.isDemo) li.append(demo()); list.append(li);
+      }
+      box.append(list);
+    }
+    box.append(actions); return box;
+  }
+  function render() {
+    if (!state) return;
+    const name = state.child.name || say('Your child', 'طفلكم'), title = document.getElementById('healthHeading'), side = document.getElementById('healthSide');
+    title.textContent = say(name + '’s health', 'صحة ' + name);
+    document.title = title.textContent + ' | ' + say('RAFIQ', 'رفيق');
+    side.replaceChildren(growth(), notes());
+    window.RafiqJordanVaccines?.render?.();
+  }
+  function decorate(article, record) { if (record?.isDemo) article.querySelector('h3')?.after(demo()); }
+  function mount(child, rerender) { state = { child, rerender }; render(); K.onLang(() => { render(); state.rerender?.(); }); }
+  window.RafiqHealthView = { mount, refresh: render, decorate, date };
 })();

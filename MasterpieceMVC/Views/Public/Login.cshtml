@@ -3,43 +3,36 @@
     string? Err(string key) => ViewData.ModelState[key]?.Errors.FirstOrDefault()?.ErrorMessage;
     Layout = "_Layout";
     ViewData["HtmlAttributes"] = @" lang=""en""";
-    ViewData["BodyAttributes"] = @" class=""auth-room""";
+    ViewData["BodyAttributes"] = @" class=""auth-room lg-page""";
 }
 @section Head {
-<script src="rafiq-theme.js"></script>
+<script src="/public/rafiq-theme.js" asp-append-version="true"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Welcome back to RAFIQ. Continue your family's journey.">
 <title>Welcome back | RAFIQ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@@400;500;600;700&family=Figtree:wght@@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="login.css"><script src="login.js" defer></script>
-  <link rel="stylesheet" href="rafiq-typography.css">
-<link rel="stylesheet" href="rafiq-theme.css">
-<link rel="stylesheet" href="auth-room.css">
-<link rel="stylesheet" href="../shared/site-language.css">
+<link rel="stylesheet" href="/public/login.css" asp-append-version="true"><script src="/public/login.js" asp-append-version="true" defer></script>
+  <link rel="stylesheet" href="/public/rafiq-typography.css" asp-append-version="true">
+<link rel="stylesheet" href="/public/rafiq-theme.css" asp-append-version="true">
+<link rel="stylesheet" href="/public/auth-room.css" asp-append-version="true">
+<link rel="stylesheet" href="/shared/site-language.css" asp-append-version="true"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@@9..144,500..700,0..100&family=El+Messiri:wght@@500;600;700&display=swap"><link rel="stylesheet" href="/public/login-redesign.css" asp-append-version="true"><script src="/home/baby-rig.js" asp-append-version="true" defer></script><script src="/public/login-baby.js" asp-append-version="true" defer></script>
 }
 
 <header class="topbar">
-    <a class="wordmark" asp-controller="Home" asp-action="Index" aria-label="RAFIQ home">rafiq<span>.</span>
-    </a>
+    <a class="wordmark" asp-controller="Home" asp-action="Index" aria-label="RAFIQ home" data-rafiq-brand="true"><partial name="_Logo" /><span>rafiq</span></a>
     <a class="back-link" asp-controller="Home" asp-action="Index">
         <span aria-hidden="true">↖</span> Back to home</a></header>
 <main class="login-layout">
 <section class="visual-panel" aria-label="Your RAFIQ companion">
 <div class="visual-copy"><p class="eyebrow"></p><h1>Good to have<br>you <em>back.</em></h1><p>A familiar place for your family.<br>A little support for your next step.</p></div>
 <div class="character-scene"><div class="halo"></div><div class="floor-shadow"></div>
-<div class="baby" id="baby" data-state="idle" aria-hidden="true">
-<img class="baby-pose is-active" data-pose="idle" src="../home/assets/hero/sit-front-cutout.png" alt="" width="1122" height="1402" decoding="sync" fetchpriority="high">
-<img class="baby-pose" data-pose="raising" src="assets/login/baby-raising.png" alt="" width="1122" height="1402" decoding="sync">
-<img class="baby-pose" data-pose="cover-eyes" src="assets/login/baby-cover.png" alt="" width="1122" height="1402" decoding="sync">
-<img class="baby-pose" data-pose="peek" src="assets/login/baby-peek.png" alt="" width="1122" height="1402" decoding="sync">
-<!-- </div><div class="companion-note"><span class="note-icon" aria-hidden="true">♡</span><div><strong>A friend for every stage.</strong><span>A little guidance. A lot of care.</span></div></div> --> 
-</div>
+<div class="baby" id="baby" data-state="idle" aria-hidden="true"><canvas class="lg-rest"></canvas><canvas class="lg-sit"></canvas><img class="lg-still" src="/home/assets/hero/rig/poster.webp" alt="">
+<img class="lg-arms" data-pose="raising" src="/public/assets/login/baby-raising.webp" alt=""><img class="lg-arms" data-pose="cover" src="/public/assets/login/baby-cover.webp" alt=""><img class="lg-arms" data-pose="peek" src="/public/assets/login/baby-peek.webp" alt=""></div>
 </div>
 <p class="character-caption" id="characterCaption" aria-live="polite"></p>
 </section>
 <section class="form-panel" aria-labelledby="loginTitle"><div class="auth-card">
-<a class="card-brand" asp-controller="Home" asp-action="Index">RAFIQ</a>
 <div class="form-heading"><h2 id="loginTitle">Welcome back</h2><p>Log in to continue your journey with RAFIQ.</p></div>
 <form id="loginForm" method="post" action="/public/login.html" novalidate>
 @Html.AntiForgeryToken()
@@ -56,7 +49,7 @@
 </div><p class="form-footer">A little support makes a big difference.</p></section>
 </main>
 <!-- <footer class="page-footer"><span>© <span id="year">2026</span> RAFIQ</span><span>Growing together, one day at a time.</span></footer> -->
-<script src="../home/home-ar.js" defer></script><script src="../shared/site-ar.js" defer></script><script src="../shared/site-identity.js" defer></script><script src="../shared/site-language.js" defer></script>
+<script src="/home/home-ar.js" asp-append-version="true" defer></script><script src="/shared/site-ar.js" asp-append-version="true" defer></script><script src="/shared/site-identity.js" asp-append-version="true" defer></script><script src="/shared/site-language.js" asp-append-version="true" defer></script>
 
 @section DocumentEnd {
 

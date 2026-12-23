@@ -1,0 +1,88 @@
+/* Login in the RAFIQ look: neutral room, home fonts, the live baby (login-baby.js). Loaded last. */
+body.auth-room.lg-page{background:radial-gradient(50% 40% at 92% 0,rgba(255,181,158,.18),transparent 70%),linear-gradient(180deg,#eef2f1 0,#f3f5f4 60%,#f7f8f6 100%)!important;background-color:#f6f8f7!important;color:#123f38;min-height:100svh}
+body.auth-room.lg-page::before,body.auth-room.lg-page::after{display:none!important}
+.lg-page .character-scene::before,.lg-page .halo,.lg-page .floor-shadow{display:none!important}
+
+/* top bar */
+.lg-page .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1240px;margin:0 auto;padding:18px clamp(18px,4vw,40px);border:0;background:none}
+.lg-page .wordmark{display:inline-flex;align-items:center;gap:10px;color:#123f38;text-decoration:none;font-family:'Fraunces',Georgia,serif;font-size:26px;font-weight:600;letter-spacing:-.01em}
+.lg-page .wordmark .rq-logo{width:40px;height:40px;flex:none}
+.lg-page .back-link{display:inline-flex;white-space:nowrap;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.75);color:#123f38;font-weight:600;font-size:14px;text-decoration:none}
+.lg-page .back-link:hover{background:#fff}
+.lg-page .topbar .back-link{margin-inline-start:auto}.lg-page .topbar .site-languages{margin-inline-start:0}
+
+/* layout */
+.lg-page .login-layout{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:clamp(24px,5vw,80px);align-items:start;min-height:calc(100svh - 90px);padding:0 clamp(18px,4vw,40px) clamp(24px,5svh,50px)}
+.lg-page .visual-panel{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;align-self:start;position:sticky;top:clamp(12px,4svh,40px);padding-top:clamp(8px,3svh,34px)}
+.lg-page .visual-copy{position:relative;z-index:2;max-width:560px;width:100%;left:auto!important;right:auto!important}
+.lg-page .visual-copy .eyebrow{display:none}
+.lg-page .visual-copy h1{margin:0 0 14px;font-family:'Fraunces',Georgia,serif!important;font-variation-settings:'SOFT' 100;font-size:clamp(42px,min(5vw,8.5svh),80px);font-weight:600;line-height:1.02;letter-spacing:-.035em;color:#123f38}
+.lg-page .visual-copy h1 em{font-style:italic;font-weight:500;color:#0b7a75}
+.lg-page .visual-copy p{margin:0;font-size:17px;line-height:1.6;color:#4b6660}
+.lg-page .character-scene{position:relative;left:auto!important;right:auto!important;inset:auto!important;width:100%;height:auto;margin:clamp(-10px,-1svh,0px) 0 0;display:flex;justify-content:center}
+.lg-page .character-scene::after{content:'';position:absolute;left:50%;bottom:2%;width:min(560px,100%);aspect-ratio:1.3;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(207,228,242,.8),rgba(207,228,242,.25) 60%,rgba(207,228,242,0));z-index:0;pointer-events:none}
+.lg-page #baby{position:relative;left:auto!important;right:auto!important;inset:auto!important;translate:none!important;z-index:1;width:min(40svh,330px,34vw);aspect-ratio:1192/1462;margin:0;cursor:pointer;transform:none;animation:none}
+.lg-page #baby canvas{position:absolute;left:2.5%;top:.9%;width:95%;height:88.1%;opacity:0}
+.lg-page #baby .lg-still{position:absolute;left:7.75%;top:4.5%;width:84.5%;height:84.5%;display:none}
+.lg-page #baby.is-still canvas{display:none}.lg-page #baby.is-still .lg-still{display:block}
+/* hands over the eyes (login-baby.js sets data-pose): each picture fades in on top of the one before it */
+.lg-page #baby .lg-arms{position:absolute;left:7.75%;top:4.5%;width:84.5%;height:84.5%;opacity:0;z-index:1;pointer-events:none;transform-origin:50% 92%;transition:opacity 0s .15s}
+.lg-page #baby .lg-arms.is-on{opacity:1;z-index:2;transition:opacity .15s ease-out}
+.lg-page #baby[data-pose=idle] .lg-arms{transition:opacity .18s ease-in}
+.lg-page #baby:is([data-pose=raising],[data-pose=cover],[data-pose=peek]) :is(canvas,.lg-still){visibility:hidden;transition:visibility 0s .15s}
+.lg-page #baby:is([data-pose=cover],[data-pose=peek]) .lg-arms{animation:lg-hide 2.8s ease-in-out infinite}
+@keyframes lg-hide{0%,100%{transform:none}35%{transform:rotate(-1.1deg) scaleY(1.008)}70%{transform:rotate(1.1deg)}}
+@media(prefers-reduced-motion:reduce){.lg-page #baby .lg-arms{transition:none!important;animation:none!important}}
+.lg-page .character-caption{display:none}
+
+/* card */
+.lg-page .form-panel{position:relative;display:flex;flex-direction:column;gap:14px}
+.lg-page .form-panel::before{content:'';position:absolute;inset:6% -8% auto auto;width:62%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,181,158,.55),transparent);z-index:-1;pointer-events:none}
+.lg-page .form-panel::after{content:'';position:absolute;inset:auto auto 4% -10%;width:58%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(11,122,117,.22),transparent);z-index:-1;pointer-events:none}
+.lg-page .login-layout{position:relative;z-index:0}
+.lg-page .auth-card{padding:clamp(26px,3vw,40px);border:1px solid rgba(255,255,255,.85);border-radius:32px;background:linear-gradient(155deg,rgba(255,255,255,.72),rgba(255,255,255,.42));-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 40px 80px -46px rgba(18,50,45,.45)}
+.lg-page .card-brand{display:none!important}
+.lg-page .form-heading h2{margin:0 0 6px;font-family:'Fraunces',Georgia,serif!important;font-variation-settings:'SOFT' 100;font-size:clamp(30px,2.6vw,40px);font-weight:600;letter-spacing:-.025em;color:#123f38}
+.lg-page .form-heading p{margin:0 0 22px;font-size:15px;color:#4b6660}
+.lg-page .role-selector{display:flex;gap:2px;margin:0 0 20px;padding:4px;border:0;border-radius:999px;background:rgba(18,63,56,.07)}
+.lg-page .role-selector button{flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;color:#36524c;font-weight:600;font-size:14.5px;box-shadow:none}
+.lg-page .role-selector button.active,.lg-page .role-selector button[aria-pressed="true"]{background:#123f38;color:#fff}
+.lg-page .field label{font-size:13.5px;font-weight:600;color:#36524c}
+.lg-page .field input{min-height:54px;border:1.5px solid rgba(18,63,56,.12);border-radius:16px;background:rgba(255,255,255,.7);font-size:15.5px;color:#123f38;box-shadow:none}
+.lg-page .field input:focus{outline:0;border-color:#0b7a75;box-shadow:0 0 0 4px rgba(11,122,117,.12)}
+.lg-page .field input[aria-invalid="true"]{border-color:#d9593c;box-shadow:0 0 0 4px rgba(217,89,60,.1)}
+.lg-page .field-error,.lg-page .form-status{color:#b3401f}
+.lg-page .form-options a{color:#0b7a75;font-weight:600}
+.lg-page .login-button{min-height:56px;border:0;border-radius:999px;background:#123f38;color:#fff;font-weight:600;font-size:16px;box-shadow:none;transition:background .25s,transform .25s}
+.lg-page .login-button:hover{background:#0b6b61;transform:translateY(-2px)}
+.lg-page .create-account{min-height:52px;border:0;border-radius:999px;background:#ffe9df;color:#5b2a17;font-weight:600}
+.lg-page .create-account:hover{background:#ffd9ca}
+.lg-page .divider span{background:transparent;color:#6a7f7a}
+.lg-page .privacy-note{color:#6a7f7a}
+.lg-page .form-footer{text-align:center;color:#6a7f7a;font-size:13px}
+
+/* Arabic */
+html[lang=ar] .lg-page .visual-copy h1,html[lang=ar] .lg-page .form-heading h2{font-family:'El Messiri','Noto Sans Arabic',sans-serif!important;font-weight:700;letter-spacing:0;line-height:1.3}
+html[lang=ar] .lg-page .visual-copy h1 em{font-style:normal}
+html[lang=ar] .lg-page .visual-panel{align-items:flex-start}
+
+@media(max-width:900px){
+  .lg-page .visual-panel{position:static;padding-top:0}
+  .lg-page .login-layout{grid-template-columns:1fr;min-height:0;gap:10px}
+  .lg-page .visual-panel{align-items:center;text-align:center}
+  .lg-page .visual-copy{max-width:none}
+  .lg-page .visual-copy h1{font-size:clamp(34px,9vw,48px)}
+  .lg-page .visual-copy p{display:none}
+  .lg-page #baby{width:min(170px,42vw)}
+  .lg-page .character-scene::after{width:280px}
+  .lg-page .form-panel{width:100%;max-width:480px;margin:0 auto}
+  .lg-page .topbar{width:100%;padding:14px 16px;gap:8px}.lg-page .login-layout{width:100%;padding-inline:16px}
+  .lg-page .wordmark{font-size:22px}.lg-page .wordmark .rq-logo{width:34px;height:34px}
+  .lg-page .topbar .back-link{padding:8px 12px;font-size:12.5px;min-height:0}.lg-page .topbar .site-languages button{min-width:50px;padding-inline:7px;font-size:12px}
+}
+/* phones: the card's glow stays inside the screen, and the top bar fits */
+@media(max-width:900px){.lg-page .form-panel::before{right:0}.lg-page .form-panel::after{left:0}}
+@media(max-width:430px){.lg-page .topbar .back-link>span{display:none}.lg-page .topbar .wordmark{gap:7px}}
+/* Edge draws its own eye next to ours */
+.lg-page input::-ms-reveal,.lg-page input::-ms-clear{display:none}
+.lg-page .topbar .back-link{line-height:1.4}

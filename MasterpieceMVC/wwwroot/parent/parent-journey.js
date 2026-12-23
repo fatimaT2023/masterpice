@@ -19,9 +19,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   'ai-assistant.html':['Ask Rafiq','Ask an educational question. If you want to discuss a developmental concern, use the concern journey from Home.']
  };
  if(page==='parent-dashboard.html'){
-  const panel=document.getElementById('homeActivityPanel');
-  const openActivity=()=>{if(location.hash==='#dailyMoment'||new URLSearchParams(location.search).has('activity')){panel.open=true;document.getElementById('dailyMoment').scrollIntoView({block:'start'});}};
-  openActivity();window.addEventListener('hashchange',openActivity);
+  // Older links to the activity on Home open its own page.
+  if(location.hash==='#dailyMoment'||new URLSearchParams(location.search).has('activity'))location.replace('daily-activity.html');
   return;
  }
  if(['messages.html','milestones.html','child-profile.html','ai-assistant.html','specialists.html','booking.html','album.html','screening.html','daily-activity.html','health.html'].includes(page))return;

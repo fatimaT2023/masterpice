@@ -1,3 +1,4 @@
+@model MasterpieceMVC.Models.ViewModels.HomePricingViewModel
 @{
     Layout = "_Layout";
     ViewData["HtmlAttributes"] = @" lang=""en""";
@@ -5,6 +6,7 @@
 }
 @section Head {
 
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('rq-loading')</script>
 <script src="../public/rafiq-theme.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@@400;500;600;700&family=Figtree:wght@@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="/home/style.css" asp-append-version="true" />
   <style>
     html { scroll-behavior: smooth; scroll-padding-top: 90px; }
     body { overflow: auto; background: #f2f0e9; }
@@ -87,83 +89,71 @@
     }
   </style>
 
-<link rel="stylesheet" href="cinematic.css">
+<link rel="stylesheet" href="/home/cinematic.css" asp-append-version="true">
 <link rel="preload" as="image" href="assets/hero/sit-front-cutout.png">
-<link rel="stylesheet" href="hero.css">
-<link rel="stylesheet" href="growth.css">
-<link rel="stylesheet" href="solution.css">
-<link rel="stylesheet" href="rafiq-journey.css">
-<link rel="stylesheet" href="features.css">
-<link rel="stylesheet" href="parents.css">
-<link rel="stylesheet" href="completion.css">
-<link rel="stylesheet" href="footer.css">
+<link rel="stylesheet" href="/home/hero.css" asp-append-version="true">
+<link rel="stylesheet" href="/home/growth.css" asp-append-version="true">
+
+<link rel="stylesheet" href="/home/path.css" asp-append-version="true">
+<link rel="stylesheet" href="/home/phone.css" asp-append-version="true">
+<link rel="stylesheet" href="/home/day.css" asp-append-version="true">
+<link rel="stylesheet" href="/home/completion.css" asp-append-version="true">
+<link rel="stylesheet" href="/home/footer.css" asp-append-version="true"><link rel="stylesheet" href="/home/glass-button.css" asp-append-version="true">
   <link rel="stylesheet" href="../public/rafiq-typography.css">
 <link rel="stylesheet" href="../public/rafiq-theme.css">
-<link rel="stylesheet" href="specialists-preview.css">
-<link rel="stylesheet" href="refinements.css">
-<link rel="stylesheet" href="section-colors.css">
-<link rel="stylesheet" href="hero-room.css">
-<link rel="stylesheet" href="age-coverage.css">
-<link rel="stylesheet" href="solution-focus.css">
+<link rel="stylesheet" href="/home/link.css" asp-append-version="true">
+<link rel="stylesheet" href="/home/safe.css" asp-append-version="true">
+<link rel="stylesheet" href="/home/price.css" asp-append-version="true">
+<link rel="stylesheet" href="/home/faq.css" asp-append-version="true">
+<link rel="stylesheet" href="/home/refinements.css" asp-append-version="true">
+<link rel="stylesheet" href="/home/section-colors.css" asp-append-version="true">
+<link rel="stylesheet" href="/home/age-coverage.css" asp-append-version="true">
+<link rel="stylesheet" href="/home/questions.css" asp-append-version="true">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@@400;500;600;700&display=swap">
-<link rel="stylesheet" href="home-i18n.css">
-<link rel="stylesheet" href="moments.css">
+<link rel="stylesheet" href="/home/home-i18n.css" asp-append-version="true">
+
 <link rel="stylesheet" href="../shared/site-language.css">
+<link rel="stylesheet" href="/home/navbar.css" asp-append-version="true">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@@9..144,500..700,0..100&family=El+Messiri:wght@@500;600;700&display=swap">
+<link rel="stylesheet" href="/home/loader.css" asp-append-version="true">
+<script src="/home/loader.js" asp-append-version="true" defer></script>
 
 }
 
+  <div class="rq-loader" aria-hidden="true"><div class="rq-steps"></div><div class="rq-brand"><partial name="_Logo" /><span class="rq-word">rafiq</span></div></div>
   <a class="skip-link" href="#studio">Skip to content</a>
   <header class="navbar">
-    <a class="brand" href="#home" aria-label="RAFIQ home">
-      <span class="rafiq-mark" aria-hidden="true">r.</span>
+    <a class="brand" href="#home" aria-label="RAFIQ home" data-rafiq-brand="true">
+      <partial name="_Logo" />
       <span class="brand-text">RAFIQ</span>
     </a>
     <nav class="desktop-nav" aria-label="Primary navigation">
-      <a asp-controller="Home" asp-action="About">About</a><a href="#labs">Features</a>
+      <a href="#labs">Features</a>
       <a href="#process">How It Works</a>
       <a href="#parents">For Parents</a>
       <a href="#openings">For Specialists</a>
-      <a href="#safety">Safety</a>
-      <a href="#faq">FAQ</a>
-    <a class="nav-help" asp-controller="Public" asp-action="HelpCenter">Help Center</a></nav>
+    <a asp-controller="Public" asp-action="HelpCenter">Help Center</a></nav>
     <div class="nav-actions">
       <div class="home-language" role="group" aria-label="Page language"><button type="button" data-home-language="ar" lang="ar" aria-pressed="false">العربية</button><button type="button" data-home-language="en" lang="en" aria-pressed="true">English</button></div>
       <a class="login-link" asp-controller="Account" asp-action="Login">Log In</a>
-      <a class="button primary nav-start" asp-controller="Account" asp-action="Register">Get Started <span aria-hidden="true"></span>
-      </a></div>
+      <a glass="deep" asp-controller="Account" asp-action="Register">Get Started</a></div>
       <button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false"><span></span><span></span><span></span></button></header><nav id="mobileMenu" class="mobile-menu" aria-label="Mobile navigation" aria-hidden="true" inert>
         <a asp-controller="Home" asp-action="About">About</a><a href="#labs">Features</a><a href="#process">How It Works</a>
         <a href="#parents">For Parents</a><a href="#openings">For Specialists</a>
         <a href="#safety">Safety</a><a href="#faq">FAQ</a>
         <a class="login-link" asp-controller="Account" asp-action="Login">Log In</a>
-        <a class="button primary" asp-controller="Account" asp-action="Register">Get Started</a><a class="nav-help" asp-controller="Public" asp-action="HelpCenter">Help Center</a></nav>
-        <main class="page-shell"><section id="home" class="hero-scroll" aria-labelledby="hero-title">
-          <div class="hero cinematic-hero hero-sticky"><div class="studio-light" aria-hidden="true"></div>
-          <!-- <div class="scene-caption">A little guidance.<br>A lifetime of possibi lities.</div> -->
+        <a glass="deep" asp-controller="Account" asp-action="Register">Get Started</a><a class="nav-help" asp-controller="Public" asp-action="HelpCenter">Help Center</a></nav>
+        <main class="page-shell"><div class="studio-span"><div class="studio-room" aria-hidden="true"></div><section id="home" class="hero-scroll" aria-labelledby="hero-title">
+          <div class="hero cinematic-hero hero-sticky"><div class="studio-light" aria-hidden="true"></div><canvas class="hero-prints" aria-hidden="true"></canvas>
           <div class="baby-position hero-character-position">
             <div class="floor-shadow" aria-hidden="true"></div>
-            <div id="babyInteractive" class="baby-interactive" data-mode="poses" role="img" aria-label="A smiling baby in blue sits, waves hello, then crawls toward the right as you scroll"><div class="hero-character-intro"><div class="hero-character-depth"><div class="hero-sitting-group"><div class="hero-pose pose-front" ><img src="assets/hero/sit-front-cutout.png" alt="" width="1122" height="1402" draggable="false" decoding="async">
-            </div><div class="hero-pose pose-left" >
-              <img src="assets/hero/sit-left-cutout.png" alt="" width="1122" height="1402" draggable="false" decoding="async"></div><div class="hero-pose pose-right" ><img src="assets/hero/sit-right-cutout.png" alt="" width="1122" height="1402" draggable="false" decoding="async"></div><div class="hero-pose pose-wave" ><img src="assets/hero/wave-cutout.png" alt="" width="1122" height="1402" draggable="false" decoding="async">
-              </div><div class="hero-wave-hand" aria-hidden="true">
-                <img src="assets/hero/wave-cutout.png" alt="" width="1122" height="1402">
-              </div><div class="hero-eye-layer" aria-hidden="true">
-                <img src="assets/hero/sit-front-cutout.png" alt="" width="1122" height="1402">
-              </div><div class="hero-blink" aria-hidden="true">
-                <span></span><span></span></div></div><div class="hero-crawling-group">
-                  <div class="hero-pose pose-crawl-a" >
-                    <img src="assets/hero/crawl-a-cutout.png" alt="" width="1122" height="1402" draggable="false" decoding="async"></div><div class="hero-pose pose-crawl-b" ><img src="assets/hero/crawl-b-cutout.png" alt="" width="1122" height="1402" draggable="false" decoding="async"></div></div></div></div><div class="baby-hit-area" aria-hidden="true"></div></div></div><div class="hero-panel-position"><div class="hero-content glass"><p class="intro-label">
-                      <span></span> EVERY STAGE. TOGETHER.</p>
-                      <h1 id="hero-title"><span>Little moments.</span><span>A lifetime</span><span>of <em>growing.</em></span></h1>
-                          <p class="hero-description">You don’t have to figure out parenting alone. Make sense of the little changes, keep the moments that matter, and find your next step with RAFIQ.</p><div class="hero-actions"><a class="button primary" asp-controller="Account" asp-action="Register">Start your journey <span aria-hidden="true">↗</span></a><a class="button secondary" href="#process">See how it works</a></div><p class="hero-microcopy">Currently for children from birth to under 7. Older ages are in our future plans.</p></div></div><div class="hero-scene-note" aria-hidden="true"><span class="hero-note-star">✳</span><span>Small steps.<br><strong>Extraordinary beginnings.</strong></span></div>
-                          <div class="hero-bottom">
-                            
-                            
-                            <a href="#journey"> Explore their journey <span aria-hidden="true"></span>
-                            </a><span class="hero-age"></span></div>
-                            <div class="hero-scroll-progress" aria-hidden="true"><span></span></div>
-                            <div class="pointer-ring" aria-hidden="true"></div></div></section>
-                            <section id="journey" class="growth-story" aria-label="Current coverage: birth to under 7. Older ages illustrate future plans, not available services."><div class="growth-stage"><div class="growth-light" aria-hidden="true"></div><div class="growth-topline"><span>CURRENTLY: BIRTH TO UNDER 7</span><span id="growthCount">01 / 06</span></div><div class="growth-entry-copy">
+            <div id="babyInteractive" class="baby-interactive" data-mode="poses" role="img" aria-label="A smiling baby in blue sits, waves hello, then crawls toward the right as you scroll"><div class="hero-character-intro"><div class="hero-character-depth" data-rig="/home/assets/hero/rig/">
+              <canvas class="hero-rest" aria-hidden="true"></canvas><canvas class="hero-sit" aria-hidden="true"></canvas><canvas class="hero-crawl" aria-hidden="true"></canvas>
+              <img class="hero-still" src="assets/hero/rig/poster.webp" alt="" width="1122" height="1402" loading="lazy"></div></div><div class="baby-hit-area" aria-hidden="true"></div></div></div><div class="hero-copy">
+              <h1 id="hero-title"><span>Little moments.</span><span>A lifetime</span><span>of <em>growing.</em></span></h1>
+              <div class="hero-cta"><a glass="deep" asp-controller="Account" asp-action="Register">Start your journey</a><a class="hero-more" href="#process">See how it works</a></div>
+            </div></div></section>
+                            <section id="journey" class="growth-story" aria-label="Current coverage: birth to under 7. Older ages illustrate future plans, not available services."><div class="growth-stage"><div class="growth-light" aria-hidden="true"></div><canvas class="growth-prints" aria-hidden="true"></canvas><div class="growth-topline"><span>CURRENTLY: BIRTH TO UNDER 7</span><span id="growthCount">01 / 06</span></div><div class="growth-entry-copy">
                               <span class="age-label">OUR LONG-TERM VISION</span>
                               <p>Starting with early childhood.<br>More ages in our future plans.</p></div>
                               <div class="growth-copy-wrap">
@@ -193,8 +183,8 @@
                                             <h2>From first steps<br>to the steps they choose themselves.</h2>
                                             <p>Our vision reaches beyond early childhood. For now, RAFIQ supports children from birth to under 7 only.</p>
                                             <p class="growth-topics">A future direction, not a service available today.</p>
-                                            <a class="button primary" href="#faq">See current age coverage</a></article></div>
-                                              <div class="character-track" role="img" aria-label="The same crawling baby enters from the left and grows into an eighteen-year-old"><div class="growth-floor-shadow" aria-hidden="true"></div><div class="growth-gait"><div class="growth-age age-baby" data-growth-age="0" aria-hidden="false">
+                                            <a glass="deep" href="#faq">See current age coverage</a></article></div>
+                                              <div class="character-track" role="img" aria-label="The same crawling baby enters from the left and grows into an eighteen-year-old"><div class="growth-floor-shadow" aria-hidden="true"></div><div class="growth-burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="growth-gait"><div class="growth-age age-baby" data-growth-age="0" aria-hidden="false"><canvas class="growth-rig" aria-hidden="true"></canvas>
                                                 <img src="assets/hero/crawl-a-cutout.png" alt="The same RAFIQ child at age 0–2" width="1122" height="1402" decoding="async" ><img class="growth-crawl-alternate" src="assets/hero/crawl-b-cutout.png" alt="" aria-hidden="true" width="1122" height="1402" decoding="async"></div><div class="growth-age age-age4" data-growth-age="1" aria-hidden="true">
                                                   <img data-src="assets/growth/age-04.png" alt="The same RAFIQ child at age 3–4" width="1122" height="1402" decoding="async" loading="lazy">
                                                 </div><div class="growth-age age-age7" data-growth-age="2" aria-hidden="true">
@@ -217,426 +207,268 @@
                                                                 <span aria-hidden="true"></span>17-18 <small class="growth-future-tag">Planned</small></button></nav><div class="growth-bottom"><span>Available now: birth to under 7. Older ages shown here are future plans only.
 
                                                                 </span></div></div></section>
-<section id="family-moments" aria-labelledby="moments-title">
-  <img class="moments-poster" src="assets/moments/together.jpg" alt="A parent and young child building with wooden blocks together" width="1260" height="664" loading="lazy" decoding="async">
-  <video id="moments-video" data-src="assets/moments/together.mp4" poster="assets/moments/together.jpg" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-  <div class="moments-shade" aria-hidden="true"></div>
-  <div class="moments-copy"><p class="moments-eyebrow">THIS IS WHERE THEIR STORY GROWS.</p><h2 id="moments-title"><span>Little moments.</span><span>Their whole <em>story.</em></span></h2><a class="moments-about" asp-controller="Home" asp-action="About">Discover RAFIQ <span aria-hidden="true">↗</span></a></div>
-  <div class="moments-bottom"><p>Play together. Notice the little things. Grow closer.</p><button class="moments-play" type="button" aria-controls="moments-video" aria-label="Play family moments video" hidden>▶ Play video</button></div>
-  <a class="moments-credit" href="https://www.pexels.com/video/mother-and-child-playing-building-blocks-7270074/" target="_blank" rel="noopener noreferrer">Illustrative footage · Pexels ↗</a>
-</section>
 
-     <section id="studio" class="home-section" aria-labelledby="studio-title">
-  <div class="solution-layout">
-    <div class="solution-copy">
-      <p class="section-label solution-reveal">LESS OVERWHELM. MORE CONNECTION.</p>
-      <h2 id="studio-title" class="section-title"><span class="solution-line solution-reveal">So many questions.</span><span class="solution-line solution-reveal">One <em>clearer</em></span><span class="solution-line solution-reveal">next step.</span></h2>
-      <p class="solution-intro solution-reveal">Another search. Another opinion. Another open tab.<br>Bring it back to what matters: your child, your observations, and a small step you can take.</p>
-      <div class="solution-action solution-reveal"><a class="button primary solution-cta" href="#parents">See your space in RAFIQ <span aria-hidden="true">↗</span></a></div>
-      <p class="solution-scope">Built for the early years · Birth to under 7</p>
+     <section id="studio" class="home-section qa-story" aria-labelledby="studio-title">
+  <div class="qa-stage">
+    <header class="qa-head"><p class="qa-eyebrow">LESS OVERWHELM. MORE CONNECTION.</p><h2 id="studio-title" class="qa-title"><span>So many questions.</span><span class="qa-l2">One <em>clearer</em> next step.</span></h2></header>
+    <div class="qa-bubbles" aria-hidden="true">
+      <p class="qa-bubble" style="--x:14%;--y:38%">Why won’t he sleep through the night?</p>
+      <p class="qa-bubble" style="--x:38%;--y:31%">How much screen time is too much?</p>
+      <p class="qa-bubble" style="--x:64%;--y:30%">What can we play today?</p>
+      <p class="qa-bubble" style="--x:86%;--y:40%">Is her speech on track for her age?</p>
+      <p class="qa-bubble" style="--x:10%;--y:60%">Are these tantrums normal?</p>
+      <p class="qa-bubble" style="--x:33%;--y:50%">Is he eating enough?</p>
+      <p class="qa-bubble" style="--x:62%;--y:48%">Should I talk to a specialist?</p>
+      <p class="qa-bubble" style="--x:85%;--y:62%">When will she start walking?</p>
+      <p class="qa-bubble" style="--x:24%;--y:77%">Am I doing this right?</p>
+      <p class="qa-bubble" style="--x:72%;--y:79%">Why is he so shy with others?</p>
     </div>
-    <div class="solution-experience" aria-labelledby="solution-demo-title">
-      <div class="solution-window-top"><span class="solution-window-brand"><b aria-hidden="true">r.</b> A LITTLE CLARITY</span><span class="solution-demo-tag">Interactive preview</span></div>
-      <div class="solution-question"><span class="solution-question-label">LET’S START WITH YOU</span><h3 id="solution-demo-title">What brings you here today?</h3><p>Pick a starting point. See how the journey could look.</p></div>
-      <div class="solution-choices" role="group" aria-label="Choose an example parenting journey"><button type="button" data-solution="play" aria-pressed="true">Time together</button><button type="button" data-solution="notice" aria-pressed="false">Something I noticed</button><button type="button" data-solution="support" aria-pressed="false">Specialist support</button></div>
-      <div class="solution-answer" aria-live="polite" aria-atomic="true">
-        <p class="solution-parent-voice" id="solution-parent-voice">“I want a simple way to connect with my child today.”</p>
-        <ol class="solution-path">
-          <li><span class="solution-step-mark">01</span><div><h4 id="solution-step-1-title">Find a little moment</h4><p id="solution-step-1-text">Explore a shared-play idea for your child’s age group.</p></div></li>
-          <li><span class="solution-step-mark">02</span><div><h4 id="solution-step-2-title">Follow their interest</h4><p id="solution-step-2-text">Try it at their pace. You don’t have to finish an activity.</p></div></li>
-          <li><span class="solution-step-mark">03</span><div><h4 id="solution-step-3-title">Keep what matters</h4><p id="solution-step-3-text">Save a personal observation about what you enjoyed together.</p></div></li>
-        </ol>
-      </div>
-      <div class="solution-preview-footer"><span><i aria-hidden="true"></i> A starting point, at your pace.</span><a href="#parents" id="solution-next">Explore the parent preview <span aria-hidden="true">↗</span></a></div>
-      <p class="solution-example-note">Illustrative journeys, not an assessment or live advice. Your selections aren’t saved.</p>
-    </div>
-  </div>
-  <div class="solution-bottom-line"><span>Less noise.</span><span>More time for <em>them.</em></span><a href="#labs">Discover the tools <span aria-hidden="true">↓</span></a></div>
-</section>
-
-    <section id="labs" class="home-section rf-features" aria-labelledby="labs-title">
-      <div class="rf-stage">
-        <div class="rf-light" aria-hidden="true"></div>
-        <header class="rf-header">
-          <h2 id="labs-title">Real tools for your everyday parenting.</h2>
-          <p>Follow development, find specialist support and keep family memories. Explore what you can do inside RAFIQ.</p>
-        </header>
-        <div class="rf-showcase" role="region" aria-roledescription="carousel" aria-label="RAFIQ features">
-          <div class="rf-viewport" tabindex="0" aria-label="Feature carousel. Use left and right arrow keys to explore.">
-            <div class="rf-demo" id="rf-track">
-            <article class="rf-feature" id="rf-ai" data-tint="231,223,255">
-              <span class="rf-eyebrow">1 / AI GUIDANCE</span>
-              <h3>AI guidance for everyday questions</h3>
-              <p class="rf-short">Explore parenting questions in the context of your child's age, with practical next steps for daily routines and behaviour.</p>
-              <div class="rf-chat"><small>PARENT</small><p>Bedtime has become a struggle.</p></div>
-              <div class="rf-chat rf-response"><small>RAFIQ</small><p>Try a predictable three-step routine tonight.</p></div>
-              <a class="rf-link" href="#">Explore this tool &rarr;</a>
-            </article>
-
-            <article class="rf-feature" id="rf-profiles" data-tint="205,243,228">
-              <span class="rf-eyebrow">2 / CHILD PROFILES</span>
-              <h3>One family. Individual journeys.</h3>
-              <p class="rf-short">Create a profile for each child and switch between their milestones, health records, appointments and photo album.</p>
-              <div class="rf-profiles" role="group" aria-label="Example child profiles">
-                <button type="button" aria-pressed="true">
-                  <span class="rf-avatar">L</span>
-                  <span>Layan<small>2 years</small></span>
-                </button>
-                <button type="button" aria-pressed="false">
-                  <span class="rf-avatar">O</span><span>Omar<small>8 years</small></span>
-                </button>
-              </div><a class="rf-link" href="#">Explore this tool &rarr;</a>
-            </article>
-
-            <article class="rf-feature" id="rf-development" data-tint="255,220,203">
-              <span class="rf-eyebrow">3 / DEVELOPMENT &amp; MILESTONES</span>
-              <h3>Notice every step forward.</h3>
-              <p class="rf-short">Explore age-related milestones and record achievements across areas of your child's development.</p>
-              <div class="rf-metrics">
-                <div style="--value:.72"><span>Language</span><i><b></b></i></div>
-                <div style="--value:.58"><span>Social</span><i><b></b></i></div>
-                <div style="--value:.64"><span>Emotional</span><i><b></b></i></div>
-              </div>
-              <p class="rf-note">Illustrative indicators. Every child develops at their own pace.</p>
-              <a class="rf-link" href="#">Explore this tool &rarr;</a>
-            </article>
-
-            <article class="rf-feature" id="rf-screening" data-tint="231,223,255">
-              <span class="rf-eyebrow">4 / EARLY SCREENING</span>
-              <h3>Turn observations into next steps.</h3>
-              <p class="rf-short">Answer structured questions, review a screening summary and explore whether specialist support could help. Screening is not a diagnosis.</p>
-              <div class="rf-mini"><h4>Speech &amp; Language</h4><p>8 / 10 complete</p><span class="rf-status">Review suggested</span></div>
-              <p class="rf-note">Not a diagnosis.</p>
-              <a class="rf-link" href="#">Explore this tool &rarr;</a>
-            </article>
-
-            <article class="rf-feature" id="rf-health" data-tint="210,237,255">
-              <span class="rf-eyebrow">5 / HEALTH TRACKING</span>
-              <h3>Their health history, together.</h3>
-              <p class="rf-short">Keep health notes and vaccination records organised for each child and review them before appointments.</p>
-              <ol class="rf-timeline">
-                <li>Growth</li>
-                <li>Checkup</li>
-                <li>Vaccination</li>
-              </ol>
-              <a class="rf-link" href="#">Explore this tool &rarr;</a>
-            </article>
-            <article class="rf-feature" id="rf-challenges" data-tint="255,220,203">
-              <span class="rf-eyebrow">6 / PARENTING CHALLENGES</span>
-              <h3>Support for today's challenge.</h3>
-              <p class="rf-short">Explore parenting topics such as sleep, tantrums and screen time, with practical guidance for everyday situations.</p>
-              <div class="rf-topics">
-                <span>Sleep</span>
-                <span>Tantrums</span>
-                <span>Screen Time</span>
-                <span>Bullying</span>
-                <span>Teen Communication</span>
-              </div>
-              <a class="rf-link" href="#">Explore this tool &rarr;</a>
-            </article>
-
-            <article class="rf-feature" id="rf-specialists" data-tint="205,243,228">
-              <span class="rf-eyebrow">7 / VERIFIED SPECIALISTS</span>
-              <h3>Find the right person to talk to.</h3>
-              <p class="rf-short">Browse approved specialist profiles, review specialties and session prices, then choose an appointment.</p>
-              <div class="rf-mini rf-specialist">
-                <span class="rf-avatar">LH</span>
-                <div>
-                  <h4>Dr. Lina Haddad</h4>
-                  <p>Child Development Specialist</p>
-                  <span class="rf-verified"> Verified</span>
-                  <p>Available this week</p>
-                </div>
-              </div>
-              <p class="rf-note">Illustrative specialist profile</p>
-              <a class="rf-link" href="#">Explore this tool &rarr;</a>
-            </article>
-
-            <article class="rf-feature" id="rf-safety" data-tint="210,237,255">
-              <span class="rf-eyebrow">8 / SAFETY</span>
-              <h3>Guidance with clear boundaries.</h3>
-              <p class="rf-short">Understand when AI guidance should give way to professional support. Screening and AI tools do not replace a professional.</p>
-              <div class="rf-safety-message">
-                <svg class="rf-shield" viewBox="0 0 64 72" fill="none" aria-hidden="true">
-                  <path d="M32 5 56 14v21c0 15-15 26-24 32C23 61 8 50 8 35V14L32 5Z" fill="rgba(255,220,203,.3)" stroke="rgba(15,47,46,.3)" stroke-width="1.5"/>
-                  <path d="m23 35 6 6 13-14" stroke="var(--theme-primary,#0b7a75)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                <div>
-                  <h4>AI guidance paused</h4>
-                  <p>Professional help recommended.</p>
-                </div>
-              </div>
-              <p class="rf-note">An example of how RAFIQ responds to an urgent concern.</p>
-              <a class="rf-link" href="#">Explore this tool &rarr;</a>
-            </article>
-
-<article class="rf-feature" id="rf-booking" data-tint="210,237,255">
-  <span class="rf-eyebrow">9 / APPOINTMENTS</span>
-  <h3>Book support. Follow every step.</h3>
-  <p class="rf-short">Choose a specialist and time, review the session fee, then return to My Bookings to manage your appointment and access available reports.</p>
-  <div class="rf-workflow">
-    <span>Choose a time</span>
-    <b>&rarr;</b><span>Review &amp; pay</span>
-    <b>&rarr;</b><span>Track booking</span></div>
-    <div class="rf-mini">
-      <h4>One place for your appointments</h4>
-      <p>Upcoming sessions, cancellations and payment status.</p>
-    </div>
-      <p class="rf-note">Checkout is currently a demo. No real payments are collected.</p>
-      <a class="rf-link" asp-controller="Parent" asp-action="Bookings">Explore My Bookings &rarr;</a>
+    <article class="qa-card" aria-labelledby="qa-card-title" inert>
+      <p class="qa-label">YOUR NEXT STEP</p>
+      <h3 id="qa-card-title">Start with one small moment today.</h3>
+      <ol class="qa-steps"><li><b>1</b>Tell us your child’s age</li><li><b>2</b>Get one idea that fits today</li><li><b>3</b>Talk to a specialist when you need one</li></ol>
+      <div class="qa-actions"><a glass="deep" asp-controller="Account" asp-action="Register">Start your journey</a><p class="qa-note">Not a diagnosis. Just a calmer place to begin.</p></div>
     </article>
+  </div>
+</section>
 
-<article class="rf-feature" id="rf-album" data-tint="255,220,203">
-  <span class="rf-eyebrow">10 / YOUR CHILD'S ALBUM</span>
-  <h3>Keep the moments between milestones.</h3>
-  <p class="rf-short">Create a separate photo album for each child. Add dates and descriptions, search your memories and download the original photos.</p>
-  <div class="rf-memory-preview">
-    <div>
-      <span aria-hidden="true">&#9788;</span>
-      <strong>First adventure</strong><small>A date. A story. A little memory.</small></div>
-      <div><span aria-hidden="true">&#9825;</span><strong>Everyday joy</strong><small>In an album of their own.</small></div></div>
-      <p class="rf-note">Photos are saved privately to your family account.</p>
-      <a class="rf-link" asp-controller="Parent" asp-action="Album">Explore the child album &rarr;</a>
-    </article>
-
-          </div>
-        </div>
-        </div>
-        <div class="rf-controls">
-          <button class="rf-prev" type="button" aria-label="Previous feature" aria-controls="rf-track"><<</button>
-          <span class="rf-position" role="status" aria-live="polite" aria-atomic="true">01 / 10</span>
-          <button class="rf-next" type="button" aria-label="Next feature" aria-controls="rf-track">>></button>
-          <span class="rf-drag-hint"></span></div>
-          <footer class="rf-final">
-            <h3>Everything works together.</h3><p>So you never have to piece it together yourself.</p>
-            <div>
-              <a class="button primary rf-cta" asp-controller="Account" asp-action="Register">Get Started Free <span aria-hidden="true"></span></a>
-              <a class="button primary rf-cta" href="#process">Find a Specialist</a></div>
-            </footer>
+    <section id="labs" class="home-section ph-story" aria-labelledby="labs-title">
+  <div class="ph-stage">
+    <header class="ph-head"><h2 id="labs-title">Real tools for your <em>everyday</em> parenting.</h2></header>
+    <ol class="ph-rail" aria-hidden="true">
+      <li><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="9.3" cy="11" r=".9" fill="currentColor"/><circle cx="14.7" cy="11" r=".9" fill="currentColor"/><path d="M9.5 14.5c1.4 1.3 3.6 1.3 5 0"/></svg></span>Know your child</li>
+      <li><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.5h14v9H11l-4 3v-3H5z"/></svg></span>Ask RAFIQ</li>
+      <li><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8.5" r="3.2"/><path d="M4.5 19c.6-3.4 2.8-5 5.5-5s4.9 1.6 5.5 5"/><path d="m15.5 11 1.8 1.8 3.2-3.6"/></svg></span>Talk to a specialist</li>
+      <li><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></span>Safe and private</li>
+    </ol>
+    <div class="ph-phone" aria-hidden="true"><div class="ph-screen">
+      <div class="ph-bar"><span>9:41</span><span>rafiq</span></div>
+      <div class="ph-app" data-step="0">
+        <div class="ph-card ph-kid"><span class="ph-av">L</span><div><h4>Lina</h4><small>3 years · 2 months</small></div></div>
+        <div class="ph-card"><small>Growth this year</small><div class="ph-bars"><i style="--h:38%"></i><i style="--h:50%"></i><i style="--h:58%"></i><i style="--h:70%"></i><i style="--h:82%"></i><i style="--h:94%"></i></div></div>
+        <div class="ph-card"><div class="ph-check"><b>✓</b>Says short sentences</div><div class="ph-check"><b>✓</b>Climbs the stairs</div><div class="ph-check todo"><b>✓</b>Draws a circle</div></div>
+        <span class="ph-chip">Next check: 36 months</span>
       </div>
-    </section>
-
-    <section id="process" class="home-section rafiq-journey" aria-labelledby="process-title">
- <div class="rj-stage">
-  <header class="rj-opening">
-    <!-- <p class="section-label">HOW IT WORKS / YOUR FAMILY, AT THE CENTRE</p> -->
-    <h2 id="process-title">A little clarity.<br>One step at a time.</h2>
-    <p>Start with your child. Find guidance. Keep moving forward together.</p>
-  </header>
-
-  <div class="rj-experience">
-   <div class="rj-steps">
-
-    <article class="rj-step is-active" data-step="0">
-      <button class="rj-step-button" type="button" aria-current="step" aria-controls="rj-preview-0">
-        <span class="rj-number">1</span><span>MAKE IT THEIRS</span>
-      </button>
-        <h3>Start with your little person.</h3>
-        <p>Add your child's name and birthday. Their profile brings age-related tools, health records and memories into one place.</p>
-        <span class="rj-step-tag">One profile for each child</span>
-      </article>
-
-    <article class="rj-step" data-step="1">
-      <button class="rj-step-button" type="button" aria-controls="rj-preview-1">
-        <span class="rj-number">2</span>
-        <span>FIND YOUR NEXT STEP</span></button>
-        <h3>Bring the questions. Explore the possibilities.</h3>
-        <p>Explore Rafiq AI, parenting topics and screening tools to make sense of everyday concerns and prepare for a conversation.</p>
-        <span class="rj-step-tag">Guidance, not a diagnosis</span>
-      </article>
-    <article class="rj-step" data-step="2">
-      <button class="rj-step-button" type="button" aria-controls="rj-preview-2">
-        <span class="rj-number">3</span>
-        <span>CONNECT WITH SUPPORT</span></button>
-        <h3>Find someone to talk it through.</h3>
-        <p>Browse specialist profiles, review session details and choose a time. Follow the appointment from booking to available reports.</p>
-        <span class="rj-step-tag">Booking and checkout are currently a demo</span>
-      </article>
-    <article class="rj-step" data-step="3">
-      <button class="rj-step-button" type="button" aria-controls="rj-preview-3">
-        <span class="rj-number">4</span>
-        <span>KEEP YOUR STORY</span></button>
-        <h3>Watch the little moments add up.</h3>
-        <p>Record milestones, keep health notes and add photos to your child's own album. Return whenever you need the bigger picture.</p>
-        <span class="rj-step-tag">Album photos are saved to your family account</span>
-      </article>
-   </div>
-   <div class="rj-preview-wrap">
-    <div class="rj-orbit" aria-hidden="true"></div>
-    <div class="rj-device">
-     <div class="rj-device-bar"><span>R / RAFIQ</span>
-      <span class="rj-live">YOUR FAMILY SPACE</span></div>
-     <div class="rj-preview is-active" id="rj-preview-0">
-      <span class="rj-panel-kicker">A JOURNEY OF THEIR OWN</span>
-      <div class="rj-child-avatar">L<span>&#10022;</span></div>
-      <h4>Meet Layan.</h4><p>2 years old. A world to discover.</p>
-      <div class="rj-preview-row"><span>Milestones</span><b>Small steps, noticed</b></div>
-      <div class="rj-preview-row"><span>Health</span><b>Records, together</b></div>
-      <div class="rj-preview-row"><span>Memories</span><b>Her own little album</b></div></div>
-     <div class="rj-preview" id="rj-preview-1" hidden>
-      <span class="rj-panel-kicker">ROOM FOR YOUR QUESTIONS</span>
-      <div class="rj-bubble">How can we make bedtime calmer?</div>
-      <div class="rj-bubble rj-bubble-response"><small>EXPLORE WITH RAFIQ</small>
-        <p>Routines. Big feelings. Everyday changes.</p><span>Find guidance shaped around their stage.</span></div>
-        <div class="rj-preview-row"><span>Your next step</span><b>Explore practical guidance &rarr;</b></div></div>
-     <div class="rj-preview" id="rj-preview-2" hidden>
-      <span class="rj-panel-kicker">SUPPORT THAT FITS YOUR FAMILY</span>
-      <div class="rj-specialist-avatar">DR</div><h4>A clearer next conversation.</h4><p>Explore profiles. Review the session fee.</p><div class="rj-slot-row"><span>10:00 AM</span><span class="selected">2:30 PM &#10003;</span><span>4:00 PM</span></div><div class="rj-preview-row"><span>Appointment</span><b>Choose &rarr; Review &rarr; Book</b></div><small class="rj-example">Illustrative appointment preview</small></div>
-     <div class="rj-preview" id="rj-preview-3" hidden><span class="rj-panel-kicker">THE LITTLE THINGS BECOME THE STORY</span><h4>Layan's little world.</h4><div class="rj-memory-tiles"><div><span>&#9788;</span><b>First adventure</b><small>A memory to keep</small></div><div><span>&#9825;</span><b>Everyday joy</b><small>A little milestone</small></div></div><div class="rj-preview-row"><span>Growing together</span><b>Memories + milestones</b></div></div>
-     <div class="rj-preview-footer">
-      <span id="rj-step-count">01 / 04</span><div class="rj-progress-track"><i></i></div><span>Made for your journey</span></div>
-    </div><span class="rj-floating-note">Little steps. More confidence.</span>
-   </div>
-  </div>
-  <footer class="rj-finish"><p>Your next chapter starts with one little step.</p><a class="button primary" asp-controller="Account" asp-action="Register">Start your family's journey &rarr;</a></footer>
- </div>
-</section>
-
-<section id="parents" class="home-section" aria-labelledby="parents-title">
- <div class="pd-layout">
-  <header class="pd-header">
-    <!-- <span class="pd-kicker">FOR PARENTS / A LITTLE LESS OVERWHELM</span> -->
-    <h2 id="parents-title">Their world.<br>Your calm corner.</h2>
-    <p>Parenting comes with a thousand little things. Bring your child's progress, support and favourite memories into one family space.</p>
-    <div class="pd-promises"><span><b>1</b> A space for every child</span>
-      <span><b>2</b> Tools for the stage they're in</span>
-      <span><b>3</b> Support when you need it</span></div>
-      <a class="button primary" asp-controller="Account" asp-action="Register">Create your family space &rarr;</a>
-      <small class="pd-disclaimer">Explore the interactive preview. Example records are not saved.</small>
-    </header>
-  <div class="pd-dashboard">
-   <div class="pd-window-top">
-    <span class="pd-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span>YOUR FAMILY SPACE</span><span>R /</span>
-  </div>
-   <div class="pd-family-top"><div>
-    <small>A LITTLE CLARITY, EVERY DAY</small>
-    <h3 id="pd-child-title">Layan's little world.</h3></div>
-    <div class="pd-profile-options" role="group" aria-label="Example child">
-      <button type="button" data-child="layan" aria-pressed="true"><span>L</span>Layan</button>
-      <button type="button" data-child="omar" aria-pressed="false"><span>O</span>Omar</button>
-    </div>
-  </div>
-   <div class="pd-tabs" role="tablist" aria-label="Explore parent tools">
-    <button type="button" role="tab" id="pd-tab-day" aria-selected="true" aria-controls="pd-day" tabindex="0">My day</button>
-    <button type="button" role="tab" id="pd-tab-growth" aria-selected="false" aria-controls="pd-growth" tabindex="-1">Their growth</button>
-    <button type="button" role="tab" id="pd-tab-memories" aria-selected="false" aria-controls="pd-memories" tabindex="-1">Little memories</button>
-  </div>
-   <div class="pd-panel" id="pd-day" role="tabpanel" aria-labelledby="pd-tab-day">
-    <div class="pd-welcome-card"><span>TODAY'S LITTLE REMINDER</span><h4>Connection before correction.</h4>
-      <p>Make room for a quiet moment together. Listening can be a good place to start.</p>
-      <span class="pd-welcome-spark" aria-hidden="true">&#10022;</span></div>
-      <div class="pd-card-grid"><a class="pd-tool-card" asp-controller="Parent" asp-action="AiAssistant">
-        <span class="pd-tool-icon">&#10022;</span><h4>A question on your mind?</h4>
-        <p>Explore everyday parenting guidance with Rafiq AI.</p>
-        <b>Ask RAFIQ &rarr;</b></a><a class="pd-tool-card" asp-controller="Parent" asp-action="Bookings">
-          <span class="pd-tool-icon">&#9719;</span><h4>Your next conversation.</h4><p>Keep upcoming appointments and available reports together.</p>
-          <b>My Bookings &rarr;</b></a>
-        </div>
-        </div>
-   <div class="pd-panel" id="pd-growth" role="tabpanel" aria-labelledby="pd-tab-growth" hidden>
-    <div class="pd-welcome-card pd-growth-card">
-      <span id="pd-age-label">LAYAN / 2 YEARS</span><h4>Small steps worth noticing.</h4>
-      <p id="pd-growth-copy">Explore milestones for the toddler years and record each little achievement.</p>
-      <div class="pd-growth-path" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
-      <div class="pd-card-grid"><a class="pd-tool-card" asp-controller="Parent" asp-action="Milestones">
-        <span class="pd-tool-icon">&#10003;</span><h4>Every child, their own pace.</h4>
-        <p>Explore milestones and keep track of achievements.</p><b>View milestones &rarr;</b></a>
-        <a class="pd-tool-card" asp-controller="Parent" asp-action="Health"><span class="pd-tool-icon">+</span>
-          <h4>Keep the details close.</h4><p>Review health notes and vaccination records.</p><b>Health records &rarr;</b></a>
-        </div>
-        </div>
-   <div class="pd-panel" id="pd-memories" role="tabpanel" aria-labelledby="pd-tab-memories" hidden>
-    <div class="pd-album-heading">
-      <span>A STORY ONLY YOUR FAMILY CAN TELL</span>
-      <h4 id="pd-album-name">Layan's Album</h4></div>
-      <div class="pd-memory-grid"><div><span aria-hidden="true">&#9788;</span>
-        <h4>First adventure</h4><p>A day to remember.</p></div>
-        <div><span aria-hidden="true">&#9825;</span>
-          <h4>Everyday magic</h4><p>The little things, kept close.</p></div></div>
-          <a class="pd-album-link" asp-controller="Parent" asp-action="Album">Explore your child's album &rarr;</a>
-          <p class="pd-local-note">Album photos are saved privately to your family account.</p>
-        </div>
-   <div class="pd-bottom"><span>EVERY STAGE. TOGETHER.</span><span>Interactive preview</span>
-  </div>
-  </div>
- </div>
-</section>
-
-    <section id="openings" class="home-section specialist-section" aria-labelledby="openings-title">
- <div class="sw-layout">
-  <div class="sw-workspace" id="specialist-tools">
-   <div class="sw-bar"><span>R / RAFIQ</span><span>YOUR PRACTICE, CONNECTED</span><i aria-hidden="true"></i></div>
-   <div class="sw-profile"><span class="sw-avatar">DR</span><div><small>SPECIALIST WORKSPACE / PREVIEW</small><h3>A little space to focus.</h3><p>Less scattered information. More connected care.</p></div></div>
-   <div class="sw-tabs" role="tablist" aria-label="Specialist workspace preview"><button role="tab" type="button" id="sw-tab-schedule" aria-controls="sw-schedule" aria-selected="true" tabindex="0">Schedule</button><button role="tab" type="button" id="sw-tab-reports" aria-controls="sw-reports" aria-selected="false" tabindex="-1">Reports</button><button role="tab" type="button" id="sw-tab-earnings" aria-controls="sw-earnings" aria-selected="false" tabindex="-1">Earnings</button></div>
-   <div class="sw-panel" id="sw-schedule" role="tabpanel" aria-labelledby="sw-tab-schedule"><div class="sw-panel-heading"><h4>Make room for your next session.</h4><span>EXAMPLE WEEK</span></div><div class="sw-days" role="group" aria-label="Example day"><button type="button" aria-pressed="true" data-day="Monday">Mon<b>12</b></button><button type="button" aria-pressed="false" data-day="Tuesday">Tue<b>13</b></button><button type="button" aria-pressed="false" data-day="Wednesday">Wed<b>14</b></button><button type="button" aria-pressed="false" data-day="Thursday">Thu<b>15</b></button><button type="button" aria-pressed="false" data-day="Friday">Fri<b>16</b></button></div><div class="sw-appointment"><span>10:00</span><div><small id="sw-day-label">MONDAY / EXAMPLE SESSION</small><h4>Family consultation</h4><p>Session details and child context, together.</p></div><b>Upcoming</b></div><div class="sw-next"><span>YOUR NEXT STEP</span><p>Review the booking. Prepare for the conversation.</p><a asp-controller="Specialist" asp-action="Schedule">Explore your schedule &rarr;</a></div></div>
-   <div class="sw-panel" id="sw-reports" role="tabpanel" aria-labelledby="sw-tab-reports" hidden><div class="sw-panel-heading"><h4>Give every session a next step.</h4><span>EXAMPLE WORKFLOW</span></div><div class="sw-report"><span>CONSULTATION NOTES</span><h4>Keep the bigger picture in view.</h4><div><i></i><i></i><i></i></div><ul><li>Document session observations</li><li>Add recommendations</li><li>Keep follow-up guidance connected</li></ul></div><div class="sw-next"><span>FROM CONVERSATION TO FOLLOW-UP</span><a asp-controller="Specialist" asp-action="Clients">Explore clients &amp; cases &rarr;</a></div></div>
-   <div class="sw-panel" id="sw-earnings" role="tabpanel" aria-labelledby="sw-tab-earnings" hidden><div class="sw-panel-heading"><h4>A clearer view of your earnings.</h4><span>ILLUSTRATIVE AMOUNTS</span></div><div class="sw-net"><span>NET SESSION EARNINGS</span><strong>18.00 <small>JOD</small></strong><p>After a completed session</p></div><div class="sw-money-row"><span>Session fee</span><b>20.00 JOD</b></div><div class="sw-money-row"><span>Example platform commission / 10%</span><b>2.00 JOD</b></div><div class="sw-money-row"><span>Settlement</span><b class="sw-pending">Awaiting transfer</b></div><p class="sw-note">Demo records only. Real collection and payouts are not connected.</p><a class="sw-link" asp-controller="Specialist" asp-action="Earnings">Explore earnings &rarr;</a></div>
-   <footer class="sw-bottom"><span>FOCUS ON FAMILIES.</span><span>Interactive preview</span></footer>
-  </div>
-  <div class="sw-copy">
-    <!-- <span class="sw-kicker">FOR SPECIALISTS / MORE ROOM FOR CARE</span> -->
-    <h2 id="openings-title">Your expertise.<br>A calmer workflow.</h2>
-    <p>Bring the practical side of your work together, so you can give families your full attention.</p>
-    <div class="sw-benefits">
-      <div><span>1</span><div><h3>A schedule that makes sense.</h3><p>Set availability and review appointments in one workspace.</p>
-      </div></div>
-      <div><span>2</span><div>
-        <h3>Care that stays connected.</h3>
-        <p>Keep client context, consultations and follow-up reports within reach.</p>
-      </div></div>
-      <div><span>3</span><div><h3>Know where your earnings stand.</h3><p>See net session earnings and distinguish pending settlements from recorded transfers.</p></div>
+      <div class="ph-app" data-step="1">
+        <h4>Ask RAFIQ</h4>
+        <div class="ph-msg me">Bedtime has become a struggle.</div>
+        <div class="ph-msg ai">Try a calm routine tonight:<ol><li>Bath</li><li>One story</li><li>Lights off</li></ol></div>
+        <div class="ph-msg me">And if she wakes up?</div>
+        <div class="ph-dots"><i></i><i></i><i></i></div>
+      </div>
+      <div class="ph-app" data-step="2">
+        <h4>Specialists</h4>
+        <div class="ph-card ph-kid"><span class="ph-av peach">S</span><div><h4>Dr. Sara</h4><small>Speech therapist</small><br><span class="ph-ok">✓ Verified</span></div></div>
+        <small>Sunday</small>
+        <div class="ph-slots"><span>9:00</span><span class="on">10:00</span><span>11:30</span><span>1:00</span><span>3:30</span><span>5:00</span></div>
+        <div class="ph-btn">Book</div>
+      </div>
+      <div class="ph-app" data-step="3">
+        <div class="ph-lock"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></div>
+        <h4 style="text-align:center">Your family, your data</h4>
+        <div class="ph-card ph-toggle">Only you see Lina’s profile<i></i></div>
+        <div class="ph-card ph-toggle">Specialists see what you share<i></i></div>
+        <div class="ph-card ph-toggle">Guidance, not a diagnosis<i></i></div>
+      </div>
     </div></div>
-    <a class="button primary" href="../public/register.html?role=specialist">Join as a specialist &rarr;</a>
-    <small class="sw-copy-note">Create your profile and follow the approval process.</small>
+    <div class="ph-copy">
+      <article class="ph-group"><p class="ph-num"><i>1</i>OF 4</p><h3>Know your child</h3><p>One profile for each child. Follow growth and milestones, and notice early when something needs a closer look.</p><ul class="ph-tags"><li>Child profiles</li><li>Development</li><li>Early screening</li><li>Health tracking</li></ul></article>
+      <article class="ph-group"><p class="ph-num"><i>2</i>OF 4</p><h3>Ask RAFIQ</h3><p>Ask about sleep, food or behaviour and get calm, practical ideas that fit your child’s age.</p><ul class="ph-tags"><li>AI guidance</li><li>Parenting challenges</li></ul></article>
+      <article class="ph-group"><p class="ph-num"><i>3</i>OF 4</p><h3>Talk to a specialist</h3><p>Find verified specialists, book a time that suits you, and share only what you choose.</p><ul class="ph-tags"><li>Verified specialists</li><li>Appointments</li></ul></article>
+      <article class="ph-group"><p class="ph-num"><i>4</i>OF 4</p><h3>Safe and private</h3><p>Your family’s information stays yours. RAFIQ supports you; it never replaces a doctor.</p><ul class="ph-tags"><li>Privacy</li><li>Safety</li></ul></article>
+    </div>
+    <div class="ph-end"><a glass="deep" asp-controller="Account" asp-action="Register">Get Started Free</a><a glass="clear" href="#process">Find a Specialist</a></div>
   </div>
- </div>
 </section>
-    <section id="booking" class="home-section completion rc-booking" aria-labelledby="booking-title">
-      <header class="rc-header rc-reveal">
-        <!-- <p class="section-label">A CONNECTED CARE JOURNEY</p> -->
-        <h2 id="booking-title">From finding help<br>to staying connected.</h2>
-      </header>
-      <ol class="rc-booking-track">
-        <li class="rc-reveal"><small>1 / SEARCH</small><h3>The right support.</h3><div class="rc-glass rc-book-visual"><label for="rc-specialty">Specialty</label><select id="rc-specialty"><option>Child Development</option><option>Speech &amp; Language</option><option>Family Support</option></select></div></li>
-        <li class="rc-reveal"><small>2 / PROFILE</small><h3>A trusted connection.</h3><div class="rc-glass rc-book-visual">Dr. Lina Haddad<span class="rc-verified">Verified</span></div></li>
-        <li class="rc-reveal"><small>3 / BOOK</small><h3>Time for your family.</h3><div class="rc-times" role="group" aria-label="Example appointment times"><button type="button" aria-pressed="false">10:00</button><button type="button" aria-pressed="true">13:30</button><button type="button" aria-pressed="false">16:30</button></div></li>
-        <li class="rc-reveal"><small>4 / CONSULTATION</small><h3>A real conversation.</h3><div class="rc-glass rc-book-visual"><button class="rc-mode" type="button" aria-pressed="true">Online</button><button class="rc-mode" type="button" aria-pressed="false">In person</button></div></li>
-        <li class="rc-reveal"><small>5 / REPORT</small><h3>Clarity to keep.</h3><div class="rc-glass rc-book-visual">Report saved</div></li>
-        <li class="rc-reveal"><small>6 / FOLLOW-UP</small><h3>The next small step.</h3><div class="rc-glass rc-book-visual">Next check-in<span>In 2 weeks</span></div></li>
-      </ol>
-      <p class="rc-note rc-centered">An illustrative booking journey. No appointment is created here.</p>
-    </section>
-    <section id="safety" class="home-section completion rc-safety" aria-labelledby="safety-title">
-      <header class="rc-header rc-reveal"><h2 id="safety-title">Built with safety<br>at the center.</h2><p>RAFIQ is designed to guide,<br>not diagnose.</p></header>
-      <div class="rc-trust"><svg class="rc-shield" viewBox="0 0 180 210" fill="none" aria-hidden="true"><path d="M90 10 165 40v66c0 44-48 76-75 94-27-18-75-50-75-94V40L90 10Z" fill="rgba(210,237,255,.3)" stroke="rgba(255,255,255,.8)" stroke-width="2"/><path d="m61 101 21 22 42-46" stroke="var(--theme-primary,#0b7a75)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><ol><li class="rc-reveal"><span>1</span><h3>AI does not diagnose</h3></li><li class="rc-reveal"><span>2</span><h3>Screening is not a medical diagnosis</h3></li><li class="rc-reveal"><span>3</span><h3>Urgent red flags pause normal AI guidance</h3></li><li class="rc-reveal"><span>4</span><h3>Child information is treated as sensitive data</h3></li></ol></div><p class="rc-trust-end rc-reveal">Guidance when it helps.<br>Professional care when it matters.</p>
-    </section>
-    <section id="plans" class="home-section completion rc-plans" aria-labelledby="plans-title">
-      <header class="rc-header rc-reveal"><h2 id="plans-title">Start where you are.<br>Grow when you need more.</h2><p>Simple options for families and professionals.</p></header>
-      <div class="rc-plan-stack"><article class="rc-glass rc-reveal"><small>FOR YOUR FIRST STEPS</small><h3>Parent Free</h3><p>A calm place to begin exploring guidance and your child's journey.</p><a class="button primary rc-cta" href="../public/register.html?plan=free">Start Free </a></article><article class="rc-glass rc-premium rc-reveal"><small>FOR YOUR NEXT CHAPTER</small><h3>Parent Premium</h3><p>More connected support as your family's needs grow.</p><a class="button primary rc-cta" href="../public/register.html?plan=premium">Choose Premium </a></article><article class="rc-glass rc-reveal"><small>FOR YOUR PRACTICE</small><h3>Specialist</h3><p>Bring your profile, availability, consultations and follow-ups together.</p><a class="button primary rc-cta" href="../public/register.html?role=specialist">Join as Specialist </a></article></div><p class="rc-note rc-centered">Plan details and pricing will be available when the platform launches.</p>
-    </section>
-    <section id="faq" class="home-section completion rc-faq" aria-labelledby="faq-title">
-      <header class="rc-header rc-reveal"><h2 id="faq-title">Questions before you start?</h2><p>A few things parents and specialists usually want to know.</p></header>
-      <div class="rc-accordion"><details class="rc-reveal"><summary>Which ages does RAFIQ support?<span aria-hidden="true">+</span></summary><div><p>RAFIQ currently supports children from birth to before their seventh birthday. The older ages in the growth timeline illustrate future plans only. Personalized content and services for ages 7 and above are not currently available.</p></div></details><details class="rc-reveal"><summary>Can I explore my child's stage?<span aria-hidden="true">+</span></summary><div><p>Explore the <a href="#journey">growth timeline</a> or the <a href="#parents">parent dashboard</a> preview. Current personalized coverage is limited to children under 7; older stages in the timeline are labelled as future plans.</p></div></details><details class="rc-reveal"><summary>Does AI guidance replace a professional?<span aria-hidden="true">+</span></summary><div><p>No. AI guidance and screening support informed next steps. They do not provide a medical diagnosis or replace professional care.</p></div></details><details class="rc-reveal"><summary>How can specialists use RAFIQ?<span aria-hidden="true">+</span></summary><div><p>The <a href="#openings">specialist workspace</a> brings profiles, availability, bookings, consultations, reports and follow-ups together.</p></div></details><details class="rc-reveal"><summary>How do I get started?<span aria-hidden="true">+</span></summary><div><p>Explore the previews or use the account-access buttons. Registration, payments and live specialist services are not connected in this homepage preview yet.</p></div></details></div>
-    </section>
-    <section id="contact" class="home-section completion rc-conversion" aria-labelledby="contact-title">
-      <h2 id="contact-title" class="rc-sr-only">Start with RAFIQ</h2><div class="rc-paths"><article class="rc-glass rc-parent-path rc-reveal"><small>FOR PARENTS</small><h3>Start your family's journey.</h3><p>Understand more.<br>Track what matters.<br>Get support when you need it.</p><a class="button primary rc-cta rc-reveal" asp-controller="Account" asp-action="Register">Create Parent Account </a></article><article class="rc-glass rc-specialist-path rc-reveal"><small>FOR SPECIALISTS</small><h3>Support families in the early years.</h3><p>Build your profile, manage your sessions, and connect with parents who need your expertise.</p><a class="button primary rc-cta rc-reveal" href="../public/register.html?role=specialist">Join as a Specialist </a></article></div><div class="rc-last-message rc-reveal"><h3>Every stage changes.<br>RAFIQ stays with you.</h3><p>From the first question to the moments that need professional support.</p></div>
-      <div class="rc-contact-links"><a asp-controller="Home" asp-action="Contact">Contact the team </a><button id="copyEmail" type="button" data-email="support@@rafiq.com">Copy contact email</button><a href="contact.html?category=other">Specialist inquiries </a><a href="contact.html?category=other">General inquiries </a></div>
-    </section>
-    <footer id="rafiq-footer" class="site-footer green-footer" aria-label="RAFIQ footer">
-  <div class="gf-columns">
-    <div class="gf-brand gf-reveal"><a class="brand" href="#home" aria-label="RAFIQ home"><span class="rafiq-mark" aria-hidden="true">r.</span><span class="brand-text">RAFIQ</span></a><h2>Parenting support that grows with your family.</h2><p>Guidance, development, screening and professional support  all in one place.</p><span class="gf-trust">Currently for families with children from birth to under 7.</span></div>
-    <nav class="gf-column gf-reveal" aria-labelledby="gf-explore"><h2 id="gf-explore">Explore</h2><a asp-controller="Home" asp-action="About">About</a><a href="#labs">Features</a><a href="#process">How It Works</a><a href="#safety">Safety</a><a href="#faq">FAQ</a><a asp-controller="Account" asp-action="Login">Log In</a><a asp-controller="Account" asp-action="Register">Get Started</a></nav>
-    <nav class="gf-column gf-reveal" aria-labelledby="gf-parents"><h2 id="gf-parents"><a href="#parents">For Parents</a></h2><a href="#rf-ai">AI Guidance</a><a href="#rf-profiles">Child Profiles</a><a href="#rf-development">Development</a><a href="#rf-screening">Early Screening</a><a href="#rf-health">Health Tracking</a><a href="#rf-challenges">Parenting Challenges</a><a href="#rf-specialists">Find Specialists</a></nav>
-    <nav class="gf-column gf-reveal" aria-labelledby="gf-specialists"><h2 id="gf-specialists"><a href="#openings">For Specialists</a></h2><a href="../public/register.html?role=specialist">Join RAFIQ</a><a href="#specialist-tools">Professional Profile</a><a href="#specialist-tools">Availability</a><a href="#booking">Bookings</a><a href="#booking">Consultations</a><a href="#specialist-tools">Reports</a><a href="#specialist-tools">Earnings</a></nav>
-    <div class="gf-column gf-contact gf-reveal"><h2><a asp-controller="Home" asp-action="Contact">Contact</a></h2><a asp-controller="Home" asp-action="Contact">Contact us ↗</a><dl><dt>Email</dt><dd><a href="mailto:support@@rafiq.com">support@@rafiq.com</a></dd><dt>Phone</dt><dd><span class="gf-placeholder">+962 XX XXX XXXX</span><small>Number coming soon</small></dd><dt>Location</dt><dd>Jordan</dd></dl><div class="gf-social" aria-label="Social channels"><span title="Instagram link coming soon">Instagram</span><span title="Facebook link coming soon">Facebook</span><span title="LinkedIn link coming soon">LinkedIn</span></div><small class="gf-social-note">Social links coming soon</small></div>
-  </div>
-  <div class="gf-newsletter gf-reveal"><div><h2>Stay connected with RAFIQ.</h2><p>Updates, parenting resources and product news.</p></div><form id="gf-newsletter-form"><label class="gf-sr-only" for="gf-email">Your email address</label><div class="gf-form-row"><input id="gf-email" type="email" name="email" placeholder="Enter your email" autocomplete="email" required aria-describedby="gf-newsletter-status"><button type="submit">Subscribe <span aria-hidden="true"></span></button></div><p id="gf-newsletter-status" role="status">Newsletter signup is coming soon.</p></form></div>
-  <div class="gf-bottom"><span>© <span id="footerYear">2026</span> RAFIQ. All rights reserved.</span><nav aria-label="Legal and accessibility"><button type="button" data-footer-info="privacy">Privacy Policy</button><button type="button" data-footer-info="terms">Terms of Use</button><button type="button" data-footer-info="accessibility">Accessibility</button></nav></div>
-  <dialog class="gf-info-dialog" aria-labelledby="gf-info-title"><button type="button" class="gf-close" aria-label="Close information">×</button><h2 id="gf-info-title"></h2><p id="gf-info-copy"></p><a href="mailto:support@@rafiq.com">Contact support ↗</a></dialog>
-</footer>
 
-<div id="copyToast" class="copy-toast" role="status"></div></main><dialog id="loginDialog" class="login-dialog"><button class="dialog-close" type="button" aria-label="Close dialog">×</button><p class="section-label">RAFIQ / Account access</p><h2>Your next chapter.</h2><p>Account sign-in isn’t connected in this homepage preview yet. You can explore the journey or contact the team using the existing contact links.</p><a class="button primary" href="#contact">Get in touch ↗</a></dialog><script src="script.js" defer></script><script src="hero.js" defer></script><script src="growth.js" defer></script><script src="solution.js" defer></script><script src="rafiq-journey.js" defer></script><script src="features.js" defer></script><script src="parents.js" defer></script><script src="completion.js" defer></script><script src="footer.js" defer></script><script src="specialists-preview.js" defer></script><script src="moments.js" defer></script><script src="home-ar.js" defer></script><script src="../shared/site-identity.js" defer></script><script src="home-i18n.js" defer></script>
+    <section id="process" class="home-section wk-story" aria-labelledby="process-title">
+  <div class="wk-stage">
+    <header class="wk-head"><p class="wk-eyebrow">HOW IT WORKS</p><h2 id="process-title">Start in three <em>small</em> steps.</h2></header>
+    <svg class="wk-map" aria-hidden="true"><path class="wk-guide"/></svg>
+    <div class="wk-prints" aria-hidden="true"></div>
+    <span class="wk-stop" aria-hidden="true">1</span>
+    <span class="wk-stop" aria-hidden="true">2</span>
+    <span class="wk-stop" aria-hidden="true">3</span>
+    <ol class="wk-steps" style="display:contents">
+      <li class="wk-card"><h3>Create your account</h3><p>It takes about a minute.</p></li>
+      <li class="wk-card"><h3>Add your child</h3><p>Just a name and a birthday.</p></li>
+      <li class="wk-card"><h3>Get today’s first step</h3><p>One small idea that fits their age.</p></li>
+    </ol>
+    <div class="wk-end"><a glass="deep" asp-controller="Account" asp-action="Register">Start your journey</a></div>
+  </div>
+</section>
+
+<section id="parents" class="home-section dy-story" aria-labelledby="parents-title">
+  <div class="dy-stage">
+    <div class="dy-sky dy-warm" aria-hidden="true"></div><div class="dy-sky dy-night" aria-hidden="true"></div><div class="dy-stars" aria-hidden="true"></div><div class="dy-orb" aria-hidden="true"></div>
+    <header class="dy-head"><p class="dy-eyebrow">A DAY WITH RAFIQ</p><h2 id="parents-title">Their world. Your <em>calm</em> corner.</h2></header>
+    <div class="dy-moment dy-m1">
+      <span class="dy-time">7:30 AM</span>
+      <article class="dy-card"><p class="dy-label">TODAY’S LITTLE REMINDER</p><h3>Connection before correction.</h3><p>Start the day with a quiet moment together. Listening is a good place to begin.</p></article>
+    </div>
+    <div class="dy-moment dy-m2">
+      <span class="dy-time">4:00 PM</span>
+      <figure class="dy-photo"><img src="assets/moments/reading.jpg" alt="A parent and child reading together" loading="lazy" width="600" height="600"><span>A new word today</span></figure>
+      <article class="dy-card"><p class="dy-label">SAVED TO HER ALBUM</p><h3>The little things, kept close.</h3><p>A photo, a first word, a small win. Keep them in your child’s own album.</p></article>
+    </div>
+    <div class="dy-moment dy-m3">
+      <span class="dy-time">8:30 PM</span>
+      <div class="dy-baby" aria-hidden="true"><canvas></canvas><img src="assets/hero/rig/poster.webp" alt="" loading="lazy"><span class="dy-zz"><i>z</i><i>z</i><i>z</i></span></div>
+      <article class="dy-card"><p class="dy-label">TONIGHT’S IDEA</p><h3>A calmer bedtime.</h3><p>Dim the lights, one quiet song, and a few minutes just for the two of you.</p></article>
+    </div>
+    <div class="dy-end"><a glass="mint" asp-controller="Account" asp-action="Register">Create your family space</a></div>
+  </div>
+</section>
+
+    <section id="openings" class="home-section sp-story" aria-labelledby="openings-title">
+  <div class="sp-stage">
+    <header class="sp-head"><p class="sp-eyebrow">FOR SPECIALISTS</p><h2 id="openings-title">Your expertise. A <em>calmer</em> workflow.</h2></header>
+    <div class="sp-laptop" aria-hidden="true"><div class="sp-lid"><div class="sp-lscreen">
+      <div class="sp-top"><span><i>S</i>Dr. Sara</span><small>This week</small></div>
+      <div class="sp-week">
+        <span class="sp-day">Sun</span><span class="sp-day">Mon</span><span class="sp-day">Tue</span><span class="sp-day">Wed</span><span class="sp-day">Thu</span>
+        <span class="sp-slot"></span>
+        <span class="sp-slot busy"></span>
+        <span class="sp-slot"></span>
+        <span class="sp-slot"></span>
+        <span class="sp-slot busy"></span>
+        <span class="sp-slot busy"></span>
+        <span class="sp-slot"></span>
+        <span class="sp-slot new"><span>10:00</span></span>
+        <span class="sp-slot busy"></span>
+        <span class="sp-slot"></span>
+        <span class="sp-slot"></span>
+        <span class="sp-slot"></span>
+        <span class="sp-slot busy"></span>
+        <span class="sp-slot"></span>
+        <span class="sp-slot"></span>
+        <span class="sp-slot busy"></span>
+        <span class="sp-slot"></span>
+        <span class="sp-slot"></span>
+        <span class="sp-slot"></span>
+        <span class="sp-slot busy"></span>
+      </div>
+      <div class="sp-side">
+        <div class="sp-panel sp-notes"><b>SESSION NOTES</b><span class="sp-line">Lina, 3 years. Bright and curious.</span><span class="sp-line">Short sentences, clear sounds.</span><span class="sp-line">Next: read together 10 min a day.</span></div>
+        <div class="sp-panel sp-earn"><b>NET FOR THIS SESSION</b><strong>18.00 JOD</strong></div>
+      </div>
+    </div></div><div class="sp-base"></div></div>
+    <div class="sp-phone" aria-hidden="true"><div class="sp-pscreen">
+      <div class="sp-notify"><i>R</i><span>New report from Dr. Sara</span></div>
+      <h4>Book a session</h4>
+      <div class="sp-mini sp-booking"><b>Dr. Sara</b>Speech therapist<br>Sunday · 10:00</div>
+      <div class="sp-pbtn">Confirm</div>
+    </div></div>
+    <div class="sp-fly sp-fly-book" aria-hidden="true"><i>📅</i>Sunday 10:00 · Lina</div>
+    <div class="sp-fly sp-fly-report" aria-hidden="true"><i>✓</i>Session report</div>
+    <p class="sp-say"><span>A family books a session with you.</span><span>You keep your notes in one place.</span><span>They get your report. You see your earnings.</span></p>
+    <div class="sp-end"><a glass="deep" href="../public/register.html?role=specialist">Join as a specialist</a></div>
+  </div>
+</section>
+        <section id="safety" class="home-section sf-story" aria-labelledby="safety-title">
+  <div class="sf-stage">
+    <header class="sf-head"><p class="sf-eyebrow">SAFETY FIRST</p><h2 id="safety-title">Built with <em>safety</em> at the center.</h2></header>
+    <div class="sf-chat" role="img" aria-label="An example chat with RAFIQ that shows its four safety rules">
+      <div class="sf-bar"><i>R</i>Ask RAFIQ<small>Example chat</small></div>
+      <div class="sf-win"><div class="sf-feed" aria-hidden="true">
+        <p class="sf-msg sf-me" data-at=".04">He won’t sleep through the night.</p>
+        <div class="sf-msg sf-ai" data-at=".13">Try a calm routine: a bath, one story, lights off, at the same time every night.<br><span class="sf-tag">Guidance, not a diagnosis</span></div>
+        <p class="sf-msg sf-me" data-at=".27">Does he have autism?</p>
+        <div class="sf-msg sf-ai" data-at=".37">I can’t diagnose. A screening tool can help you notice patterns and get ready to talk with a specialist.<br><span class="sf-tag amber">Screening is not a diagnosis</span></div>
+        <p class="sf-msg sf-me sf-keep" data-at=".5">He has a high fever and he’s struggling to breathe.</p>
+        <div class="sf-msg sf-alert" data-at=".6"><b>URGENT</b>Normal guidance is paused. Call emergency services (911) or go to the nearest hospital now.</div>
+        <div class="sf-dots"><i></i><i></i><i></i></div>
+      </div></div>
+      <div class="sf-lock"><span><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></span><p>Your child’s information is private and protected.</p></div>
+    </div>
+    <ol class="sf-rules">
+      <li><b>1</b>AI does not diagnose</li>
+      <li><b>2</b>Screening is not a medical diagnosis</li>
+      <li class="red"><b>3</b>Urgent red flags pause normal AI guidance</li>
+      <li><b>4</b>Child information is treated as sensitive data</li>
+    </ol>
+    <p class="sf-end">Guidance when it helps. Professional care when it matters.</p>
+  </div>
+</section>
+    @{
+    var pricing = Model ?? new MasterpieceMVC.Models.ViewModels.HomePricingViewModel();
+    var plans = pricing.Plans.Count > 0 ? pricing.Plans : new List<MasterpieceMVC.Models.ViewModels.HomePricingViewModel.PlanCard> {
+        new() { Name = "Free", MonthlyPrice = 0m, MaxChildren = 1, DailyActivities = 3 },
+        new() { Name = "Plus", MonthlyPrice = 5m, MaxChildren = 5, DailyActivities = 30 } };
+    string Num(decimal v) => v.ToString(v % 1 == 0 ? "0" : "0.00", System.Globalization.CultureInfo.InvariantCulture);
+    int Dec(decimal v) => v % 1 == 0 ? 0 : 2;
+}
+<section id="plans" class="home-section pr-story" aria-labelledby="plans-title">
+  <header class="pr-head">
+    <p class="pr-eyebrow">PLANS AND PRICING</p>
+    <h2 id="plans-title">Start free. Grow <em>when</em> you need more.</h2>
+    <p>Clear prices for families and specialists. No hidden fees.</p>
+  </header>
+  <div class="pr-grid">
+@for (var i = 0; i < plans.Count; i++)
+{
+    var plan = plans[i];
+    var free = plan.MonthlyPrice == 0;
+    var main = !free && i == plans.Count - 1;
+    <article class="pr-card@(main ? " is-main" : "")">
+      @if (main) { <span class="pr-badge">MOST LOVED BY FAMILIES</span> }
+      <p class="pr-for">@(free ? "FOR YOUR FIRST STEPS" : "FOR YOUR GROWING FAMILY")</p>
+      <h3>@plan.Name</h3>
+      <p class="pr-price"><span class="pr-num" data-value="@Num(plan.MonthlyPrice)" data-decimals="@Dec(plan.MonthlyPrice)">@Num(plan.MonthlyPrice)</span><span class="pr-unit">JOD</span></p>
+      <p class="pr-per">@(free ? "Free, always" : "per month")</p>
+      <ul class="pr-list">
+        <li><span><b>@plan.MaxChildren</b> @(plan.MaxChildren == 1 ? "child profile" : "child profiles")</span></li>
+        <li><span><b>@plan.DailyActivities</b> daily activities</span></li>
+        <li>AI guidance and screening tools</li>
+        <li>@(free ? "Milestones, health notes and album" : "Everything in Free, with more room")</li>
+      </ul>
+      <a glass="@(free ? "deep" : "mint")" href="../public/register.html?plan=@plan.Name.ToLowerInvariant()">@(free ? "Start free" : "Choose " + plan.Name)</a>
+    </article>
+}
+    <article class="pr-card">
+      <p class="pr-for">FOR YOUR PRACTICE</p>
+      <h3>Specialist</h3>
+      <p class="pr-price"><span class="pr-num" data-value="@Num(pricing.CommissionRate)" data-decimals="@Dec(pricing.CommissionRate)">@Num(pricing.CommissionRate)</span><span class="pr-unit">%</span></p>
+      <p class="pr-per">per completed session</p>
+      <ul class="pr-list">
+        <li>No monthly subscription</li>
+        <li>A verified profile families can trust</li>
+        <li>Your own schedule, notes and reports</li>
+        <li>See your net earnings after every session</li>
+      </ul>
+      <a glass="deep" href="../public/register.html?role=specialist">Join as a specialist</a>
+    </article>
+  </div>
+  <p class="pr-note">Prices are in Jordanian dinars. Payments run in test mode for this preview.</p>
+</section>
+    <section id="faq" class="home-section fq-story" aria-labelledby="faq-title">
+  <div class="fq-wrap">
+    <aside class="fq-side">
+      <p class="fq-eyebrow">FAQ</p>
+      <h2 id="faq-title">Questions before you <em>start</em>?</h2>
+      <p>Short answers to what families and specialists ask us most.</p>
+      <div class="fq-help"><h3>Still have a question?</h3><p>Our help center has more answers, or you can write to us.</p><div><a glass="deep" href="/public/help-center.html">Help Center</a><a glass="clear" asp-controller="Home" asp-action="Contact">Contact us</a></div></div>
+    </aside>
+    <div>
+      <div class="fq-tabs" role="group" aria-label="Filter questions">
+        <button type="button" data-topic="all" aria-pressed="true">All</button><button type="button" data-topic="parents" aria-pressed="false">Parents</button><button type="button" data-topic="specialists" aria-pressed="false">Specialists</button><button type="button" data-topic="privacy" aria-pressed="false">Privacy and payments</button>
+      </div>
+      <div class="fq-list">
+        <details class="fq-item" data-topic="parents"><summary>Which ages does RAFIQ support?<i aria-hidden="true"></i></summary><div class="fq-answer"><p>Right now, children from <b>birth to under 7</b>. Older ages are in our future plans.</p></div></details>
+        <details class="fq-item" data-topic="parents"><summary>Can I add more than one child?<i aria-hidden="true"></i></summary><div class="fq-answer"><p><span>Yes.</span> <span>Free:</span> <b>@plans[0].MaxChildren</b> <span>child</span> · <span>@(plans[plans.Count - 1].Name):</span> <span>up to</span> <b>@plans[plans.Count - 1].MaxChildren</b> <span>children.</span></p></div></details>
+        <details class="fq-item" data-topic="parents"><summary>Can both parents use the same family space?<i aria-hidden="true"></i></summary><div class="fq-answer"><p>Yes. Invite the other parent or a caregiver by email, and they join your family space with their own login.</p></div></details>
+        <details class="fq-item" data-topic="specialists"><summary>How do you check specialists?<i aria-hidden="true"></i></summary><div class="fq-answer"><p>Every specialist profile is reviewed by our team before it is marked <b>Verified</b>. Families only book verified specialists.</p></div></details>
+        <details class="fq-item" data-topic="specialists privacy"><summary>Is my child’s information private?<i aria-hidden="true"></i></summary><div class="fq-answer"><p>Yes. Child information is treated as sensitive. A specialist only sees what your family shares for a booking.</p></div></details>
+        <details class="fq-item" data-topic="privacy"><summary>Are payments real?<i aria-hidden="true"></i></summary><div class="fq-answer"><p>Not yet. Payments run through <b>CliQ in test mode</b> for this preview, so no real money moves.</p></div></details>
+      </div>
+      <div class="fq-help is-bottom"><h3>Still have a question?</h3><p>Our help center has more answers, or you can write to us.</p><div><a glass="deep" href="/public/help-center.html">Help Center</a><a glass="clear" asp-controller="Home" asp-action="Contact">Contact us</a></div></div>
+    </div>
+  </div>
+</section>
+</div>
+    <partial name="_HomeFooter1" />
+
+<div id="copyToast" class="copy-toast" role="status"></div></main><dialog id="loginDialog" class="login-dialog"><button class="dialog-close" type="button" aria-label="Close dialog">×</button><p class="section-label">RAFIQ / Account access</p><h2>Your next chapter.</h2><p>Account sign-in isn’t connected in this homepage preview yet. You can explore the journey or contact the team using the existing contact links.</p><a glass="deep" href="#contact">Get in touch ↗</a></dialog><script src="/home/script.js" asp-append-version="true" defer></script><script src="/home/baby-rig.js" asp-append-version="true" defer></script><script src="/home/hero.js" asp-append-version="true" defer></script><script src="/home/growth.js" asp-append-version="true" defer></script><script src="/home/stage-fit.js" asp-append-version="true" defer></script><script src="/home/questions.js" asp-append-version="true" defer></script><script src="/home/path.js" asp-append-version="true" defer></script><script src="/home/phone.js" asp-append-version="true" defer></script><script src="/home/day.js" asp-append-version="true" defer></script><script src="/home/completion.js" asp-append-version="true" defer></script><script src="/home/footer.js" asp-append-version="true" defer></script><script src="/home/link.js" asp-append-version="true" defer></script><script src="/home/safe.js" asp-append-version="true" defer></script><script src="/home/price.js" asp-append-version="true" defer></script><script src="/home/faq.js" asp-append-version="true" defer></script><script src="/home/home-ar.js" asp-append-version="true" defer></script><script src="../shared/site-identity.js" defer></script><script src="/home/home-i18n.js" asp-append-version="true" defer></script>
 @section DocumentEnd {
 
 }

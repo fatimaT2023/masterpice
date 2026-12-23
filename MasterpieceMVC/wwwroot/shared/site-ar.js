@@ -2702,7 +2702,7 @@ Object.assign(window.RafiqHomeArabic, {
   "Vaccination record": "سجل التطعيمات",
   "These records could not be loaded. Your saved data has not been changed.": "تعذر تحميل السجلات. لم تتغير بياناتك المحفوظة.",
   "Measurements could not be loaded.": "تعذر تحميل القياسات.",
-  "This child profile could not be found. Choose a child using the arrow beside the child’s name.": "تعذر العثور على ملف الطفل. اختر طفلًا من السهم بجوار اسمه.",
+  "This child profile could not be found. Choose a child from the menu at the top.": "ما لقينا ملف هالطفل. اختاروا طفل من القائمة فوق.",
   "Review date of birth": "راجع تاريخ الميلاد",
   "Not provided": "غير مدخل",
   "Not sure": "غير متأكد",
@@ -4162,6 +4162,8 @@ Object.assign(window.RafiqHomeArabic=window.RafiqHomeArabic||{},{
   "Only the primary caregiver can invite or remove caregivers.": "دعوة أولياء الأمور أو إزالة وصولهم متاحة لولي الأمر الأساسي فقط.",
   "The selected children already have a pending or accepted invitation for this email.": "توجد دعوات معلّقة أو مقبولة لهذا البريد للأطفال المحددين.",
   "Archived child profiles": "ملفات الأطفال المؤرشفة",
+  "Current": "الحالي",
+  "Switch": "اختاروه",
   "No archived profiles.": "لا توجد ملفات مؤرشفة.",
   "Restore profile": "استعادة الملف",
   "Profile restored. All records are preserved.": "تمت استعادة الملف. جميع السجلات محفوظة.",
@@ -4576,3 +4578,6 @@ Object.assign(window.RafiqHomeArabic=window.RafiqHomeArabic||{},{"Close profile"
 Object.assign(window.RafiqHomeArabic=window.RafiqHomeArabic||{},{"Your specialist replied to your observation":"المختص ردّ على ملاحظتك","Reply to specialist":"ردّي على المختص","This recommendation also guides activity suggestions.":"تؤثر هذه التوصية أيضاً على اقتراحات الأنشطة."});
 
 Object.assign(window.RafiqHomeArabic=window.RafiqHomeArabic||{},{"Invite a parent":"دعوة ولي أمر","Close invitation":"إغلاق الدعوة"});
+
+// Forgot password
+Object.assign(window.RafiqHomeArabic,{"Forgot password | RAFIQ":"نسيان كلمة المرور | رفيق","Let's get you":"سنعيدكم","back in.":"إلى حسابكم.","One email, one link,":"بريد واحد ورابط واحد،","and you are home again.":"وتعودون إلى رفيق.","Password recovery steps":"خطوات استعادة كلمة المرور","Your email":"بريدكم","Open the link":"فتح الرابط","New password":"كلمة مرور جديدة","Forgot your password?":"نسيتم كلمة المرور؟","Enter your account email and we'll send you a link to choose a new one.":"اكتبوا بريد حسابكم وسنرسل لكم رابطًا لاختيار كلمة مرور جديدة.","Send the link":"إرسال الرابط","Sending…":"جارٍ الإرسال…","Remembered it?":"تذكرتموها؟","If this email has a RAFIQ account, the link is on its way to:":"إذا كان لهذا البريد حساب في رفيق، فالرابط في طريقه إلى:","The link works once, for one hour.":"يعمل الرابط مرة واحدة ولمدة ساعة.","Not there? Look in the spam folder.":"لم يصل؟ ابحثوا في مجلد الرسائل غير المرغوبة.","Send it again":"إرسال مرة أخرى","Use another email":"استخدام بريد آخر","Sent again. Check your inbox.":"أُرسل مرة أخرى. تحققوا من بريدكم.","A link was just requested. Wait a minute and try again.":"طُلب رابط قبل قليل. انتظروا دقيقة ثم حاولوا مرة أخرى.","We couldn't send the email right now. Please try again later.":"تعذر إرسال البريد الآن. حاولوا مرة أخرى لاحقًا.","Choose a new password":"اختاروا كلمة مرور جديدة","Other devices will be signed out.":"سيُسجَّل الخروج من الأجهزة الأخرى.","Enter a new password":"اكتبوا كلمة مرور جديدة","8 characters":"8 أحرف","Capital letter":"حرف إنجليزي كبير","Number":"رقم","Repeat the password":"إعادة كلمة المرور","Enter it again":"اكتبوها مرة أخرى","Save the password":"حفظ كلمة المرور","Saving…":"جارٍ الحفظ…","Link expired?":"انتهى الرابط؟","Get a new link":"طلب رابط جديد","Use 8 characters or more, with a capital letter and a number.":"استخدموا 8 أحرف أو أكثر، مع حرف إنجليزي كبير ورقم.","Please repeat the password.":"أعيدوا كتابة كلمة المرور.","This link has expired or was already used. Get a new one below.":"انتهت صلاحية هذا الرابط أو استُخدم من قبل. اطلبوا رابطًا جديدًا من الأسفل.","We couldn't save the password right now. Please try again later.":"تعذر حفظ كلمة المرور الآن. حاولوا مرة أخرى لاحقًا.","Your password is changed":"تغيّرت كلمة المرور","Log in with the new one and carry on where you left off.":"سجّلوا الدخول بالكلمة الجديدة وأكملوا من حيث توقفتم."});

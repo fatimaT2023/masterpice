@@ -8,7 +8,7 @@
   const steps = () => [
     ['#familyJourney', x('Your journey', 'هاي رحلتكم'), x('Four stations. “You are here” shows where you are, and ✓ marks what you finished.', 'أربع محطات. «أنتم هون» بتبيّن وين إنتوا، و✓ بتعلّم اللي خلّصتوه.')],
     ['#nextBestAction', x('Your next step', 'هاي خطوتكم الجاية'), x('One clear thing to do now, with why it helps. Start here every time.', 'إشي واحد واضح تعملوه هلّق، مع ليش بيفيد. ابدأوا من هون كل مرة.')],
-    ['#rafiqHelp', x('Help is always here', 'والمساعدة دايمًا هون'), x('Ask about anything on the page — Rafiq explains it in simple words.', 'اسألوا عن أي إشي بالصفحة — رفيق بيشرحلكم ببساطة.')]
+    ['#rafiqHelp', x('Ask Rafiq is always here', '«اسألوا رفيق» دايمًا هون'), x('Ask about this page or about your child, and get a simple answer.', 'اسألوا عن الصفحة أو عن طفلكم، وبيوصلكم جواب بسيط.')]
   ];
   let i = 0, layer, ring, card;
 

@@ -36,7 +36,7 @@ public partial class AiAssistantService(ApplicationDbContext db, FamilyService f
     private static string Stamp(DateTime d) => DateTime.SpecifyKind(d, DateTimeKind.Utc).ToString("o");
     public static string ChatKey(string userId, string childClientId) => ChatPrefix + userId + "_" + childClientId;
 
-    private static DateTime JordanNow()
+    internal static DateTime JordanNow()
     {
         try { return TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman")); }
         catch { return DateTime.UtcNow.AddHours(3); }

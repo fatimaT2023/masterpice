@@ -1,0 +1,25 @@
+/* The RAFIQ logo on every page, loaded by Views/Shared/_Layout.cshtml.
+   Public pages draw the mark with Views/Shared/_Logo.cshtml. Workspaces get .rafiq-unified-brand from site-identity.js and parent-sidebar.js. */
+@import url('https://fonts.googleapis.com/css2?family=El+Messiri:wght@700&family=Figtree:wght@700&display=swap');
+.rq-parent{fill:var(--logo-parent,#0f5b52)}
+.rq-child{fill:#ff9f84}
+.rq-logo{overflow:visible}
+#rafiq-footer{--logo-parent:#fff}
+
+/* the name */
+:is(#rq,html) :is(.navbar .brand-text,.wordmark>span,.brand .brand-copy strong,.help-brand .hc-name,.rq-brand .rq-word,.rafiq-unified-brand .rafiq-unified-name){font-family:'Figtree','Segoe UI',sans-serif!important;font-weight:700!important;letter-spacing:-.045em!important;text-transform:lowercase!important;color:#0f5b52!important}
+:is(#rq,html) #rafiq-footer .brand-text{font-family:'Figtree','Segoe UI',sans-serif;font-weight:700;letter-spacing:-.045em;text-transform:lowercase;color:#fff}
+html[lang=ar]:is(#rq,html) :is(.navbar .brand-text,.wordmark>span,.brand .brand-copy strong,.help-brand .hc-name,.rq-brand .rq-word,.rafiq-unified-brand .rafiq-unified-name,#rafiq-footer .brand-text){font-family:'El Messiri','Noto Sans Arabic',sans-serif!important;letter-spacing:0!important}
+
+/* workspaces */
+.rafiq-unified-brand{display:inline-flex!important;align-items:center!important;gap:10px!important;letter-spacing:0!important;text-decoration:none!important;white-space:nowrap;flex-shrink:0}
+:is(#rq,html) body .rafiq-unified-brand .rafiq-unified-mark{display:block!important;width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:url(rafiq-mark.svg) 50%/contain no-repeat!important}
+/* The name is written here in both languages: some older pages have no translation for it. */
+:is(#rq,html) .rafiq-unified-brand .rafiq-unified-name{font-size:0!important;line-height:1.3!important;width:auto!important;height:auto!important;min-width:0!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important}
+.rafiq-unified-name::after{content:"rafiq";font-size:24px}
+html[lang=ar] .rafiq-unified-name::after{content:"رفيق"}
+.family-brand:not(.rafiq-unified-brand){display:inline-flex;align-items:center;gap:9px;font-family:'Figtree','El Messiri','Noto Sans Arabic',sans-serif;font-weight:700;letter-spacing:-.045em;text-transform:lowercase;color:#0f5b52}
+html[lang=ar] .family-brand{letter-spacing:0}
+.family-brand:not(.rafiq-unified-brand)>span{letter-spacing:0;text-transform:none}
+.family-brand:not(.rafiq-unified-brand)::before{content:"";flex:none;width:34px;height:34px;background:url(rafiq-mark.svg) 50%/contain no-repeat}
+@media(max-width:600px){:is(#rq,html) body .rafiq-unified-brand .rafiq-unified-mark{width:31px!important;height:31px!important;min-width:31px!important}.rafiq-unified-name::after{font-size:21px}}

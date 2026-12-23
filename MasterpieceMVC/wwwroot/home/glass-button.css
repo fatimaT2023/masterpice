@@ -1,0 +1,78 @@
+/* From Uiverse.io by shokat_2650 - https://uiverse.io/shokat_2650/massive-snail-29
+   MIT License, Copyright (c) shokat_2650 (Shokat Javed)
+
+   The glass button of the home page. Markup comes from GlassButtonTagHelper: <a glass="deep|clear|mint|night">.
+   Renamed and scoped for RAFIQ; the tones and the site font are ours. */
+@property --glass-angle-1{syntax:"<angle>";inherits:false;initial-value:-75deg}
+@property --glass-angle-2{syntax:"<angle>";inherits:false;initial-value:-45deg}
+
+.glass-wrap{--glass-time:400ms;--glass-ease:cubic-bezier(.25,1,.5,1);position:relative;z-index:2;display:inline-block;flex:none;max-width:100%;border-radius:999vw;font-size:16px;transition:transform var(--glass-time) var(--glass-ease)}
+
+/* ---------- tones ---------- */
+.glass-button{--glass-tint:transparent;--glass-ink:#123f38;--glass-shine:.5;--glass-sheen:.2;--glass-drop:.1;--glass-edge:0,0,0}
+.glass-button.is-deep{--glass-tint:rgba(13,70,62,.96);--glass-ink:#fff;--glass-shine:.2;--glass-sheen:.09}
+.glass-button.is-mint{--glass-tint:rgba(189,235,214,.94);--glass-drop:.05}
+.glass-button.is-night{--glass-tint:rgba(255,255,255,.06);--glass-ink:#fff;--glass-shine:.2;--glass-edge:255,255,255}
+
+/* ---------- shadow ---------- */
+.glass-shadow{--glass-cut:2em;position:absolute;width:calc(100% + var(--glass-cut));height:calc(100% + var(--glass-cut));top:calc(0% - var(--glass-cut)/2);left:calc(0% - var(--glass-cut)/2);filter:blur(clamp(2px,.125em,12px));overflow:visible;pointer-events:none}
+.glass-shadow::after{content:"";position:absolute;z-index:0;border-radius:999vw;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.1));width:calc(100% - var(--glass-cut) - .25em);height:calc(100% - var(--glass-cut) - .25em);top:calc(var(--glass-cut) - .5em);left:calc(var(--glass-cut) - .875em);padding:.125em;box-sizing:border-box;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;transition:all var(--glass-time) var(--glass-ease);opacity:1}
+
+/* ---------- button ---------- */
+.glass-wrap .glass-button{--glass-border:clamp(1px,.0625em,4px);position:relative;z-index:3;display:block;padding:0;border:0;border-radius:999vw;font-size:1em;line-height:1.4;text-align:center;text-decoration:none;color:var(--glass-ink);cursor:pointer;-webkit-tap-highlight-color:transparent;
+  background:linear-gradient(-75deg,rgba(255,255,255,calc(var(--glass-sheen)/4)),rgba(255,255,255,var(--glass-sheen)),rgba(255,255,255,calc(var(--glass-sheen)/4))),var(--glass-tint);
+  box-shadow:inset 0 .125em .125em rgba(0,0,0,.05),inset 0 -.125em .125em rgba(255,255,255,var(--glass-shine)),0 .25em .125em -.125em rgba(0,0,0,.2),0 0 .1em .25em inset rgba(255,255,255,calc(var(--glass-shine)*.4)),0 0 0 0 #fff;
+  -webkit-backdrop-filter:blur(clamp(1px,.125em,4px));backdrop-filter:blur(clamp(1px,.125em,4px));transition:all var(--glass-time) var(--glass-ease)}
+.glass-wrap .glass-button:hover{transform:scale(.975);-webkit-backdrop-filter:blur(.01em);backdrop-filter:blur(.01em);
+  box-shadow:inset 0 .125em .125em rgba(0,0,0,.05),inset 0 -.125em .125em rgba(255,255,255,var(--glass-shine)),0 .15em .05em -.1em rgba(0,0,0,.25),0 0 .05em .1em inset rgba(255,255,255,var(--glass-shine)),0 0 0 0 #fff}
+.glass-wrap .glass-button:focus-visible{outline:3px solid #0b7a75;outline-offset:4px}
+.glass-wrap .glass-button:is(.is-mint,.is-night):focus-visible{outline-color:#ffb59e}
+
+.glass-label{position:relative;display:block;padding:.875em 1.5em;user-select:none;-webkit-user-select:none;letter-spacing:-.02em;font-weight:600;text-shadow:0 .25em .05em rgba(0,0,0,var(--glass-drop));transition:all var(--glass-time) var(--glass-ease)}
+html[lang=ar] .glass-label{letter-spacing:0}
+.glass-button:hover .glass-label{text-shadow:.025em .025em .025em rgba(0,0,0,.12)}
+
+/* the light that slides across the glass */
+.glass-label::after{content:"";position:absolute;z-index:3;width:calc(100% - var(--glass-border));height:calc(100% - var(--glass-border));top:calc(var(--glass-border)/2);left:calc(var(--glass-border)/2);box-sizing:border-box;border-radius:999vw;overflow:clip;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(var(--glass-angle-2),rgba(255,255,255,0) 0%,rgba(255,255,255,var(--glass-shine)) 40% 50%,rgba(255,255,255,0) 55%) 0% 50%/200% 200% no-repeat;
+  transition:background-position calc(var(--glass-time)*1.25) var(--glass-ease),--glass-angle-2 calc(var(--glass-time)*1.25) var(--glass-ease)}
+.glass-button:hover .glass-label::after{background-position:25% 50%}
+.glass-button:active .glass-label::after{background-position:50% 15%;--glass-angle-2:-15deg}
+
+/* the edge */
+.glass-button::after{content:"";position:absolute;z-index:1;border-radius:999vw;width:calc(100% + var(--glass-border));height:calc(100% + var(--glass-border));top:calc(0% - var(--glass-border)/2);left:calc(0% - var(--glass-border)/2);padding:var(--glass-border);box-sizing:border-box;pointer-events:none;
+  background:conic-gradient(from var(--glass-angle-1) at 50% 50%,rgba(var(--glass-edge),.5),rgba(var(--glass-edge),0) 5% 40%,rgba(var(--glass-edge),.5) 50%,rgba(var(--glass-edge),0) 60% 95%,rgba(var(--glass-edge),.5)),linear-gradient(180deg,rgba(255,255,255,var(--glass-shine)),rgba(255,255,255,var(--glass-shine)));
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;box-shadow:inset 0 0 0 calc(var(--glass-border)/2) rgba(255,255,255,var(--glass-shine));
+  transition:all var(--glass-time) var(--glass-ease),--glass-angle-1 500ms ease}
+.glass-button:hover::after{--glass-angle-1:-125deg}
+.glass-button:active::after{--glass-angle-1:-75deg}
+
+/* ---------- hover and press ---------- */
+.glass-wrap:has(.glass-button:hover) .glass-shadow{filter:blur(clamp(2px,.0625em,6px));transition:filter var(--glass-time) var(--glass-ease)}
+.glass-wrap:has(.glass-button:hover) .glass-shadow::after{top:calc(var(--glass-cut) - .875em);opacity:1}
+.glass-wrap:has(.glass-button:active){transform:rotate3d(1,0,0,25deg)}
+.glass-wrap .glass-button:active{box-shadow:inset 0 .125em .125em rgba(0,0,0,.05),inset 0 -.125em .125em rgba(255,255,255,var(--glass-shine)),0 .125em .125em -.125em rgba(0,0,0,.2),0 0 .1em .25em inset rgba(255,255,255,calc(var(--glass-shine)*.4)),0 .225em .05em 0 rgba(0,0,0,.05),0 .25em 0 0 rgba(255,255,255,calc(var(--glass-shine)*1.5)),inset 0 .25em .05em 0 rgba(0,0,0,.15)}
+.glass-wrap:has(.glass-button:active) .glass-shadow{filter:blur(clamp(2px,.125em,12px))}
+.glass-wrap:has(.glass-button:active) .glass-shadow::after{top:calc(var(--glass-cut) - .5em);opacity:.75}
+.glass-button:active .glass-label{text-shadow:.025em .25em .05em rgba(0,0,0,.12)}
+@media(hover:none) and (pointer:coarse){
+  .glass-label::after,.glass-button:active .glass-label::after{--glass-angle-2:-45deg}
+  .glass-button::after,.glass-button:hover::after,.glass-button:active::after{--glass-angle-1:-75deg}
+}
+@media(prefers-reduced-motion:reduce){
+  .glass-wrap,.glass-wrap .glass-button,.glass-wrap *,.glass-wrap ::after{transition:none!important}
+  .glass-wrap:has(.glass-button:active),.glass-wrap .glass-button:hover{transform:none}
+}
+
+/* ---------- places ---------- */
+.navbar .nav-actions .glass-wrap{font-size:14.5px}
+.navbar .nav-actions .glass-label{padding-block:.75em}
+.growth-copy .glass-wrap{margin-top:12px;font-size:15px}
+.pr-card .glass-wrap{width:100%;margin-top:auto}
+.fq-help .glass-wrap{font-size:14.5px}
+@media(max-width:860px){#home .hero-cta{margin-top:14px}}
+@media(max-width:700px){
+  .navbar .nav-actions .glass-wrap{font-size:13.5px}
+  .navbar .nav-actions .glass-label{padding-inline:1.2em}
+  .rq-foot .ft-cta-actions .glass-wrap{width:100%}
+}

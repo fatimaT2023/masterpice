@@ -45,8 +45,6 @@ html[lang=ar] .home-language { direction: ltr; }
 html[lang=ar] .home-language button { letter-spacing: 0; }
 html[lang=ar] .brand-text { font-size: 22px; }
 html[lang=ar] .rafiq-mark { direction: ltr; font-family: 'Figtree',sans-serif !important; }
-html[lang=ar] #home #hero-title { line-height: 1.35; letter-spacing: -.015em; }
-html[lang=ar] #home .intro-label { letter-spacing: 0; }
 html[lang=ar] #studio .section-title { line-height: 1.35; }
 html[lang=ar] #studio .solution-choices button { font-size: 12px; }
 html[lang=ar] #studio .solution-answer { min-height: 330px; }
@@ -74,5 +72,4 @@ html[lang=ar] :is(input[type=email],input[type=tel],.rc-times,.rc-count,.sw-net 
   html[lang=ar] .growth-copy h2 { font-size: 28px; }
   html[lang=ar] .growth-copy-wrap { height: 290px; }
   html[lang=ar] #studio .solution-answer { min-height: 380px; }
-  html[lang=ar] #home #hero-title { font-size: 28px; }
 }

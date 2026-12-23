@@ -5,7 +5,7 @@ try{
 const children=window.RafiqSetup.readChildren(),requested=new URLSearchParams(location.search).get('child');
 const selected=requested||(window.RafiqFamily ? window.RafiqFamily.selected() : RafiqData.getItem('rafiqCurrentChildId'));
 const child=children.find(item=>item.id===selected)||(!selected?children[0]:null);
-if(!child)throw Error('This child profile could not be found. Choose a child using the arrow beside the child’s name.');
+if(!child)throw Error('This child profile could not be found. Choose a child from the menu at the top.');
 (window.RafiqFamily ? window.RafiqFamily.select(child.id) : RafiqData.setItem('rafiqCurrentChildId',child.id));
 const context=window.RafiqSetup.childContext(child);
 get('profileName').textContent=child.name||'Your child';

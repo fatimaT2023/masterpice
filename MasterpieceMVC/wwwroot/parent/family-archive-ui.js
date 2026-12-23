@@ -1,6 +1,77 @@
-document.addEventListener('DOMContentLoaded',()=>{
-const family=window.RafiqFamily,el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n;};const section=document.createElement('section');section.className='screen-flow-card';const status=el('p','');status.setAttribute('role','status');
-function render(){section.replaceChildren(el('h2','Archived child profiles'));const archived=family.array('rafiqChildren').filter(c=>c.archivedAt&&family.canManage(c));if(!archived.length)section.append(el('p','No archived profiles.'));for(const child of archived){const row=el('div',''),name=el('strong',child.name),restore=el('button','Restore profile');name.dataset.userContent='';restore.type='button';restore.className='screen-flow-secondary';restore.onclick=()=>{try{if(!window.RafiqMembership.canAdd([],family.familyId(child)))throw Error('The family plan limit has been reached. Upgrade before restoring another active profile.');family.archive(child.id,true);render();status.textContent='Profile restored. All records are preserved.';}catch(error){status.textContent=error.message;}};row.append(name,restore);section.append(row);}section.append(status);}
-if(location.pathname.endsWith('/settings.html')){(document.getElementById('childrenPanel')||document.querySelector('main')).append(section);render();}
-if(location.pathname.endsWith('/child-profile.html')){const id=new URLSearchParams(location.search).get('child')||family.selected(),child=family.child(id);if(child&&family.canManage(child)){const button=el('button','Archive child profile');button.type='button';button.className='screen-flow-secondary';button.onclick=()=>{if(!confirm('Archive this child profile? Records and paid appointments are preserved. You can restore it from Settings.'))return;family.archive(child.id);location.href='settings.html';};document.getElementById('profileContent').append(button);}}
+/* Settings > Child profiles: archive a child's profile, and restore an archived one.
+   Only the primary caregiver sees these. Archiving hides the profile and keeps every record. */
+document.addEventListener('DOMContentLoaded', () => {
+  'use strict';
+  const family = window.RafiqFamily, panel = document.getElementById('childrenPanel'), list = document.getElementById('childrenList');
+  if (!family || !panel || !list) return;
+  const say = (en, ar) => document.documentElement.lang === 'ar' ? ar : en;
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+  const button = (cls, text, click) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = click; return b; };
+  const name = child => { const b = el('bdi', '', child.name); b.dataset.userContent = ''; return b; };
+  const mine = () => family.array('rafiqChildren').filter(c => family.canManage(c));
+
+  const dialog = el('dialog', 'parent-logout-dialog child-archive-dialog');
+  dialog.dataset.noTranslate = '';
+  document.body.append(dialog);
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+
+  function ask(child) {
+    // Settings opens for a family with at least one active child, so the last one stays.
+    const last = window.RafiqSetup.readChildren().length < 2;
+    const title = el('h2'), text = el('p'), actions = el('div', 'parent-logout-actions');
+    title.id = 'archiveTitle'; dialog.setAttribute('aria-labelledby', 'archiveTitle');
+    if (last) {
+      title.append(name(child), say(' is your only active profile', ' هو الملف الوحيد عندكم'));
+      text.textContent = say('Add another child first, then you can archive this one.', 'أضيفوا طفل ثاني بالأول، وبعدها بتقدروا تأرشفوا هالملف.');
+      actions.append(button('parent-logout-cancel', say('OK', 'تمام'), () => dialog.close()));
+      actions.style.gridTemplateColumns = '1fr';
+    } else {
+      title.append(say('Archive ', 'أرشفة ملف '), name(child), say('’s profile?', '؟'));
+      text.textContent = say('It will be hidden from your pages. Records, photos and appointments are kept, and you can restore it from here any time.', 'رح يختفي من صفحاتكم. السجلات والصور والمواعيد بتضل محفوظة، وبتقدروا ترجّعوه من هون بأي وقت.');
+      actions.append(button('parent-logout-cancel', say('Keep it', 'خلّوه'), () => dialog.close()), button('parent-logout-confirm', say('Archive', 'أرشفة'), () => archive(child)));
+    }
+    dialog.replaceChildren(title, text, actions);
+    dialog.showModal();
+  }
+  function archive(child) {
+    try { family.archive(child.id); } catch (error) { dialog.querySelector('p').textContent = error.message; return; }
+    const next = window.RafiqSetup.readChildren()[0];
+    if (next && family.selected() === child.id) family.select(next.id);
+    RafiqData.saved().then(() => location.reload());
+  }
+
+  const section = el('section', 'child-archive');
+  section.dataset.noTranslate = '';
+  panel.append(section);
+  function drawArchived(message = '') {
+    const archived = mine().filter(c => c.archivedAt);
+    section.hidden = !archived.length && !message;
+    section.replaceChildren(el('h3', '', say('Archived profiles', 'الملفات المؤرشفة')));
+    for (const child of archived) {
+      const row = el('div', 'child-archive-row');
+      row.append(name(child), button('screen-flow-secondary', say('Restore', 'رجّعوه'), () => {
+        if (!window.RafiqMembership.canAdd([], family.familyId(child))) { drawArchived(say('Your plan’s limit of active children is full. Upgrade the plan to restore this profile.', 'وصلتوا لعدد الأطفال المسموح باشتراككم. رقّوا الاشتراك لترجّعوا هالملف.')); return; }
+        try { family.archive(child.id, true); RafiqData.saved().then(() => location.reload()); } catch (error) { drawArchived(error.message); }
+      }));
+      section.append(row);
+    }
+    const status = el('p', '', message); status.setAttribute('role', 'status'); section.append(status);
+  }
+
+  // settings.js redraws the list when another child is chosen, so the links are put back each time.
+  function addLinks() {
+    const children = window.RafiqSetup.readChildren();
+    [...list.children].forEach((row, i) => {
+      const child = children[i];
+      if (!child || !family.canManage(child) || row.querySelector('.child-archive-link')) return;
+      const link = button('child-archive-link', say('Archive', 'أرشفة'), () => ask(child));
+      link.dataset.noTranslate = '';
+      link.setAttribute('aria-label', say('Archive ' + child.name, 'أرشفة ملف ' + child.name));
+      row.append(link);
+    });
+  }
+  const draw = () => { addLinks(); drawArchived(); };
+  draw();
+  new MutationObserver(addLinks).observe(list, { childList: true });
+  new MutationObserver(() => { list.querySelectorAll('.child-archive-link').forEach(n => n.remove()); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 });

@@ -1,41 +1,124 @@
-document.addEventListener('DOMContentLoaded',()=>{
-Object.assign(window.RafiqHomeArabic=window.RafiqHomeArabic||{}, {'Discuss with a specialist':'ناقشها مع مختص','Record a follow-up':'سجّل متابعة','What changed or happened next?':'شو تغيّر أو صار بعد هيك؟','Save follow-up':'احفظ المتابعة','Follow-up':'متابعة','Follow-up saved with the original observation.':'تم حفظ المتابعة مع الملاحظة الأصلية.','We could not save your follow-up. Please try again.':'تعذّر حفظ المتابعة. حاول مرة ثانية.'});
-'use strict';const get=id=>document.getElementById(id),api=window.RafiqSetup;let child,notes=[],selected=new Set();
-function error(message){get('growthError').textContent=message;get('growthError').hidden=false;}
-function read(){const value=JSON.parse(RafiqData.getItem('rafiqAgeObservations_'+child.id)||'[]');if(!Array.isArray(value))throw Error('Invalid notes');if(value.some(note=>!note||typeof note.text!=='string'))throw Error('Invalid observation entry');return value;}
-try{const children=api.readChildren();child=children.find(c=>c.id===(window.RafiqFamily ? window.RafiqFamily.selected() : RafiqData.getItem('rafiqCurrentChildId')))||children[0];if(!child){location.replace('onboarding.html');return;}notes=read();}catch{error('We couldn’t read the saved profile or observations. Existing records have not been changed.');return;}
-const context=api.childContext(child),resource=window.RafiqAgeContent.milestoneResource(context);
-const months=context.development?.totalMonths??context.chronological?.totalMonths??2;
-const K=window.RafiqServicesKit;
-if(K){const pill=get('growthChild');pill.dataset.noTranslate='';const paint=()=>pill.replaceChildren(K.name(child),document.createTextNode(' · '+K.ageLabel(context.chronological)));paint();K.onLang(paint);}
-else get('growthChild').textContent=(child.name||'Your child')+' · '+api.formatAge(context.chronological);
-get('growthAgeBasis').textContent=context.basis==='corrected'?'Development resources use corrected age: '+api.formatAge(context.development)+'. The profile age above uses date of birth.':context.needsDueDate?'Add the expected due date in child details to choose development resources using corrected age.':'Resources use the birth date recorded in your child’s profile. Each resource has its own age range.';
-get('growthSource').hidden=!resource;
-if(resource)get('growthSource').href=resource.source.url;
-// Phase 4: CDC-sourced examples by area, optional area tags and a recorded-progress summary (growth-view.js)
-// replace the earlier unsourced stage paragraph and skill cards. Counts describe records, not development.
-const view=window.RafiqGrowthView;view?.mount(child,context,()=>notes);
+/* Growth journal: write what you noticed, read it back by date, add what happened next,
+   and choose notes to take to a specialist. Nothing is shared until a booking is confirmed. */
+document.addEventListener('DOMContentLoaded', () => {
+  'use strict';
+  const get = id => document.getElementById(id), api = window.RafiqSetup, K = window.RafiqServicesKit, { el } = K, view = window.RafiqGrowthView;
+  const say = (en, arabic) => K.lang() === 'ar' ? arabic : en, FIRST = 4;
+  let child, notes = [], selected = new Set(), all = false;
+  const key = () => 'rafiqAgeObservations_' + child.id;
+  const mine = () => notes.filter(n => (!n.childId || n.childId === child.id) && !n._deletedAt);
+  const button = (cls, label, click) => { const b = el('button', cls, label); b.type = 'button'; b.onclick = click; return b; };
+  function error(message) { get('growthError').dataset.noTranslate = ''; get('growthError').textContent = message; get('growthError').hidden = !message; }
+  function read() {
+    const value = JSON.parse(RafiqData.getItem(key()) || '[]');
+    if (!Array.isArray(value) || value.some(n => !n || typeof n.text !== 'string')) throw Error('Invalid observations');
+    return value;
+  }
+  function store(rows) { RafiqData.setItem(key(), JSON.stringify(rows)); window.RafiqFamily.notify(child.id, 'Child observations updated', 'milestones.html'); notes = rows; }
+  try {
+    const children = api.readChildren(); child = children.find(c => c.id === window.RafiqFamily.selected()) || children[0];
+    if (!child) { location.replace('onboarding.html'); return; }
+    notes = read();
+  } catch { error(say('The journal could not be read. Your notes have not been changed; please reload the page.', 'ما قدرنا نقرأ السجل. ملاحظاتكم ما تغيّرت، حدّثوا الصفحة.')); return; }
 
-function selectionStatus(){get('growthSelectionCount').textContent=selected.size?selected.size+' selected for your visit preview.':'';get('prepareGrowthVisit').disabled=!selected.size;get('growthVisitPreview').hidden=true;}
-function prepareVisit(){const text=notes.filter(n=>(!n.childId||n.childId===child.id)&&selected.has(n.id)).map(n=>n.text).join(' | ');if(!text)return;get('growthBookingNote').value=text.slice(0,500);get('growthVisitPreview').hidden=false;get('growthBookingNote').focus();}
-function addActions(article,note){
- if(!note.id)return;
- const actions=document.createElement('div');actions.className='growth-entry-actions';
- const discuss=document.createElement('button');discuss.type='button';discuss.className='screen-flow-secondary';discuss.textContent='Prepare for a consultation';discuss.addEventListener('click',()=>{selected.clear();selected.add(note.id);render();prepareVisit();});
- const follow=document.createElement('button');follow.type='button';follow.className='screen-flow-secondary';follow.textContent='Record a follow-up';
- const form=document.createElement('form');form.className='growth-followup';form.hidden=true;
- const label=document.createElement('label'),input=document.createElement('textarea'),save=document.createElement('button'),status=document.createElement('p');input.id='followup-'+note.id;label.htmlFor=input.id;label.textContent='What changed or happened next?';input.rows=3;input.maxLength=2000;input.required=true;save.type='submit';save.className='screen-flow-primary';save.textContent='Save follow-up';status.setAttribute('role','status');form.append(label,input,save,status);
- follow.addEventListener('click',()=>{form.hidden=!form.hidden;follow.setAttribute('aria-expanded',String(!form.hidden));if(!form.hidden)input.focus();});follow.setAttribute('aria-expanded','false');
- form.addEventListener('submit',event=>{event.preventDefault();const text=input.value.trim();if(!text)return;try{const latest=read(),index=latest.findIndex(n=>n.id===note.id&&(!n.childId||n.childId===child.id));if(index<0)throw Error('Missing observation');const entries=Array.isArray(latest[index].followUps)?latest[index].followUps:[];latest[index]={...latest[index],followUps:[...entries,{text,createdAt:new Date().toISOString(),createdBy:window.RafiqFamily.owner(),createdByName:window.RafiqFamily.actor().name}]};RafiqData.setItem('rafiqAgeObservations_'+child.id,JSON.stringify(latest));window.RafiqFamily.notify(child.id,'Child observations updated','milestones.html');notes=latest;render();get('growthSaveStatus').textContent='Follow-up saved with the original observation.';}catch{status.textContent='We could not save your follow-up. Please try again.';}});
- actions.append(discuss,follow);article.append(actions,form);
- for(const entry of Array.isArray(note.followUps)?note.followUps:[]){if(typeof entry?.text!=='string')continue;const item=document.createElement('div'),heading=document.createElement('strong'),body=document.createElement('p');item.className='growth-followup-entry';const date=new Date(entry.createdAt);heading.textContent='Follow-up';if(!Number.isNaN(date.getTime())){const time=document.createElement('time');time.dateTime=date.toISOString();time.textContent=' · '+date.toLocaleDateString();heading.append(time);}body.textContent=entry.text;item.append(heading,body);article.append(item);}
-}
-function render(){get('growthTimeline').replaceChildren();const filter=get('growthFilter').value,items=notes.filter(n=>!n.childId||n.childId===child.id).filter(n=>filter==='all'||(n.type||'observation')===filter).slice().sort((a,b)=>(Date.parse(b.createdAt)||0)-(Date.parse(a.createdAt)||0));get('growthEmpty').textContent=items.length?'':'No observations in this view yet. Start with a little thing you noticed.';for(const note of items){const article=document.createElement('article'),label=document.createElement('label'),box=document.createElement('input'),meta=document.createElement('strong'),text=document.createElement('p');article.className='growth-entry';box.type='checkbox';box.checked=selected.has(note.id);box.disabled=!note.id;box.setAttribute('aria-label','Select this observation for a visit');box.addEventListener('change',()=>{box.checked?selected.add(note.id):selected.delete(note.id);selectionStatus();});const date=new Date(note.createdAt);const dateText=Number.isNaN(date.getTime())?'Date not recorded':date.toLocaleDateString('en',{year:'numeric',month:'short',day:'numeric'});let ageText='Age not recorded';if(Number.isInteger(note.chronologicalAgeMonths))ageText=note.chronologicalAgeMonths+' completed months'+(Number.isInteger(note.ageDays)?', '+note.ageDays+' days':'');else if(!Number.isNaN(date.getTime()))ageText=api.formatAge(api.ageFromBirth(child.dateOfBirth,date))||ageText;meta.textContent=dateText+' · '+ageText;
-if(K){meta.dataset.noTranslate='';const ar=K.lang()==='ar';const when=Number.isNaN(date.getTime())?K.t(K.p('Date not recorded','التاريخ مش مسجّل')):K.date(date);const age=!Number.isNaN(date.getTime())?api.ageFromBirth(child.dateOfBirth,date):null;meta.textContent=when+' · '+(age?K.ageLabel(age):Number.isInteger(note.chronologicalAgeMonths)?K.num(note.chronologicalAgeMonths)+(ar?' شهر':' months'):K.t(K.p('Age not recorded','العمر مش مسجّل')));}text.textContent=note.text;text.setAttribute('data-user-content','');const kind=document.createElement('span');kind.className='growth-kind';kind.textContent=({'daily-moment':'Activity result','screen-play':'Played on screen',concern:'Question or concern','follow-up':'After a visit','ai-share':'Shared AI message',observation:'Observation'})[note.type||'observation']||'Observation';label.append(box,meta);article.append(kind,label,text);view?.decorate(article,note);if(note.createdByName){const author=document.createElement('small');author.textContent='Added by: '+note.createdByName;article.append(author);}
-if(note.reportBookingId){try{const reports=JSON.parse(RafiqData.getItem('rafiqSpecialistReports')||'[]');if(Array.isArray(reports)&&reports.some(r=>r?.childId===child.id&&r.bookingId===note.reportBookingId)){const link=document.createElement('a');link.className='screen-flow-link';link.href='specialist-report.html';link.textContent='Open the specialist’s original report →';link.addEventListener('click',event=>{try{sessionStorage.setItem('rafiqSelectedReportBooking',note.reportBookingId);}catch{event.preventDefault();error('We couldn’t open the report. You can find it in My appointments.');}});article.append(link);}}catch{/* A personal note remains readable without a report link. */}}
-addActions(article,note);get('growthTimeline').append(article);}selectionStatus();view?.refresh();}
-const prompts={movement:'What movement or action did you notice? Describe one example.',interaction:'What happened while you were interacting? How did your child respond?',question:'What are you wondering about? Describe the situation that raised your question.'};
-document.querySelectorAll('[data-growth-prompt]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-growth-prompt]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));get('growthNote').placeholder=prompts[button.dataset.growthPrompt];if(button.dataset.growthPrompt==='question')get('growthNoteType').value='concern';else get('growthNoteType').value='observation';get('growthNote').focus();}));
-get('growthNoteForm').addEventListener('submit',event=>{event.preventDefault();const value=get('growthNote').value.trim();if(!value){get('growthSaveStatus').textContent='Write one thing you noticed before saving.';get('growthNote').focus();return;}get('growthError').hidden=true;try{const latest=read(),current=api.childContext(child);latest.push({id:'note_'+(globalThis.crypto?.randomUUID?.()||Date.now()),type:get('growthNoteType').value==='concern'?'concern':'observation',childId:child.id,text:value,createdAt:new Date().toISOString(),createdBy:window.RafiqFamily.owner(),createdByName:window.RafiqFamily.actor().name,chronologicalAgeMonths:current.chronological?.totalMonths??null,ageDays:current.chronological?.days??null,ageBandId:current.band?.id||null,ageBasis:current.basis,...(view?.area()?{area:view.area()}:{})});view?.reset();RafiqData.setItem('rafiqAgeObservations_'+child.id,JSON.stringify(latest));window.RafiqFamily.notify(child.id,'Child observations updated','milestones.html');notes=latest;get('growthFilter').value='all';get('growthViewSaved').hidden=false;get('growthNote').value='';get('growthSaveStatus').textContent='Observation saved with your child’s age today.';render();}catch{error('We couldn’t save your observation. Your existing notes are unchanged.');}});
-get('growthFilter').addEventListener('change',()=>{selected.clear();render();});get('prepareGrowthVisit').addEventListener('click',prepareVisit);get('growthBookLink').addEventListener('click',event=>{try{const text=get('growthBookingNote').value.trim();if(!text){event.preventDefault();error('Add a booking note or find a specialist directly from the navigation.');return;}window.RafiqConcernBooking.write(child.id,text);}catch{event.preventDefault();error('We couldn’t prepare your booking note. Please try again.');}});const requestedFilter=new URLSearchParams(location.search).get('filter');if(['all','observation','concern','daily-moment','follow-up'].includes(requestedFilter))get('growthFilter').value=requestedFilter;get('growthContent').hidden=false;view?.onRerender(render);render();if(location.hash==='#savedObservations')get('savedObservations').scrollIntoView({block:'start'});
+  // Fixed texts of the page.
+  function texts() {
+    const put = (id, en, arabic) => { get(id).textContent = say(en, arabic); };
+    put('growthComposeTitle', 'What did you notice today?', 'شو لاحظتوا اليوم؟'); put('growthConcernText', 'This is a question or a worry', 'هاد سؤال أو إشي مقلقني');
+    put('growthSave', 'Save', 'حفظ'); put('growthPrivate', 'Only your family sees it, unless you choose to share it with a specialist.', 'بس عيلتكم بتشوفها، إلا إذا اخترتوا تشاركوها مع مختص.');
+    put('growthStoryTitle', 'Your notes', 'ملاحظاتكم'); put('growthVisitTitle', 'Take these notes to a specialist', 'خذوا هالملاحظات للمختص');
+    put('growthVisitHelp', 'Change anything you like (up to 500 letters). Nothing is sent until you confirm a booking.', 'عدّلوا اللي بدكم (لحد 500 حرف). ما بينبعت إشي لحد ما تأكدوا الحجز.'); put('growthBookLink', 'Choose a specialist', 'اختاروا مختص');
+    get('growthNote').placeholder = say('Today she pointed at the moon and looked at me…', 'اليوم أشّر عالقمر واطّلع علي…'); get('growthNote').setAttribute('aria-label', say('What happened?', 'شو صار؟'));
+    get('growthBookingNote').setAttribute('aria-label', say('Note for the specialist', 'ملاحظة للمختص')); get('growthFilter').setAttribute('aria-label', say('Show', 'اعرضوا')); get('closeGrowthVisit').setAttribute('aria-label', say('Close', 'إغلاق'));
+    const names = { all: ['All notes', 'كل الملاحظات'], observation: ['Notes from home', 'ملاحظات البيت'], concern: ['Questions and worries', 'أسئلة وقلق'], 'daily-moment': ['Play together', 'لعبنا سوا'], 'follow-up': ['After a specialist', 'بعد المختص'] };
+    for (const option of get('growthFilter').options) option.textContent = say(...names[option.value]);
+  }
+  const kinds = { 'daily-moment': ['Play together', 'لعبنا سوا', 'heart'], 'screen-play': ['Played on screen', 'لعبنا على الشاشة', 'puzzle'], concern: ['Question or worry', 'سؤال أو قلق', 'talk'], 'follow-up': ['After a specialist', 'بعد المختص', 'steth'], 'ai-share': ['From Ask Rafiq', 'من «اسألوا رفيق»', 'star'], observation: ['From home', 'من البيت', 'note'] };
+  const day = date => date.toLocaleDateString(K.lang() === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  function selection() {
+    const bar = get('growthSelection'); bar.hidden = !selected.size;
+    if (selected.size) bar.replaceChildren(el('span', '', say(selected.size === 1 ? '1 note chosen' : selected.size + ' notes chosen', selected.size === 1 ? 'اخترتوا ملاحظة وحدة' : selected.size === 2 ? 'اخترتوا ملاحظتين' : 'اخترتوا ' + selected.size + ' ملاحظات')), button('screen-flow-primary', say('Take them to a specialist', 'خذوها للمختص'), prepare));
+  }
+  function prepare() {
+    const text = mine().filter(n => selected.has(n.id)).map(n => n.text).join(' | ');
+    if (!text) return;
+    get('growthBookingNote').value = text.slice(0, 500); get('growthVisitPreview').showModal();
+  }
+  function followUp(note) {
+    const form = el('form', 'gj-follow'), input = el('textarea'), status = el('p'), save = el('button', 'screen-flow-primary', say('Save', 'حفظ'));
+    input.rows = 2; input.maxLength = 2000; input.placeholder = say('What happened next?', 'شو صار بعدها؟'); input.setAttribute('aria-label', input.placeholder); save.type = 'submit'; status.setAttribute('role', 'status');
+    form.append(input, save, status);
+    form.onsubmit = event => {
+      event.preventDefault(); const text = input.value.trim(); if (!text) return;
+      try {
+        const latest = read(), i = latest.findIndex(n => n.id === note.id); if (i < 0) throw Error('Missing observation');
+        latest[i] = { ...latest[i], followUps: [...(Array.isArray(latest[i].followUps) ? latest[i].followUps : []), { text, createdAt: new Date().toISOString(), createdBy: window.RafiqFamily.owner(), createdByName: window.RafiqFamily.actor().name }] };
+        store(latest); render();
+      } catch { status.textContent = say('This was not saved. Please try again.', 'ما انحفظت. جرّبوا كمان مرة.'); }
+    };
+    return form;
+  }
+  function entry(note) {
+    const box = el('article', 'gj-entry'), kind = kinds[note.type || 'observation'] || kinds.observation, body = el('div'), meta = el('p', 'gj-meta'), text = el('p', 'gj-text', note.text), date = new Date(note.createdAt), known = !Number.isNaN(date.getTime());
+    text.setAttribute('data-user-content', '');
+    const age = known && window.RafiqSetup.ageFromBirth(child.dateOfBirth, date);
+    meta.append(el('strong', '', say(kind[0], kind[1])), [known ? day(date) : '', age && window.RafiqChildAge ? window.RafiqChildAge(age, K.lang() === 'ar') : '', view.areaName(note)].filter(Boolean).map(x => ' · ' + x).join(''));
+    body.append(meta, text);
+    if (note.createdByName && note.createdBy !== window.RafiqFamily.owner()) { const by = el('p', 'gj-meta', say('Added by ', 'أضافها: ')); by.append(Object.assign(el('bdi', '', note.createdByName))); body.append(by); }
+    for (const next of Array.isArray(note.followUps) ? note.followUps : []) {
+      if (typeof next?.text !== 'string') continue;
+      const more = el('div', 'gj-next'), when = new Date(next.createdAt), line = el('p', 'gj-text', next.text); line.setAttribute('data-user-content', '');
+      more.append(el('p', 'gj-meta', say('What happened next', 'شو صار بعدها') + (Number.isNaN(when.getTime()) ? '' : ' · ' + day(when))), line); body.append(more);
+    }
+    if (note.reportBookingId) try {
+      const reports = JSON.parse(RafiqData.getItem('rafiqSpecialistReports') || '[]');
+      if (reports.some(r => r?.childId === child.id && r.bookingId === note.reportBookingId)) {
+        const link = el('a', 'gj-link', say('Open the specialist’s report', 'افتحوا تقرير المختص')); link.href = 'specialist-report.html';
+        link.onclick = () => sessionStorage.setItem('rafiqSelectedReportBooking', note.reportBookingId); body.append(link);
+      }
+    } catch { /* A note stays readable without its report. */ }
+    if (note.id) {
+      const actions = el('div', 'gj-actions'), add = button('gj-link', say('What happened next?', 'شو صار بعدها؟'), () => { const open = body.querySelector('.gj-follow'); if (open) open.remove(); else { const form = followUp(note); body.append(form); form.querySelector('textarea').focus(); } add.setAttribute('aria-expanded', String(!open)); });
+      const choose = el('label', 'gj-choose'), check = el('input'); check.type = 'checkbox'; check.checked = selected.has(note.id);
+      check.onchange = () => { check.checked ? selected.add(note.id) : selected.delete(note.id); selection(); };
+      choose.append(check, el('span', '', say('For a specialist', 'للمختص'))); add.setAttribute('aria-expanded', 'false'); actions.append(add, choose); body.append(actions);
+    }
+    box.append(K.icon(kind[2], 'gj-icon', 20), body);
+    return box;
+  }
+  function render() {
+    texts();
+    const filter = get('growthFilter').value, every = mine(), rows = every.filter(n => filter === 'all' || (n.type || 'observation') === filter).sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0));
+    get('growthFilter').hidden = !every.length;
+    get('growthEmpty').hidden = !!rows.length; get('growthEmpty').textContent = every.length ? say('No notes of this kind yet.', 'لسا ما في ملاحظات من هالنوع.') : say('Your first note will appear here. One small moment is enough.', 'أول ملاحظة بتطلع هون. لحظة صغيرة وحدة بتكفّي.');
+    get('growthTimeline').replaceChildren(...rows.slice(0, all ? rows.length : FIRST).map(entry));
+    get('growthMore').hidden = all || rows.length <= FIRST; get('growthMore').textContent = say('Show all ' + rows.length + ' notes', 'اعرضوا كل الملاحظات (' + rows.length + ')');
+    selection();
+  }
+
+  get('growthNoteForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const text = get('growthNote').value.trim(), status = get('growthSaveStatus');
+    if (!text) { status.textContent = say('Write one thing you noticed first.', 'اكتبوا إشي واحد لاحظتوه بالأول.'); get('growthNote').focus(); return; }
+    try {
+      const now = api.childContext(child), area = view.area();
+      store([...read(), { id: 'note_' + (globalThis.crypto?.randomUUID?.() || Date.now()), type: get('growthConcern').checked ? 'concern' : 'observation', childId: child.id, text, createdAt: new Date().toISOString(), createdBy: window.RafiqFamily.owner(), createdByName: window.RafiqFamily.actor().name, chronologicalAgeMonths: now.chronological?.totalMonths ?? null, ageDays: now.chronological?.days ?? null, ageBandId: now.band?.id || null, ageBasis: now.basis, ...(area ? { area } : {}) }]);
+      get('growthNoteForm').reset(); view.reset(); error(''); get('growthFilter').value = 'all'; get('growthViewSaved').hidden = false; status.textContent = say('Saved.', 'انحفظت.'); render();
+    } catch { error(say('Your note was not saved. What you wrote is still here; please try again.', 'ما انحفظت الملاحظة. اللي كتبتوه لسا موجود، جرّبوا كمان مرة.')); }
+  });
+  get('growthNote').addEventListener('input', () => { get('growthSaveStatus').textContent = ''; get('growthViewSaved').hidden = true; });
+  get('growthFilter').addEventListener('change', () => { all = false; render(); });
+  get('growthMore').addEventListener('click', () => { all = true; render(); });
+  get('closeGrowthVisit').addEventListener('click', () => get('growthVisitPreview').close());
+  get('growthBookLink').addEventListener('click', event => {
+    const text = get('growthBookingNote').value.trim();
+    if (!text) { event.preventDefault(); get('growthBookingNote').focus(); return; }
+    try { window.RafiqConcernBooking.write(child.id, text); } catch { event.preventDefault(); get('growthVisitPreview').close(); error(say('The note could not be prepared. Please try again.', 'ما قدرنا نجهّز الملاحظة. جرّبوا كمان مرة.')); }
+  });
+
+  const requested = new URLSearchParams(location.search).get('filter');
+  if ([...get('growthFilter').options].some(o => o.value === requested)) get('growthFilter').value = requested;
+  get('growthContent').hidden = false; view.mount(child, api.childContext(child)); view.onRerender(render); render();
+  if (location.hash === '#savedObservations') setTimeout(() => get('savedObservations').scrollIntoView({ block: 'start' }), 300);
 });

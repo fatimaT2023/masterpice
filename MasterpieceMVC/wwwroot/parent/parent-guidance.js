@@ -27,7 +27,7 @@ const tourCards=[
  [t('Home','الرئيسية'),t('Home brings your child’s next steps and saved paths together.','الرئيسية بتجمع خطوات طفلكم الجايّة والمسارات اللي بتحتاجوها.'),'.parent-today'],
  [t('Messages','الرسائل'),t('Open Messages after Specialists to read your follow-up conversations.','افتحوا الرسائل بعد المختصين لتلاقوا محادثات المتابعة.'),'.parent-messages-link'],
  [t('Three places to explore','ثلاث مجموعات بتساعدكم'),t('Use My child’s records for health and memories, Activity and growth for activities, and Specialists for appointments and follow-up.','من سجلات طفلي بتلاقوا الصحة والذكريات، ومن الأنشطة والنمو الأنشطة، ومن المختصين المواعيد والمتابعة.'),'.parent-records-link'],
- [t('Ask Rafiq','اسألوا رفيق'),t('Ask Rafiq offers educational help; Account holds language, privacy and settings.','اسألوا رفيق للمساعدة التثقيفية؛ وبحسابكم بتلاقوا اللغة والخصوصية والإعدادات.'),'.parent-ask']
+ [t('Ask Rafiq','اسألوا رفيق'),t('Ask Rafiq, at the bottom of every page, answers about the page and about your child. Account holds language, privacy and settings.','«اسألوا رفيق» تحت بكل صفحة، بجاوبكم عن الصفحة وعن طفلكم. وبحسابكم بتلاقوا اللغة والخصوصية والإعدادات.'),'#rafiqHelp .rh-fab']
 ];
 function records(storage,key){try{const value=JSON.parse(storage.getItem(key)||'[]');return Array.isArray(value)?value.filter(r=>r&&typeof r==='object'&&!r._deletedAt):[];}catch{return [];}}
 function progress(child,storage=RafiqData,memoryCount=0){

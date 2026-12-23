@@ -1,0 +1,42 @@
+/* Playing one activity (play-together.js). The shared look is in child-records.css. */
+/* Only the play itself is on this page; "All activities" leads back. */
+#playTogether>.parent-records-tabs{display:none!important}
+.pt-art svg{width:68px;height:68px}
+main.child-records .pt-card{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:860px;margin:0 auto;padding:12px 28px 18px;text-align:center}
+.pt-top{display:flex;align-items:center;justify-content:space-between;width:100%}
+.pt-back,.pt-link{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;border:0;background:none;color:var(--cp);font:inherit;font-size:14.5px;font-weight:700;text-decoration:none;cursor:pointer}
+.pt-back::before{content:"←";margin-inline-end:8px}html[dir=rtl] .pt-back::before{content:"→"}
+:is(.pt-back,.pt-link):hover{text-decoration:underline;text-underline-offset:4px}
+.pt-top .pk-sound{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 6px;border:0;background:none;color:var(--cp-muted);font:inherit;font-size:13.5px;cursor:pointer}
+.pk-sound[aria-pressed=true]{color:var(--cp)}
+.pt-card [data-focus]{outline:0}
+.child-records .pt-title{font-size:clamp(24px,2.4vw,32px)}
+.pt-art{display:grid;place-items:center;width:136px;height:136px;margin:14px 0 10px;border-radius:50%;background:rgba(var(--cp-rgb),.13);color:var(--cp);box-shadow:0 0 0 14px rgba(var(--cp-rgb),.06)}
+.pt-art.is-done{width:120px;height:120px;background:var(--cp);color:#fff}
+.child-records .pt-step{max-width:34ch;min-height:3em;display:grid;place-items:center;font-size:clamp(20px,2vw,25px);font-weight:600;line-height:1.5;color:var(--cp-ink);text-wrap:balance}
+.pt-dots{display:flex;gap:8px;margin:0;padding:0;list-style:none}
+.pt-dots li{width:10px;height:10px;border-radius:99px;background:rgba(var(--cp-rgb),.2);transition:width .25s}
+.pt-dots .is-done{background:rgba(var(--cp-rgb),.5)}.pt-dots .is-now{width:28px;background:var(--cp)}
+.pt-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.child-records .pt-foot :is(.screen-flow-primary,.screen-flow-secondary){width:auto;min-width:150px;min-height:50px;padding:0 28px;font-size:16px}
+.child-records .pt-care{max-width:62ch;font-size:13px}
+.child-records .pt-lead{max-width:46ch;font-size:16px}
+.pt-outcomes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:620px}
+.pt-outcome{display:grid;justify-items:center;gap:6px;padding:14px 8px;border:1.5px solid rgba(var(--cp-rgb),.18);border-radius:20px;background:rgba(255,255,255,.78);color:var(--cp-ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.pt-outcome svg{color:var(--cp)}
+.pt-outcome[aria-pressed=true]{border-color:var(--cp);background:var(--cp);color:#fff}.pt-outcome[aria-pressed=true] svg{color:#fff}
+.pt-noticed{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-width:0;max-width:620px;margin:0;padding:0;border:0}
+.pt-noticed legend{margin:0 auto 9px;padding:0;font-size:14.5px;font-weight:600;color:var(--cp-muted)}
+.pt-chip{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 15px;border:1px solid rgba(var(--cp-rgb),.2);border-radius:99px;background:rgba(255,255,255,.72);color:var(--cp-ink);font:inherit;font-size:14.5px;cursor:pointer}
+.pt-chip svg{color:var(--cp)}
+.pt-chip[aria-pressed=true]{border-color:var(--cp);background:rgba(var(--cp-rgb),.16);font-weight:700}
+.pt-note{width:100%;max-width:620px;box-sizing:border-box;padding:12px 16px;border:1.5px solid rgba(var(--cp-rgb),.2);border-radius:18px;background:rgba(255,255,255,.85);color:var(--cp-ink);font:inherit;font-size:16px;line-height:1.6;resize:vertical}
+.child-records .pt-error{color:#a3324d;font-weight:600}.pt-error:empty{display:none}
+@media(prefers-reduced-motion:no-preference){.pt-art svg{animation:pt-pop .4s ease-out}.pt-step{animation:pt-in .35s ease-out}
+@keyframes pt-pop{from{transform:scale(.75);opacity:0}}@keyframes pt-in{from{transform:translateY(8px);opacity:0}}}
+@media(max-width:640px){
+ main.child-records .pt-card{padding:12px 16px 20px}
+ .pt-art{width:120px;height:120px}
+ .pt-foot{width:100%}.child-records .pt-foot :is(.screen-flow-primary,.screen-flow-secondary){flex:1;min-width:0;padding:0 14px;text-align:center}
+ .pt-outcome{font-size:14px}
+}

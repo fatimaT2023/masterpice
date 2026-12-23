@@ -31,5 +31,8 @@ Object.assign(window.RafiqHomeArabic=window.RafiqHomeArabic||{},{
  'Send a request first. You pay with CliQ (JoPACC sandbox) only after the specialist accepts. No real money moves.':'ابعتوا طلب أول. بتدفعوا عن طريق كليك (بيئة JoPACC التجريبية) بس بعد ما يقبل المختص. ما في فلوس حقيقية بتتحرك.',
  'The specialist can accept, suggest another time, or decline. After acceptance you pay with CliQ (JoPACC sandbox). No real money moves.':'المختص بيقدر يقبل أو يقترح وقت ثاني أو يعتذر. بعد القبول بتدفعوا عن طريق كليك (بيئة JoPACC التجريبية). ما في فلوس حقيقية بتتحرك.',
  'Session fee (demo, after acceptance)':'رسوم الجلسة (عرض، بعد القبول)',
- 'Track the request in My appointments. You will see the specialist\x27s reply there and in your notifications.':'تابعوا الطلب بمواعيدي. رد المختص بيظهر هناك وبالإشعارات.'
+ 'Track the request in My appointments. You will see the specialist\x27s reply there and in your notifications.':'تابعوا الطلب بمواعيدي. رد المختص بيظهر هناك وبالإشعارات.',
+ 'e.g. City Health Clinic':'مثلًا: المركز الصحي',
+ 'Batch number, reactions, or reminders…':'ردة فعل، رقم الجرعة، أو تذكير…',
+ 'Describe what happened, advice given, or symptoms noticed…':'شو صار، شو نصح الطبيب، أو شو لاحظتوا…'
 });

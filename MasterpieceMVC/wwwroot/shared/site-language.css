@@ -1,10 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap');
-.rafiq-unified-brand{display:inline-flex!important;align-items:center!important;gap:9px!important;letter-spacing:0!important;text-decoration:none!important;white-space:nowrap;flex-shrink:0}
-.rafiq-unified-brand .rafiq-unified-mark{display:grid!important;place-items:center!important;width:33px!important;height:33px!important;min-width:33px;border:0!important;border-radius:11px!important;background:var(--theme-primary-deep,#075e5a)!important;color:#fffaf0!important;font:700 26px/1 'Figtree','Segoe UI',sans-serif!important;letter-spacing:-1px!important;direction:ltr!important;box-shadow:none!important;transform:none!important}
-.rafiq-unified-brand .rafiq-unified-name{font:600 20px/1.4 'Figtree','Noto Sans Arabic','Segoe UI',sans-serif!important;letter-spacing:.04em;color:inherit!important;width:auto!important;height:auto!important;min-width:0!important;padding:0!important;display:inline!important;background:transparent!important;border:0!important;border-radius:0!important}
-.site-languages{display:inline-flex;direction:ltr;align-items:center;gap:2px;padding:3px;border:1px solid #163e3b30;background:#fffaf0c9;border-radius:99px;flex-shrink:0;margin-inline-start:10px}
-.site-languages button{font:500 11px/1.4 'Noto Sans Arabic','Segoe UI',sans-serif;min-height:36px;min-width:42px;border:0;border-radius:99px;padding:6px 9px;color:#245344;background:transparent;cursor:pointer}
-.site-languages button[aria-pressed=true]{background:#123f38;color:#fffaf0}
+/* Language switch: clear glass track, white thumb that slides to the chosen language. Same look on every page. */
+.site-languages{--lang-edge:4px;position:relative;isolation:isolate;display:inline-grid;grid-template-columns:repeat(2,1fr);direction:ltr;align-items:stretch;padding:var(--lang-edge);border:1px solid rgba(255,255,255,.9);background:linear-gradient(180deg,rgba(15,110,98,.11),rgba(15,110,98,.06)),rgba(255,255,255,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:99px;box-shadow:inset 0 1px 3px rgba(18,63,56,.09);flex-shrink:0;margin-inline-start:10px}
+.site-languages::before{content:'';position:absolute;z-index:-1;inset:var(--lang-edge) auto var(--lang-edge) var(--lang-edge);width:calc(50% - var(--lang-edge));border-radius:inherit;background:#fff;box-shadow:0 1px 2px rgba(18,63,56,.12),0 6px 14px -6px rgba(18,63,56,.38);transition:transform .32s cubic-bezier(.3,1.25,.5,1)}
+.site-languages:has([data-home-language=en][aria-pressed=true])::before{transform:translateX(100%)}
+.site-languages button{display:flex;align-items:center;justify-content:center;font:600 13px/1.4 'Figtree','Noto Sans Arabic','Segoe UI',sans-serif;min-height:36px;min-width:72px;border:0;border-radius:99px;padding:4px 14px;color:#56706a;background:transparent;box-shadow:none;white-space:nowrap;cursor:pointer;transition:color .2s}
+.site-languages button:hover{color:#123f38}
+.site-languages button[aria-pressed=true]{color:#0f5b52}
+@media(prefers-reduced-motion:reduce){.site-languages::before{transition:none}}
 .site-languages button:focus-visible{outline:3px solid #0b7a75;outline-offset:3px}
 .site-languages-floating{position:fixed;bottom:20px;right:20px;z-index:140;box-shadow:0 8px 25px #123f3820}
 .sidebar-top:has(.site-languages){flex-wrap:wrap;gap:12px}.sidebar-top .site-languages{margin:0;width:100%;justify-content:center}
@@ -15,8 +17,6 @@ html[lang=ar] :is(p,label,button,a,legend,summary,th,td){letter-spacing:0}
 html[lang=ar] p{line-height:1.9}
 html[lang=ar] :is(input[type=email],input[type=tel],input[autocomplete=cc-number],input[autocomplete=cc-exp],input[autocomplete=cc-csc],.fc,.calendar-grid,.calendar,.chart,canvas){direction:ltr;unicode-bidi:isolate}
 html[lang=ar] :is(input[type=email],input[type=tel]){text-align:left}
-html[lang=ar] .rafiq-unified-brand{direction:ltr}
-html[lang=ar] .rafiq-unified-name{font-family:'Noto Sans Arabic','Segoe UI',sans-serif!important;letter-spacing:0}
 html[lang=ar] :is(.admin-video,.specialist-video) #sidebar{left:auto;right:0;inset-inline-start:0;border-right:0;border-left:1px solid #d5dfd2;box-shadow:-12px 0 40px #123f380d}
 html[lang=ar] :is(.admin-video,.specialist-video) .main-content{margin-left:0!important;margin-right:var(--sidebar-width,var(--sidebar-w,280px))!important}
 html[lang=ar] .specialist-video #sidebar{border-radius:24px 0 0 24px}
@@ -32,5 +32,5 @@ html[lang=ar] .site-languages-floating{right:auto;left:20px}
 html[lang=ar] .auth-room :is(.login-layout,.register-layout){direction:ltr}
 html[lang=ar] .auth-room :is(.form-panel,.register-panel,.visual-copy,.world-copy){direction:rtl}
 @media(max-width:950px){html[lang=ar] :is(.admin-video,.specialist-video) #sidebar{transform:translateX(105%)}html[lang=ar] :is(.admin-video,.specialist-video) #sidebar.open{transform:translateX(0)}html[lang=ar] :is(.admin-video,.specialist-video) .main-content{margin-right:0!important}}
-@media(max-width:760px){.site-languages{margin-inline-start:0}.site-languages button{padding-inline:7px;min-width:36px}.rafiq-unified-name{font-size:17px!important}.rafiq-unified-brand .rafiq-unified-mark{width:29px!important;height:29px!important;min-width:29px;font-size:23px!important}.parent-header-actions:has(.site-languages){flex-wrap:wrap;justify-content:flex-end;gap:8px}}
+@media(max-width:760px){.site-languages{margin-inline-start:0}.site-languages button{padding-inline:10px;min-width:60px;min-height:34px;font-size:12.5px}.parent-header-actions:has(.site-languages){flex-wrap:wrap;justify-content:flex-end;gap:8px}}
 @media print{.site-languages{display:none!important}html[lang=ar] :is(.admin-video,.specialist-video) .main-content{margin:0!important}}

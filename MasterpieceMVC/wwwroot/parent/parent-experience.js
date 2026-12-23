@@ -39,11 +39,11 @@
  const named=(tag,pair,name,cls)=>{const el=n(tag,undefined,cls),parts=t(pair).split('{name}');el.append(parts[0]);for(let i=1;i<parts.length;i++)el.append(bdi(name),parts[i]);return el;};
  const ageText=a=>[[a.years,'year','سنة','سنتان','سنوات'],[a.months,'month','شهر','شهران','أشهر']].filter(([count])=>count).map(([count,en,one,two,many])=>lang()==='ar'?(count===2?two:new Intl.NumberFormat('ar').format(count)+' '+(count===1?one:count<=10?many:one)):count+' '+en+(count===1?'':'s')).join(lang()==='ar'?' و':', ')||t(p('Under one month','أقل من شهر'));
  const C={
-  kicker:p('YOUR FAMILY HOME','رئيسية العيلة'),switchChild:p('Switch child','بدّلوا الطفل'),corrected:p('Corrected age: {n} months','العمر المصحّح: {n} شهر'),reviewBirth:p('Review the date of birth','راجعوا تاريخ الولادة'),profile:p('Child profile','ملف الطفل'),
+  switchChild:p('Switch child','بدّلوا الطفل'),corrected:p('Corrected age: {n} months','العمر المصحّح: {n} شهر'),reviewBirth:p('Review the date of birth','راجعوا تاريخ الولادة'),profile:p('Child profile','ملف الطفل'),
   status:{diagnosed:p('Reported diagnosis','تشخيص مسجّل من الأهل'),assessment:p('Assessment in progress','تقييم قيد الإجراء'),concerns:p('Your concerns','مخاوفكم'),development:p('Following general development','متابعة النمو العام'),private:p('Exploring support','استكشاف الدعم'),none:p('Support not set yet','الدعم لسه ما انحدّد')},
   editSupport:p('Edit','تعديل'),
-  nextEyebrow:p('YOUR NEXT STEP','خطوتكم الجايّة'),why:p('Why','ليش'),what:p('What you’ll do','شو رح تعملوا'),where:p('Where it leads','وين بتوصلوا'),
-  todayTitle:p('Today together','اليوم سوا'),todayKind:p('TODAY’S ACTIVITY','نشاط اليوم'),todayFallback:p('A little moment at your child’s pace','لحظة بسيطة على راحة طفلكم'),todayNone:p('No activity matches this age and play readiness today. You can save a short observation instead.','ما في نشاط مناسب للعمر والجاهزية اليوم. بتقدروا تحفظوا ملاحظة قصيرة بدالها.'),
+  nextEyebrow:p('Your next step','خطوتكم الجايّة'),why:p('Why','ليش'),what:p('What you’ll do','شو رح تعملوا'),where:p('Where it leads','وين بتوصلوا'),
+  todayTitle:p('Today together','اليوم سوا'),todayKind:p('Today’s activity','نشاط اليوم'),todayFallback:p('A little moment at your child’s pace','لحظة بسيطة على راحة طفلكم'),todayNone:p('No activity matches this age and play readiness today. You can save a short observation instead.','ما في نشاط مناسب للعمر والجاهزية اليوم. بتقدروا تحفظوا ملاحظة قصيرة بدالها.'),
   saved:p('Your response is saved','تفاعلكم محفوظ'),enough:p('A little time is enough','وقت بسيط بكفّي'),tryIt:p('Try it together','جرّبوه سوا'),review:p('Review today’s activity','راجعوا نشاط اليوم'),options:p('View activity options','شوفوا خيارات النشاط'),browse:p('Browse activities','تصفّحوا الأنشطة'),sourced:p('Each idea lists its public source (CDC, AAP or UNICEF).','كل فكرة إلها مصدر عام (CDC أو AAP أو UNICEF).'),
   careTitle:p('Coming up','الجاي'),appointment:p('Appointment','موعد'),viewAppointment:p('View appointment','شوفوا الموعد'),newReport:p('New report','تقرير جديد'),latestReport:p('Latest report','آخر تقرير'),readReport:p('Read the report','اقرؤوا التقرير'),yourSpecialist:p('Your specialist','مختصكم'),
   noCare:p('No appointments or reports yet.','ما في مواعيد أو تقارير لهلأ.'),findSpecialist:p('Find a specialist','لاقوا مختص'),allAppointments:p('All appointments','كل المواعيد'),
@@ -86,15 +86,28 @@
  function icon(key,cls='hm-icon'){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('class',cls);const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',iconPaths[key]||iconPaths.growth);svg.append(path);return svg;}
  function avatar(child,cls){const a=n('span',undefined,'hm-avatar '+(child.gender==='female'?'is-girl':child.gender==='male'?'is-boy':'is-neutral')+(cls?' '+cls:''));a.setAttribute('aria-hidden','true');if(!['female','male'].includes(child.gender))a.textContent=Array.from(child.name||'?')[0];return a;}
  function link(label,href,cls='hm-link'){const a=n('a',undefined,cls);a.href=href;a.append(label);return a;}
- function recentNotes(child){try{const list=JSON.parse(RafiqData.getItem('rafiqAgeObservations_'+child.id)||'[]');return Array.isArray(list)?list.filter(x=>x&&typeof x==='object'&&(!x.childId||x.childId===child.id)).sort((a,b)=>(Date.parse(b.updatedAt||b.createdAt)||0)-(Date.parse(a.updatedAt||a.createdAt)||0)):[];}catch{return [];}}
  // Which of the three journeys this child is on, from the family's own Phase 2 answers.
  function journeyOf(child,d){const known=!!child.supportDiscovery||['worried','none','diagnosed_no_followup','diagnosed_following'].includes(child.supportProfile?.situation);if(!known||!d?.status)return 'none';return d.status==='diagnosed'?'diagnosed':['assessment','concerns'].includes(d.status)?'concerns':d.status==='monitoring'?'development':'private';}
+
+ // The child, alive: the boy is the jointed figure from the login page (login-baby.js); the girl's picture breathes
+ // gently. One element is kept across redraws, so the figure never restarts.
+ let babyHost;
+ function liveBaby(child){
+  if(babyHost)return babyHost;
+  if(!['male','female'].includes(child.gender))return babyHost=avatar(child,'hm-avatar-lg');
+  babyHost=n('div',undefined,'hm-baby is-'+(child.gender==='male'?'boy':'girl'));babyHost.setAttribute('aria-hidden','true');
+  if(child.gender==='female'){const img=n('img');img.src='assets/onboarding/baby-girl.png';img.alt='';babyHost.append(img);return babyHost;}
+  babyHost.id='baby';babyHost.dataset.state='idle';const still=n('img',undefined,'lg-still');still.src='/home/assets/hero/rig/poster.webp';still.alt='';
+  babyHost.append(n('canvas',undefined,'lg-rest'),n('canvas',undefined,'lg-sit'),still);
+  for(const src of ['/home/baby-rig.js','/public/login-baby.js']){const s=document.createElement('script');s.src=src;s.async=false;document.head.append(s);}
+  return babyHost;
+ }
 
  function render(){try{
   const children=window.RafiqSetup.readChildren(),requested=new URLSearchParams(location.search).get('child'),child=children.find(c=>c.id===requested)||children.find(c=>c.id===window.RafiqFamily.selected());if(!child)return;
   const model=window.RafiqToday.build(child),D=window.RafiqSupportDiscovery,d=D?D.fromChild(child):null,journey=journeyOf(child,d);
   const catalog=window.RafiqSupportCatalog,topicOf=id=>catalog?.topics.find(x=>x.id===id);
-  const old=document.getElementById('parentExperience'),focused=document.activeElement,inlineActivity=document.getElementById('homeActivityPanel');
+  const old=document.getElementById('parentExperience'),focused=document.activeElement;
   const root=n('div',undefined,'experience hm');root.id='parentExperience';root.dataset.journey=journey;
   const section=(id,cls)=>{const s=n('section',undefined,'hm-section '+(cls||''));s.id=id;s.dataset.noTranslate='';root.append(s);return s;};
   const reportLink=(label,report,cls)=>{const a=link(label,'specialist-report.html?child='+encodeURIComponent(child.id)+'&booking='+encodeURIComponent(report.bookingId),cls);
@@ -109,15 +122,15 @@
 
   // 1. Child hero: who, how old, which support journey, and siblings.
   const hero=section('childOverview','hm-hero');const heroCopy=n('div',undefined,'hm-hero-copy');
-  heroCopy.append(n('p',t(C.kicker)+' · '+new Intl.DateTimeFormat(lang(),{weekday:'long',day:'numeric',month:'long'}).format(new Date()),'hm-kicker'));
-  const h1=n('h1');h1.id='childOverviewTitle';h1.append(bdi(child.name));heroCopy.append(h1);
+  heroCopy.append(n('p',new Intl.DateTimeFormat(lang(),{weekday:'long',day:'numeric',month:'long'}).format(new Date()),'hm-kicker'));
+  const hour=new Date().getHours(),h1=named('h1',hour<12?p('Good morning, {name}','صباح الخير يا {name}'):hour<18?p('Good afternoon, {name}','نهاركم سعيد يا {name}'):p('Good evening, {name}','مساء الخير يا {name}'),child.name);h1.id='childOverviewTitle';heroCopy.append(h1);
   const ctx=window.RafiqSetup.childContext(child),meta=n('p',undefined,'hm-meta');meta.append(n('span',ctx.chronological?ageText(ctx.chronological):t(C.reviewBirth)));
   if(ctx.basis==='corrected'&&ctx.development)meta.append(n('span',fill(C.corrected,{n:new Intl.NumberFormat(lang()).format(ctx.development.totalMonths)}),'hm-soft'));
   heroCopy.append(meta);
-  const status=n('div',undefined,'hm-status');const pill=n('span',undefined,'hm-pill is-'+journey);pill.append(icon(journey==='diagnosed'?'topics':journey==='concerns'?'guide':journey==='development'?'growth':'stage','hm-mini'),t(journey==='concerns'&&d.status==='assessment'?C.status.assessment:C.status[journey]));status.append(pill);
-  status.append(link(t(journey==='none'?C.shareSupport:C.editSupport),journey==='none'?discoveryURL:discoveryURL,'hm-link'));heroCopy.append(status);
-  hero.append(avatar(child,'hm-avatar-lg'),heroCopy);
-  if(children.length>1){const nav=n('nav',undefined,'hm-siblings');nav.setAttribute('aria-label',t(C.switchChild));for(const other of children){const b=n('button',undefined,'hm-sibling');b.type='button';b.append(avatar(other),bdi(other.name));b.setAttribute('aria-pressed',String(other.id===child.id));b.onclick=()=>{if(other.id===child.id)return;try{window.RafiqFamily.select(other.id);location.assign('parent-dashboard.html?child='+encodeURIComponent(other.id));}catch{const e=document.getElementById('todayError');e.hidden=false;e.textContent=t(C.loadError);}};nav.append(b);}hero.append(nav);}
+  if(journey!=='none'){const status=n('div',undefined,'hm-status');const pill=n('span',undefined,'hm-pill is-'+journey);pill.append(icon(journey==='diagnosed'?'topics':journey==='concerns'?'guide':journey==='development'?'growth':'stage','hm-mini'),t(journey==='concerns'&&d.status==='assessment'?C.status.assessment:C.status[journey]));status.append(pill);
+  status.append(link(t(journey==='none'?C.shareSupport:C.editSupport),journey==='none'?discoveryURL:discoveryURL,'hm-link'));heroCopy.append(status);}
+  hero.append(liveBaby(child),heroCopy);
+  if(children.length>1){const nav=n('nav',undefined,'hm-siblings');nav.setAttribute('aria-label',t(C.switchChild));for(const other of children){const b=n('button',undefined,'hm-sibling');b.type='button';b.append(avatar(other),bdi(other.name));b.setAttribute('aria-pressed',String(other.id===child.id));b.onclick=()=>{if(other.id===child.id)return;try{window.RafiqFamily.select(other.id);location.assign('parent-dashboard.html?child='+encodeURIComponent(other.id));}catch{const e=document.getElementById('todayError');e.hidden=false;e.textContent=t(C.loadError);}};nav.append(b);}heroCopy.append(nav);}
 
   // 2. One next step, with why / what / where. Time-sensitive care always wins.
   const services=D?D.services(d).filter(s=>!s.locked):[];
@@ -148,82 +161,52 @@
    const obs=live(J('rafiqAgeObservations_'+child.id,[])),checks=J('rafiqMilestoneChecks_'+child.id,{}),myBookings=live(J('rafiqBookings',[])).filter(b=>b.childId===child.id),myReports=live(J('rafiqSpecialistReports',[])).filter(r=>r.childId===child.id&&(!r.status||r.status==='submitted'||r.status==='sent'));
    const done=[[live(J('rafiqVaccinations_'+child.id,[])).length>0,live(J('rafiqGrowth_'+child.id,[])).length+live(J('rafiqHealthNotes_'+child.id,[])).length>0,!!(child.supportProfile?.situation||child.supportDiscovery)],[obs.some(r=>r.type==='daily-moment')||live(J('rafiqDailyAssignments_'+child.id,[])).length>0,obs.some(r=>r.type!=='daily-moment'),checks&&typeof checks==='object'&&Object.keys(checks).length>0],diagnosed?[!!child.supportDiscovery||!!child.supportProfile?.situation,myBookings.length>0]:[!!J('rafiqConcernJourney_'+child.id,null)||!!RafiqData.getItem('rafiqConcernArea_'+child.id),myBookings.length>0],[myReports.length>0,has('rafiqReportFollowup_')]];
    const fmtN=v=>new Intl.NumberFormat(lang()).format(v);
-   const list=n('ol',undefined,'hm-journey-steps');stations.forEach(([title,question,url],i)=>{const got=done[i].filter(Boolean).length,all=done[i].length,complete=got===all;const li=n('li',undefined,'hm-journey-step'+(i===current?' is-current':'')+(complete?' is-done':i<current?' is-past':''));const a=n('a');a.href=url;if(i===current){a.setAttribute('aria-current','step');a.dataset.here=t(p('You are here','أنتم هون'));}a.append(n('span',complete?'✓':String(i+1),'hm-journey-num'),n('strong',t(title)),n('span',t(question),'hm-journey-q'));const prog=n('span',complete?t(p('Done','خلصت')):t(p(got+' of '+all,fmtN(got)+' من '+fmtN(all))),'hm-journey-prog');prog.setAttribute('aria-label',t(p(got+' of '+all+' steps done',fmtN(got)+' من '+fmtN(all)+' خطوات خلصت')));a.append(prog);li.append(a);list.append(li);});
+   const list=n('ol',undefined,'hm-journey-steps');stations.forEach(([title,question,url],i)=>{const got=done[i].filter(Boolean).length,all=done[i].length,complete=got===all;const li=n('li',undefined,'hm-journey-step'+(i===current?' is-current':'')+(complete?' is-done':i<current?' is-past':''));const a=n('a');a.href=url;if(i===current){a.setAttribute('aria-current','step');}a.append(n('span',complete?'✓':String(i+1),'hm-journey-num'),n('strong',t(title)));a.title=t(question);const prog=n('span',complete?t(p('Done','خلصت')):t(p(got+' of '+all,fmtN(got)+' من '+fmtN(all))),'hm-journey-prog');if(i===current)prog.dataset.here=t(p('You are here','أنتم هون'));prog.setAttribute('aria-label',t(p(got+' of '+all+' steps done',fmtN(got)+' من '+fmtN(all)+' خطوات خلصت')));a.append(prog);li.append(a);list.append(li);});
    bar.append(list);if(diagnosed)bar.append(n('p',t(p('Rafiq walks with families before and after a diagnosis. Your support tools are in station 3.','رفيق بيرافق العيلة قبل التشخيص وبعده. أدوات الدعم تبعكم بالمحطة ٣.')),'hm-journey-note'));}
-  const next=section('nextBestAction','hm-next');next.dataset.service=step.service||'';next.append(n('p',t(C.nextEyebrow),'hm-kicker'));const nextTitle=n('h2',step.title);nextTitle.id='nextBestActionTitle';next.append(nextTitle);
+  const next=n('div',undefined,'hm-next');next.id='nextBestAction';hero.append(next);next.dataset.service=step.service||'';next.append(n('p',t(C.nextEyebrow),'hm-kicker'));const nextTitle=n('h2',step.title);nextTitle.id='nextBestActionTitle';next.append(nextTitle);
   const reasons=n('ul',undefined,'hm-reasons');for(const [key,label] of [['why',C.why],['what',C.what],['where',C.where]]){const li=n('li');li.dataset.reason=key;li.append(icon(key,'hm-reason-icon'),n('strong',t(label)),n('span',step[key]));reasons.append(li);}next.append(reasons);
   const cta=step.report?reportLink(step.label,step.report,'hm-primary'):link(step.label,step.href,'hm-primary');cta.append(icon('arrow','hm-mini hm-flip'));next.append(cta);
 
-  // 2b. This week: a small, honest summary of what the family recorded (proof that the effort adds up).
-  try{const DAY=86400000,since=Date.now()-7*DAY,recent=r=>Date.parse(r&&(r.updatedAt||r.createdAt)||'')>=since;
-   const rows=(()=>{try{const v=JSON.parse(RafiqData.getItem('rafiqAgeObservations_'+child.id)||'[]');return Array.isArray(v)?v:[];}catch{return [];}})().filter(recent);
-   const reports=(()=>{try{const v=JSON.parse(RafiqData.getItem('rafiqSpecialistReports')||'[]');return Array.isArray(v)?v:[];}catch{return [];}})().filter(r=>r.childId===child.id&&recent(r));
-   const moments=rows.filter(r=>r.type==='daily-moment'),notes=rows.filter(r=>r.type!=='daily-moment');
-   const week=section('weekSummary','hm-week');week.append(n('p',t(p('This week','هالأسبوع')),'hm-kicker'));const wh=n('h2',t(p('What happened with '+child.name,'شو صار مع '+child.name)));week.append(wh);
-   const tiles=n('div',undefined,'hm-week-tiles');const fmt=v=>new Intl.NumberFormat(lang()).format(v);
-   for(const [value,label,href] of [[moments.length,p('activities together','أنشطة سوا'),'activities.html'],[notes.length,p('notes from home','ملاحظات من البيت'),'milestones.html'],[reports.length,p('specialist reports','تقارير مختص'),'bookings.html']]){const a=n('a',undefined,'hm-week-tile');a.href=href;a.append(n('b',fmt(value)),n('span',t(label)));tiles.append(a);}
-   week.append(tiles);
-   const latest=[...rows].sort((a,b)=>String(b.updatedAt||b.createdAt).localeCompare(String(a.updatedAt||a.createdAt)))[0];
-   if(latest){const line=n('p',undefined,'hm-week-latest');line.append(n('strong',t(p('Latest: ','آخر إشي: '))),n('span',String(latest.activityTitle||latest.text||'').split(/\r?\n/)[0].slice(0,140)));week.append(line);}
-   else week.append(n('p',t(p('Nothing recorded yet this week. One small activity or note is enough to start.','لسا ما في إشي مسجّل هالأسبوع. نشاط صغير أو ملاحظة وحدة بكفّوا للبداية.')),'hm-week-latest'));
-   const weekActs=n('div',undefined,'hm-actions hm-week-actions');weekActs.append(link(t(p('Add a note','أضيفوا ملاحظة')),'milestones.html','hm-button'),link(t(p('All notes','كل الملاحظات')),'milestones.html#savedObservations'));week.append(weekActs);
-  }catch{}
   // 3. Today together (the original activity player, moved intact) and Coming up.
   const row=n('div',undefined,'hm-row');root.append(row);
   const today=n('section',undefined,'hm-section hm-today');today.id='todayPlan';const todayHead=n('h2',t(C.todayTitle));todayHead.dataset.noTranslate='';today.append(todayHead);
   const activity=n('article',undefined,'hm-card hm-activity');activity.dataset.noTranslate='';const copy=n('div');
   copy.append(n('small',t(C.todayKind),'hm-kind'),n('h3',available?translate(document.getElementById('dailyTitle')?.textContent):t(C.todayFallback)));
   if(available)copy.append(n('p',translate(document.getElementById('dailyInsight')?.textContent||'')),n('span',translate(document.getElementById('dailyDuration')?.textContent||''),'hm-soft'));else copy.append(n('p',t(C.todayNone)));
-  copy.append(n('span',t(savedToday?C.saved:C.enough),'experience-pill hm-pill'));
+  if(savedToday)copy.append(n('span',t(C.saved),'experience-pill hm-pill'));
   const acts=n('div',undefined,'hm-actions');acts.append(link(t(savedToday?C.review:available?C.tryIt:C.options),available?'daily-activity.html':'activities.html','hm-button'),link(t(C.browse),'activities.html'));copy.append(acts,n('p',t(C.sourced),'hm-note'));
   const art=n('img',undefined,'hm-art');art.src='assets/visual-play.svg';art.alt='';art.width=120;art.height=90;art.setAttribute('aria-hidden','true');activity.append(art,copy);today.append(activity);
-  if(inlineActivity)today.append(inlineActivity);row.append(today);
+  row.append(today);
   const care=n('section',undefined,'hm-section hm-care');care.id='careUpdates';care.dataset.noTranslate='';care.append(n('h2',t(C.careTitle)));
-  if(model.upcoming){const b=model.upcoming.booking,date=model.upcoming.date,item=n('article',undefined,'hm-card hm-care-item'),chip=n('span',undefined,'hm-date');chip.append(n('b',new Intl.DateTimeFormat(lang(),{day:'numeric'}).format(date)),n('small',new Intl.DateTimeFormat(lang(),{month:'short'}).format(date)));const body=n('div');body.append(n('small',t(C.appointment),'hm-kind'),n('strong',b.specialistName||t(C.yourSpecialist)),n('span',b.time||'','hm-soft'),link(t(C.viewAppointment),appointmentURL(b)));item.dataset.care='appointment';item.append(chip,body);care.append(item);}
+  if(model.upcoming){const b=model.upcoming.booking,date=model.upcoming.date,item=n('article',undefined,'hm-card hm-care-item'),chip=n('span',undefined,'hm-date');chip.append(n('b',new Intl.DateTimeFormat(lang(),{day:'numeric'}).format(date)),n('small',new Intl.DateTimeFormat(lang(),{month:'short'}).format(date)));const body=n('div');body.append(n('small',t(C.appointment),'hm-kind'),n('strong',b.specialistName||t(C.yourSpecialist)),n('span',b.time||'','hm-soft'),link(t(window.RafiqAppointments?.paymentDue(b)?p('Pay to confirm','ادفعوا لتأكيد الموعد'):C.viewAppointment),appointmentURL(b)));item.dataset.care='appointment';item.append(chip,body);care.append(item);}
   // Phase 5: an open request (waiting for a reply, a new time to answer, or a demo payment due).
   const RA=window.RafiqAppointments,open=RA?RA.read().filter(b=>b.childId===child.id&&(['pending','reschedule_proposed'].includes(RA.stateOf(b))||RA.paymentDue(b))).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))):[];
-  if(open.length){const b=open[0],state=RA.stateOf(b),item=n('article',undefined,'hm-card hm-care-item'),body=n('div');item.dataset.care='request';item.dataset.state=state;item.append(icon('calendar','hm-care-icon'));body.append(n('small',t(RA.labels[state]),'hm-kind is-new'),n('strong',b.specialistName||t(C.yourSpecialist)),n('span',(b.proposal&&state==='reschedule_proposed'?b.proposal.date+' · '+b.proposal.time:b.date+' · '+b.time),'hm-soft'),link(t(state==='reschedule_proposed'?p('Answer the new time','ردّوا على الوقت الجديد'):RA.paymentDue(b)?p('Confirm with demo payment','أكّدوا بالدفع التجريبي'):p('View request','شوفوا الطلب')),'bookings.html?booking='+encodeURIComponent(b.id)));item.append(body);care.append(item);}
+  // The next appointment is shown once: its own card says when something is still needed for it.
+  const others=open.filter(b=>b.id!==model.upcoming?.booking.id);
+  const when=x=>new Intl.DateTimeFormat(lang(),{weekday:'long',day:'numeric',month:'long'}).format(new Date(x.date+'T12:00:00'))+' · '+x.time;
+  if(others.length){const b=others[0],state=RA.stateOf(b),item=n('article',undefined,'hm-card hm-care-item'),body=n('div');item.dataset.care='request';item.dataset.state=state;item.append(icon('calendar','hm-care-icon'));body.append(n('small',t(RA.labels[state]),'hm-kind is-new'),n('strong',b.specialistName||t(C.yourSpecialist)),n('span',when(b.proposal&&state==='reschedule_proposed'?b.proposal:b),'hm-soft'),link(t(state==='reschedule_proposed'?p('Answer the new time','ردّوا على الوقت الجديد'):RA.paymentDue(b)?p('Pay to confirm','ادفعوا لتأكيد الموعد'):p('View request','شوفوا الطلب')),'bookings.html?booking='+encodeURIComponent(b.id)));item.append(body);care.append(item);}
   if(model.report){const item=n('article',undefined,'hm-card hm-care-item'),body=n('div');item.append(icon('report','hm-care-icon'));body.append(n('small',t(model.unseenReport?C.newReport:C.latestReport),'hm-kind'+(model.unseenReport?' is-new':'')),n('strong',model.report.specialistName||t(C.yourSpecialist)),reportLink(t(C.readReport),model.report));item.dataset.care='report';item.append(body);care.append(item);}
   if(!model.upcoming&&!model.report&&!open.length){const item=n('article',undefined,'hm-card hm-care-item is-empty');item.dataset.care='empty';item.append(icon('calendar','hm-care-icon'));const body=n('div');const specialty=services.find(s=>s.id==='specialists')?.specialties[0];body.append(n('p',t(C.noCare)),link(t(C.findSpecialist),D&&specialty?D.specialistHref(specialty):'specialists.html'));item.append(body);care.append(item);}
   else care.append(link(t(C.allAppointments),'bookings.html'));
   row.append(care);
 
-  // 4. Support for this child: the family's own topics and the services they lead to.
-  const support=section('supportFocus','hm-support');support.append(named('h2',C.supportTitle,child.name));
-  const chosen=D&&journey!=='none'?D.allTopics(d):[];
-  if(journey==='none')support.append(named('p',C.storyLine,child.name,'hm-lead'));
-  else if(journey==='development'&&!chosen.length)support.append(n('p',t(C.generalLine),'hm-lead'));
-  if(chosen.length){const row2=n('div',undefined,'hm-chips');row2.setAttribute('aria-label',t(C.topicsLabel));for(const id of chosen){const topic=topicOf(id);if(!topic)continue;const chip=n('span',undefined,'hm-chip'+(d.diagnosed.includes(id)?' is-diagnosis':''));chip.dataset.topic=id;chip.append(icon('topics','hm-mini'),t(topic.title));if(d.diagnosed.includes(id))chip.append(n('em',t(C.diagnosisTag)));row2.append(chip);}support.append(row2);}
-  else if(journey==='concerns'||journey==='diagnosed')support.append(n('p',t(C.noTopics),'hm-soft'));
-  // Priorities first, then the existing autism journey when it is open to this child, then the rest.
-  const ordered=journey==='none'?recommend(child).map(r=>({id:r.id,sources:[],specialties:[],priority:false})):[...services.filter(s=>s.priority),...services.filter(s=>!s.priority&&s.id==='journey'),...services.filter(s=>!s.priority&&s.id!=='journey')];
-  const list=ordered.filter(s=>s.id!==step.service).slice(0,4);
-  const grid=n('div',undefined,'hm-services');for(const s of list){const [title,description,page,actionLabel]=window.RafiqParentExperience.services[s.id],card=n('article',undefined,'hm-card hm-service'+(s.priority?' is-priority':''));card.dataset.service=s.id;
-   const top=n('div',undefined,'hm-service-top');top.append(icon(s.id,'hm-service-icon'));if(s.priority){const tag=n('em',undefined,'hm-tag');tag.append(icon('star','hm-mini'),t(C.priority));top.append(tag);}card.append(top,n('h3',t(title)),n('p',t(description)));
-   const topics=s.sources.map(topicOf).filter(Boolean);if(topics.length){const f=n('p',undefined,'hm-for');f.append(n('b',t(C.forTopic)+': '),topics.slice(0,2).map(x=>t(x.title)).join(' · '));card.append(f);}
-   card.append(link(t(actionLabel),s.id==='specialists'&&s.specialties?.[0]?D.specialistHref(s.specialties[0]):page,'hm-link hm-card-action'));grid.append(card);}
-  support.append(grid);const more=n('div',undefined,'hm-actions');if(journey!=='none')more.append(link(t(C.summary),discoveryURL));more.append(link(t(C.allTopics),'support-areas.html?child='+encodeURIComponent(child.id)));support.append(more);
-
-  // 5. Growth and observations, plus the age checklist from its public source.
-  const row3=n('div',undefined,'hm-row');root.append(row3);
-  const growth=n('section',undefined,'hm-section hm-growth');growth.id='growthNotes';growth.dataset.noTranslate='';growth.append(n('h2',t(C.growthTitle)));
-  const stats=n('div',undefined,'hm-stats');for(const [value,label,key] of [[model.observations,C.obsCount,'growth'],[model.healthCount,C.healthCount,'health']]){const s=n('div',undefined,'hm-stat');s.append(icon(key,'hm-stat-icon'),n('b',new Intl.NumberFormat(lang()).format(value)),n('span',t(label)));stats.append(s);}growth.append(stats);
-  const notes=recentNotes(child).slice(0,2);if(notes.length){const ul=n('ul',undefined,'hm-notes');ul.setAttribute('aria-label',t(C.recent));for(const note of notes){const li=n('li'),type=C.obsType[note.type]||C.obsType.observation,when=Date.parse(note.updatedAt||note.createdAt),text=(note.text||note.note||'').trim();li.append(n('small',t(type)+(Number.isFinite(when)?' · '+new Intl.DateTimeFormat(lang(),{day:'numeric',month:'short'}).format(when):''),'hm-kind'));const body=n('span',text?text.slice(0,110)+(text.length>110?'…':''):t(C.outcome[note.outcome]||C.obsType[note.type]||C.obsType.observation));if(text)body.setAttribute('data-user-content','');li.append(body);ul.append(li);}growth.append(ul);}
-  else growth.append(n('p',t(C.noObs),'hm-soft'));
-  const gActs=n('div',undefined,'hm-actions');gActs.append(link(t(C.addObservation),'milestones.html','hm-button'),link(t(C.allObservations),'milestones.html#savedObservations'));growth.append(gActs);row3.append(growth);
-  const resource=model.resource;if(resource){const months=resource.minMonths,label=months>=24&&months%12===0?ageText({years:months/12,months:0}):ageText({years:0,months});const stage=n('section',undefined,'hm-section hm-stage');stage.id='stageGuide';stage.dataset.noTranslate='';stage.append(icon('stage','hm-stage-icon'),n('h2',fill(C.stageTitle,{age:label})),n('p',t(C.stageText)));if(ctx.basis==='corrected')stage.append(n('p',t(C.stageCorrected),'hm-soft'));const a=link(t(C.stageLink),resource.source.url,'hm-link');a.target='_blank';a.rel='noopener noreferrer';a.append(' ',icon('external','hm-mini'));stage.append(a,n('small',t(C.external),'hm-soft'));row3.append(stage);}else growth.classList.add('is-wide');
-
-  // 6. Shortcuts that are not already in the top navigation.
-  const shortcuts=section('homeShortcuts','hm-shortcuts');shortcuts.append(n('h2',t(C.shortcuts)));const nav=n('nav',undefined,'hm-shortcut-grid');nav.setAttribute('aria-label',t(C.shortcuts));
-  for(const [key,label,href] of [['health',p('Health records','السجل الصحي'),'health.html'],['memories',p('Memories','الذكريات'),'album.html'],['topics',p('Support topics','مواضيع الدعم'),'support-areas.html?child='+encodeURIComponent(child.id)],['guide',p('How to use Rafeeq','كيف تستخدموا رفيق'),'guide.html']]){const a=link('',href,'hm-shortcut');a.replaceChildren(icon(key,'hm-shortcut-icon'),n('span',t(label)));a.dataset.shortcut=key;nav.append(a);}
-  shortcuts.append(nav);
-  // Keep Home short: these sections repeated the cards above or links already in the navigation.
-  for(const id of ['supportFocus','growthNotes','stageGuide','homeShortcuts'])root.querySelector('#'+id)?.remove();if(!row3.children.length)row3.remove();
+  // 4. This week: a small, honest summary of what the family recorded (proof that the effort adds up).
+  try{const DAY=86400000,since=Date.now()-7*DAY,recent=r=>Date.parse(r&&(r.updatedAt||r.createdAt)||'')>=since;
+   const rows=(()=>{try{const v=JSON.parse(RafiqData.getItem('rafiqAgeObservations_'+child.id)||'[]');return Array.isArray(v)?v:[];}catch{return [];}})().filter(recent);
+   const reports=(()=>{try{const v=JSON.parse(RafiqData.getItem('rafiqSpecialistReports')||'[]');return Array.isArray(v)?v:[];}catch{return [];}})().filter(r=>r.childId===child.id&&recent(r));
+   const moments=rows.filter(r=>r.type==='daily-moment'),notes=rows.filter(r=>r.type!=='daily-moment');
+   const week=section('weekSummary','hm-week'),fmt=v=>new Intl.NumberFormat(lang()).format(v),line=n('div',undefined,'hm-week-line');
+   week.append(n('p',t(p('This week','هالأسبوع')),'hm-kicker'),line);
+   // Only what really happened; a kind sentence instead of a row of zeros.
+   for(const [count,one,label,href] of [[moments.length,p('activity together','نشاط سوا'),p('activities together','أنشطة سوا'),'activities.html'],[notes.length,p('note from home','ملاحظة من البيت'),p('notes from home','ملاحظات من البيت'),'milestones.html'],[reports.length,p('specialist report','تقرير مختص'),p('specialist reports','تقارير مختص'),'bookings.html']]){if(!count)continue;const a=n('a',undefined,'hm-week-item');a.href=href;a.append(n('b',fmt(count)),n('span',t(count===1?one:label)));line.append(a);}
+   if(!line.children.length)line.append(n('span',t(p('A quiet week so far. One small moment together is enough.','أسبوع هادي لهلأ. لحظة صغيرة سوا بتكفّي.')),'hm-week-quiet'));
+   week.append(link(t(p('Add a note','أضيفوا ملاحظة')),'milestones.html','hm-link'));
+  }catch{}
   const footer=n('footer',t(C.footer),'hm-footer');footer.dataset.noTranslate='';root.append(footer);
   if(model.warnings.length){const warning=n('p',t(C.warning),'hm-warning');warning.setAttribute('role','status');root.prepend(warning);}
   old?.remove();document.getElementById('parentDashboardView').append(root);document.documentElement.dataset.parentExperience='services';
   if(focused&&focused!==document.body&&root.contains(focused))focused.focus({preventScroll:true});
  }catch(error){const box=document.getElementById('todayError');if(box){box.hidden=false;box.textContent=t(C.loadError);}console.error(error);}}
  document.addEventListener('DOMContentLoaded',()=>{render();new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});});
- window.addEventListener('rafiq:moment-saved',render);
+ window.addEventListener('rafiq:moment-saved',()=>{render();if(babyHost?.id){babyHost.dataset.state='success';setTimeout(()=>{babyHost.dataset.state='idle';},1600);}});
 })();

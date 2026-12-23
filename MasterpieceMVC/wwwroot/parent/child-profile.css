@@ -485,12 +485,6 @@ dialog.caregivers-dialog::backdrop{
 
 /* Dialog focus & common avatar picker styles */
 .child-profile-page :is(button,a,summary):focus-visible{outline:3px solid #0b7a7566;outline-offset:3px}
-html body.child-profile-page dialog.child-avatar-dialog{inset:0;margin:auto;width:calc(100% - 32px);max-width:440px;max-height:calc(100dvh - 32px);overflow:auto;padding:24px;border:1px solid #fff;border-radius:26px;background:#fffafbf7;box-shadow:0 24px 80px #183d3b30;color:#183d3b;font-family:inherit}
-.child-avatar-dialog::backdrop{background:#203c3940;backdrop-filter:blur(8px)}
-.child-avatar-dialog h2{font-size:21px;margin:0 0 8px}.child-avatar-dialog p{font-size:11px;line-height:1.7;color:#61766d}.child-avatar-dialog button{min-height:44px;padding:8px 12px;border:1px solid #315d4b22;border-radius:12px;background:#ffffffc0;font-family:inherit;color:#275b50;cursor:pointer;font-size:12px}
-.avatar-upload-actions,.avatar-picker-actions{display:flex;gap:8px}.avatar-upload-actions>*{flex:1}.avatar-picker-actions{justify-content:flex-end;margin-top:16px}.child-avatar-dialog [data-save]{background:#0b7a75;color:white}.child-avatar-dialog [data-save]:disabled{opacity:.5}
-.avatar-crop-wrap{display:grid;place-items:center;margin:18px 0}.avatar-crop-wrap canvas,.avatar-picker-preview{width:256px;max-width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#d9eee3;touch-action:none}.avatar-crop-wrap canvas{cursor:grab}.avatar-picker-preview{display:grid;place-items:center;font-size:64px}.child-avatar-dialog [hidden]{display:none!important}
-.avatar-zoom{display:flex;align-items:center;gap:12px;font-size:12px}.avatar-zoom input{width:100%;accent-color:#0b7a75}.child-avatar-dialog fieldset{border:0;margin:16px 0 0;padding:0;min-width:0}.child-avatar-dialog legend{font-size:11px;margin-bottom:8px}.avatar-options{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.avatar-options button{padding:0;aspect-ratio:1;min-width:0}.avatar-options svg{display:block;margin:auto}.avatar-colors{display:flex;gap:10px;flex-wrap:wrap}.avatar-colors button{width:36px;min-height:36px;padding:0;border-radius:50%;border:2px solid white}.child-avatar-dialog button[aria-pressed=true]{outline:2px solid #0b7a75;outline-offset:2px}.child-avatar-dialog :is(button,input,canvas):focus-visible{outline:3px solid #0b7a7566;outline-offset:3px}
 
 /* ==========================================================================
    Gender Appearance Theming (Pink for Girls, Blue for Boys)
@@ -545,7 +539,4 @@ html[data-child-appearance="boy"] .primary-caregiver-card{background:rgba(240,24
   .child-profile-page .profile-section-heading>a{width:100%;min-height:44px}
   .child-profile-page .child-profile-side a{width:100%;min-height:44px;justify-content:center}
   .child-profile-page .caregiver-invitation{flex-wrap:wrap}
-  .child-avatar-dialog .avatar-picker-actions{display:grid;grid-template-columns:repeat(3,1fr)}
 }
-body.child-avatar-open{overflow:hidden}
-.avatar-camera-preview{width:100%;max-height:240px;object-fit:cover;border-radius:16px;margin-bottom:10px}

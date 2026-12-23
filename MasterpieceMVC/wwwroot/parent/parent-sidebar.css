@@ -117,8 +117,8 @@
 .parent-navigation .parent-child-toggle{min-height:40px;flex-basis:26px}
 .parent-navigation .parent-child-avatar{width:30px;height:30px;flex-basis:30px}
 .parent-navigation .parent-child-copy>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.parent-navigation .site-languages{position:static;display:inline-flex;width:auto;margin:0;flex-wrap:nowrap;padding:2px;box-shadow:none}
-.parent-navigation .site-languages button{min-height:30px;min-width:34px;padding:4px 6px;font-size:10px}
+.parent-navigation .site-languages{--lang-edge:3px;width:auto;margin:0}
+.parent-navigation .site-languages button{min-height:30px;min-width:0;padding:3px 9px;font-size:12px}
 .parent-navigation .notification-center{flex:0 0 auto;margin:0;order:1}
 .parent-navigation .notification-bell{width:40px;height:40px;min-height:40px;padding:0;border-radius:12px;font-size:17px}
 .parent-navigation .site-languages{order:2}
@@ -348,3 +348,36 @@ html body.parent-cycle-video .parent-navigation .parent-messages-link[aria-curre
 .parent-navigation :is(a,button,summary):focus-visible{outline-color:var(--child-theme-accent,#28675f)}
 @media(min-width:761px) and (max-width:1000px){.parent-navigation .parent-primary-nav>a{font-size:12px;flex-direction:row;gap:5px}.parent-navigation .parent-primary-nav>a>.parent-nav-icon{width:17px;height:17px}.parent-navigation .parent-nav-explore>summary{font-size:12px}}
 @media(max-width:760px){.parent-navigation{margin-block-start:10px;border-radius:18px}.parent-navigation .parent-navigation-top{padding:8px;gap:5px;min-height:60px}.parent-navigation .parent-primary-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px;padding-block-start:8px;margin-block-start:5px}.parent-navigation .parent-primary-nav>a{font-size:12px!important;white-space:normal;justify-content:flex-start;min-height:46px}.parent-navigation .parent-nav-explore>summary{font-size:12px;justify-content:flex-start;min-height:46px;padding:8px;white-space:normal}.parent-navigation .parent-nav-explore{position:static}.parent-navigation .parent-nav-explore .parent-nav-panel{position:absolute;inset-inline:0;top:100%;width:auto;min-width:0;margin:6px 0 0}.parent-navigation .parent-child-control{background:transparent;box-shadow:none}}
+
+/* Children menu: the whole chip opens it */
+html body .parent-navigation button.parent-child-control{width:100%;padding:0!important;font:inherit;color:inherit;text-align:start;cursor:pointer;align-items:center!important}
+html body .parent-navigation button.parent-child-control[aria-expanded=true]{border-color:var(--child-theme-accent,#28675f)!important}
+html body .parent-navigation button.parent-child-control:focus-visible{outline:3px solid rgba(var(--child-theme-rgb,40,103,95),.5)!important;outline-offset:2px}
+.parent-navigation .parent-child-control .parent-child-button,.parent-navigation .parent-child-control .parent-child-toggle{pointer-events:none;background:none!important}
+html body .parent-navigation .parent-child-dropdown{padding:8px!important;background:rgba(255,255,255,.98)!important;border-radius:22px!important;max-height:min(420px,70vh)!important}
+html body .parent-navigation .parent-child-dropdown .dropdown-child-button{display:flex!important;align-items:center;gap:12px;width:100%;min-height:58px;padding:7px 12px 7px 8px!important;border-radius:16px!important;text-align:start;color:#22302e}
+html body .parent-navigation .parent-child-dropdown .dropdown-child-button:hover{background:rgba(var(--child-theme-rgb,40,103,95),.07)!important}
+html body .parent-navigation .parent-child-dropdown .dropdown-child-button.active{background:rgba(var(--child-theme-rgb,40,103,95),.12)!important}
+html body .parent-navigation .parent-child-dropdown .dropdown-child-button.active::after{content:"✓";margin-inline-start:auto;font-weight:700;font-size:17px;color:var(--child-theme-accent,#28675f)}
+.child-menu-face{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#e8efed center 8%/128% auto no-repeat;font-weight:700}
+.child-menu-face.is-girl{background-color:#fce1eb;background-image:url("assets/onboarding/baby-girl.png")}
+.child-menu-face.is-boy{background-color:#dceefb;background-image:url("../home/assets/hero/sit-front-cutout.png")}
+.child-menu-copy{display:grid;gap:1px;min-width:0}.child-menu-copy strong{font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.child-menu-copy small{font-size:13px;color:#55625f}
+html body .parent-navigation .parent-child-dropdown>.child-menu-add{margin-top:6px;padding:13px 14px!important;border-top:1px solid rgba(var(--child-theme-rgb,40,103,95),.15)!important;font-weight:700;font-size:14.5px;color:var(--child-theme-accent,#28675f)!important;text-align:start}
+html body header.parent-navigation .parent-child-avatar:is(.is-girl,.is-boy){color:transparent!important;border-radius:50%!important;background:#fce1eb url("assets/onboarding/baby-girl.png") center 8%/128% auto no-repeat!important}
+html body header.parent-navigation .parent-child-avatar.is-boy{background-color:#dceefb!important;background-image:url("../home/assets/hero/sit-front-cutout.png")!important}
+html body header.parent-navigation .parent-child-control .parent-child-toggle{border:0!important}
+
+/* Station tabs: one glass capsule in the child's colour, like the header above it */
+html body main .parent-records-tabs{gap:4px;padding:5px;border-radius:999px;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.55);box-shadow:0 14px 30px -22px rgba(var(--child-theme-rgb,40,103,95),.7)}
+html body main .parent-records-tabs a{gap:8px;min-height:44px;padding:8px 20px;border:0;border-radius:999px;color:color-mix(in srgb,var(--child-theme-accent,#28675f) 45%,#2a3634);font-size:15px;font-weight:600;white-space:nowrap;transition:background .2s,color .2s}
+html body main .parent-records-tabs a:hover{background:rgba(255,255,255,.75)}
+html body main .parent-records-tabs a[aria-current=page]{background:var(--child-theme-accent,#28675f);color:#fff;box-shadow:0 10px 20px -12px rgba(var(--child-theme-rgb,40,103,95),.9)}
+html body main .parent-records-tabs a:focus-visible{outline:3px solid rgba(var(--child-theme-rgb,40,103,95),.5);outline-offset:2px}
+html body main .parent-records-tabs .parent-nav-icon{width:19px;height:19px;flex:none}
+@media(max-width:640px){
+ html body main .parent-records-tabs{width:100%;flex-wrap:nowrap}
+ html body main .parent-records-tabs a{flex:1 1 auto;min-width:0;padding:8px 10px;font-size:13.5px;white-space:normal;text-align:center;line-height:1.25}
+ html body main .parent-records-tabs .parent-nav-icon{display:none}
+}
+@media(prefers-reduced-motion:reduce){html body main .parent-records-tabs a{transition:none}}

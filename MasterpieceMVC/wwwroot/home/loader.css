@@ -1,0 +1,28 @@
+/* RAFIQ opening: baby footprints walk in, the logo draws itself, then flies into the navbar. */
+.rq-loader{display:none}
+html.rq-loading{overflow:hidden}
+html.rq-loading .rq-loader{display:grid;place-items:center;position:fixed;inset:0;z-index:100;background:radial-gradient(60% 60% at 50% 48%,#f4faff,rgba(244,250,255,0) 70%),linear-gradient(180deg,#cfe6f5,#e3f0f9);animation:rq-give-up .4s 6s forwards}
+html.rq-loading :is(.hero-copy *,.hero-character-intro,.navbar){animation-play-state:paused}
+.rq-steps{position:absolute;left:50%;top:50%;width:0;height:0}
+.rq-step{position:absolute;width:26px;height:44px;margin:-22px 0 0 -13px;opacity:0;color:#fff;filter:drop-shadow(0 3px 6px rgba(40,95,140,.18))}
+.rq-step svg{width:100%;height:100%;display:block}
+.rq-step.is-on{animation:rq-step 1.5s cubic-bezier(.2,.9,.3,1.2) forwards}
+.rq-brand{direction:ltr;position:relative;display:flex;align-items:center;gap:18px;transform-origin:0 50%}
+.rq-brand .rq-logo{width:84px;height:84px;transform:scale(0)}
+.rq-loader :is(.rq-parent,.rq-child){transform-box:fill-box;transform-origin:50% 100%}
+.rq-brand.is-on .rq-logo{animation:rq-pop .55s cubic-bezier(.3,1.6,.5,1) forwards}
+.rq-brand.is-on .rq-parent{animation:rq-lean .6s .2s cubic-bezier(.3,1.4,.5,1) both}
+.rq-brand.is-on .rq-child{animation:rq-drop .6s .5s cubic-bezier(.3,0,.4,1) both}
+.rq-word{font-size:64px;line-height:1.1;clip-path:inset(0 100% 0 0);transform:translateX(-12px)}
+html[lang=ar] .rq-word{font-family:'El Messiri','Noto Sans Arabic',sans-serif;letter-spacing:0;clip-path:inset(0 0 0 100%)}
+.rq-brand.is-on .rq-word{animation:rq-word .6s .6s cubic-bezier(.2,.8,.2,1) forwards}
+html .rq-loader.is-leaving{animation:rq-fade .55s .15s cubic-bezier(.4,0,.2,1) forwards}
+html .rq-loader.is-leaving .rq-word{clip-path:inset(0);transform:none;animation:rq-fade .25s forwards}
+@keyframes rq-step{0%{opacity:0;transform:var(--at) scale(.55)}18%{opacity:.95;transform:var(--at) scale(1)}70%{opacity:.95;transform:var(--at) scale(1)}100%{opacity:0;transform:var(--at) scale(1)}}
+@keyframes rq-pop{to{transform:scale(1)}}
+@keyframes rq-lean{from{transform:rotate(-9deg)}to{transform:none}}
+@keyframes rq-drop{0%{transform:translateY(-34px) scale(.4);opacity:0}45%{transform:translateY(0) scale(1.15,.8);opacity:1}65%{transform:translateY(-6px) scale(.95,1.05)}85%,100%{transform:none;opacity:1}}
+@keyframes rq-word{to{clip-path:inset(0 0 0 0);transform:none}}
+@keyframes rq-fade{to{opacity:0}}
+@keyframes rq-give-up{to{opacity:0;visibility:hidden}}
+@media(max-width:600px){.rq-brand .rq-logo{width:64px;height:64px}.rq-word{font-size:48px}}

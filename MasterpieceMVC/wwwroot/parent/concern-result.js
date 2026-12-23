@@ -29,7 +29,8 @@
     if (/شخص آخر|someone else|other/i.test(where)) { if (level === 'watch') level = 'consult'; reasons.push(x('Someone else also pointed it out.', 'في حدا ثاني كمان لفت انتباهكم.')); }
     try {
       const chosen = window.RafiqConcernAreas?.current?.(); const byArea = { speech: 'language', development: '', learning: 'cognitive', everyday: 'social', genetic: '', sensory: 'movement', behaviour: 'social', emotional: 'social', sleep: null, feeding: null, medical: null }; const area = chosen ? byArea[chosen.id] : areaOf[topic]; if (area === null) throw 0; const checks = JSON.parse(RafiqData.getItem('rafiqMilestoneChecks_' + c.id) || '{}');
-      const notYet = Object.entries(checks).filter(([k, v]) => v?.state === 'not_yet' && (!area || k.includes(':' + area + ':'))).length;
+      const month = k => Number(k.match(/^cdc(\d+)/)?.[1] || 0), latest = Math.max(0, ...Object.keys(checks).map(month));   // the skills list the family used last
+      const notYet = Object.entries(checks).filter(([k, v]) => v === 'not_yet' && month(k) === latest && (!area || k.includes(':' + area + ':'))).length;
       if (notYet >= 2) { if (level === 'watch') level = 'consult'; reasons.push(x(notYet + ' skills for this age are marked “not yet” in the growth journal.', notYet + ' مهارات لهالعمر معلّمة «لسا» بسجل النمو.')); }
     } catch {}
     if (!reasons.length) reasons.push(x('It started recently and nothing else stood out in your answers.', 'بلّشت قريب وما في إشي ثاني لافت بإجاباتكم.'));

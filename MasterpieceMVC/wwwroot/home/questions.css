@@ -1,0 +1,44 @@
+/* "So many questions. One clearer next step." — parents' questions float around the same blue room,
+   then gather into one calm card as you scroll (questions.js). */
+.rafiq-home #studio.qa-story{position:relative;height:300svh;padding:0;background:transparent!important;color:#123f38;z-index:2}
+.qa-stage{position:sticky;top:0;height:100svh;overflow:clip}
+.qa-head{position:absolute;left:0;right:0;top:clamp(92px,14svh,140px);text-align:center;z-index:4;padding:0 20px}
+.qa-eyebrow{margin:0 0 14px;font-size:11px;font-weight:700;letter-spacing:.16em;color:#0b6b61}
+#studio .qa-title{margin:0;font-family:'Fraunces',Georgia,serif!important;font-variation-settings:'SOFT' 100;font-size:clamp(34px,min(4.4vw,7.4svh),74px);font-weight:600;line-height:1.06;letter-spacing:-.03em;color:#123f38}
+#studio .qa-title span{display:block}
+#studio .qa-title em{font-style:italic;font-weight:500;color:#0b7a75}
+.qa-l2{opacity:0}
+
+.qa-bubbles{position:absolute;inset:0;z-index:3;pointer-events:none}
+.qa-bubble{position:absolute;left:var(--x);top:var(--y);max-width:min(300px,44vw);padding:13px 18px;border-radius:22px;background:rgba(255,255,255,.92);box-shadow:0 14px 34px -14px rgba(40,95,140,.35),0 0 0 1px rgba(255,255,255,.9) inset;font-size:clamp(13px,1.1vw,16px);font-weight:600;line-height:1.35;color:#24504a;white-space:normal;opacity:0;will-change:transform,opacity;transform:translate(-50%,-50%) scale(0)}
+.qa-bubble::after{content:'';position:absolute;bottom:-6px;left:24px;width:14px;height:14px;background:inherit;border-radius:0 0 4px 0;transform:rotate(45deg);box-shadow:4px 4px 8px -4px rgba(40,95,140,.2)}
+.qa-bubble:nth-child(even)::after{left:auto;right:24px}
+.qa-bubble:nth-child(3n){background:rgba(232,246,241,.95);color:#0b5e57}
+.qa-bubble:nth-child(4n){background:rgba(255,243,234,.95);color:#7a4632}
+
+.qa-card{position:absolute;left:50%;top:var(--mid,58%);zoom:var(--fit,1);width:min(460px,90vw);padding:clamp(22px,3.4svh,32px) clamp(22px,2.4vw,34px);border-radius:28px;background:#fff;box-shadow:0 40px 80px -30px rgba(18,50,45,0.28),0 0 0 1px rgba(18,63,56,.06);z-index:5;opacity:0;transform:translate(-50%,-50%) scale(.85);pointer-events:none}
+.qa-card.is-on{pointer-events:auto}
+.qa-card::before{content:'';position:absolute;inset:-18px;border-radius:40px;border:2px solid rgba(255,255,255,.9);opacity:var(--ring,0);transform:scale(calc(1 + (1 - var(--ring,0)) * .2));pointer-events:none}
+.qa-label{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:6px 12px;border-radius:999px;background:#e6f4f1;color:#0b6b61;font-size:11px;font-weight:700;letter-spacing:.12em}
+.qa-label::before{content:'';width:7px;height:7px;border-radius:50%;background:#0b7a75}
+#studio .qa-card h3{margin:0 0 16px;font-family:'Fraunces',Georgia,serif!important;font-variation-settings:'SOFT' 100;font-size:clamp(22px,min(2vw,3.8svh),30px);font-weight:600;line-height:1.15;color:#123f38}
+.qa-steps{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:clamp(8px,1.4svh,12px)}
+.qa-steps li{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.4;color:#36524c}
+.qa-steps b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0b7a75;color:#fff;font-size:13px}
+.qa-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.qa-note{margin:0;font-size:12px;color:#6a7f7a}
+
+html[lang=ar] #studio .qa-title{font-family:'El Messiri','Noto Sans Arabic',sans-serif!important;font-weight:700;letter-spacing:0;line-height:1.35}
+html[lang=ar] #studio .qa-title em{font-style:normal}
+html[lang=ar] .qa-card,html[lang=ar] .qa-bubble{direction:rtl}
+html[lang=ar] #studio .qa-card h3{font-family:'El Messiri','Noto Sans Arabic',sans-serif!important;font-weight:700;line-height:1.4}
+
+@media(max-width:700px){
+  .qa-head{top:86px}
+  #studio .qa-title{font-size:clamp(28px,8.4vw,40px)}
+  .qa-bubble{font-size:13px;padding:10px 14px;max-width:46vw}
+  .qa-steps li{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.qa-bubble{display:none}.qa-card{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}.qa-l2{opacity:1}}
+/* short screens: the heading starts higher and leaves room for the scene */
+@media(min-width:801px) and (max-height:700px){.qa-head{top:80px}.qa-eyebrow{margin-bottom:8px}}

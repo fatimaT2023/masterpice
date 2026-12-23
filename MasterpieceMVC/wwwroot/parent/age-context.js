@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.body.classList.add('age-content-gated','age-page-'+page.split('.')[0]);
  const panel=document.createElement('section');panel.className='rafiq-age-panel';
  if(page==='challenges.html'&&context.supported){
-  const activity=document.createElement('a');activity.href='parent-dashboard.html#dailyMoment';activity.textContent='Open today’s activity';activity.className='screen-flow-primary';
+  const activity=document.createElement('a');activity.href='daily-activity.html';activity.textContent='Open today’s activity';activity.className='screen-flow-primary';
   panel.append(activity);
  }
  const heading=document.createElement('h2');heading.textContent=page==='milestones.html'?'Growth observations, at your child’s pace':page==='challenges.html'?'Activities matched to your child’s stage':'Development questions for the right age';

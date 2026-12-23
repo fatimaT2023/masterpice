@@ -46,12 +46,15 @@
       { key: 'td10', name: p('Tetanus–diphtheria (Td)', 'الكزاز والخناق (Td)') } ] }
   ];
 
-  const lang = () => (document.documentElement.lang === 'en' ? 'en' : 'ar');
-  const t = v => (v && typeof v === 'object' ? v[lang()] : v);
+  const ar = () => document.documentElement.lang !== 'en';
+  // The same digits as the rest of the page in both languages.
+  const t = v => String(v && typeof v === 'object' ? v[ar() ? 'ar' : 'en'] : v).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  const say = (en, arabic) => ar() ? arabic : en;
   const make = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text !== undefined) el.textContent = text; return el; };
+  const button = (cls, text, click) => { const el = make('button', cls, text); el.type = 'button'; el.onclick = click; return el; };
   const iso = d => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
   const addMonths = (dob, m) => { const [y, mo, d] = dob.split('-').map(Number); const last = new Date(y, mo - 1 + m + 1, 0).getDate(); return new Date(y, mo - 1 + m, Math.min(d, last)); };
-  const fmt = d => new Date(d + (d.length === 10 ? 'T12:00:00' : '')).toLocaleDateString(lang() === 'ar' ? 'ar-JO' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const fmt = d => new Date(d + (d.length === 10 ? 'T12:00:00' : '')).toLocaleDateString(ar() ? 'ar-JO-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
   function child() {
     try { const id = window.RafiqFamily?.selected?.() || new URLSearchParams(location.search).get('child'); return window.RafiqSetup.readChildren().find(c => c.id === id) || null; } catch { return null; }
@@ -72,102 +75,102 @@
     }).filter(v => v.doses.length);
   }
 
-  const openVisits = new Set();
+  const short = {
+    birth: p('Birth', 'الولادة'), m2: p('2 mo', 'شهرين'), m3: p('3 mo', '٣ أشهر'), m4: p('4 mo', '٤ أشهر'), m9: p('9 mo', '٩ أشهر'),
+    m12: p('1 year', 'سنة'), m18: p('1½ years', 'سنة ونص'), school1: p('Grade 1', 'الصف ١'), school10: p('Grade 10', 'الصف ١٠')
+  };
+  const statusText = { done: p('Done', 'تمّ'), due: p('Due now', 'موعده هسا'), late: p('Not recorded', 'مش مسجّل'), upcoming: p('Later', 'لقدّام') };
+  let chosen = null;   // the visit whose doses are open; empty means the first one that needs attention
+
   function render() {
-    const host = document.getElementById('healthContent');
-    const c = child();
-    if (!host || !c || !c.dateOfBirth || !window.RafiqHealthRecords) return;
-    document.getElementById('vaccineSchedule')?.remove();
-    const visitsPlan = plan(c);
-    const all = visitsPlan.flatMap(v => v.doses), done = all.filter(d => d.record).length;
-    const late = visitsPlan.filter(v => v.status === 'late'), next = visitsPlan.find(v => v.status === 'due') || visitsPlan.find(v => v.status === 'upcoming');
+    const host = document.getElementById('vaccineSchedule'), c = child();
+    if (!host || !c || !window.RafiqHealthRecords) return;
+    host.hidden = !c.dateOfBirth;
+    if (!c.dateOfBirth) return;
+    const visitsPlan = plan(c), all = visitsPlan.flatMap(v => v.doses), done = all.filter(d => d.record).length;
+    const waiting = visitsPlan.filter(v => v.status === 'late' || v.status === 'due'), next = visitsPlan.find(v => v.status === 'due') || visitsPlan.find(v => v.status === 'upcoming');
+    summary(done, all.length, visitsPlan.filter(v => v.status === 'late').length, next);
 
-    const box = make('section', 'vx'); box.id = 'vaccineSchedule'; box.dataset.noTranslate = '';
-    const head = make('div', 'vx-head');
-    const title = make('div'); title.append(make('p', 'vx-kicker', t(p('Jordan national schedule', 'جدول المطاعيم الوطني – الأردن'))), make('h2', '', t(p(c.name + '’s vaccinations', 'مطاعيم ' + c.name))));
-    const summary = make('div', 'vx-summary');
-    const ring = make('div', 'vx-ring'); ring.style.setProperty('--vx-p', (all.length ? Math.round(done / all.length * 100) : 0) + '%'); ring.append(make('b', '', done + '/' + all.length));
-    const lines = make('div');
-    lines.append(make('strong', '', t(p(done + ' of ' + all.length + ' doses recorded', done + ' من ' + all.length + ' جرعة مسجّلة'))));
-    if (late.length) lines.append(make('span', 'vx-alert', t(p(late.length + ' visit(s) look overdue — record the date if it was given, or check with your health centre.', late.length === 1 ? 'في زيارة وحدة فاتها موعدها — سجّلوا التاريخ إذا أخذها، أو راجعوا المركز الصحي.' : late.length + ' زيارات فاتها موعدها — سجّلوا التاريخ إذا أخذها، أو راجعوا المركز الصحي.'))));
-    if (next) lines.append(make('span', 'vx-next', t(p('Next: ' + t(next.label) + ' · ' + fmt(iso(next.due)), 'الجاي: ' + t(next.label) + ' · ' + fmt(iso(next.due))))));
-    else if (!late.length) lines.append(make('span', 'vx-next', t(p('All scheduled doses are recorded.', 'كل الجرعات المطلوبة مسجّلة.'))));
-    summary.append(ring, lines); head.append(title, summary); box.append(head);
-
-    const list = make('ol', 'vx-timeline');
-    const statusText = { done: p('Done', 'تمّ'), due: p('Due now', 'مستحق الآن'), late: p('Overdue', 'متأخر'), upcoming: p('Upcoming', 'قادم') };
+    const current = visitsPlan.find(v => v.id === chosen) || waiting[0] || next || visitsPlan[visitsPlan.length - 1];
+    const head = make('header', 'vx-head');
+    head.append(make('h2', '', say('Vaccines', 'المطاعيم')), make('p', '', say('Jordan Ministry of Health schedule', 'حسب جدول وزارة الصحة الأردنية')));
+    const steps = make('div', 'vx-steps'); steps.setAttribute('role', 'group'); steps.setAttribute('aria-label', say('Vaccine visits', 'زيارات المطاعيم'));
     for (const v of visitsPlan) {
-      const li = make('li', 'vx-visit is-' + v.status);
-      const top = make('div', 'vx-visit-top');
-      const when = make('div'); when.append(make('strong', '', t(v.label)), make('small', '', v.school ? t(p('Given at school', 'بتنعطى بالمدرسة')) : fmt(iso(v.due))));
-      top.append(make('span', 'vx-dot', v.status === 'done' ? '✓' : ''), when, make('span', 'vx-badge', t(statusText[v.status]) + (v.status !== 'done' && v.doneCount ? ' · ' + v.doneCount + '/' + v.doses.length : '')));
-      const firstUpcoming = visitsPlan.find(x => x.status === 'upcoming');
-      const open = v.status === 'late' || v.status === 'due' || v === firstUpcoming || openVisits.has(v.id);
-      li.classList.toggle('is-open', open);
-      top.setAttribute('role', 'button'); top.tabIndex = 0; top.setAttribute('aria-expanded', String(open));
-      const toggle = () => { const now = !li.classList.contains('is-open'); li.classList.toggle('is-open', now); top.setAttribute('aria-expanded', String(now)); if (now) openVisits.add(v.id); else openVisits.delete(v.id); };
-      top.addEventListener('click', toggle); top.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
-      li.append(top);
-      const doses = make('ul', 'vx-doses');
-      for (const d of v.doses) {
-        const row = make('li', 'vx-dose' + (d.record ? ' is-done' : ''));
-        const name = make('div', 'vx-dose-name'); name.append(make('span', '', t(d.name)));
-        if (d.note) name.append(make('small', '', t(d.note)));
-        if (d.record) name.append(make('small', 'vx-done-on', t(p('Given on ', 'انعطى بتاريخ ')) + fmt(d.record.date) + (d.record.provider ? ' · ' + d.record.provider : '')));
-        const actions = make('div', 'vx-dose-actions');
-        if (d.record) {
-          const edit = make('button', 'vx-btn', t(p('Edit', 'تعديل'))); edit.type = 'button'; edit.onclick = () => openForm(row, c, d, v);
-          const undo = make('button', 'vx-btn is-quiet', t(p('Remove', 'إلغاء'))); undo.type = 'button';
-          undo.onclick = () => { try { window.RafiqHealthRecords.removed('vaccine', c.id, d.record.id, true); refresh(); } catch (e) { alert(e.message); } };
-          actions.append(edit, undo);
-        } else {
-          const add = make('button', 'vx-btn is-primary', t(p('Record', 'سجّلوا'))); add.type = 'button'; add.onclick = () => openForm(row, c, d, v);
-          actions.append(add);
-        }
-        row.append(name, actions); doses.append(row);
-      }
-      li.append(doses); list.append(li);
+      const step = button('vx-step is-' + v.status, undefined, () => { chosen = v.id; render(); document.querySelector('.vx-step[aria-pressed=true]')?.focus({ preventScroll: true }); });
+      step.setAttribute('aria-pressed', String(v === current)); step.setAttribute('aria-label', t(v.label) + ': ' + t(statusText[v.status]));
+      step.append(make('span', 'vx-dot', v.status === 'done' ? '✓' : ''), make('span', '', t(short[v.id])));
+      steps.append(step);
     }
-    box.append(list);
-    box.append(make('p', 'vx-source', t(p('Based on the Jordan Ministry of Health national immunization programme (PCV added 2025, chickenpox added 2026 for children born from 2025). Always confirm with the child’s vaccination card or health centre. Rafiq does not give medical advice.', 'حسب البرنامج الوطني للتطعيم – وزارة الصحة الأردنية (المكورات الرئوية من ٢٠٢٥، وجدري الماء من ٢٠٢٦ لمواليد ٢٠٢٥ وبعد). تأكدوا دايمًا من بطاقة التطعيم أو المركز الصحي. رفيق ما بيعطي نصيحة طبية.'))));
-    const slot = document.querySelector('.hx-main'), overview = document.getElementById('healthOverview');
-    if (slot) slot.prepend(box); else if (overview) overview.after(box); else host.prepend(box);
-    window.RafiqHealthLayout?.run?.();
+    host.replaceChildren(head, steps, visit(c, current), foot());
+    const pressed = steps.querySelector('[aria-pressed=true]');
+    steps.scrollLeft += pressed.getBoundingClientRect().left - steps.getBoundingClientRect().left - (steps.clientWidth - pressed.offsetWidth) / 2;
   }
 
-  function openForm(row, c, d, v) {
-    row.parentElement.querySelectorAll('.vx-form').forEach(f => f.remove());
-    const form = make('form', 'vx-form'); form.noValidate = true;
-    const today = iso(new Date()), suggested = d.record?.date || (iso(v.due) <= today ? iso(v.due) : today);
-    const dateLabel = make('label', '', t(p('Date given', 'تاريخ المطعوم')));
-    const date = make('input'); date.type = 'date'; date.required = true; date.value = suggested; date.min = c.dateOfBirth; date.max = today; dateLabel.append(date);
-    const placeLabel = make('label', '', t(p('Where (optional)', 'وين (اختياري)')));
-    const place = make('input'); place.type = 'text'; place.maxLength = 80; place.placeholder = t(p('e.g. health centre', 'مثلًا: المركز الصحي')); place.value = d.record?.provider || ''; placeLabel.append(place);
-    const error = make('p', 'vx-error'); error.setAttribute('role', 'alert');
-    const save = make('button', 'vx-btn is-primary', t(p('Save', 'حفظ'))); save.type = 'submit';
-    const cancel = make('button', 'vx-btn is-quiet', t(p('Cancel', 'إلغاء'))); cancel.type = 'button'; cancel.onclick = () => form.remove();
-    const btns = make('div', 'vx-form-actions'); btns.append(save, cancel);
-    form.append(dateLabel, placeLabel, btns, error);
+  // The page header: how much is recorded, and the next visit.
+  function summary(done, total, late, next) {
+    const ring = document.getElementById('healthRing'), lines = document.getElementById('healthSummary');
+    if (!ring || !lines) return;
+    ring.hidden = false; ring.style.setProperty('--part', Math.round(done / total * 100) + '%');
+    ring.replaceChildren(make('b', '', done + '/' + total)); ring.setAttribute('role', 'img'); ring.setAttribute('aria-label', say(done + ' of ' + total + ' vaccine doses recorded', done + ' من ' + total + ' جرعة مسجّلة'));
+    lines.replaceChildren(make('strong', '', next ? say('Next vaccine: ', 'المطعوم الجاي: ') + t(next.label) + (next.school ? '' : ' · ' + fmt(iso(next.due))) : done === total ? say('All vaccines on the schedule are recorded.', 'كل مطاعيم الجدول مسجّلة.') : say('No more visits on the schedule.', 'ما في زيارات جاي بالجدول.')));
+    if (late) lines.append(make('span', '', say((late === 1 ? '1 earlier visit is' : late + ' earlier visits are') + ' not recorded. Copy the dates from the vaccination card, or ask your health centre if one was missed.', (late === 1 ? 'في زيارة سابقة مش مسجّلة.' : late === 2 ? 'في زيارتين سابقات مش مسجّلات.' : 'في ' + late + ' زيارات سابقة مش مسجّلة.') + ' انقلوا التواريخ من بطاقة المطاعيم، واسألوا المركز الصحي إذا فات إشي.')));
+  }
+
+  function visit(c, v) {
+    const box = make('div', 'vx-visit is-' + v.status), top = make('div', 'vx-visit-top'), when = make('div'), left = v.doses.filter(d => !d.record);
+    when.append(make('h3', '', t(v.label)), make('p', '', v.school ? say('Given at school', 'بينعطى بالمدرسة') : fmt(iso(v.due))));
+    top.append(when, make('span', 'vx-badge', t(statusText[v.status]) + (v.status !== 'done' && v.doneCount ? ' · ' + v.doneCount + '/' + v.doses.length : '')));
+    const formSlot = make('div', 'vx-form-slot');
+    if (left.length > 1 && v.status !== 'upcoming') top.append(button('screen-flow-primary vx-all', v.doneCount ? say('Record the rest', 'سجّلوا الباقي') : say('Record the whole visit', 'سجّلوا الزيارة كلها'), () => openForm(formSlot, c, left, v)));
+    const list = make('ul', 'vx-doses');
+    for (const d of v.doses) {
+      const row = make('li', d.record ? 'is-done' : ''), name = make('div'), actions = make('div', 'vx-actions');
+      name.append(make('strong', '', t(d.name)));
+      if (d.record) name.append(make('small', '', fmt(d.record.date) + (d.record.provider ? ' · ' + d.record.provider : '')));
+      else if (d.note) name.append(make('small', '', t(d.note)));
+      if (d.record) actions.append(button('vx-link', say('Edit', 'تعديل'), () => openForm(formSlot, c, [d], v)), button('vx-link', say('Undo', 'إلغاء'), () => {
+        try { window.RafiqHealthRecords.removed('vaccine', c.id, d.record.id, true); chosen = v.id; refresh(); } catch (e) { formSlot.replaceChildren(make('p', 'vx-error', e.message)); }
+      }));
+      else actions.append(button('vx-link', say('Record', 'سجّلوا'), () => openForm(formSlot, c, [d], v)));
+      row.append(make('span', 'vx-tick', d.record ? '✓' : ''), name, actions); list.append(row);
+    }
+    box.append(top, formSlot, list);
+    return box;
+  }
+
+  function foot() {
+    const box = make('footer', 'vx-foot'), more = make('details');
+    more.append(make('summary', '', say('A guide only. Confirm with the vaccination card or your health centre.', 'هاد دليل بس. تأكدوا من بطاقة المطاعيم أو المركز الصحي.')),
+      make('p', '', say('Based on the Jordan Ministry of Health national programme. Pneumococcal was added in 2025 and chickenpox in 2026, for children born from 2025. Rafiq does not give medical advice.', 'حسب البرنامج الوطني للتطعيم بوزارة الصحة الأردنية. المكورات الرئوية انضافت سنة 2025 وجدري الماء سنة 2026، لمواليد 2025 وبعد. رفيق ما بيعطي نصيحة طبية.')));
+    box.append(more, button('vx-link', say('Add a vaccine that is not on the schedule', 'أضيفوا مطعوم مش بالجدول'), () => window.RafiqHealthJournal?.open('vaccine')));
+    return box;
+  }
+
+  // One date and place for one dose, or for every dose given at the same visit.
+  function openForm(slot, c, doses, v) {
+    const record = doses[0].record, form = make('form', 'vx-form'), today = iso(new Date()); form.noValidate = true;
+    const field = (text, input) => { const label = make('label', '', text); label.append(input); return label; };
+    const date = make('input'); date.type = 'date'; date.required = true; date.min = c.dateOfBirth; date.max = today;
+    date.value = record?.date || (iso(v.due) <= today ? iso(v.due) : today);
+    const place = make('input'); place.maxLength = 80; place.placeholder = say('e.g. health centre', 'مثلًا: المركز الصحي'); place.value = record?.provider || '';
+    const save = make('button', 'screen-flow-primary', say('Save', 'حفظ')), error = make('p', 'vx-error'); save.type = 'submit'; error.setAttribute('role', 'alert');
+    form.append(make('p', 'vx-form-title', doses.length > 1 ? say(doses.length + ' vaccines given together', doses.length === 2 ? 'مطعومين انعطوا سوا' : doses.length + ' مطاعيم انعطت سوا') : t(doses[0].name)),
+      field(say('Date given', 'تاريخ المطعوم'), date), field(say('Where (optional)', 'وين (اختياري)'), place), save, button('vx-link', say('Cancel', 'إلغاء'), () => slot.replaceChildren()), error);
     form.onsubmit = e => {
       e.preventDefault();
-      if (!date.value) { error.textContent = t(p('Choose the date.', 'اختاروا التاريخ.')); return; }
+      if (!date.value) { error.textContent = say('Choose the date.', 'اختاروا التاريخ.'); return; }
       try {
-        window.RafiqHealthRecords.save('vaccine', c, { name: t(d.name), date: date.value, provider: place.value, note: t(v.label), scheduleKey: d.key }, { id: d.record?.id || null });
+        doses.forEach((d, i) => window.RafiqHealthRecords.save('vaccine', c, { name: t(d.name), date: date.value, provider: place.value, note: t(v.label), scheduleKey: d.key }, { id: d.record?.id || null, quiet: i < doses.length - 1 }));
+        // A finished visit moves on to the next one that needs a date.
+        chosen = record || plan(c).find(x => x.id === v.id)?.status !== 'done' ? v.id : null;
         refresh();
-      } catch (err) { error.textContent = err.fields?.date ? t(p('The date must be after the birth date and not in the future.', 'التاريخ لازم يكون بعد الولادة ومش بالمستقبل.')) : (err.message || 'Error'); }
+      } catch (err) { error.textContent = err.fields?.date ? say('The date must be after the birth date and not in the future.', 'التاريخ لازم يكون بعد الولادة ومش بالمستقبل.') : (err.message || 'Error'); }
     };
-    row.after(form); date.focus();
+    slot.replaceChildren(form); date.focus({ preventScroll: true }); form.scrollIntoView({ block: 'nearest' });
   }
 
-  // Keep the page's own counts and history in sync after a change.
-  function refresh() { try { sessionStorage.setItem('rafiqScrollToVaccines', '1'); } catch {} location.reload(); }
+  // The list of all records, the side cards and this schedule are drawn again together.
+  function refresh() { if (window.RafiqHealthJournal) window.RafiqHealthJournal.reload(); else render(); }
 
-  const run = () => { try { render(); } catch { /* keep the page as it was */ } };
-  const start = () => {
-    run();
-    try { if (sessionStorage.getItem('rafiqScrollToVaccines')) { sessionStorage.removeItem('rafiqScrollToVaccines'); setTimeout(() => document.getElementById('vaccineSchedule')?.scrollIntoView({ block: 'start' }), 300); } } catch {}
-  };
-  if (document.readyState === 'complete') start(); else window.addEventListener('load', () => setTimeout(start, 150));
-  new MutationObserver(() => setTimeout(run, 100)).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-  window.RafiqJordanVaccines = { visits, plan };
+  window.RafiqJordanVaccines = { visits, plan, render };
 })();

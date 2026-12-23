@@ -1,21 +1,21 @@
 @{
     Layout = "_Layout";
     ViewData["HtmlAttributes"] = @" lang=""en"" dir=""ltr""";
-    ViewData["BodyAttributes"] = @"";
+    ViewData["BodyAttributes"] = @" class=""hc-page""";
 }
 @section Head {
 <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Help Center | RAFIQ</title>
-        <script src="rafiq-theme.js"></script>
-        <link rel="stylesheet" href="rafiq-theme.css">
-        <link rel="stylesheet" href="rafiq-typography.css"><link rel="stylesheet" href="help-center.css">
-    <link rel="stylesheet" href="../shared/support-portal.css"><link rel="stylesheet" href="../shared/site-language.css">
+        <script src="/public/rafiq-theme.js" asp-append-version="true"></script>
+        <link rel="stylesheet" href="/public/rafiq-theme.css" asp-append-version="true">
+        <link rel="stylesheet" href="/public/rafiq-typography.css" asp-append-version="true"><link rel="stylesheet" href="/public/help-center.css" asp-append-version="true">
+    <link rel="stylesheet" href="/shared/support-portal.css" asp-append-version="true"><link rel="stylesheet" href="/shared/site-language.css" asp-append-version="true"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@@9..144,500..700,0..100&family=El+Messiri:wght@@500;600;700&display=swap"><link rel="stylesheet" href="/home/footer.css" asp-append-version="true"><link rel="stylesheet" href="/home/glass-button.css" asp-append-version="true"><link rel="stylesheet" href="/public/help-redesign.css" asp-append-version="true">
 
 }
 
     <header class="help-header">
-        <a asp-controller="Home" asp-action="Index" class="help-brand" aria-label="RAFIQ home">RAFIQ <span>Help Center</span></a>
+        <a asp-controller="Home" asp-action="Index" class="help-brand" aria-label="RAFIQ home" data-rafiq-brand="true"><partial name="_Logo" /><span class="hc-name">RAFIQ</span><span class="hc-tag">Help Center</span></a>
         <div class="help-header-actions"><nav id="helpAccountLinks" aria-label="Account links">
             <a asp-controller="Account" asp-action="Login">Log in</a><a asp-controller="Account" asp-action="Register">Create an account</a>
         </nav><div class="site-languages help-language" role="group" aria-label="Page language"><button type="button" data-home-language="ar" lang="ar" aria-pressed="false">العربية</button><button type="button" data-home-language="en" lang="en" aria-pressed="false">English</button></div></div>
@@ -33,7 +33,7 @@
 <section class="help-group" id="booking"><h2>Bookings &amp; specialists</h2><details class="help-question"><summary>How do I book an appointment with a specialist?</summary><p>After logging in, open “Specialists” and choose “Find a specialist”. Review the specialist's profile, open the booking page, choose an available appointment and check the details before confirming.</p></details><details class="help-question"><summary>Where can I find my appointments and specialist reports?</summary><p>Open “My appointments” from the Specialists menu, or “Visits &amp; reports” from Records. Select an appointment to review its details and report, when available.</p></details></section>
 <p id="helpEmpty" hidden>No matching answers found. Try another search or contact us.</p>
 </div></div><section class="help-contact" id="support"><div><h2>Still need help?</h2><p>Choose a topic or search for an answer.</p></div><button type="button" id="helpContact">Contact support</button></section><dialog id="helpSupportDialog" aria-labelledby="helpSupportTitle"><div class="support-dialog-heading"><h2 id="helpSupportTitle">Contact support</h2><button type="button" id="helpSupportClose" aria-label="Close support">×</button></div><p id="helpRequester"></p><a id="helpWhatsApp" href="https://wa.me/962772574463?text=Hello%2C%20I%20need%20help%20with%20RAFIQ." target="_blank" rel="noopener noreferrer">Open WhatsApp ↗</a><section id="supportPortal" class="support-panel"><h2>Submit a support request</h2><p>Tell us what happened. Do not include passwords or verification codes.</p><p id="supportNotice" class="support-notice"></p><form id="supportCreate" class="support-form"><label>Your name<input name="name" maxlength="100" required autocomplete="name"></label><label>Email<input name="email" type="email" maxlength="254" required autocomplete="email"></label><label>Category<select name="category" required><option value="account">Account &amp; registration</option><option value="booking">Bookings</option><option value="profile">Profile</option><option value="technical">Technical issue</option><option value="other">Other</option></select></label><label>Subject<input name="subject" maxlength="150" required></label><label>Describe your problem<textarea name="message" rows="4" maxlength="4000" required></textarea></label><button type="submit">Submit request</button></form><p id="supportFeedback" role="status" aria-live="polite"></p><h2>My requests</h2><div class="support-toolbar"><input type="search" id="supportSearch" aria-label="Search requests" placeholder="Search requests"><select id="supportFilter" aria-label="Filter by status"><option value="">All statuses</option><option value="new">New</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select><button type="button" id="supportRefresh">Refresh</button></div><p id="supportCount" role="status"></p><div class="support-layout"><div id="supportList"></div><section id="supportDetail" hidden aria-labelledby="ticketTitle"><h3 id="ticketTitle"></h3><p id="ticketMeta"></p><p id="ticketReference"></p><div id="supportMessages"></div><form id="supportReply" class="support-form"><label for="replyBody">Reply<textarea id="replyBody" rows="3" maxlength="4000" required></textarea></label><button type="submit">Send reply</button></form></section></div></section></dialog>
-</main><footer>RAFIQ — with you on your child's journey.</footer><script src="help-center.js"></script><script src="../shared/support-api.js"></script><script src="../shared/support-portal.js"></script><script src="../home/home-ar.js" defer></script><script src="../shared/site-ar.js" defer></script><script src="../shared/site-identity.js" defer></script><script src="../shared/site-language.js" defer></script>
+</main><partial name="_HomeFooter1" /><script src="/home/footer.js" asp-append-version="true" defer></script><script src="/public/help-center.js" asp-append-version="true"></script><script src="/shared/support-api.js" asp-append-version="true"></script><script src="/shared/support-portal.js" asp-append-version="true"></script><script src="/home/home-ar.js" asp-append-version="true" defer></script><script src="/shared/site-ar.js" asp-append-version="true" defer></script><script src="/shared/site-identity.js" asp-append-version="true" defer></script><script src="/shared/site-language.js" asp-append-version="true" defer></script>
 
 @section DocumentEnd {
 

@@ -14,7 +14,7 @@ const guides={
  step('Play together','نلعب سوا','Follow the on-screen play steps. Stop when your child needs a break.','امشوا مع خطوات اللعب. وقفوا وقت طفلكم يحتاج استراحة.','#playStageTitle','Continue the play steps','كمّلوا خطوات اللعب'),
  step('Save how it went','نسجّل كيف كانت','Choose the reaction you noticed and save it below. It appears in the growth journal.','اختاروا التفاعل اللي لاحظتوه واحفظوه تحت. بتلاقوه بسجل النمو.','#dailyFeedbackForm','Go to the reaction','روحوا لتسجيل التفاعل')],
  'milestones.html':[
- step('Look at this stage','نتعرّف على المرحلة','Read a little about this age. This is information, not a test.','اقرؤوا شوي عن هالعمر. هاي معلومات مش اختبار.','#growthStageSection','See this stage','شوفوا المرحلة'),
+ step('Look at this stage','نتعرّف على المرحلة','Read a little about this age. This is information, not a test.','اقرؤوا شوي عن هالعمر. هاي معلومات مش اختبار.','#growthSkills','See this stage','شوفوا المرحلة'),
  step('Write what you noticed','نكتب اللي لاحظناه','One real moment is enough: what happened and how your child reacted.','لحظة حقيقية وحدة بتكفّي: شو صار وكيف تفاعل طفلكم.','#growthNote','Write a note','اكتبوا ملاحظة'),
  step('Keep and revisit','نحفظ ونرجع للملاحظة','After saving, your note appears below under saved observations. Sharing with a specialist is a separate choice.','بعد الحفظ بتلاقوا الملاحظة تحت بالملاحظات المحفوظة. مشاركتها مع مختص خيار منفصل.','#savedObservations','See saved observations','شوفوا الملاحظات المحفوظة')],
  'screening.html':[
@@ -22,7 +22,7 @@ const guides={
  step('Describe what you see','نحكي اللي بنلاحظه','Answer one question at a time. You can skip anything you do not know.','جاوبوا سؤال سؤال، وبتقدروا تتخطّوا اللي ما بتعرفوه.','#concernQuestionForm','Continue the questions','كمّلوا الأسئلة'),
  step('Review and choose','نراجع ونختار','Your summary is saved. Read it, then choose whether you want specialist support. Nothing is sent automatically.','ملخّصكم محفوظ. اقرؤوه واختاروا إذا بتحبّوا مساعدة مختص. ما في إرسال تلقائي.','#summaryView','Read my summary','اقرؤوا الملخّص')],
  'health.html':[
- step('Choose a record','نختار نوع السجل','Choose a vaccine, measurement or health note. Add only what you know.','اختاروا مطعوم أو قياس أو ملاحظة صحية. ضيفوا بس اللي بتعرفوه.','[data-record]','Choose what to add','اختاروا شو تضيفوا'),
+ step('Choose a record','نختار نوع السجل','Choose a vaccine, measurement or health note. Add only what you know.','اختاروا مطعوم أو قياس أو ملاحظة صحية. ضيفوا بس اللي بتعرفوه.','#healthSide','Choose what to add','اختاروا شو تضيفوا'),
  step('Enter the details','نسجّل التفاصيل','Use the date and details from your records, then press Save.','سجّلوا التاريخ والتفاصيل حسب سجلاتكم، وبعدين اضغطوا حفظ.','#healthEntryForm','Continue the entry','كمّلوا المعلومة'),
  step('Find it here later','نلاقيها هون بعدين','The saved entry is in this child’s health record. You can review or edit it here.','المعلومة صارت بسجل طفلكم الصحي. بتقدروا تراجعوها أو تعدّلوها هون.','#healthRecordList','See the saved records','شوفوا السجلات المحفوظة')],
  'album.html':[

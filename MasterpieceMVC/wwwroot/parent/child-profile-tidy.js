@@ -1,9 +1,17 @@
-/* "My child" page tidy-up: station tabs first, the support choice as a small row
-   inside the child header, the same baby illustration as Home when there is no
-   photo, and no repeated helper/back links. Data and existing controls are reused. */
+/* "My child" page: one calm screen. The header says who the child is, the story is a small grid of
+   cards that open their own edit step, and measurements and specialists sit beside it.
+   Data and existing controls are reused; what the tabs already offer is not repeated. */
 (() => {
   'use strict';
   const ar = () => (document.documentElement.lang || 'ar') !== 'en';
+  const say = (en, arabic) => ar() ? arabic : en;
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+  const icons = {
+    health: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/>',
+    feeding: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/>',
+    play: '<path d="M4 13h7v7H4zM13 13h7v7h-7zM8.5 4h7v7h-7z"/>',
+    goals: '<path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.6A8 8 0 1 1 21 12Z"/><path d="M9 12h.01M13 12h.01M17 12h.01"/>'
+  };
 
   function childNow() {
     try {
@@ -12,112 +20,114 @@
     } catch { return null; }
   }
 
-  function tidy() {
-    const main = document.querySelector('main');
-    const hero = document.querySelector('.child-profile-hero');
-    if (!main || !hero) return;
-    document.body.classList.add('profile-tidy');
+  // Birth date, girl/boy and on time/early in one line.
+  function facts(child) {
+    const girl = child.gender === 'female', born = child.dateOfBirth || child.dob || child.birthDate, out = [];
+    if (window.RafiqSetup.ageFromBirth(born)) out.push(say('Born ', 'مواليد ') + new Date(born + 'T12:00:00').toLocaleDateString(ar() ? 'ar-JO-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }));
+    if (['male', 'female'].includes(child.gender)) out.push(girl ? say('Girl', 'بنت') : say('Boy', 'ولد'));
+    if (child.bornBeforeDueDate === 'yes') out.push(say('Born early', girl ? 'انولدت قبل موعدها' : 'انولد قبل موعده'));
+    if (child.bornBeforeDueDate === 'no') out.push(say('Born on time', girl ? 'انولدت بموعدها' : 'انولد بموعده'));
+    return out;
+  }
 
-    // 1. Station tabs at the very top.
+  function tidy() {
+    const main = document.querySelector('main'), hero = document.querySelector('.child-profile-hero'), child = childNow();
+    const mainCol = document.querySelector('.child-profile-main'), side = document.querySelector('.child-profile-side');
+    if (!main || !hero || !child || !mainCol || !side) return;
+    document.body.classList.add('profile-tidy');
+    const info = hero.querySelector('.profile-hero-info');
+    const hide = node => { if (node && !node.hidden) node.hidden = true; };
+
     const tabs = main.querySelector(':scope > .parent-records-tabs');
     if (tabs && main.firstElementChild !== tabs) main.prepend(tabs);
 
-    // 2. Support choice: a compact row inside the header instead of a big card above the tabs.
+    // Header: age in years and months, then the facts in one line.
+    const context = window.RafiqSetup.childContext(child), age = document.getElementById('profileAge');
+    if (context.chronological && age) {
+      age.dataset.noTranslate = '';
+      age.textContent = window.RafiqChildAge(context.chronological, ar()) + (context.basis === 'corrected' && context.development ? ' · ' + say('corrected: ', 'المصحّح: ') + window.RafiqChildAge(context.development, ar()) : '');
+    }
+    let line = info.querySelector('.profile-facts');
+    if (!line) { line = el('ul', 'profile-facts'); line.dataset.noTranslate = ''; age.after(line); }
+    line.replaceChildren(...facts(child).map(text => el('li', '', text)));
+
+    // Support choice: one small line inside the header.
     const support = document.getElementById('supportModeCard');
-    const info = hero.querySelector('.profile-hero-info');
-    if (support && info && support.parentElement !== info) { support.classList.add('is-compact'); info.append(support); }
-
-    // 3. Baby illustration when no photo was added (same as Home).
-    const avatar = document.getElementById('profileAvatar');
-    const child = childNow();
-    if (avatar && child && !avatar.querySelector('img')) {
-      avatar.classList.add('has-illustration', child.gender === 'male' ? 'is-boy' : child.gender === 'female' ? 'is-girl' : 'is-neutral');
-      avatar.classList.remove(child.gender === 'male' ? 'is-girl' : 'is-boy');
-      avatar.setAttribute('aria-label', (ar() ? 'رسم توضيحي لـ ' : 'Illustration for ') + (child.name || ''));
+    if (support) {
+      if (support.parentElement !== info) { support.classList.add('is-compact'); info.append(support); }
+      const sp = child.supportProfile || {}, head = support.querySelector('h2'), change = support.querySelector('button');
+      const situation = /^diagnosed/.test(sp.situation) ? say('Has a diagnosis', 'عنده تشخيص') : sp.situation === 'worried' ? say('We have a concern', 'عندنا قلق') : sp.situation === 'none' ? say('All good for now', 'ماشي تمام') : say('Not chosen yet', 'لسا ما اخترتوا');
+      const focus = { autism: ['Autism', 'التوحد'], speech_language: ['Speech and language', 'النطق واللغة'], social: ['Social communication', 'التواصل الاجتماعي'], other: ['Other', 'غير ذلك'] }[sp.focus];
+      if (head) { head.dataset.noTranslate = ''; head.textContent = say('Support: ', 'الدعم: ') + (child.gender === 'female' && /^diagnosed/.test(sp.situation) ? say('Has a diagnosis', 'عندها تشخيص') : situation) + (focus ? ' · ' + focus[ar() ? 1 : 0] : ''); }
+      if (change) { change.dataset.noTranslate = ''; change.textContent = sp.situation ? say('Change', 'تغيير') : say('Choose', 'اختاروا'); }
     }
 
-    // 4. Repeated helpers: the page already has clear sections and the nav has Home.
-    hero.querySelector('.parent-cycle-help')?.setAttribute('hidden', '');
-    [...main.querySelectorAll(':scope > a.screen-flow-link')].forEach(a => { if (/parent-dashboard\.html/.test(a.getAttribute('href') || '')) a.hidden = true; });
+    // The same picture as Home when there is no photo.
+    const avatar = document.getElementById('profileAvatar'), drawn = !child.photo && !child.avatar && ['male', 'female'].includes(child.gender);
+    avatar.classList.toggle('has-illustration', drawn); avatar.classList.toggle('is-boy', drawn && child.gender === 'male'); avatar.classList.toggle('is-girl', drawn && child.gender === 'female');
+    if (drawn) avatar.setAttribute('aria-label', say('Illustration for ', 'رسم توضيحي لـ ') + (child.name || ''));
 
-    // 5. Archive button and storage note go together in a quiet footer.
-    const box = document.getElementById('profileContent') || main;
-    const archive = [...box.querySelectorAll(':scope > button.screen-flow-secondary')].find(b => /archive|أرشف/i.test(b.textContent));
-    const note = [...box.querySelectorAll(':scope > p.screen-flow-small')][0];
-    if (archive && !archive.closest('.profile-footer')) {
-      const foot = document.createElement('div'); foot.className = 'profile-footer';
-      box.append(foot); if (note) foot.append(note); foot.append(archive);
-    }
+    const edit = document.querySelector('#editChildProfile span'), carers = document.querySelector('#openCaregiversModal span');
+    for (const [node, text] of [[edit, say('Edit', 'تعديل')], [carers, say('Family', 'العيلة')]]) if (node) { node.dataset.noTranslate = ''; node.textContent = text; }
 
-    // 6. Say what the support choice actually is.
-    const head = support?.querySelector('h2');
-    if (head && child) {
-      const sp = child.supportProfile || {}, sit = sp.situation, focus = sp.focus;
-      const sitText = /^diagnosed/.test(sit) ? (ar() ? 'عنده تشخيص' : 'Has a diagnosis') : sit === 'worried' ? (ar() ? 'عندنا قلق' : 'We have a concern') : sit === 'none' ? (ar() ? 'ماشي تمام' : 'All good for now') : (ar() ? 'لسا ما اخترتوا' : 'Not chosen yet');
-      const focusText = { autism: ['Autism', 'التوحد'], speech_language: ['Speech and language', 'النطق واللغة'], social: ['Social communication', 'التواصل الاجتماعي'], other: ['Other', 'غير ذلك'] }[focus];
-      head.dataset.noTranslate = '';
-      head.textContent = (ar() ? 'الدعم: ' : 'Support: ') + sitText + (focusText ? ' · ' + focusText[ar() ? 1 : 0] : '');
-    }
+    // Already in the header, the tabs, the Health page or the main links.
+    hide(hero.querySelector('.parent-cycle-help'));
+    hide(document.getElementById('childDetails')?.closest('section'));
+    hide(document.getElementById('profileVaccineCount')?.closest('section'));
+    hide(document.querySelector('.child-profile-links')?.closest('section'));
+    hide(document.getElementById('questionFeatureSummary'));
+    [...main.querySelectorAll(':scope > a.screen-flow-link')].filter(a => /parent-dashboard\.html/.test(a.getAttribute('href') || '')).forEach(hide);
 
-    // 7. Rebuild the body as: header facts · child story (wide) · measurements + care team (side).
-    const mainCol = document.querySelector('.child-profile-main'), side = document.querySelector('.child-profile-side');
-    if (!mainCol || !side) return;
-    const byTitle = (root, re) => [...root.querySelectorAll(':scope > section, :scope > div')].find(s => re.test(s.querySelector('h2')?.textContent || ''));
+    story(child, mainCol.querySelector('.rafiq-child-story'));
+    measurements(child, document.getElementById('profileMeasurementsHeading')?.closest('section'), side);
 
-    // "About your child" -> small fact chips in the header.
-    const aboutCard = byTitle(mainCol, /عن طفلك|About your child/i);
-    if (aboutCard && info && !info.querySelector('.profile-facts')) {
-      const facts = document.createElement('ul'); facts.className = 'profile-facts'; facts.dataset.noTranslate = '';
-      const dts = [...aboutCard.querySelectorAll('dt')];
-      for (const dt of dts) {
-        const dd = dt.nextElementSibling; if (!dd) continue;
-        const label = dt.textContent.trim(), value = dd.textContent.trim();
-        if (!value || /^(—|-|Not provided)$/i.test(value)) continue;
-        let text = value;
-        if (/تاريخ الميلاد|Date of birth/i.test(label)) text = (ar() ? 'مواليد ' : 'Born ') + value;
-        else if (/قبل الموعد|before the expected/i.test(label)) { const girl = child?.gender === 'female'; text = /^(نعم|yes)$/i.test(value) ? (ar() ? (girl ? 'انولدت قبل موعدها' : 'انولد قبل موعده') : 'Born early') : /^(لا|no)$/i.test(value) ? (ar() ? (girl ? 'انولدت بموعدها' : 'انولد بموعده') : 'Born on time') : ''; }
-        else if (/المعدل|corrected/i.test(label)) text = (ar() ? 'العمر المصحّح: ' : 'Corrected age: ') + value;
-        else if (/موعد الولادة المتوقع|due date/i.test(label)) continue;
-        if (!text) continue;
-        const li = document.createElement('li'); li.textContent = text; facts.append(li);
+    const box = document.getElementById('profileContent');
+    hide(box.querySelector(':scope > p.screen-flow-small'));
+  }
+
+  function story(child, card) {
+    if (!card || !window.RafiqChildStoryView) return;
+    const rows = window.RafiqChildStoryView.build(child), drawnRows = [...card.querySelectorAll('.rafiq-story-row')];
+    if (drawnRows.length !== rows.length) return;
+    const done = rows.filter(r => r.id !== 'age' && r.recorded).length, total = rows.length - 1;
+    drawnRows.forEach((row, i) => {
+      const { id, recorded } = rows[i];
+      if (id === 'age') { row.hidden = true; return; }   // the header says it
+      row.classList.toggle('is-empty', !recorded);
+      if (!row.querySelector('.story-icon')) { const icon = el('span', 'story-icon'); icon.setAttribute('aria-hidden', 'true'); icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + icons[id] + '</svg>'; row.prepend(icon); row.querySelector(':scope > a')?.append(el('span', 'story-hit')); }
+    });
+    let head = card.querySelector('.story-head');
+    if (!head) { head = el('div', 'story-head'); head.dataset.noTranslate = ''; card.prepend(head); head.append(card.querySelector('h2'), el('span', 'story-count'), el('p', 'story-hint')); }
+    const title = head.querySelector('h2'); title.dataset.noTranslate = ''; title.textContent = say('About ', 'حكاية ') + (child.name || '');
+    head.querySelector('.story-count').textContent = done === total ? say('Complete ✓', 'مكتملة ✓') : say(done + ' of ' + total, done + ' من ' + total);
+    const hint = head.querySelector('.story-hint'); hint.hidden = done === total;
+    hint.textContent = say('The more you add, the closer our ideas fit your child.', 'كل ما ضفتوا أكتر، أفكارنا بتناسب طفلكم أكتر.');
+  }
+
+  function measurements(child, card, side) {
+    if (!card) return;
+    if (card.parentElement !== side) side.prepend(card);
+    card.classList.add('profile-measures');
+    const count = card.querySelector('details'); if (count) count.hidden = true;   // the full list lives in "Health and vaccines"
+    try {   // the date alone, in the page's language
+      const records = window.RafiqHealthRecords.read('growth', child.id).filter(x => !x._deletedAt).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      for (const [field, id] of [['weight', 'profileWeightDate'], ['height', 'profileHeightDate']]) {
+        const latest = records.find(x => Number(x[field]) > 0), node = document.getElementById(id);
+        if (!latest || !node) continue;
+        node.dataset.noTranslate = ''; node.textContent = new Date(latest.date + 'T12:00:00').toLocaleDateString(ar() ? 'ar-JO-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
       }
-      const age = info.querySelector('#profileAge');
-      (age || info.firstElementChild).after(facts);
-    }
-    if (aboutCard) aboutCard.hidden = true;
-
-    // Sections that repeat the tabs, the Health page or the navigation.
-    byTitle(mainCol, /التفاصيل الصحية|Health details/i)?.setAttribute('hidden', '');
-    byTitle(side, /السجلات المفتوحة|Open records/i)?.setAttribute('hidden', '');
-    document.getElementById('questionFeatureSummary')?.setAttribute('hidden', '');
-
-    // Measurements go to the side column, above the care team.
-    const measures = byTitle(mainCol, /الطول والوزن|Height and weight|Growth measurements/i);
-    if (measures && measures.parentElement !== side) side.prepend(measures);
-
-    // Child story with progress.
-    const story = mainCol.querySelector('.rafiq-child-story');
-    if (story && child) {
-      const title = story.querySelector('h2');
-      if (title) { title.dataset.noTranslate = ''; title.textContent = (ar() ? 'حكاية ' : 'About ') + (child.name || ''); }
-      const rows = [...story.querySelectorAll('.rafiq-story-row')];
-      let done = 0;
-      rows.forEach(row => { const empty = /لسّه ما|لسا ما|لسه ما|not (yet )?(added|recorded)|no information|nothing recorded/i.test(row.querySelector('p')?.textContent || ''); row.classList.toggle('is-empty', empty); row.classList.toggle('is-done', !empty); if (!empty) done++; });
-      let bar = story.querySelector('.story-progress');
-      if (!bar) { bar = document.createElement('div'); bar.className = 'story-progress'; bar.dataset.noTranslate = ''; title?.after(bar); }
-      bar.replaceChildren();
-      const label = document.createElement('span'); label.textContent = ar() ? (done + ' من ' + rows.length + ' مكتملة') : (done + ' of ' + rows.length + ' complete');
-      const track = document.createElement('span'); track.className = 'story-progress-track';
-      const fill = document.createElement('span'); fill.style.width = (rows.length ? Math.round(done / rows.length * 100) : 0) + '%'; track.append(fill);
-      const hint = document.createElement('small'); hint.textContent = ar() ? 'كل ما كمّلتوا الحكاية، رفيق بيقترح أنشطة وخطوات أدق لطفلكم.' : 'The more you add, the better Rafiq can suggest activities and next steps.';
-      bar.append(label, track, hint);
-    }
+    } catch { /* keep the dates already shown */ }
+    const none = card.querySelector('.profile-measurement-empty'), link = card.querySelector('.profile-section-heading a');
+    if (link) { link.dataset.noTranslate = ''; link.textContent = none ? say('Add', 'إضافة') : say('Update', 'تحديث'); }
+    if (none) { none.dataset.noTranslate = ''; none.textContent = say('Add the first weight and height to follow the growth here.', 'ضيفوا أول وزن وطول لتتابعوا النمو من هون.'); }
   }
 
   const run = () => { try { tidy(); } catch { /* keep the original layout */ } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   window.addEventListener('load', () => { run(); setTimeout(run, 400); });
-  new MutationObserver(() => { document.querySelector('.profile-facts')?.remove(); setTimeout(run, 150); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-  new MutationObserver(() => { if (document.getElementById('supportModeCard')?.parentElement?.classList.contains('profile-hero-info') === false) run(); })
+  document.addEventListener('rafiq-child-change', () => setTimeout(run));
+  new MutationObserver(() => setTimeout(run, 150)).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  // The support card is drawn again after a change; bring it back into the header.
+  new MutationObserver(() => { const card = document.getElementById('supportModeCard'); if (card && !card.parentElement.classList.contains('profile-hero-info')) run(); })
     .observe(document.documentElement, { childList: true, subtree: true });
 })();

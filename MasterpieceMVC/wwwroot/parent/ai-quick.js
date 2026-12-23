@@ -1,5 +1,5 @@
 /* Rafiq AI: quick steps above the message box (one tap to the right place),
-   and ?q=<text> pre-fills the question when coming from the "Need help?" panel. */
+   and ?q=<text> pre-fills the question when coming from the "Ask Rafiq" panel. */
 (() => {
   'use strict';
   const ar = () => (document.documentElement.lang || 'ar') !== 'en';

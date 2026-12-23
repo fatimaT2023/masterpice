@@ -42,9 +42,7 @@ body.parent-setup{
 
 /* ---------- Header and journey steps ---------- */
 /* Shared site header controls take the child's colour on this page only. */
-body.parent-setup .topbar .site-languages{background:var(--ob-glass-strong);border-color:var(--ob-edge)}
-body.parent-setup .topbar .site-languages button[aria-pressed=true]{background:var(--ob-accent);color:#fff;transition:background .4s}
-body.parent-setup .topbar .site-languages button[aria-pressed=false]{color:var(--ob-accent)}
+body.parent-setup .topbar .site-languages button[aria-pressed=true]{color:var(--ob-accent)}
 .parent-setup .setup-exit{color:var(--ob-muted)}
 .parent-setup .setup-steps{display:flex;gap:6px;max-width:680px;margin:0 auto 28px;padding:8px;border-radius:999px;background:var(--ob-glass);border:1px solid var(--ob-edge);backdrop-filter:blur(20px) saturate(130%);-webkit-backdrop-filter:blur(20px) saturate(130%);box-shadow:var(--ob-shadow)}
 .parent-setup .setup-steps li{flex:1;justify-content:center;gap:10px;padding:6px 10px;border-radius:999px;font-size:14px;color:var(--ob-muted);transition:background .3s}

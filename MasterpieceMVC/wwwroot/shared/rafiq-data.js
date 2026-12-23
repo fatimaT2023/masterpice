@@ -324,6 +324,8 @@
     get length() { return keys().length; },
     // Clears interface preferences only; server data is never wiped from a page.
     clear: function () { if (browser) browser.clear(); },
-    isServerKey: isServerKey
+    isServerKey: isServerKey,
+    // Resolves when every change made so far has been sent.
+    saved: function () { return queue; }
   };
 })();

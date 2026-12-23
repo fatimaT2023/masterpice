@@ -64,6 +64,7 @@ builder.Services.AddScoped<MasterpieceMVC.Services.SupportService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.AdminContentService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.CheckoutService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.AiToolsService>();
+builder.Services.AddScoped<MasterpieceMVC.Services.StaffAssistantService>();
 builder.Services.AddMemoryCache();
 // Payments go to the JoPACC (CliQ) sandbox: no real money moves. Address and paths are in JoPacc in appsettings.json.
 builder.Services.AddHttpClient<MasterpieceMVC.Services.JoPaccService>(client =>
@@ -96,7 +97,26 @@ else
 }
 
 app.UseHttpsRedirection();
-app.UseStaticFiles();
+// Without this header browsers guess how long to keep a script or style, and go on showing the old one after an update.
+// "no-cache" keeps the copy but asks each time (a 304 when nothing changed); addresses with ?v= change by themselves.
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = c => c.Context.Response.Headers.CacheControl =
+        c.Context.Request.Query.ContainsKey("v") ? "public,max-age=31536000,immutable" : "no-cache"
+});
+// Browsers that visited before the header above still hold old scripts and styles: the first page they open now
+// tells them, once, to drop those copies. Sign-in and saved data are not touched.
+app.Use(async (context, next) =>
+{
+    if (HttpMethods.IsGet(context.Request.Method) && context.Request.Headers.Accept.ToString().Contains("text/html")
+        && !context.Request.Cookies.ContainsKey("rafiqFreshFiles"))
+    {
+        context.Response.Headers["Clear-Site-Data"] = "\"cache\"";
+        context.Response.Cookies.Append("rafiqFreshFiles", "1", new CookieOptions
+        { MaxAge = TimeSpan.FromDays(365), HttpOnly = true, Secure = context.Request.IsHttps, SameSite = SameSiteMode.Lax });
+    }
+    await next();
+});
 app.UseRouting();
 
 app.UseAuthentication();

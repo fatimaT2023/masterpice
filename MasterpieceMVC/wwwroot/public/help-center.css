@@ -105,26 +105,6 @@ body #supportPortal { margin-block:16px 0; padding:0; border:0; border-radius:0;
 .help-header .audience-pill { padding:6px 12px; font-size:11px; }
 .help-header #helpSignedIn { font-size:11px; }
 .help-header #helpBack { margin-inline-start:0; font-size:12px; }
-.help-header .help-language {
-  display:inline-flex; flex-wrap:nowrap; inline-size:auto; margin:0;
-  padding:4px; gap:3px; border:1px solid #ffffffec; border-radius:16px;
-  background:linear-gradient(135deg,#ffffffb8,#f7e9f18c);
-  box-shadow:0 4px 14px #8b557008,inset 0 1px 0 #ffffff;
-}
-body[data-audience=specialist] .help-header .help-language {
-  background:linear-gradient(135deg,#ffffffb8,#d8eee68c);
-}
-.help-header .help-language button {
-  min-inline-size:66px; min-block-size:44px; padding:8px 12px;
-  border:1px solid transparent; border-radius:12px;
-  font:600 12px/1.4 var(--font-body); color:#527169; background:transparent;
-}
-.help-header .help-language button[aria-pressed=true] {
-  color:#075e5a; border-color:#ffffff;
-  background:linear-gradient(135deg,#e3f5ed,#bde5da);
-  box-shadow:0 2px 8px #0b7a7510,inset 0 1px 0 #ffffffb3;
-}
-.help-header .help-language button:hover { background-color:#ffffffb3; }
 main { padding-block-start:4px; }
 .audience-switch { padding:3px; border-radius:13px; gap:3px; }
 .audience-switch button { min-block-size:44px; padding-inline:18px; border-radius:10px; font-size:12px; }
@@ -146,8 +126,6 @@ main { padding-block-start:4px; }
   .help-header { padding:12px 16px; }
   .help-header-actions { gap:6px; }
   .help-header #helpAccountLinks { gap:8px; font-size:11px; }
-  .help-header .help-language button { min-inline-size:52px; padding-inline:8px; font-size:11px; }
-  .help-header .help-language { padding:3px; border-radius:14px; }
   .help-header .help-identity { gap:4px 10px; }
   .help-header #helpAccountLinks { flex-basis:100%; justify-content:flex-end; }
   .help-hero { padding-block:8px 16px; }

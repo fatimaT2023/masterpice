@@ -81,3 +81,17 @@ html body.settings-page .privacy-card{background:#f1f6f3b3;box-shadow:none;borde
 html[dir=rtl] .settings-page .danger-zone{padding:18px 18px 18px 120px}
 @media(max-width:700px){.settings-page .danger-zone,html[dir=rtl] .settings-page .danger-zone{padding:16px}.settings-page .danger-zone button{position:static;transform:none;margin-top:14px}.settings-page .settings-tab{min-height:50px}}
 @media(prefers-reduced-motion:reduce){.settings-page .settings-disclosure summary>span{transition:none}}
+/* Archive / restore a child's profile */
+.settings-page .child-archive-link{flex:none;min-height:44px;padding:0 10px;border:0;background:none;color:#5b6f69;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.settings-page .child-archive-link:hover{color:#8f3216}
+.settings-page .child-archive{margin-top:26px;padding-top:20px;border-top:1px solid var(--settings-border)}
+.settings-page .child-archive[hidden]{display:none}
+.settings-page .child-archive h3{margin:0 0 10px;font-size:16px}
+.settings-page .child-archive-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
+.settings-page .child-archive p{margin:6px 0 0;font-size:13px;color:#8f3216}
+.settings-page .child-archive-row button{width:auto;flex:none}
+@media(max-width:700px){
+ .settings-page .child-profile-row .child-profile-info{flex:1 1 calc(100% - 70px)}
+ .settings-page .child-profile-row :is(.current-child-badge,.switch-child-button){margin:0;margin-inline-start:58px}
+ .settings-page .child-profile-row{align-items:center}
+}

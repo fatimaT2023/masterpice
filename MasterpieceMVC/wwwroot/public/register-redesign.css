@@ -1,0 +1,111 @@
+/* Register in the RAFIQ look: neutral room, home fonts, new logo, the same baby, and steps (register-steps.js)
+   so the whole page fits on one screen. Loaded after the older register styles. */
+body.auth-room.rg-page{background:radial-gradient(50% 40% at 92% 0,rgba(255,181,158,.18),transparent 70%),linear-gradient(180deg,#eef2f1 0,#f3f5f4 60%,#f7f8f6 100%)!important;background-color:#f6f8f7!important;color:#123f38;min-height:100svh}
+body.auth-room.rg-page::before,body.auth-room.rg-page::after{display:none!important}
+.rg-page .page-wrapper{min-height:100svh;display:flex;flex-direction:column}
+
+/* top bar */
+.rg-page .top-nav{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;max-width:1240px;margin:0 auto;padding:16px clamp(18px,4vw,40px);border:0;background:none;box-shadow:none}
+.rg-page .top-nav::after{display:none}
+.rg-page .brand{display:inline-flex;align-items:center;gap:10px;color:#123f38;text-decoration:none}
+.rg-page .brand .rq-logo{width:40px;height:40px;flex:none}
+.rg-page .brand-copy strong{font-family:'Fraunces',Georgia,serif;font-size:26px;font-weight:600;letter-spacing:-.01em;color:#123f38;text-transform:none}
+.rg-page .language-switcher{display:none}
+.rg-page .home-link{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.75);color:#123f38;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
+.rg-page .home-link:hover{background:#fff}
+.rg-page .home-link svg{width:16px;height:16px}
+
+/* layout: one screen */
+.rg-page .register-layout{flex:1;width:100%;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:clamp(24px,5vw,80px);align-items:center;padding:0 clamp(18px,4vw,40px) clamp(14px,3svh,30px);min-height:0}
+.rg-page .story-panel{position:relative;align-self:center;padding:0;min-width:0}
+.rg-page .register-world{position:relative!important;top:auto!important;display:flex;flex-direction:column;align-items:flex-start}
+.rg-page .world-copy{max-width:560px}
+.rg-page .world-copy h1{margin:0 0 12px;font-family:'Fraunces',Georgia,serif!important;font-variation-settings:'SOFT' 100;font-size:clamp(40px,min(4.6vw,8svh),74px);font-weight:600;line-height:1.02;letter-spacing:-.035em;color:#123f38}
+.rg-page .world-copy h1 em{font-style:italic;font-weight:500;color:#0b7a75}
+.rg-page .world-copy>p:last-child{font-size:16px;line-height:1.6;color:#4b6660}
+/* the baby stays the same; it just sits under the heading instead of being pinned over it */
+.rg-page .world-stage{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;width:min(100%,460px)!important;height:min(44svh,400px)!important;aspect-ratio:auto!important;margin:clamp(4px,1.5svh,16px) auto 0!important;transform:none!important}
+.rg-page .world-stage::before{background:radial-gradient(closest-side at 50% 62%,rgba(207,228,242,.85),rgba(207,228,242,.25) 62%,transparent)!important}
+.rg-page .world-stage::after{background:radial-gradient(ellipse,rgba(18,50,45,.22),transparent 72%)!important}
+.rg-page .world-baby{height:auto!important;width:auto!important;max-width:none!important;height:96%!important;aspect-ratio:1122/1402;left:50%!important;bottom:2%!important}
+.rg-page .world-baby img{width:100%;height:100%;object-fit:contain}
+.rg-page .world-status{display:none}
+.rg-page .world-steps{display:none}
+
+/* card */
+.rg-page .register-panel{padding:0;align-self:center}
+.rg-page .register-panel-inner{max-width:520px;margin:0 auto}
+.rg-page .register-card{padding:clamp(22px,3svh,34px) clamp(22px,2.4vw,34px)!important;border:1px solid rgba(255,255,255,.85)!important;border-radius:32px!important;background:linear-gradient(155deg,rgba(255,255,255,.72),rgba(255,255,255,.42))!important;-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 40px 80px -46px rgba(18,50,45,.45)!important}
+.rg-page .register-panel-inner{position:relative}
+.rg-page .register-panel-inner::before{content:'';position:absolute;inset:4% -10% auto auto;width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,181,158,.5),transparent);z-index:-1;pointer-events:none}
+.rg-page .register-panel-inner::after{content:'';position:absolute;inset:auto auto 2% -12%;width:56%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(11,122,117,.2),transparent);z-index:-1;pointer-events:none}
+.rg-page .register-card-accent{display:none}
+.rg-page .register-header{margin:0 0 14px}
+.rg-page .register-header h2{margin:0 0 4px;font-family:'Fraunces',Georgia,serif!important;font-variation-settings:'SOFT' 100;font-size:clamp(28px,2.4vw,36px);font-weight:600;letter-spacing:-.025em;color:#123f38}
+.rg-page .register-header p{margin:0;font-size:14.5px;color:#4b6660}
+
+/* progress */
+.rg-progress ol{display:flex;gap:6px;margin:0 0 18px;padding:0;list-style:none}
+.rg-progress li{flex:1;display:flex;flex-direction:column;gap:7px;cursor:default}
+.rg-progress li::before{content:'';height:5px;border-radius:9px;background:rgba(18,63,56,.1);transition:background .35s}
+.rg-progress li.is-done::before{background:#0b7a75}
+.rg-progress li.is-now::before{background:linear-gradient(90deg,#0b7a75,#ffb59e)}
+.rg-progress li.is-done{cursor:pointer}
+.rg-progress span{display:none}
+.rg-progress b{font-size:12px;font-weight:600;color:#7a8e89;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rg-progress li.is-now b{color:#123f38}
+.rg-progress li.is-done b{color:#0b7a75}
+
+/* one step at a time */
+.rg-page .register-card [data-reg-step]:not(.rg-on){display:none!important}
+.rg-page .register-card .rg-on{animation:rgIn .38s cubic-bezier(.2,.7,.2,1)}
+@keyframes rgIn{from{opacity:0;transform:translateY(8px)}}
+.rg-page .role-section{margin:0;border:0;padding:0}
+.rg-page .role-section legend{font-size:13.5px;font-weight:600;color:#36524c;margin-bottom:10px}
+.rg-page .role-card{border-radius:22px!important;background:rgba(255,255,255,.62)!important;border:1.5px solid rgba(18,63,56,.1)!important;box-shadow:none!important}
+.rg-page .role-card.selected,.rg-page .role-card[aria-pressed="true"]{background:rgba(255,255,255,.92)!important;border-color:#0b7a75!important;box-shadow:0 0 0 4px rgba(11,122,117,.1)!important}
+.rg-page .form-grid{gap:12px 14px!important}
+.rg-page .form-field label{font-size:13.5px;font-weight:600;color:#36524c}
+.rg-page .field-control input{min-height:52px;border:1.5px solid rgba(18,63,56,.12)!important;border-radius:16px!important;background:rgba(255,255,255,.7)!important;box-shadow:none!important;color:#123f38}
+.rg-page .field-control input:focus{border-color:#0b7a75!important;box-shadow:0 0 0 4px rgba(11,122,117,.12)!important}
+.rg-page .has-error .field-control input{border-color:#d9593c!important;box-shadow:0 0 0 4px rgba(217,89,60,.1)!important}
+.rg-page .password-strength{margin-top:10px}
+.rg-page .terms-field{margin:4px 0 12px}
+.rg-page .submit-btn{min-height:56px;border:0!important;border-radius:999px!important;background:#123f38!important;color:#fff!important;box-shadow:none!important}
+.rg-page .submit-btn:hover{background:#0b6b61!important}
+
+/* back / next */
+.rg-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
+.rg-nav button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:0;border-radius:999px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;transition:background .25s,transform .25s}
+.rg-nav button span{font-size:22px;line-height:1;margin-top:-2px}
+.rg-back{padding:0 18px;background:transparent;color:#36524c}
+.rg-back:hover{background:rgba(18,63,56,.06)}
+.rg-next{flex:0 1 220px;padding:0 26px;background:#123f38;color:#fff}
+.rg-next:hover{background:#0b6b61;transform:translateY(-2px)}
+.rg-nav.is-last{margin-top:8px}
+html[lang=ar] .rg-nav button span{transform:scaleX(-1)}
+
+/* footer links in the card */
+.rg-page .registration-help{margin:14px auto 0}
+.rg-page .login-footer{margin-top:12px;font-size:14px}
+.rg-page .login-footer a{color:#0b7a75;font-weight:600}
+.rg-page .security-footnote{display:none}
+
+/* Arabic */
+html[lang=ar] .rg-page .world-copy h1,html[lang=ar] .rg-page .register-header h2,html[lang=ar] .rg-page .brand-copy strong{font-family:'El Messiri','Noto Sans Arabic',sans-serif!important;font-weight:700;letter-spacing:0;line-height:1.3}
+html[lang=ar] .rg-page .world-copy h1 em{font-style:normal}
+
+/* phone and small screens: the page may scroll, steps keep it short */
+@media(max-width:900px){
+  .rg-page .register-layout{grid-template-columns:1fr;gap:6px;align-items:start}
+  .rg-page .register-world{align-items:center;text-align:center}
+  .rg-page .world-copy{max-width:none}
+  .rg-page .world-copy h1{font-size:clamp(32px,8.5vw,46px)}
+  .rg-page .world-copy>p:last-child{display:none}
+  .rg-page .world-stage{height:200px!important;width:240px!important}
+  .rg-page .register-panel-inner{max-width:520px}
+  .rg-page .top-nav{padding:14px 16px}
+  .rg-page .brand-copy strong{font-size:22px}.rg-page .brand .rq-logo{width:34px;height:34px}
+  .rg-page .home-link{padding:8px 12px;font-size:13px}
+}
+@media(max-width:900px){.rg-page .world-copy h1 br{display:block!important}}
