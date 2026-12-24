@@ -1,11 +1,11 @@
-/* follow-up-request.html?specialist=&child=: ask a specialist to keep following the child, and choose what they may see.
+/* FollowUpRequest?specialist=&child=: ask a specialist to keep following the child, and choose what they may see.
    Nothing is shared before the specialist accepts (shared/direct-messages.js, shared/care-connections.js). */
 document.addEventListener('DOMContentLoaded', () => {
   'use strict';
   const K = window.RafiqServicesKit, S = window.RafiqSpecialists, D = window.RafiqDirectMessages, { el, svg } = K, { say, link, button } = S;
   const root = document.getElementById('followupHub'), params = new URLSearchParams(location.search), form = { intro: '', observations: true, activities: true, earlier: false, guidance: false, before: false, since: '' };
   let child, s, viewer, problem = '', sending = false, sent = null, open = false;
-  const name = () => child.name || say('your child', 'طفلكم'), threadOf = () => D.list(viewer).find(t => t.childId === child.id && t.specialistId === s.id), chat = t => 'messages.html?thread=' + encodeURIComponent(t.id);
+  const name = () => child.name || say('your child', 'طفلكم'), threadOf = () => D.list(viewer).find(t => t.childId === child.id && t.specialistId === s.id), chat = t => 'Messages?thread=' + encodeURIComponent(t.id);
   const today = () => new Date().toLocaleDateString('en-CA'), born = () => String(child.dateOfBirth || '').slice(0, 10);
   function message(title, text, ...actions) { const box = el('section', 'cr-card pf-missing'), a = el('div', 'bk-actions'), h = el('h1', '', title); h.tabIndex = -1; a.append(...actions); box.append(h, el('p', '', text), a); return box; }
   function check(key, title, text) { const l = el('label', 'fu-check'), i = el('input'), w = el('span'); i.type = 'checkbox'; i.checked = form[key]; i.name = key; i.onchange = () => { form[key] = i.checked; if (key === 'before') draw('[name=before]'); }; w.append(el('strong', '', title), el('small', '', text)); l.append(i, w); return l; }
@@ -30,14 +30,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function draw(focus) {
     document.title = say('Ask for follow-up | RAFIQ', 'طلب متابعة | رفيق'); const tabs = root.querySelector(':scope>.parent-records-tabs'); let view;
-    if (!s) view = message(say('Choose a specialist first', 'اختاروا المختص أول'), say('Open an appointment and ask for follow-up from there.', 'افتحوا موعد واطلبوا المتابعة من هناك.'), link('screen-flow-primary', say('See the appointments', 'شوفوا المواعيد'), 'bookings.html'));
-    else if (sent) { view = message(say('Your request was sent', 'وصل طلبكم'), say(S.nameOf(s) + ' will answer it, and you will get a notification. Then you can write to each other.', 'بيوصلكم إشعار أول ما يرد ' + S.nameOf(s) + '، وبعدها بتقدروا تراسلوا بعض.'), link('screen-flow-primary', say('Open messages', 'افتحوا الرسائل'), chat(sent)), link('screen-flow-secondary', say('Back to the appointments', 'ارجعوا للمواعيد'), 'bookings.html')); const mark = el('span', 'bk-mark'); mark.innerHTML = svg('check', 34); view.prepend(mark); }
+    if (!s) view = message(say('Choose a specialist first', 'اختاروا المختص أول'), say('Open an appointment and ask for follow-up from there.', 'افتحوا موعد واطلبوا المتابعة من هناك.'), link('screen-flow-primary', say('See the appointments', 'شوفوا المواعيد'), 'Bookings'));
+    else if (sent) { view = message(say('Your request was sent', 'وصل طلبكم'), say(S.nameOf(s) + ' will answer it, and you will get a notification. Then you can write to each other.', 'بيوصلكم إشعار أول ما يرد ' + S.nameOf(s) + '، وبعدها بتقدروا تراسلوا بعض.'), link('screen-flow-primary', say('Open messages', 'افتحوا الرسائل'), chat(sent)), link('screen-flow-secondary', say('Back to the appointments', 'ارجعوا للمواعيد'), 'Bookings')); const mark = el('span', 'bk-mark'); mark.innerHTML = svg('check', 34); view.prepend(mark); }
     else view = ask();
     root.replaceChildren(...(tabs ? [tabs] : []), view); if (focus) root.querySelector(focus)?.focus();
   }
   root.dataset.noTranslate = '';
   try {
-    viewer = D.identity('parent'); const kids = window.RafiqSetup.readChildren(), who = params.get('child') || window.RafiqFamily.selected(); child = kids.find(c => c.id === who) || kids[0]; if (!child) { location.replace('onboarding.html'); return; } if (window.RafiqFamily.selected() !== child.id) window.RafiqFamily.select(child.id);
+    viewer = D.identity('parent'); const kids = window.RafiqSetup.readChildren(), who = params.get('child') || window.RafiqFamily.selected(); child = kids.find(c => c.id === who) || kids[0]; if (!child) { location.replace('Onboarding'); return; } if (window.RafiqFamily.selected() !== child.id) window.RafiqFamily.select(child.id);
     s = D.specialists().find(x => x.id === params.get('specialist') && x.status === 'approved' && x.verificationStatus !== 'rejected') || null; const thread = s && threadOf(); if (thread && ['pending', 'active'].includes(D.connection(thread)?.status)) { location.replace(chat(thread)); return; } draw(); K.onLang(() => draw());
   } catch { root.replaceChildren(el('p', 'cr-card', say('The page could not load. Please reload it; your records are safe.', 'ما قدرنا نفتح الصفحة. حدّثوها، وسجلاتكم محفوظة.'))); }
 });

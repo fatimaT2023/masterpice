@@ -148,7 +148,7 @@
 
   function badges() {
     const c = counts();
-    const map = { 'specialist-bookings.html': [c.requests, 'New booking requests'], 'follow-up.html': [c.followUps, 'Follow-up requests'], 'messages.html': [c.unread, 'Unread messages'], 'clients.html': [c.reportsDue, 'Reports due'] };
+    const map = { 'SpecialistBookings': [c.requests, 'New booking requests'], 'FollowUp': [c.followUps, 'Follow-up requests'], 'Messages': [c.unread, 'Unread messages'], 'Clients': [c.reportsDue, 'Reports due'] };
     for (const [href, [n, label]] of Object.entries(map)) {
       document.querySelectorAll('#sidebar a.nav-link[href="' + href + '"]').forEach(a => {
         let badge = a.querySelector('.nav-badge');
@@ -206,7 +206,7 @@
         '<h3><span data-user-content>' + esc(b.childName || 'Child') + '</span>' + (ageLabel(b.childId) ? ' <small class="practice-dot">' + esc(ageLabel(b.childId)) + '</small>' : '') + '</h3>' +
         '<p class="practice-request-reason" data-user-content>' + esc(b.reason || 'No consultation reason provided') + '</p>' +
         '<p class="practice-request-meta"><span>' + esc(b.date) + '</span><span>' + esc(b.time) + '</span><span>' + typeLabel(b.consultationType) + '</span><span>' + esc(b.price) + ' JOD</span></p></div>' +
-        '<div class="practice-request-actions"><button type="button" class="practice-btn primary" data-act="accept">Accept</button><button type="button" class="practice-btn ghost" data-act="decline">Decline</button><a class="practice-link" href="booking-details.html">Details</a></div>';
+        '<div class="practice-request-actions"><button type="button" class="practice-btn primary" data-act="accept">Accept</button><button type="button" class="practice-btn ghost" data-act="decline">Decline</button><a class="practice-link" href="BookingDetails">Details</a></div>';
       card.querySelector('[data-act="accept"]').onclick = () => { try { respond(b.id, 'accept'); toast('Request accepted. The appointment is now confirmed.'); refresh(); } catch (e) { toast(e.message, 'error'); renderInbox(); } };
       card.querySelector('[data-act="decline"]').onclick = async () => { const answer = await askDecline(b.childName); if (!answer) return; try { respond(b.id, 'decline', answer.reason); toast('Request declined. The family will see your response.'); refresh(); } catch (e) { toast(e.message, 'error'); } };
       card.querySelector('.practice-link').onclick = () => sessionStorage.setItem('rafiqSelectedSpecialistBooking', b.id);
@@ -220,7 +220,7 @@
         '<h3><span data-user-content>' + esc(t.childName) + '</span> <small class="practice-dot" data-user-content>' + esc(t.parentName) + '</small></h3>' +
         (intro ? '<p class="practice-request-reason" data-user-content>' + esc(intro.text) + '</p>' : '') +
         '<p class="practice-request-meta"><span>Family will share</span>' + (c.scopes || []).map(s => '<span>' + (s === 'activities' ? 'Activity results' : 'Observations') + '</span>').join('') + '</p></div>' +
-        '<div class="practice-request-actions"><button type="button" class="practice-btn primary" data-act="accept">Accept</button><button type="button" class="practice-btn ghost" data-act="decline">Decline</button><a class="practice-link" href="follow-up.html">Details</a></div>';
+        '<div class="practice-request-actions"><button type="button" class="practice-btn primary" data-act="accept">Accept</button><button type="button" class="practice-btn ghost" data-act="decline">Decline</button><a class="practice-link" href="FollowUp">Details</a></div>';
       const act = op => { try { window.RafiqCareConnections.change(v, t.id, op); toast(op === 'accept' ? 'Follow-up accepted. Find this child under Children I follow.' : 'Follow-up declined. The parent can see the response in their conversation.'); refresh(); } catch (e) { toast(e.message, 'error'); } };
       card.querySelector('[data-act="accept"]').onclick = () => act('accept');
       card.querySelector('[data-act="decline"]').onclick = () => act('decline');
@@ -246,17 +246,17 @@
 
   /* Detail pages opened without a selected booking become a picker instead of a dead end. */
   const PICKERS = {
-    'booking-details.html': {
+    'BookingDetails': {
       title: 'Choose a booking to open', text: 'Requests waiting for your answer are listed first, then your next appointments.',
       rows: all => [...all.filter(isRequest).sort((a, b) => startOf(a) - startOf(b)), ...all.filter(b => b.status === 'confirmed' || b.status === 'upcoming').filter(b => startOf(b) + 36e5 > Date.now()).sort((a, b) => startOf(a) - startOf(b))],
       empty: 'No requests or upcoming appointments right now.'
     },
-    'consultation.html': {
+    'Consultation': {
       title: 'Which session are you starting?', text: 'Pick a confirmed appointment. Today’s sessions are listed first.',
       rows: all => all.filter(b => b.status === 'confirmed' || b.status === 'upcoming').filter(b => startOf(b) + 36e5 > Date.now()).sort((a, b) => startOf(a) - startOf(b)),
       empty: 'No confirmed sessions are coming up.'
     },
-    'report-form.html': {
+    'ReportForm': {
       title: 'Which session is this report for?', text: 'Completed sessions still missing a report are listed first.',
       rows: all => { const done = read('rafiqSpecialistReports').filter(r => r.specialistId === sid && r.status !== 'draft'); const completed = all.filter(b => b.status === 'completed').sort((a, b) => startOf(b) - startOf(a)); return [...completed.filter(b => !done.some(r => r.bookingId === b.id)).map(b => ({ ...b, _due: true })), ...completed.filter(b => done.some(r => r.bookingId === b.id))]; },
       empty: 'No completed sessions yet. Reports become available after a session is marked complete.'

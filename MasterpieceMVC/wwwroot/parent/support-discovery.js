@@ -10,9 +10,9 @@
   kicker:p('STEP 3 OF 3 · SUPPORT','الخطوة ٣ من ٣ · الدعم'),editKicker:p('SUPPORT CHOICES','اختيارات الدعم'),
   dots:{status:p('Diagnosis','التشخيص'),diagnosis:p('Which one','أي تشخيص'),areas:p('Areas','المجالات'),topics:p('Topics','المواضيع'),priorities:p('Priorities','الأولويات'),summary:p('Summary','الملخص')},
   statusTitle:p('Has {name} received a diagnosis from a qualified professional?','هل {name} عنده تشخيص من مختص مؤهّل؟'),
-  statusLead:p('Your answer only helps us show relevant services. Everything in Rafeeq stays open to you.','إجابتكم بتساعدنا نعرض الخدمات المناسبة بس. كل إشي برفيق بضل متاح إلكم.'),
+  statusLead:p('Your answer only helps us show relevant services. Everything in Rafiq stays open to you.','إجابتكم بتساعدنا نعرض الخدمات المناسبة بس. كل إشي برفيق بضل متاح إلكم.'),
   statusNeeded:p('Choose one answer, or use “Skip for now”.','اختاروا إجابة وحدة، أو استخدموا «تخطّي هلأ».'),
-  diagnosisTitle:p('Which diagnosis?','أي تشخيص؟'),diagnosisLead:p('Choose from Rafeeq’s topics. More than one is fine.','اختاروا من مواضيع رفيق. بتقدروا تختاروا أكثر من واحد.'),
+  diagnosisTitle:p('Which diagnosis?','أي تشخيص؟'),diagnosisLead:p('Choose from Rafiq’s topics. More than one is fine.','اختاروا من مواضيع رفيق. بتقدروا تختاروا أكثر من واحد.'),
   moreTopics:p('Not listed? Show all topics','مش موجود؟ اعرضوا كل المواضيع'),note:p('Anything you’d like to add? (optional)','في إشي بتحبّوا تضيفوه؟ (اختياري)'),notePlaceholder:p('For example, who gave the diagnosis or when','مثلًا مين عطى التشخيص أو إمتى'),
   followTitle:p('Is a specialist already following {name} for this?','في مختص بتابع {name} بهالموضوع؟'),follow:{yes:p('Yes','أيوه'),no:p('Not yet','لسه لا'),private:p('Prefer not to say','بفضّل ما أحكي')},
   areasTitle:{diagnosed:p('Anything else you’d like support with?','في إشي ثاني بتحبّوا دعم فيه؟'),assessment:p('What would you like support with while you wait?','بشو بتحبّوا دعم وأنتو مستنيين التقييم؟'),concerns:p('What is on your mind?','شو شاغل بالكم؟'),monitoring:p('Would you like to keep an eye on anything?','في إشي بتحبّوا تنتبهوا إله؟'),private:p('Would you like to explore any areas?','بتحبّوا تستكشفوا أي مجال؟')},
@@ -70,7 +70,7 @@
   if(M().hasAutism(draft)||M().priorityOptions(draft).length>1)list.push('priorities');
   return list;
  }
- function exitHref(){return returnTo==='profile'?'child-profile.html?child='+encodeURIComponent(child.id):'parent-dashboard.html';}
+ function exitHref(){return returnTo==='profile'?'ChildProfile?child='+encodeURIComponent(child.id):'ParentDashboard';}
  // First-time setup ends here: finishing marks the welcome as done so Home opens normally.
  function leave(){
   if(first){try{const fresh=window.RafiqSetup.readChildren().find(c=>c.id===child.id);location.assign(window.RafiqSupportGuide.finish(child.id,'explore',window.RafiqActivityMatching.profile(fresh).focusSkills));return;}catch{}}
@@ -94,7 +94,7 @@
  function footer(list,{nextLabel,onNext,skipLabel,onSkip}){
   const f=n('div',undefined,'disc-footer');
   const back=n('button',undefined,'disc-back');back.type='button';back.append(n('span','←','disc-arrow'),' ',step===0?(first?t(C.backStory):child.supportDiscovery?t(C.back):t(C.back)):t(C.back));
-  back.onclick=()=>{clearError();if(step>0){step--;render(true);return;}if(first){location.assign('onboarding.html?edit='+encodeURIComponent(child.id)+'&section=story');return;}if(child.supportDiscovery){view='summary';draft=M().fromChild(child);render(true);return;}leave();};
+  back.onclick=()=>{clearError();if(step>0){step--;render(true);return;}if(first){location.assign('Onboarding?edit='+encodeURIComponent(child.id)+'&section=story');return;}if(child.supportDiscovery){view='summary';draft=M().fromChild(child);render(true);return;}leave();};
   f.append(back);
   if(skipLabel){const s=n('button',skipLabel,'disc-skip');s.type='button';s.onclick=onSkip;f.append(s);}
   const next=n('button',undefined,'disc-next');next.type='button';next.append(nextLabel,' ',n('span','→','disc-arrow'));next.disabled=busy;next.onclick=onNext;f.append(next);return f;
@@ -183,12 +183,12 @@ if(s.id!=='diagnosed'){draft.topics=[...new Set([...draft.topics,...draft.diagno
    else if(s.id==='specialists'&&s.specialties.length){const row=n('div',undefined,'disc-spec-links');for(const sp of s.specialties){const a=n('a',t(M().specialties[sp]||p(sp,sp)),'disc-spec');a.href=M().specialistHref(sp);row.append(a);}card.append(row);}
    else{const a=n('a',undefined,'disc-action');a.href=page;a.append(t(action),' ',n('span','→','disc-arrow'));card.append(a);}
    grid.append(card);}
-  sv.append(grid);const browse=n('a',t(C.browse),'disc-link');browse.href='support-areas.html?child='+encodeURIComponent(child.id);sv.append(browse);root.append(sv);
+  sv.append(grid);const browse=n('a',t(C.browse),'disc-link');browse.href='SupportAreas?child='+encodeURIComponent(child.id);sv.append(browse);root.append(sv);
   // Next steps
   const first2=list.find(s=>s.priority&&!s.locked)||list.find(s=>!s.locked),ns=n('section',undefined,'disc-next-steps');ns.append(n('h2',t(C.stepsTitle)));const ol=n('ol',undefined,'disc-timeline');
   const stepItem=(label,href,key)=>{const li=n('li');li.append(icon(key,'disc-mini-icon'));if(href){const a=n('a',label);a.href=href;li.append(a);}else li.append(n('span',label));ol.append(li);};
   if(first2){const [title,,page]=services()[first2.id];stepItem(fill(C.stepStart).replace('{title}',t(title)),first2.id==='specialists'&&first2.specialties[0]?M().specialistHref(first2.specialties[0]):page,first2.id);}
-  stepItem(t(first?C.stepActivity:C.stepActivityLater),first?'getting-started.html?child='+encodeURIComponent(child.id):'daily-activity.html','play');stepItem(t(C.stepHome),null,'everyday');ns.append(ol);root.append(ns);
+  stepItem(t(first?C.stepActivity:C.stepActivityLater),first?'GettingStarted?child='+encodeURIComponent(child.id):'DailyActivity','play');stepItem(t(C.stepHome),null,'everyday');ns.append(ol);root.append(ns);
   // Actions
   const actions=n('div',undefined,'disc-footer disc-summary-actions');const edit=n('button',t(C.edit),'disc-back');edit.type='button';edit.onclick=()=>{view='flow';step=0;flash=false;draft=M().fromChild(child);render(true);};
   const go=n('button',undefined,'disc-next');go.type='button';go.append(returnTo==='profile'?fill(C.toProfile).replace('{name}',child.name):t(C.home),' ',n('span','→','disc-arrow'));go.onclick=leave;go.id='discContinue';actions.append(edit,go);root.append(actions);
@@ -212,7 +212,7 @@ if(s.id!=='diagnosed'){draft.topics=[...new Set([...draft.topics,...draft.diagno
  document.addEventListener('DOMContentLoaded',()=>{
   try{
    const id=params.get('child')||window.RafiqFamily.selected();child=window.RafiqSetup.readChildren().find(c=>c.id===id);
-   if(!child){root.append(n('p',t(C.missing),'disc-lead'));const a=n('a',t(C.addChild),'disc-next');a.href='onboarding.html';root.append(a);return;}
+   if(!child){root.append(n('p',t(C.missing),'disc-lead'));const a=n('a',t(C.addChild),'disc-next');a.href='Onboarding';root.append(a);return;}
    window.RafiqFamily.select(child.id);first=params.get('first')==='1'&&!child.setupCompletedAt;returnTo=['profile','home'].includes(params.get('return'))?params.get('return'):null;
    draft=M().fromChild(child);view=child.supportDiscovery&&params.get('edit')!=='1'?'summary':'flow';
    render();new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});

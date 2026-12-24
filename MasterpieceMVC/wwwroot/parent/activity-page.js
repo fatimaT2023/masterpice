@@ -3,8 +3,8 @@ document.addEventListener('DOMContentLoaded',()=>{
  const get=id=>document.getElementById(id);
  try{
   const children=window.RafiqSetup.readChildren(),child=children.find(c=>c.id===(window.RafiqFamily ? window.RafiqFamily.selected() : RafiqData.getItem('rafiqCurrentChildId')))||children[0];
-  if(!child){location.replace('onboarding.html');return;}
-  if(!child.setupCompletedAt||RafiqData.getItem('rafiqSetupPendingChildId')===child.id){location.replace('getting-started.html?child='+encodeURIComponent(child.id));return;}
+  if(!child){location.replace('Onboarding');return;}
+  if(!child.setupCompletedAt||RafiqData.getItem('rafiqSetupPendingChildId')===child.id){location.replace('GettingStarted?child='+encodeURIComponent(child.id));return;}
   (window.RafiqFamily ? window.RafiqFamily.select(child.id) : RafiqData.setItem('rafiqCurrentChildId',child.id));
   get('todayHeading').textContent='Activity with my child';
   const K=window.RafiqServicesKit,pill=get('todayChildContext');

@@ -14,10 +14,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!Array.isArray(value) || value.some(n => !n || typeof n.text !== 'string')) throw Error('Invalid observations');
     return value;
   }
-  function store(rows) { RafiqData.setItem(key(), JSON.stringify(rows)); window.RafiqFamily.notify(child.id, 'Child observations updated', 'milestones.html'); notes = rows; }
+  function store(rows) { RafiqData.setItem(key(), JSON.stringify(rows)); window.RafiqFamily.notify(child.id, 'Child observations updated', 'Milestones'); notes = rows; }
   try {
     const children = api.readChildren(); child = children.find(c => c.id === window.RafiqFamily.selected()) || children[0];
-    if (!child) { location.replace('onboarding.html'); return; }
+    if (!child) { location.replace('Onboarding'); return; }
     notes = read();
   } catch { error(say('The journal could not be read. Your notes have not been changed; please reload the page.', 'ما قدرنا نقرأ السجل. ملاحظاتكم ما تغيّرت، حدّثوا الصفحة.')); return; }
 
@@ -74,7 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (note.reportBookingId) try {
       const reports = JSON.parse(RafiqData.getItem('rafiqSpecialistReports') || '[]');
       if (reports.some(r => r?.childId === child.id && r.bookingId === note.reportBookingId)) {
-        const link = el('a', 'gj-link', say('Open the specialist’s report', 'افتحوا تقرير المختص')); link.href = 'specialist-report.html';
+        const link = el('a', 'gj-link', say('Open the specialist’s report', 'افتحوا تقرير المختص')); link.href = 'SpecialistReport';
         link.onclick = () => sessionStorage.setItem('rafiqSelectedReportBooking', note.reportBookingId); body.append(link);
       }
     } catch { /* A note stays readable without its report. */ }

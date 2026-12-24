@@ -56,8 +56,8 @@ function client() {
   const form = async (path, f, from) => req(path, { method: 'POST', body: new URLSearchParams({ __RequestVerificationToken: await token(from), ...f }) });
   return { req, form };
 }
-const FORGOT = '/public/forgot-password.html', LOGIN = '/public/login.html';
-const register = (c, email, role) => c.form('/public/register.html', { FullName: 'Mail <b>Test</b>', Email: email, Phone: '0791234567', Password: PASS, ConfirmPassword: PASS, Role: role, Terms: 'true' }, '/public/register.html');
+const FORGOT = '/Account/ForgotPassword', LOGIN = '/Account/Login';
+const register = (c, email, role) => c.form('/Account/Register', { FullName: 'Mail <b>Test</b>', Email: email, Phone: '0791234567', Password: PASS, ConfirmPassword: PASS, Role: role, Terms: 'true' }, '/Account/Register');
 const login = async (c, email, password) => (await c.form(LOGIN, { Email: email, Password: password }, LOGIN)).status;
 
 (async () => {
@@ -80,7 +80,7 @@ const login = async (c, email, password) => (await c.form(LOGIN, { Email: email,
     check('second request within a minute refused', r.status === 429 && !(await mailTo(P, 800)), r.status);
     const u = new URL(m.link), q = { uid: u.searchParams.get('uid'), token: u.searchParams.get('token') };
     check('link opens this site, without the address in it', u.origin === new URL(BASE).origin && !m.link.includes('@') && (await guest.req(u.pathname + u.search)).status === 200, m.link);
-    const reset = async (f) => { const x = await guest.form('/public/reset-password', f, FORGOT); return x.status + ' ' + await x.text(); };
+    const reset = async (f) => { const x = await guest.form('/Account/ResetPassword', f, FORGOT); return x.status + ' ' + await x.text(); };
     let t = await reset({ ...q, token: q.token.slice(0, -6) + 'AAAAAA', password: NEW });
     check('changed link refused', t === '400 link', t);
     t = await reset({ ...q, uid: sql(`select Id from AspNetUsers where Email='${S}'`), password: NEW });
@@ -99,13 +99,13 @@ const login = async (c, email, password) => (await c.form(LOGIN, { Email: email,
       insert Children(Name,DateOfBirth,Gender,BornEarly,CreatedAt,FamilyId,ClientId,UpdatedAt,ResponsibilityHold)
       select n,'2023-03-01','male',0,sysutcdatetime(),FamilyId,k,sysutcdatetime(),0 from Families cross join (values('Sami Secret','child_d7m1'),('Lana Secret','child_d7m2')) v(n,k) where UserId='${id}'`);
     const p2 = client(); await login(p2, P, NEW);
-    const invite = (inv, child) => p2.form('/parent/data/invitation', { json: JSON.stringify({ id: inv, groupId: 'grp_d7m', childId: child, email: C, relationship: 'mother', status: 'pending' }) }, '/parent/child-profile.html');
+    const invite = (inv, child) => p2.form('/parent/data/invitation', { json: JSON.stringify({ id: inv, groupId: 'grp_d7m', childId: child, email: C, relationship: 'mother', status: 'pending' }) }, '/Parent/ChildProfile');
     const a = await invite('inv_d7m1', 'child_d7m1'), b = await invite('inv_d7m2', 'child_d7m2');
     const im = await mailTo(C);
-    check('invitation email arrives', a.status === 200 && !!im && im.link.endsWith('/public/caregiver-invitation.html?invite=inv_d7m1'), a.status + ' ' + im?.link);
+    check('invitation email arrives', a.status === 200 && !!im && im.link.endsWith('/Public/CaregiverInvitation?invite=inv_d7m1'), a.status + ' ' + im?.link);
     check('two children, one email', b.status === 200 && !(await mailTo(C, 800)), b.status);
     check('names are escaped, only the first name is sent', !!im && im.html.includes('Mail &lt;b&gt;Test') && !im.html.includes('<b>Test') && !im.html.includes('Secret'));
-    const inviteHtml = await (await guest.req('/public/caregiver-invitation.html?invite=inv_d7m1')).text();
+    const inviteHtml = await (await guest.req('/Public/CaregiverInvitation?invite=inv_d7m1')).text();
     check('a visitor sees the invitation from the link', inviteHtml.includes('inv_d7m1'));
 
     // ---------- confirmed appointment ----------
@@ -114,9 +114,9 @@ const login = async (c, email, password) => (await c.form(LOGIN, { Email: email,
         select top 1 Bio,ExperienceYears,Qualification,'D7M-1',SessionFee,Currency,OffersOnline,OffersInPerson,'approved',sysutcdatetime(),'${sid}',SpecialtyId,'specialist_d7m',sysutcdatetime(),replace(ProfileJson,ClientId,'specialist_d7m'),sysutcdatetime() from Specialists where VerificationStatus='approved';
       insert Bookings(SessionDate,SessionTime,ConsultationType,Status,Reason,Price,CreatedAt,ChildId,UserId,SpecialistId,ClientId,DataJson,UpdatedAt)
         select dateadd(day,6,cast(getdate() as date)),'13:30','online','requested','x',15,sysutcdatetime(),ChildId,'${id}',(select SpecialistId from Specialists where ClientId='specialist_d7m'),'bk_d7m','{}',sysutcdatetime() from Children where ClientId='child_d7m1'`);
-    r = await sp.form('/specialist/data/booking', { json: JSON.stringify({ id: 'bk_d7m', status: 'confirmed' }) }, '/specialist/specialist-dashboard.html');
+    r = await sp.form('/specialist/data/booking', { json: JSON.stringify({ id: 'bk_d7m', status: 'confirmed' }) }, '/Specialist/SpecialistDashboard');
     const bm = await mailTo(P);
-    check('confirmation email to the family with the time', r.status === 200 && !!bm && bm.html.includes('1:30 PM') && bm.html.includes('مساءً') && bm.link.endsWith('/parent/bookings.html'), r.status + ' ' + await r.text());
+    check('confirmation email to the family with the time', r.status === 200 && !!bm && bm.html.includes('1:30 PM') && bm.html.includes('مساءً') && bm.link.endsWith('/Parent/Bookings'), r.status + ' ' + await r.text());
     check('no other emails were sent', mails.length === 0, mails.map(x => x.to).join());
   } catch (e) { check('finished without an error', false, e.stack); }
   finally { check('test data deleted', sql(CLEAN).endsWith('0')); smtp.close(); }

@@ -31,7 +31,7 @@
   const updated={...fresh,supportStart:next};window.RafiqSetup.writeChildren([updated]);return updated;
  }
  function choose(ids){return [...new Set(ids)].slice(0,3).map(id=>C().chooser.find(c=>c.choice===id)).filter(Boolean).map(c=>C().specialists.find(s=>s.id===c.type));}
- function directoryUrl(type){return 'specialists.html?specialty='+encodeURIComponent(type.filter)+'&support=1';}
+ function directoryUrl(type){return 'Specialists?specialty='+encodeURIComponent(type.filter)+'&support=1';}
  function matchesSpecialty(specialist,key){
   const specialty=String(specialist.specialty||'');
   if(key==='developmental_pediatrician')return specialist.specialtyKey===key||/developmental.*p(?:ae|e)diatric|p(?:ae|e)diatric.*developmental|طبيب.*أطفال.*نمائي/i.test(specialty);

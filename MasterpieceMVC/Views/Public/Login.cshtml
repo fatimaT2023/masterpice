@@ -34,7 +34,7 @@
 </section>
 <section class="form-panel" aria-labelledby="loginTitle"><div class="auth-card">
 <div class="form-heading"><h2 id="loginTitle">Welcome back</h2><p>Log in to continue your journey with RAFIQ.</p></div>
-<form id="loginForm" method="post" action="/public/login.html" novalidate>
+<form id="loginForm" method="post" action="/Account/Login" novalidate>
 @Html.AntiForgeryToken()
 <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl">
 <fieldset class="role-selector"><legend class="sr-only">Account type</legend><button type="button" data-role="parent" aria-pressed="true" class="active">Parent</button><button type="button" data-role="specialist" aria-pressed="false">Specialist</button></fieldset>
@@ -43,7 +43,7 @@
 <div class="form-options"><label class="remember"><input type="checkbox" name="Remember" value="true" @(Model.Remember ? "checked" : "")> Remember me</label><a asp-controller="Account" asp-action="ForgotPassword">Forgot password?</a></div>
 <p id="formStatus" class="form-status" role="status">@Err(string.Empty)</p>
 <button type="submit" class="login-button" id="loginButton"><span>Log In</span><span aria-hidden="true">↗</span></button>
-</form><p style="text-align:center;font-size:13px"><a href="help-center.html#account">Trouble logging in? Get help</a></p>
+</form><p style="text-align:center;font-size:13px"><a href="/Public/HelpCenter#account">Trouble logging in? Get help</a></p>
 <div class="divider"><span>or</span></div><a class="create-account" asp-controller="Account" asp-action="Register">Create an account <span aria-hidden="true">↗</span></a>
 <p class="privacy-note"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Your family's next chapter starts here.</p>
 </div><p class="form-footer">A little support makes a big difference.</p></section>

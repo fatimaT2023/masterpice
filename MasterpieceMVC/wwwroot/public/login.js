@@ -14,7 +14,7 @@
   if(!invitationId&&/^[a-z-]+\.show@rafiq\.test$/.test(showcaseEmail||''))email.value=showcaseEmail;
   if(invitationId){
     document.querySelector('.role-selector').hidden=true;
-    document.querySelector('.create-account').href='register.html?role=parent&invite='+encodeURIComponent(invitationId);
+    document.querySelector('.create-account').href='/Account/Register?role=parent&invite='+encodeURIComponent(invitationId);
   }
   if(new URLSearchParams(location.search).get('account')==='inactive'&&!status.textContent.trim())status.textContent='This account is deactivated. Contact support.';
   if(new URLSearchParams(location.search).get('account')==='unavailable')status.textContent='We could not verify your account status. Reload and try again.';
@@ -51,13 +51,13 @@
     if (submitting || verifying) return;
     role = button.dataset.role;
     roles.forEach(b => {b.classList.toggle('active',b === button);b.setAttribute('aria-pressed',String(b === button));});
-    document.querySelector('.create-account').href = role === 'specialist' ? 'register.html?role=specialist' : 'register.html';
+    document.querySelector('.create-account').href = role === 'specialist' ? '/Account/Register?role=specialist' : '/Account/Register';
   }));
   function invalid(input,message) {
     document.getElementById(input.id + 'Error').textContent = message;
     input.setAttribute('aria-invalid','true');
   }
-  // The form posts to AccountController (POST /public/login.html). The server checks the password with
+  // The form posts to AccountController (POST /Account/Login). The server checks the password with
   // ASP.NET Core Identity and redirects by role; this script only validates the fields first.
   form.addEventListener('submit', event => {
     event.preventDefault();

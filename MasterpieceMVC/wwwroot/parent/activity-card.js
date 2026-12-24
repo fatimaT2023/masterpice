@@ -49,7 +49,7 @@
   const outcome=Object.hasOwn(copy.done,record.outcome)?record.outcome:'tried';box.dataset.outcome=outcome;box.replaceChildren();
   const icon=el('span','activity-done-icon');icon.innerHTML=svg(outcome==='tried'?'check':outcome==='later'?'clock':'skip',26);
   const text=el('div');text.append(el('strong',undefined,t(copy.done[outcome])),el('p',undefined,t(copy.doneHelp[outcome])));
-  const links=el('div','activity-done-links');links.append(K.link(t(copy.journal),'milestones.html?filter=daily-moment#savedObservations'),K.link(t(copy.more),'activities.html'));
+  const links=el('div','activity-done-links');links.append(K.link(t(copy.journal),'Milestones?filter=daily-moment#savedObservations'),K.link(t(copy.more),'Activities'));
   text.append(links);box.append(icon,text);
  }
  const stepCount=(n,total)=>t(copy.stepOf).replace('{0}',num(n)).replace('{1}',num(total));

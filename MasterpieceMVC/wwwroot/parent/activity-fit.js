@@ -1,5 +1,5 @@
 /* "Choose what fits": what the child enjoys and can join in now. It guides which activities are suggested;
-   the rules are in activity-matching.js and daily-moments.js. Opened from activities.html. */
+   the rules are in activity-matching.js and daily-moments.js. Opened from Activities. */
 (() => {
   'use strict';
   const text = s => document.documentElement.lang === 'en' ? s : (window.RafiqHomeArabic?.[s] || s), say = (en, arabic) => document.documentElement.lang === 'en' ? en : arabic;

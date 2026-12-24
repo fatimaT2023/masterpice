@@ -4,44 +4,44 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MasterpieceMVC.Controllers;
 
-// Existing .html URLs are MVC routes, not static HTML files.
+// The pages open at /Controller/Action (the default route in Program.cs).
 [Authorize(Roles = AppRoles.Admin)]
 public class AdminController : Controller
 {
-    [HttpGet("/admin/admin-dashboard.html")]
+    [HttpGet]
     public IActionResult AdminDashboard() => View();
 
-    [HttpGet("/admin/admin-settings.html")]
+    [HttpGet]
     public IActionResult AdminSettings() => View();
 
-    [HttpGet("/admin/ai-governance.html")]
+    [HttpGet]
     public IActionResult AiGovernance() => View();
 
-    [HttpGet("/admin/appearance.html")]
+    [HttpGet]
     public IActionResult Appearance() => View();
 
-    [HttpGet("/admin/billing-management.html")]
+    [HttpGet]
     public IActionResult BillingManagement() => View();
 
-    [HttpGet("/admin/bookings-management.html")]
+    [HttpGet]
     public IActionResult BookingsManagement() => View();
 
-    [HttpGet("/admin/content-management.html")]
+    [HttpGet]
     public IActionResult ContentManagement() => View();
 
-    [HttpGet("/admin/reports-analytics.html")]
+    [HttpGet]
     public IActionResult ReportsAnalytics() => View();
 
-    [HttpGet("/admin/specialist-approvals.html")]
+    [HttpGet]
     public IActionResult SpecialistApprovals() => View();
 
-    [HttpGet("/admin/specialists-management.html")]
+    [HttpGet]
     public IActionResult SpecialistsManagement() => View();
 
-    [HttpGet("/admin/support-requests.html")]
+    [HttpGet]
     public IActionResult SupportRequests() => View();
 
-    [HttpGet("/admin/users-management.html")]
+    [HttpGet]
     public IActionResult UsersManagement() => View();
 
 }

@@ -17,7 +17,7 @@
 
 /* Keep the specialist's next task visible while a session is being completed. */
 document.addEventListener('DOMContentLoaded',()=>{
- if(!location.pathname.endsWith('/consultation.html'))return;
+ if(!location.pathname.endsWith('/Consultation'))return;
  const button=document.getElementById('reportButton'),target=document.querySelector('.session-bar');if(!button||!target)return;
  const card=document.createElement('section');card.className='session-next-step';target.before(card);
  function render(){
@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   heading.textContent=report?'Report shared with the family':booking.status==='completed'?'Next: write the session report':'Complete the session, then share your report';
   copy.textContent=report?'The family can read your report from their appointments or conversation.':booking.status==='completed'?'Share the session summary, recommendations and follow-up with the family.':'Save your notes and complete the session before preparing the family report.';card.append(heading,copy);
   if(!button.disabled){const next=document.createElement('button');next.type='button';next.textContent=report?'Open session report':'Write session report';next.addEventListener('click',()=>button.click());card.append(next);}
-  const messages=document.createElement('a');messages.href='messages.html?booking='+encodeURIComponent(booking.id);messages.textContent='Open messages';card.append(messages);
+  const messages=document.createElement('a');messages.href='Messages?booking='+encodeURIComponent(booking.id);messages.textContent='Open messages';card.append(messages);
  }
  new MutationObserver(render).observe(button,{attributes:true,attributeFilter:['disabled'],childList:true});render();
 });

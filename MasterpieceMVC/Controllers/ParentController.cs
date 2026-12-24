@@ -4,113 +4,113 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MasterpieceMVC.Controllers;
 
-// Existing .html URLs are MVC routes, not static HTML files.
+// The pages open at /Controller/Action (the default route in Program.cs).
 [Authorize(Roles = AppRoles.Parent)]
 public class ParentController : Controller
 {
-    [HttpGet("/parent/about-me.html")]
+    [HttpGet]
     public IActionResult AboutMe() => View();
 
-    [HttpGet("/parent/activities.html")]
+    [HttpGet]
     public IActionResult Activities() => View();
 
-    [HttpGet("/parent/ai-assistant.html")]
+    [HttpGet]
     public IActionResult AiAssistant() => View();
 
-    [HttpGet("/parent/album.html")]
+    [HttpGet]
     public IActionResult Album() => View();
 
-    [HttpGet("/parent/booking.html")]
+    [HttpGet]
     public IActionResult Booking() => View();
 
-    [HttpGet("/parent/bookings.html")]
+    [HttpGet]
     public IActionResult Bookings() => View();
 
-    [HttpGet("/parent/challenges.html")]
+    [HttpGet]
     public IActionResult Challenges() => View();
 
-    [HttpGet("/parent/child-history.html")]
+    [HttpGet]
     public IActionResult ChildHistory() => View();
 
-    [HttpGet("/parent/child-profile.html")]
+    [HttpGet]
     public IActionResult ChildProfile() => View();
 
-    [HttpGet("/parent/daily-activity.html")]
+    [HttpGet]
     public IActionResult DailyActivity() => View();
 
-    [HttpGet("/parent/follow-up-request.html")]
+    [HttpGet]
     public IActionResult FollowUpRequest() => View();
 
-    [HttpGet("/parent/getting-started.html")]
+    [HttpGet]
     public IActionResult GettingStarted() => View();
 
-    [HttpGet("/parent/guide.html")]
+    [HttpGet]
     public IActionResult Guide() => View();
 
-    [HttpGet("/parent/health.html")]
+    [HttpGet]
     public IActionResult Health() => View();
 
-    [HttpGet("/parent/invited-child.html")]
+    [HttpGet]
     public IActionResult InvitedChild() => View();
 
-    [HttpGet("/parent/messages.html")]
+    [HttpGet]
     public IActionResult Messages() => View();
 
-    [HttpGet("/parent/milestones.html")]
+    [HttpGet]
     public IActionResult Milestones() => View();
 
-    [HttpGet("/parent/onboarding.html")]
+    [HttpGet]
     public IActionResult Onboarding() => View();
 
-    [HttpGet("/parent/parent-dashboard.html")]
+    [HttpGet]
     public IActionResult ParentDashboard() => View();
 
-    [HttpGet("/parent/payment.html")]
+    [HttpGet]
     public IActionResult Payment() => View();
 
-    [HttpGet("/parent/play-on-screen.html")]
+    [HttpGet]
     public IActionResult PlayOnScreen() => View();
 
-    [HttpGet("/parent/screening.html")]
+    [HttpGet]
     public IActionResult Screening() => View();
 
-    [HttpGet("/parent/settings.html")]
+    [HttpGet]
     public IActionResult Settings() => View();
 
-    [HttpGet("/parent/specialist-profile.html")]
+    [HttpGet]
     public IActionResult SpecialistProfile() => View();
 
-    [HttpGet("/parent/specialist-report.html")]
+    [HttpGet]
     public IActionResult SpecialistReport() => View();
 
-    [HttpGet("/parent/specialists.html")]
+    [HttpGet]
     public IActionResult Specialists() => View();
 
-    [HttpGet("/parent/start-guide.html")]
+    [HttpGet]
     public IActionResult StartGuide() => View();
 
-    [HttpGet("/parent/subscription.html")]
+    [HttpGet]
     public IActionResult Subscription() => View();
 
-    [HttpGet("/parent/support-areas.html")]
+    [HttpGet]
     public IActionResult SupportAreas() => View();
 
-    [HttpGet("/parent/support-detail.html")]
-    public IActionResult SupportDetail() => LocalRedirect("/parent/support-areas.html" + Request.QueryString); // old links: the topic opens in a window there
+    [HttpGet]
+    public IActionResult SupportDetail() => LocalRedirect("/Parent/SupportAreas" + Request.QueryString); // old links: the topic opens in a window there
 
-    [HttpGet("/parent/support-discovery.html")]
+    [HttpGet]
     public IActionResult SupportDiscovery() => View();
 
-    [HttpGet("/parent/support-journey.html")]
+    [HttpGet]
     public IActionResult SupportJourney() => View();
 
-    [HttpGet("/parent/support-practice.html")]
+    [HttpGet]
     public IActionResult SupportPractice() => View();
 
-    [HttpGet("/parent/support-tools.html")]
+    [HttpGet]
     public IActionResult SupportTools() => View();
 
-    [HttpGet("/parent/support-visit.html")]
+    [HttpGet]
     public IActionResult SupportVisit() => View();
 
 }

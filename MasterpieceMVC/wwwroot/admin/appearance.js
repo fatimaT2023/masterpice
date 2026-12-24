@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const role=RafiqData.identity('rafiqRole');
-  if(role&&role!=='admin'){location.replace('../public/login.html');return;}
+  if(role&&role!=='admin'){location.replace('../Account/Login');return;}
   const api=window.RafiqTheme, form=document.getElementById('appearanceForm'), status=document.getElementById('appearanceStatus');
   const presets={rafiq:{...api.defaults},ocean:{primary:'#1769aa',secondary:'#00a6a0',background:'#f1f7ff',video:true,glass:48},lavender:{primary:'#7052b5',secondary:'#c46a96',background:'#faf5ff',video:true,glass:48}};
   let committed=api.read();

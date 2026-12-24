@@ -57,7 +57,7 @@
     event.preventDefault();
     if (!checkEmail()) return email.focus();
     address = email.value.trim();
-    const answer = await working($('sendResetButton'), 'Sending…', () => post('/public/forgot-password.html', { address }));
+    const answer = await working($('sendResetButton'), 'Sending…', () => post('/Account/ForgotPassword', { address }));
     if (!answer) return;
     if (answer.status !== 200) return void problem(email, sendProblem(answer.status));
     $('submittedEmail').textContent = address; status('resendStatus');
@@ -71,7 +71,7 @@
     tick(); waitTimer = setInterval(tick, 500);
   }
   $('resendButton').addEventListener('click', async event => {
-    const answer = await working(event.currentTarget, 'Sending…', () => post('/public/forgot-password.html', { address }));
+    const answer = await working(event.currentTarget, 'Sending…', () => post('/Account/ForgotPassword', { address }));
     if (!answer) return;
     const sent = answer.status === 200;
     status('resendStatus', sent ? 'Sent again. Check your inbox.' : sendProblem(answer.status), sent);
@@ -100,7 +100,7 @@
     const b = problem(again, !again.value ? 'Please repeat the password.' : again.value === first.value ? '' : 'Passwords do not match.');
     if (!a) return first.focus();
     if (!b) return again.focus();
-    const answer = await working($('resetPasswordButton'), 'Saving…', () => post('/public/reset-password', { uid: link.get('uid') || '', token: link.get('token') || '', password: first.value }));
+    const answer = await working($('resetPasswordButton'), 'Saving…', () => post('/Account/ResetPassword', { uid: link.get('uid') || '', token: link.get('token') || '', password: first.value }));
     if (!answer) return;
     if (answer.status !== 200) return status('resetStatus', answer.text === 'link' ? 'This link has expired or was already used. Get a new one below.'
       : answer.text === 'password' ? 'Use 8 characters or more, with a capital letter and a number.' : "We couldn't save the password right now. Please try again later.");

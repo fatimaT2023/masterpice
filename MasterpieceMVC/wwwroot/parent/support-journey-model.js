@@ -16,7 +16,7 @@
   return {active:true,state:s,bookings,upcoming,reports,unseen,thread,practice,latestLog,pendingQuestion,visit,stage};
  }
  function next(child,storage=RafiqData){const m=build(child,storage);if(!m.active)return null;const C=window.RafiqSupportJourneyCopy;
-  const pages={about:'about-me.html',start:'start-guide.html',find:'specialists.html',visit:'support-visit.html',report:'specialist-report.html',practice:'support-practice.html',review:'support-visit.html'},keys={about:'about',start:'start',find:'find',visit:'visit',report:'report',practice:'practice',review:'review'};const key=keys[m.stage];
+  const pages={about:'AboutMe',start:'StartGuide',find:'Specialists',visit:'SupportVisit',report:'SpecialistReport',practice:'SupportPractice',review:'SupportVisit'},keys={about:'about',start:'start',find:'find',visit:'visit',report:'report',practice:'practice',review:'review'};const key=keys[m.stage];
   return {id:'journey-'+m.stage,title:C[key].en.replaceAll('{name}',child.name),titleAr:C[key].ar.replaceAll('{name}',child.name),description:C[key+'Help']?.en||C.intro.en,descriptionAr:C[key+'Help']?.ar||C.intro.ar,destination:pages[m.stage]+'?child='+encodeURIComponent(child.id)+(m.stage==='report'?'&booking='+encodeURIComponent(m.unseen.bookingId):''),owner:C[key].owner,reviewStatus:'draft',reviewedBy:null,reviewedAt:null};
  }
  function save(child,patch){

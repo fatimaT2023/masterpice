@@ -17,77 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@@400;500;600;700&family=Figtree:wght@@400;500;600;700&display=swap">
   <link rel="stylesheet" href="/home/style.css" asp-append-version="true" />
-  <style>
-    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
-    body { overflow: auto; background: #f2f0e9; }
-    .hero-media { position: absolute; height: 100svh; }
-    .hero { height: auto; min-height: 100svh; padding-top: 120px; padding-bottom: 100px; }
-    .navbar { transition: background .25s, color .25s; }
-    .navbar.scrolled { background: #f2f0e9; color: #24251f; border-bottom: 1px solid #d9d9cf; }
-    .navbar.scrolled .menu-button span { background: #24251f; }
-    .navbar.menu-active { color: white; }
-    .navbar.menu-active .menu-button span { background: white; }
-    .intro-label { filter: none; font-size: 15px; line-height: 1.5; }
-    .hero-title { font-size: clamp(54px, 7.5vw, 110px); font-weight: 400; letter-spacing: -.065em; line-height: .98; margin: 30px 0; }
-    .typewriter { font-size: clamp(18px, 2vw, 24px); max-width: 470px; }
-    .actions { opacity: 1; transform: none; gap: 8px; }
-    .pill { padding: 12px 20px; margin: 0; }
-    .hero-bottom { position: absolute; bottom: 28px; left: 40px; right: 40px; display: flex; justify-content: space-between; font-size: 12px; }
-    .home-section { position: relative; z-index: 2; padding: 100px 40px; color: #24251f; background: #f2f0e9; }
-    .section-label { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 34px; display: flex; gap: 15px; align-items: center; }
-    .section-label::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-    .section-title { font-size: clamp(38px, 5.5vw, 80px); letter-spacing: -.055em; line-height: 1.08; font-weight: 400; margin: 0; max-width: 1000px; }
-    .studio-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; margin-top: 60px; }
-    .studio-bottom p { max-width: 540px; font-size: 20px; line-height: 1.6; margin: 0; }
-    .text-link { display: inline-flex; align-items: center; justify-content: space-between; gap: 40px; border-bottom: 1px solid currentColor; padding: 12px 0; width: fit-content; }
-    .labs-section { background: #e4e7da; }
-    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 48px; }
-    .section-heading > p { max-width: 320px; line-height: 1.6; }
-    .lab-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .lab-card { border: 1px solid #c5c9b9; padding: 28px; min-width: 0; display: flex; flex-direction: column; }
-    .lab-art { min-height: 230px; display: grid; place-items: center; margin: -28px -28px 28px; overflow: hidden; background: #d4dac6; }
-    .lab-art span { display: block; font-size: 130px; font-family: Georgia, serif; line-height: 1; }
-    .lab-art.orbit span { width: 140px; height: 140px; border: 1px solid #343b27; border-radius: 50%; box-shadow: 25px 0 0 -1px #d4dac6, 25px 0 0 0 #343b27, -25px 0 0 -1px #d4dac6, -25px 0 0 0 #343b27; transform: rotate(-35deg); }
-    .lab-art.grid { background: #ccc0e2; background-image: linear-gradient(#b4a5cd 1px, transparent 1px), linear-gradient(90deg, #b4a5cd 1px, transparent 1px); background-size: 28px 28px; }
-    .lab-art.grid span { font-family: var(--font-heading); letter-spacing: -.1em; }
-    .lab-art.star { background: #edbb91; }
-    .lab-card small { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }
-    .lab-card h3 { font-size: 30px; font-weight: 400; letter-spacing: -.04em; margin: 16px 0 12px; }
-    .lab-card p { line-height: 1.6; margin: 0 0 24px; }
-    .lab-card .text-link { margin-top: auto; width: 100%; }
-    .process-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 60px; }
-    .process-step { border-top: 1px solid #c8c8bc; padding-top: 24px; }
-    .process-step > span { font-size: 12px; }
-    .process-step h3 { font-weight: 400; font-size: 28px; margin: 30px 0 16px; }
-    .process-step p { line-height: 1.7; max-width: 330px; }
-    .openings-section { background: #272b23; color: #f2f0e9; display: grid; grid-template-columns: 1.2fr 1fr; gap: 80px; }
-    .openings-section p:not(.section-label) { font-size: 19px; line-height: 1.7; margin: 0 0 28px; }
-    .contact-section { background: #dfe6bc; }
-    .contact-section .section-title { max-width: 850px; }
-    .contact-email { display: inline-block; font-size: clamp(22px, 4.5vw, 64px); letter-spacing: -.04em; border-bottom: 1px solid; margin: 42px 0; overflow-wrap: anywhere; }
-    .contact-bottom { display: flex; justify-content: space-between; gap: 24px; align-items: center; }
-    .contact-bottom p { line-height: 1.6; max-width: 410px; }
-    .site-footer { position: relative; z-index: 2; background: #f2f0e9; color: #24251f; padding: 36px 40px; display: flex; justify-content: space-between; align-items: center; gap: 25px; flex-wrap: wrap; font-size: 13px; }
-    .site-footer nav { display: flex; gap: 24px; }
-    .skip-link { position: fixed; top: 10px; left: 10px; z-index: 30; background: #fff; color: #222; padding: 12px; transform: translateY(-150%); }
-    .skip-link:focus { transform: none; }
-    a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
-    @@media (min-width: 768px) and (max-width: 1050px) { .desktop-nav, .desktop-cta { font-size: 17px; } .brand-text { font-size: 22px; } }
-    @@media (max-width: 767px) {
-      .hero { padding: 130px 20px 100px; justify-content: flex-end; }
-      .hero-title { font-size: clamp(50px, 12vw, 78px); max-width: 400px; }
-      .hero-bottom { left: 20px; right: 20px; font-size: 10px; }
-      .home-section { padding: 64px 20px; }
-      .studio-bottom, .lab-grid, .process-grid, .openings-section { grid-template-columns: 1fr; gap: 32px; }
-      .studio-bottom { margin-top: 32px; }
-      .studio-bottom p { font-size: 18px; }
-      .section-heading, .contact-bottom { display: block; }
-      .section-heading > p { margin-top: 24px; }
-      .lab-art { min-height: 240px; }
-      .site-footer { padding: 30px 20px; align-items: flex-start; }
-      .site-footer nav { flex-wrap: wrap; }
-    }
-  </style>
+  <link rel="stylesheet" href="/home/page-base.css" asp-append-version="true">
 
 <link rel="stylesheet" href="/home/cinematic.css" asp-append-version="true">
 <link rel="preload" as="image" href="assets/hero/sit-front-cutout.png">
@@ -362,7 +292,7 @@
     <div class="sp-fly sp-fly-book" aria-hidden="true"><i>📅</i>Sunday 10:00 · Lina</div>
     <div class="sp-fly sp-fly-report" aria-hidden="true"><i>✓</i>Session report</div>
     <p class="sp-say"><span>A family books a session with you.</span><span>You keep your notes in one place.</span><span>They get your report. You see your earnings.</span></p>
-    <div class="sp-end"><a glass="deep" href="../public/register.html?role=specialist">Join as a specialist</a></div>
+    <div class="sp-end"><a glass="deep" href="../Account/Register?role=specialist">Join as a specialist</a></div>
   </div>
 </section>
         <section id="safety" class="home-section sf-story" aria-labelledby="safety-title">
@@ -422,7 +352,7 @@
         <li>AI guidance and screening tools</li>
         <li>@(free ? "Milestones, health notes and album" : "Everything in Free, with more room")</li>
       </ul>
-      <a glass="@(free ? "deep" : "mint")" href="../public/register.html?plan=@plan.Name.ToLowerInvariant()">@(free ? "Start free" : "Choose " + plan.Name)</a>
+      <a glass="@(free ? "deep" : "mint")" href="../Account/Register?plan=@plan.Name.ToLowerInvariant()">@(free ? "Start free" : "Choose " + plan.Name)</a>
     </article>
 }
     <article class="pr-card">
@@ -436,7 +366,7 @@
         <li>Your own schedule, notes and reports</li>
         <li>See your net earnings after every session</li>
       </ul>
-      <a glass="deep" href="../public/register.html?role=specialist">Join as a specialist</a>
+      <a glass="deep" href="../Account/Register?role=specialist">Join as a specialist</a>
     </article>
   </div>
   <p class="pr-note">Prices are in Jordanian dinars. Payments run in test mode for this preview.</p>
@@ -447,7 +377,7 @@
       <p class="fq-eyebrow">FAQ</p>
       <h2 id="faq-title">Questions before you <em>start</em>?</h2>
       <p>Short answers to what families and specialists ask us most.</p>
-      <div class="fq-help"><h3>Still have a question?</h3><p>Our help center has more answers, or you can write to us.</p><div><a glass="deep" href="/public/help-center.html">Help Center</a><a glass="clear" asp-controller="Home" asp-action="Contact">Contact us</a></div></div>
+      <div class="fq-help"><h3>Still have a question?</h3><p>Our help center has more answers, or you can write to us.</p><div><a glass="deep" href="/Public/HelpCenter">Help Center</a><a glass="clear" asp-controller="Home" asp-action="Contact">Contact us</a></div></div>
     </aside>
     <div>
       <div class="fq-tabs" role="group" aria-label="Filter questions">
@@ -461,7 +391,7 @@
         <details class="fq-item" data-topic="specialists privacy"><summary>Is my child’s information private?<i aria-hidden="true"></i></summary><div class="fq-answer"><p>Yes. Child information is treated as sensitive. A specialist only sees what your family shares for a booking.</p></div></details>
         <details class="fq-item" data-topic="privacy"><summary>Are payments real?<i aria-hidden="true"></i></summary><div class="fq-answer"><p>Not yet. Payments run through <b>CliQ in test mode</b> for this preview, so no real money moves.</p></div></details>
       </div>
-      <div class="fq-help is-bottom"><h3>Still have a question?</h3><p>Our help center has more answers, or you can write to us.</p><div><a glass="deep" href="/public/help-center.html">Help Center</a><a glass="clear" asp-controller="Home" asp-action="Contact">Contact us</a></div></div>
+      <div class="fq-help is-bottom"><h3>Still have a question?</h3><p>Our help center has more answers, or you can write to us.</p><div><a glass="deep" href="/Public/HelpCenter">Help Center</a><a glass="clear" asp-controller="Home" asp-action="Contact">Contact us</a></div></div>
     </div>
   </div>
 </section>

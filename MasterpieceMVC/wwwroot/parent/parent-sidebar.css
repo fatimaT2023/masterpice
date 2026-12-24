@@ -240,25 +240,30 @@ html[dir=rtl] .parent-navigation .parent-nav-panel a[aria-current]{box-shadow:in
 @media(max-width:520px){.parent-navigation .parent-records-link{font-size:10px;padding-inline:3px}.parent-records-tabs{width:100%;box-sizing:border-box}.parent-records-tabs a{flex:1;padding:10px 12px;font-size:12px}}
 
 /* Account popover: compact rows and a distinct personal header. */
-.parent-navigation .parent-account>.parent-account-card{width:328px;min-width:0;max-width:calc(100vw - 32px);padding:8px;border-radius:24px;background:linear-gradient(145deg,#fffefdf7,#fff8fbf2);border:1px solid #fff;box-shadow:0 18px 48px #4f34421c,0 3px 10px #4f344208;max-height:calc(100dvh - 160px);overflow-y:auto;overscroll-behavior:contain}
-.parent-account-card-heading{display:flex;align-items:center;gap:12px;margin-bottom:6px;padding:14px 12px 18px;border-bottom:1px solid #183d3b0e}
-.parent-account-emblem{display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:16px;background:linear-gradient(145deg,#ffffff,rgba(var(--nav-glow),.24));border:1px solid #fff;box-shadow:0 3px 9px #183d3b08;color:#244c46}
-.parent-account-card-heading strong{font-size:15px;font-weight:700;line-height:1.4;color:#183d3b}
-.parent-account-card-heading p{margin:3px 0 0;font-size:11px;line-height:1.5;color:#61736e}
-.parent-navigation .parent-account-card>a{display:grid;grid-template-columns:36px minmax(0,1fr) 14px;align-items:center;gap:11px;padding:10px;border:1px solid transparent;border-radius:15px;min-height:62px;transition:background .18s,border-color .18s}
-.parent-account-item-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#edf3f0;color:#46665e}
+html body .parent-navigation .parent-account>.parent-account-card{width:300px;min-width:0;max-width:calc(100vw - 32px);top:calc(100% + 14px);left:auto;right:0;padding:8px;border:1px solid #fff;border-radius:24px;background:linear-gradient(170deg,#fff 30%,var(--child-theme-tint,#f0f7f3));box-shadow:0 22px 54px rgba(var(--child-theme-rgb,40,103,95),.2),0 3px 10px rgba(var(--child-theme-rgb,40,103,95),.07);backdrop-filter:none;-webkit-backdrop-filter:none;max-height:calc(100dvh - 110px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(var(--child-theme-rgb,40,103,95),.28) transparent}
+html[dir=rtl] body .parent-navigation .parent-account>.parent-account-card{left:0;right:auto}
+.parent-account-card-heading{display:flex;align-items:center;gap:12px;margin-bottom:6px;padding:10px 10px 14px;border-bottom:1px solid rgba(var(--child-theme-rgb,40,103,95),.12)}
+.parent-account-card-heading>div{min-width:0}
+.parent-account-emblem{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:50%;background:var(--child-theme-accent,#28675f);color:#fff;font-size:17px;font-weight:700;line-height:1}
+.parent-account-card-heading strong,.parent-account-card-heading p{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.parent-account-card-heading strong{font-size:15px;font-weight:700;line-height:1.5;color:#1f3b40}
+.parent-account-card-heading p{margin:0;font-size:12.5px;line-height:1.5;color:#556a66}
+.parent-navigation .parent-account-card>a{display:grid;grid-template-columns:34px minmax(0,1fr) 14px;align-items:center;gap:12px;padding:5px 10px;border:0;border-radius:14px;min-height:46px;transition:background .18s}
+.parent-account-item-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:rgba(var(--child-theme-rgb,40,103,95),.1);color:var(--child-theme-accent,#28675f)}
 .parent-navigation .parent-account-item-icon .parent-nav-icon{width:18px;height:18px}
-.parent-account-item-copy{display:grid;gap:3px;min-width:0}
-.parent-navigation .parent-account-card a strong{font-size:13px;font-weight:650;line-height:1.4}
-.parent-navigation .parent-account-card a span:not(.parent-account-item-icon){font-size:11px;line-height:1.5;color:#61736e}
-.parent-navigation .parent-account-card>a>.parent-nav-icon{width:13px;height:13px;color:#8b9a94}
-.parent-navigation .parent-account-card>a:not([aria-current]):hover{background:#eef4f08c;border-color:#183d3b0a}
-.parent-navigation .parent-account-card>a[aria-current]{background:rgba(var(--nav-glow),.12);box-shadow:none;border-color:rgba(var(--nav-glow),.3)}
-.parent-navigation .parent-account-card #logoutButton{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:13px 15px;border:0;border-top:1px solid #183d3b0e;border-radius:0 0 16px 16px;color:#a14955;font-size:12px;min-height:48px;background:transparent}
-.parent-navigation .parent-account-card #logoutButton .parent-nav-icon{width:18px;height:18px}
+html body .parent-navigation .parent-account-card .parent-nav-icon{display:block!important}
+.parent-account-item-copy{min-width:0}
+.parent-navigation .parent-account-card a strong{font-size:14px;font-weight:600;line-height:1.4;color:#1f3b40}
+.parent-navigation .parent-account-card a .parent-account-item-copy span{display:none}
+.parent-navigation .parent-account-card>a>.parent-nav-icon{width:14px;height:14px;color:rgba(var(--child-theme-rgb,40,103,95),.55)}
+.parent-navigation .parent-account-card>a:not([aria-current]):hover{background:rgba(var(--child-theme-rgb,40,103,95),.08)}
+.parent-navigation .parent-account-card>a[aria-current]{background:rgba(var(--child-theme-rgb,40,103,95),.12);box-shadow:none}
+.parent-navigation .parent-account-card #logoutButton{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:5px 10px;border:0;border-radius:14px;color:#a14955;font-size:14px;font-weight:600;min-height:46px;background:transparent}
+.parent-navigation .parent-account-card #logoutButton .parent-nav-icon{width:18px;height:18px;margin-inline:8px}
 .parent-navigation .parent-account-card #logoutButton:hover{background:#fbebef}
-html[dir=rtl] .parent-navigation .parent-account-card>a>.parent-nav-icon{transform:rotate(180deg)}
-@media(max-width:900px){.parent-navigation .parent-account>.parent-account-card{position:absolute;left:50%;right:auto;transform:translateX(-50%);max-height:55dvh}html[lang=ar] .parent-navigation .parent-account>.parent-account-card{left:50%;right:auto}}
+.parent-navigation .parent-account-card :is(a,button):focus-visible{outline:2px solid var(--child-theme-accent,#28675f);outline-offset:-2px}
+html[dir=rtl] .parent-navigation .parent-account-card>a>.parent-nav-icon,html[dir=rtl] .parent-navigation .parent-account-card #logoutButton .parent-nav-icon{transform:rotate(180deg)}
+@media(max-width:900px){html body .parent-navigation .parent-account>.parent-account-card,html[dir=rtl] body .parent-navigation .parent-account>.parent-account-card{position:fixed;top:auto;left:8px;right:8px;width:auto;max-width:none;margin-top:12px}}
 @media(prefers-reduced-motion:reduce){.parent-navigation .parent-account-card>a{transition:none}}
 
 /* Native dialog provides modal focus, Escape dismissal and focus restoration. */
@@ -305,14 +310,14 @@ html body.parent-cycle-video .parent-navigation .parent-messages-link[aria-curre
 .parent-navigation .parent-primary-nav>a{position:relative;display:flex;flex-direction:row;flex:0 1 auto;justify-content:center;align-items:center;gap:7px;padding:10px;min-height:44px;max-width:none;border:1px solid transparent;border-radius:10px;background:transparent;box-shadow:none;color:var(--nav-muted);font-size:12px;font-weight:550;line-height:1.45;white-space:normal;text-align:start;text-decoration:none}
 .parent-navigation .parent-primary-nav>a:hover{background:#f3f7f4;color:var(--nav-ink)}
 .parent-navigation .parent-primary-nav>a[aria-current=page]{background:#edf6f0;border-color:#d6e7dc;color:var(--theme-primary-deep,#075e5a);font-weight:700;box-shadow:inset 0 -2px var(--theme-primary,#0b7a75)}
-.parent-navigation .parent-primary-nav>a::after{display:none}.parent-navigation .parent-primary-nav>a[href='support-areas.html'],.parent-navigation .parent-primary-nav>a[href='specialists.html']{margin-inline-start:8px}
+.parent-navigation .parent-primary-nav>a::after{display:none}.parent-navigation .parent-primary-nav>a[href='SupportAreas'],.parent-navigation .parent-primary-nav>a[href='Specialists']{margin-inline-start:8px}
 .parent-navigation .parent-primary-nav .parent-nav-badge{min-width:18px;height:18px;font-size:10px;background:var(--theme-primary,#0b7a75);color:var(--theme-on-primary,white);box-shadow:none;border:0}
 .parent-navigation .notification-bell{width:44px;height:44px;min-height:44px;border:1px solid #dce7e2;background:white;color:var(--nav-ink);box-shadow:none;border-radius:12px}.parent-navigation .parent-nav-panel,.parent-navigation .parent-child-dropdown{background:#fff;border:1px solid #dce7e2;box-shadow:0 12px 30px #173d3916;backdrop-filter:none;border-radius:16px;text-align:start}
 .parent-navigation .parent-child-dropdown{inset-inline-start:0;left:auto;right:auto;width:280px;max-width:calc(100vw - 40px)}
 .parent-navigation .parent-menu-toggle{display:none;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;padding:0;border:1px solid #dce7e2;border-radius:12px;background:white;color:var(--nav-ink);cursor:pointer;box-shadow:none}
 .parent-navigation .parent-menu-toggle[aria-expanded=true]{background:#edf6f0;border-color:#b8d6c8}
 .parent-navigation .parent-primary-nav[hidden]{display:none!important}.parent-navigation :is(a,button,summary):focus-visible{outline:3px solid var(--theme-primary,#0b7a75);outline-offset:3px}
-@media(min-width:761px) and (max-width:1100px){.parent-navigation .parent-primary-nav>a{flex-direction:column;font-size:11px;gap:5px;padding:8px 6px;text-align:center}.parent-navigation .parent-primary-nav>a[href='support-areas.html'],.parent-navigation .parent-primary-nav>a[href='specialists.html']{margin-inline-start:0}}
+@media(min-width:761px) and (max-width:1100px){.parent-navigation .parent-primary-nav>a{flex-direction:column;font-size:11px;gap:5px;padding:8px 6px;text-align:center}.parent-navigation .parent-primary-nav>a[href='SupportAreas'],.parent-navigation .parent-primary-nav>a[href='Specialists']{margin-inline-start:0}}
 @media(max-width:760px){
  .parent-navigation .parent-menu-toggle .parent-nav-icon,.parent-navigation .parent-account>summary>.parent-nav-icon,.parent-navigation .parent-primary-nav .parent-nav-icon{display:block!important}
  .parent-navigation{width:calc(100% - 24px);margin:12px auto 0;border-radius:16px}
@@ -321,7 +326,7 @@ html body.parent-cycle-video .parent-navigation .parent-messages-link[aria-curre
  .parent-navigation .child-switcher{grid-column:2;grid-row:1;width:100%;max-width:none;justify-self:stretch}.parent-navigation .parent-child-control{border:0;background:transparent;border-radius:10px}.parent-navigation .parent-child-button{padding:3px 0;min-height:44px;gap:5px}.parent-navigation .parent-child-avatar{display:none}.parent-navigation .parent-child-copy strong{max-width:100%;font-size:12px}.parent-navigation .parent-child-copy>span{font-size:10px}.parent-navigation .parent-child-toggle{min-width:24px;flex-basis:24px}
  .parent-navigation .parent-header-actions{grid-column:3;grid-row:1;width:auto;gap:2px}.parent-navigation .parent-ask{display:none}.parent-navigation .parent-account>summary{width:38px;min-width:38px;min-height:44px;padding:5px;border:0;border-radius:10px}.parent-navigation .parent-account-label,.parent-navigation .parent-account>summary>.parent-chevron{display:none}.parent-navigation .notification-bell{width:38px;height:44px;min-height:44px;padding:0;border:0;background:transparent}.parent-navigation .parent-menu-toggle{grid-column:4;grid-row:1;display:flex}
  .parent-navigation .parent-primary-nav{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:6px 0 0;padding:10px 0 0;border-top:1px solid #e4ebe6}
- .parent-navigation .parent-primary-nav>a{justify-content:flex-start;gap:9px;min-height:48px;font-size:12px;padding:10px;border-radius:10px;white-space:normal}.parent-navigation .parent-primary-nav>a[href='support-areas.html'],.parent-navigation .parent-primary-nav>a[href='specialists.html']{margin-inline-start:0}
+ .parent-navigation .parent-primary-nav>a{justify-content:flex-start;gap:9px;min-height:48px;font-size:12px;padding:10px;border-radius:10px;white-space:normal}.parent-navigation .parent-primary-nav>a[href='SupportAreas'],.parent-navigation .parent-primary-nav>a[href='Specialists']{margin-inline-start:0}
  .parent-navigation .parent-nav-panel,.parent-navigation .parent-child-dropdown{position:fixed;inset-inline:12px;top:auto;margin-top:12px;max-width:calc(100vw - 24px);width:auto;min-width:0;max-height:65vh;overflow:auto}.parent-navigation .notification-dropdown{inset-inline:12px;max-width:calc(100vw - 24px)}
 }
 @media(prefers-reduced-motion:reduce){.parent-navigation *{transition:none!important;animation:none!important}}
@@ -380,4 +385,5 @@ html body main .parent-records-tabs .parent-nav-icon{width:19px;height:19px;flex
  html body main .parent-records-tabs a{flex:1 1 auto;min-width:0;padding:8px 10px;font-size:13.5px;white-space:normal;text-align:center;line-height:1.25}
  html body main .parent-records-tabs .parent-nav-icon{display:none}
 }
+@media(max-width:360px){html body main .parent-records-tabs{gap:0}html body main .parent-records-tabs a{min-width:min-content;padding:8px 7px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){html body main .parent-records-tabs a{transition:none}}

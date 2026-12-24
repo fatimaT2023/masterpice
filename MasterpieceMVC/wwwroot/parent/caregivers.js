@@ -19,7 +19,7 @@ function render(){
   }
   if(window.RafiqFamily.canManage(child)&&api.status(record)==='pending'){
    const actions=element('div','');actions.className='screen-flow-actions';
-   const preview=element('a','Preview invitation');preview.className='screen-flow-secondary';preview.target='_blank';preview.rel='noopener';preview.href='../public/caregiver-invitation.html?invite='+encodeURIComponent(record.id);
+   const preview=element('a','Preview invitation');preview.className='screen-flow-secondary';preview.target='_blank';preview.rel='noopener';preview.href='../Public/CaregiverInvitation?invite='+encodeURIComponent(record.id);
    const cancel=element('button','Cancel invitation');cancel.type='button';cancel.className='screen-flow-secondary';cancel.addEventListener('click',()=>{try{api.update(record.id,'cancelled',ownerId);render();feedback('Invitation cancelled.');}catch(error){feedback(error.message);}});
    actions.append(preview,cancel);row.append(actions);
   }

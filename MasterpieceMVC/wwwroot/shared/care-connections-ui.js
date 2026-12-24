@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    copy.className='care-connection-intro';
    const status=make('p',({pending:'Follow-up request awaiting specialist acceptance.',active:'Ongoing follow-up accepted.',declined:'The specialist declined this request. The conversation is closed; you can request follow-up again later.',revoked:'Ongoing sharing is stopped. Previously sent messages remain in the conversation.'})[state?.status]||'No ongoing follow-up. You can use Rafiq and have a one-time consultation without a regular doctor.');
    const notice=make('p',message);notice.setAttribute('role','status');mount.append(title,copy,status);
-   if(parent&&!active){if(pending)mount.append(button('Cancel follow-up request',()=>{api.change(viewer,threadId,'revoke',[],{expectedConnection:JSON.stringify(state)});window.dispatchEvent(new Event('rafiq:care-updated'));draw();}));else {const thread=window.RafiqDirectMessages.list(viewer).find(t=>t.id===threadId),link=make('a','Request follow-up');link.href='follow-up-request.html?specialist='+encodeURIComponent(thread.specialistId)+'&child='+encodeURIComponent(thread.childId);mount.append(link);}mount.append(notice);window.RafiqCareReviewUI?.history(mount,viewer,threadId);return;}
+   if(parent&&!active){if(pending)mount.append(button('Cancel follow-up request',()=>{api.change(viewer,threadId,'revoke',[],{expectedConnection:JSON.stringify(state)});window.dispatchEvent(new Event('rafiq:care-updated'));draw();}));else {const thread=window.RafiqDirectMessages.list(viewer).find(t=>t.id===threadId),link=make('a','Request follow-up');link.href='FollowUpRequest?specialist='+encodeURIComponent(thread.specialistId)+'&child='+encodeURIComponent(thread.childId);mount.append(link);}mount.append(notice);window.RafiqCareReviewUI?.history(mount,viewer,threadId);return;}
    const settings=make('details');
    settings.className='care-connection-settings';
    settings.open=pending||active;
@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     mount.append(details);
    }else{
     if(pending){mount.append(button('Accept follow-up request',()=>{api.change(viewer,threadId,'accept',[],{expectedConnection:JSON.stringify(state)});draw('Follow-up request accepted.');}),button('Decline follow-up request',()=>{api.change(viewer,threadId,'decline',[],{expectedConnection:JSON.stringify(state)});draw('Follow-up request declined.');}));}
-    if(active){const open=make('a','Review entries in ongoing follow-up');open.href='follow-up.html?tab=active&case='+encodeURIComponent(threadId);mount.append(open);const records=api.records(viewer,threadId);mount.append(make('h4','Entries shared by the parent'),make('p','These are parent observations, not a clinical assessment. Access does not mean that entries are monitored continuously.'));
+    if(active){const open=make('a','Review entries in ongoing follow-up');open.href='FollowUp?tab=active&case='+encodeURIComponent(threadId);mount.append(open);const records=api.records(viewer,threadId);mount.append(make('h4','Entries shared by the parent'),make('p','These are parent observations, not a clinical assessment. Access does not mean that entries are monitored continuously.'));
      if(!records.length)mount.append(make('p','No entries are available under the current sharing permissions.'));
      for(const record of records){const article=make('article'),date=make('small',String(record.createdAt||'').slice(0,10)),text=make('p',record.text);text.setAttribute('data-user-content','');article.append(date,text);mount.append(article);}
     }

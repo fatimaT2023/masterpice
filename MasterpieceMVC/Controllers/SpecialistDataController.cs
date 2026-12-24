@@ -164,6 +164,19 @@ public partial class SpecialistDataController(
     public Task<IActionResult> SendMessage([FromForm] string threadId, [FromForm] string json) =>
         WithApprovedUser(json, (me, s, input) => messaging.SendAsync(me, s, threadId, input));
 
+    // The specialist's conversations as they are now (the open messages page asks every few seconds).
+    [HttpGet("messages")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> Messages(string? version)
+    {
+        var me = await userManager.GetUserAsync(User);
+        if (me == null) return Unauthorized();
+        var specialist = await db.Specialists.AsNoTracking().FirstOrDefaultAsync(s => s.UserId == me.Id);
+        if (specialist is not { VerificationStatus: "approved" } || me.Status != "active") return StatusCode(StatusCodes.Status403Forbidden, "Not allowed.");
+        var (values, now) = await messaging.CurrentAsync(messaging.ForSpecialist(specialist.SpecialistId));
+        return version == now ? NoContent() : Json(new { version = now, values });
+    }
+
     [HttpPost("thread-read")]
     [ValidateAntiForgeryToken]
     public Task<IActionResult> ReadThread([FromForm] string threadId) =>

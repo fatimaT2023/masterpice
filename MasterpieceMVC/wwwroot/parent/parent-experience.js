@@ -3,20 +3,20 @@
 (() => {
  'use strict';const p=(en,ar)=>({en,ar});
  const services={
-  passport:[p('Get to know my child','تعرّفوا على طفلي'),p('Keep ways of communicating, interests and preferences together.','بطاقة بالصور بتعرّف بطفلكم: شو بحب، كيف بتواصل وشو بساعده يرتاح.'),'about-me.html',p('Open my child’s card','افتحوا بطاقة طفلي'),p('Profile','ملف')],
-  routines:[p('Visual routines','روتين بصري'),p('Create a first–then board for everyday transitions.','اعملوا لوحة «أولًا، بعدين» للانتقالات اليومية.'),'support-tools.html?tool=boards',p('Create a visual board','اعملوا لوحة بصرية'),p('Tool','أداة')],
-  sensory:[p('Sensory preferences','التفضيلات الحسّية'),p('Record what feels comfortable in About Me. A dedicated sensory tool is not available yet.','سجّلوا اللي بريح طفلكم في بطاقة «تعرّفوا على طفلي». أداة حسّية متخصصة لسه مش متاحة.'),'about-me.html',p('Review preferences','راجعوا التفضيلات'),p('Profile','ملف')],
-  play:[p('Play together','نلعب سوا'),p('Try an activity selected by age and reported readiness, then save your observation.','جرّبوا نشاط حسب العمر والجاهزية المسجّلة واحفظوا ملاحظتكم.'),'daily-activity.html',p('Open today’s activity','افتحوا نشاط اليوم'),p('Activity','نشاط')],
-  speech:[p('Speech and communication','النطق والتواصل'),p('Explore the speech directory and review a specialist’s experience before choosing.','شوفوا دليل النطق وراجعوا خبرة المختص قبل الاختيار.'),'specialists.html?specialty=speech',p('Explore speech specialists','شوفوا مختصّي النطق'),p('Specialist service','خدمة مختص')],
-  sleep:[p('Sleep observations','ملاحظات النوم'),p('Keep routine observations and visit questions in a health note. A dedicated sleep diary is not available yet.','احفظوا ملاحظات الروتين وأسئلة الزيارة بملاحظة صحية. يوميات نوم متخصصة لسه مش متاحة.'),'health.html?record=note',p('Add a sleep note','أضيفوا ملاحظة نوم'),p('Tracking','متابعة')],
-  feeding:[p('Feeding observations','ملاحظات التغذية'),p('Organize mealtime observations for your care team; no diet is generated.','رتّبوا ملاحظات الأكل لفريق الرعاية؛ بدون توليد حمية.'),'health.html?record=note',p('Add a feeding note','أضيفوا ملاحظة تغذية'),p('Tracking','متابعة')],
-  behaviour:[p('Describe a concern','اوصفوا اللي مقلقكم'),p('Keep your own description and choose whether to seek specialist support.','احفظوا وصفكم واختاروا إذا بدكم تتواصلوا مع مختص.'),'screening.html',p('Organize my concern','رتّبوا ملاحظات القلق'),p('Observation','ملاحظة')],
-  growth:[p('Developmental observations','ملاحظات النمو'),p('Explore your child’s stage and save what you notice, without a diagnostic score.','تعرّفوا على مرحلة طفلكم واحفظوا ملاحظاتكم بدون علامة تشخيصية.'),'milestones.html',p('Open the growth journal','افتحوا سجل النمو'),p('Tracking','متابعة')],
-  health:[p('Health records','السجل الصحي'),p('Keep dated measurements, vaccines and family health notes.','اجمعوا القياسات المؤرخة والمطاعيم والملاحظات الصحية.'),'health.html',p('View health records','شوفوا السجل الصحي'),p('Tracking','متابعة')],
-  journey:[p('Autism support journey','مسار دعم التوحد'),p('Connect the family profile, visit preparation, home observations and follow-up.','اربطوا ملف العيلة وتحضير الزيارة وملاحظات البيت والمتابعة.'),'support-journey.html',p('Open the support journey','افتحوا مسار الدعم'),p('Support','دعم')],
-  appointments:[p('Appointments and reports','المواعيد والتقارير'),p('Review sessions, original reports and your follow-up notes.','راجعوا الجلسات والتقارير الأصلية وملاحظات المتابعة.'),'bookings.html',p('View appointments and reports','شوفوا المواعيد والتقارير'),p('Specialist service','خدمة مختص')],
-  specialists:[p('Find a specialist','لاقوا مختص'),p('Review the directory, experience, fees and demo booking details.','راجعوا الدليل والخبرة والرسوم وتفاصيل الحجز التجريبي.'),'specialists.html',p('Browse specialists','تصفّحوا المختصين'),p('Specialist service','خدمة مختص')],
-  memories:[p('Family memories','ذكريات العيلة'),p('Save photos and meaningful family moments.','احفظوا الصور ولحظات العيلة المهمة.'),'album.html',p('Open memories','افتحوا الذكريات'),p('Memory','ذكرى')]
+  passport:[p('Get to know my child','تعرّفوا على طفلي'),p('Keep ways of communicating, interests and preferences together.','بطاقة بالصور بتعرّف بطفلكم: شو بحب، كيف بتواصل وشو بساعده يرتاح.'),'AboutMe',p('Open my child’s card','افتحوا بطاقة طفلي'),p('Profile','ملف')],
+  routines:[p('Visual routines','روتين بصري'),p('Create a first–then board for everyday transitions.','اعملوا لوحة «أولًا، بعدين» للانتقالات اليومية.'),'SupportTools?tool=boards',p('Create a visual board','اعملوا لوحة بصرية'),p('Tool','أداة')],
+  sensory:[p('Sensory preferences','التفضيلات الحسّية'),p('Record what feels comfortable in About Me. A dedicated sensory tool is not available yet.','سجّلوا اللي بريح طفلكم في بطاقة «تعرّفوا على طفلي». أداة حسّية متخصصة لسه مش متاحة.'),'AboutMe',p('Review preferences','راجعوا التفضيلات'),p('Profile','ملف')],
+  play:[p('Play together','نلعب سوا'),p('Try an activity selected by age and reported readiness, then save your observation.','جرّبوا نشاط حسب العمر والجاهزية المسجّلة واحفظوا ملاحظتكم.'),'DailyActivity',p('Open today’s activity','افتحوا نشاط اليوم'),p('Activity','نشاط')],
+  speech:[p('Speech and communication','النطق والتواصل'),p('Explore the speech directory and review a specialist’s experience before choosing.','شوفوا دليل النطق وراجعوا خبرة المختص قبل الاختيار.'),'Specialists?specialty=speech',p('Explore speech specialists','شوفوا مختصّي النطق'),p('Specialist service','خدمة مختص')],
+  sleep:[p('Sleep observations','ملاحظات النوم'),p('Keep routine observations and visit questions in a health note. A dedicated sleep diary is not available yet.','احفظوا ملاحظات الروتين وأسئلة الزيارة بملاحظة صحية. يوميات نوم متخصصة لسه مش متاحة.'),'Health?record=note',p('Add a sleep note','أضيفوا ملاحظة نوم'),p('Tracking','متابعة')],
+  feeding:[p('Feeding observations','ملاحظات التغذية'),p('Organize mealtime observations for your care team; no diet is generated.','رتّبوا ملاحظات الأكل لفريق الرعاية؛ بدون توليد حمية.'),'Health?record=note',p('Add a feeding note','أضيفوا ملاحظة تغذية'),p('Tracking','متابعة')],
+  behaviour:[p('Describe a concern','اوصفوا اللي مقلقكم'),p('Keep your own description and choose whether to seek specialist support.','احفظوا وصفكم واختاروا إذا بدكم تتواصلوا مع مختص.'),'Screening',p('Organize my concern','رتّبوا ملاحظات القلق'),p('Observation','ملاحظة')],
+  growth:[p('Developmental observations','ملاحظات النمو'),p('Explore your child’s stage and save what you notice, without a diagnostic score.','تعرّفوا على مرحلة طفلكم واحفظوا ملاحظاتكم بدون علامة تشخيصية.'),'Milestones',p('Open the growth journal','افتحوا سجل النمو'),p('Tracking','متابعة')],
+  health:[p('Health records','السجل الصحي'),p('Keep dated measurements, vaccines and family health notes.','اجمعوا القياسات المؤرخة والمطاعيم والملاحظات الصحية.'),'Health',p('View health records','شوفوا السجل الصحي'),p('Tracking','متابعة')],
+  journey:[p('Autism support journey','مسار دعم التوحد'),p('Connect the family profile, visit preparation, home observations and follow-up.','اربطوا ملف العيلة وتحضير الزيارة وملاحظات البيت والمتابعة.'),'SupportJourney',p('Open the support journey','افتحوا مسار الدعم'),p('Support','دعم')],
+  appointments:[p('Appointments and reports','المواعيد والتقارير'),p('Review sessions, original reports and your follow-up notes.','راجعوا الجلسات والتقارير الأصلية وملاحظات المتابعة.'),'Bookings',p('View appointments and reports','شوفوا المواعيد والتقارير'),p('Specialist service','خدمة مختص')],
+  specialists:[p('Find a specialist','لاقوا مختص'),p('Review the directory, experience, fees and demo booking details.','راجعوا الدليل والخبرة والرسوم وتفاصيل الحجز التجريبي.'),'Specialists',p('Browse specialists','تصفّحوا المختصين'),p('Specialist service','خدمة مختص')],
+  memories:[p('Family memories','ذكريات العيلة'),p('Save photos and meaningful family moments.','احفظوا الصور ولحظات العيلة المهمة.'),'Album',p('Open memories','افتحوا الذكريات'),p('Memory','ذكرى')]
  };
  const categories=[['Development','النمو والتطوّر','growth'],['Speech and language','النطق واللغة','speech'],['Behaviour and attention','السلوك والانتباه','behaviour'],['Emotional wellbeing','المشاعر والصحة النفسية','behaviour'],['Learning','التعلّم','play'],['Sensory differences','الاختلافات الحسّية','health'],['Feeding','التغذية','feeding'],['Sleep','النوم','sleep'],['Physical and medical','الصحة الجسدية والطبية','health'],['Genetic syndromes','المتلازمات الوراثية','growth'],['Social and everyday life','التفاعل والحياة اليومية','play']];
  function recommend(child){const choices=window.RafiqQuestionMap.project(child).goals.map(g=>g.key),autism=window.RafiqSupportJourney?.active(child)===true;const ids=autism?['passport','routines','sensory']:[...new Set(choices.map(k=>({speech:'speech',sleep:'sleep',feeding:'feeding',behaviour:'behaviour',play:'play',growth:'growth',other:'health'})[k]).filter(Boolean))];if(!ids.length)ids.push('play','growth','health');return ids.slice(0,3).map(id=>({id,reason:autism?p('Your family selected autism support.','عيلتكم اختارت مسار دعم التوحد.'):choices.length?p('Based on a goal your family selected.','حسب هدف اختارته عيلتكم.'):p('Explore by age; no support need was inferred.','استكشاف حسب العمر؛ ما استنتجنا احتياج دعم.')}));}
@@ -27,7 +27,7 @@
   return {kind:'next',...model.next};
  }
  window.RafiqParentExperience={services,categories,recommend,nextAction};
- if(!location.pathname.endsWith('/parent-dashboard.html'))return;
+ if(!location.pathname.endsWith('/ParentDashboard'))return;
  /* ---------- Phase 3 Home ----------
     One child at a time. Everything below reads that child's own records:
     supportDiscovery (Phase 2), the Today model (bookings, reports, observations,
@@ -64,7 +64,7 @@
   appointment:[p('Your appointment is today','موعدكم اليوم'),p('Your visit with {specialist} is today.','زيارتكم مع {specialist} اليوم.'),p('Check the time and note the questions you want to ask.','تأكّدوا من الوقت وسجّلوا الأسئلة اللي بدكم تسألوها.'),p('Appointment details','تفاصيل الموعد')],
   report:[p('A new report is ready','تقرير جديد جاهز'),p('{specialist} sent a report for {name}.','{specialist} بعت تقرير عن {name}.'),p('Read the original observations and recommendations.','اقرؤوا الملاحظات والتوصيات الأصلية.'),p('Specialist report','تقرير المختص')],
   followup:[p('A follow-up you wanted to revisit','متابعة حابين ترجعولها'),p('The reminder you set has arrived.','وصل التذكير اللي حطّيتوه.'),p('Review your notes next to the original report.','راجعوا ملاحظاتكم جنب التقرير الأصلي.'),p('Specialist report','تقرير المختص')],
-  unsupported:[p('Your records are still here','سجلاتكم لسه هون'),p('Rafeeq’s age content covers birth to seven years.','محتوى رفيق حسب العمر بغطّي من الولادة لسبع سنين.'),p('Open health records, reports and appointments.','افتحوا السجل الصحي والتقارير والمواعيد.'),p('Health records','السجل الصحي')],
+  unsupported:[p('Your records are still here','سجلاتكم لسه هون'),p('Rafiq’s age content covers birth to seven years.','محتوى رفيق حسب العمر بغطّي من الولادة لسبع سنين.'),p('Open health records, reports and appointments.','افتحوا السجل الصحي والتقارير والمواعيد.'),p('Health records','السجل الصحي')],
   supportTool:[null,p('You recorded an autism diagnosis and chose support tools.','سجّلتوا تشخيص توحد واخترتوا أدوات دعم.'),null,null],
   concern:[null,p('You started describing a concern.','بلّشتوا توصفوا قلقكم.'),p('Pick up where you left off; nothing is shared automatically.','كمّلوا من وين وقفتوا؛ ما في مشاركة تلقائية.'),p('Concern notes','ملاحظات القلق')],
   discover:[p('Tell us what you’d like support with','احكولنا بشو بدكم دعم'),p('Home can then show resources that fit {name}.','هيك الرئيسية بتعرض مصادر بتناسب {name}.'),p('Answer a few short questions. All are optional.','جاوبوا كم سؤال قصير. كلها اختيارية.'),p('Support questions','أسئلة الدعم')],
@@ -110,15 +110,15 @@
   const old=document.getElementById('parentExperience'),focused=document.activeElement;
   const root=n('div',undefined,'experience hm');root.id='parentExperience';root.dataset.journey=journey;
   const section=(id,cls)=>{const s=n('section',undefined,'hm-section '+(cls||''));s.id=id;s.dataset.noTranslate='';root.append(s);return s;};
-  const reportLink=(label,report,cls)=>{const a=link(label,'specialist-report.html?child='+encodeURIComponent(child.id)+'&booking='+encodeURIComponent(report.bookingId),cls);
+  const reportLink=(label,report,cls)=>{const a=link(label,'SpecialistReport?child='+encodeURIComponent(child.id)+'&booking='+encodeURIComponent(report.bookingId),cls);
    a.onclick=event=>{try{const fresh=window.RafiqSetup.readChildren().find(c=>c.id===child.id);if(!fresh||!window.RafiqFamily.canAccessId(child.id))throw Error('Unavailable child');
     sessionStorage.setItem('rafiqSelectedReportBooking',report.bookingId);const key='rafiqTodaySeenReports_'+child.id;let seen=JSON.parse(RafiqData.getItem(key)||'[]');if(!Array.isArray(seen))seen=[];
     const stamp=String(report.id||report.bookingId)+'|'+String(report.createdAt||report.reportDate||'');if(!seen.includes(stamp))seen.push(stamp);RafiqData.setItem(key,JSON.stringify(seen.slice(-100)));
    }catch{event.preventDefault();const error=document.getElementById('todayError');error.hidden=false;error.textContent=t(C.reportError);}};return a;};
-  const appointmentURL=booking=>'bookings.html?booking='+encodeURIComponent(booking.id);
+  const appointmentURL=booking=>'Bookings?booking='+encodeURIComponent(booking.id);
   const available=document.getElementById('dailyIdea')?.hidden===false,savedToday=document.getElementById('dailySaved')?.hidden===false;
   const translate=value=>lang()==='ar'?(window.RafiqHomeArabic?.[value]||value):value;
-  const discoveryURL='support-discovery.html?child='+encodeURIComponent(child.id)+'&return=home';
+  const discoveryURL='SupportDiscovery?child='+encodeURIComponent(child.id)+'&return=home';
 
   // 1. Child hero: who, how old, which support journey, and siblings.
   const hero=section('childOverview','hm-hero');const heroCopy=n('div',undefined,'hm-hero-copy');
@@ -130,7 +130,7 @@
   if(journey!=='none'){const status=n('div',undefined,'hm-status');const pill=n('span',undefined,'hm-pill is-'+journey);pill.append(icon(journey==='diagnosed'?'topics':journey==='concerns'?'guide':journey==='development'?'growth':'stage','hm-mini'),t(journey==='concerns'&&d.status==='assessment'?C.status.assessment:C.status[journey]));status.append(pill);
   status.append(link(t(journey==='none'?C.shareSupport:C.editSupport),journey==='none'?discoveryURL:discoveryURL,'hm-link'));heroCopy.append(status);}
   hero.append(liveBaby(child),heroCopy);
-  if(children.length>1){const nav=n('nav',undefined,'hm-siblings');nav.setAttribute('aria-label',t(C.switchChild));for(const other of children){const b=n('button',undefined,'hm-sibling');b.type='button';b.append(avatar(other),bdi(other.name));b.setAttribute('aria-pressed',String(other.id===child.id));b.onclick=()=>{if(other.id===child.id)return;try{window.RafiqFamily.select(other.id);location.assign('parent-dashboard.html?child='+encodeURIComponent(other.id));}catch{const e=document.getElementById('todayError');e.hidden=false;e.textContent=t(C.loadError);}};nav.append(b);}heroCopy.append(nav);}
+  if(children.length>1){const nav=n('nav',undefined,'hm-siblings');nav.setAttribute('aria-label',t(C.switchChild));for(const other of children){const b=n('button',undefined,'hm-sibling');b.type='button';b.append(avatar(other),bdi(other.name));b.setAttribute('aria-pressed',String(other.id===child.id));b.onclick=()=>{if(other.id===child.id)return;try{window.RafiqFamily.select(other.id);location.assign('ParentDashboard?child='+encodeURIComponent(other.id));}catch{const e=document.getElementById('todayError');e.hidden=false;e.textContent=t(C.loadError);}};nav.append(b);}heroCopy.append(nav);}
 
   // 2. One next step, with why / what / where. Time-sensitive care always wins.
   const services=D?D.services(d).filter(s=>!s.locked):[];
@@ -139,22 +139,22 @@
   if(action.kind==='appointment'){set(N.appointment,{...names,specialist:action.booking.specialistName||t(C.yourSpecialist)},appointmentURL(action.booking),t(C.viewAppointment));}
   else if(action.kind==='report'){set(N.report,{...names,specialist:action.report.specialistName||t(C.yourSpecialist)},null,t(C.readReport));step.report=action.report;}
   else if(model.next.reportBookingId&&model.dueFollowup?.report){set(N.followup,names,null,translate(model.next.label));step.report=model.dueFollowup.report;}
-  else if(!model.ageContext.supported){set(N.unsupported,names,'health.html',t(p('Open health records','افتحوا السجل الصحي')));}
+  else if(!model.ageContext.supported){set(N.unsupported,names,'Health',t(p('Open health records','افتحوا السجل الصحي')));}
   else if(model.next.support){Object.assign(step,{title:translate(model.next.title),what:translate(model.next.description),where:translate(model.next.title)});set(N.supportTool,names,model.next.url,translate(model.next.title));}
-  else if(model.concernJourney&&!model.concernJourney.plan&&journey!=='diagnosed'){Object.assign(step,{title:translate(model.next.title),what:t(N.concern[2])});set(N.concern,names,'screening.html',translate(model.next.label));}
+  else if(model.concernJourney&&!model.concernJourney.plan&&journey!=='diagnosed'){Object.assign(step,{title:translate(model.next.title),what:t(N.concern[2])});set(N.concern,names,'Screening',translate(model.next.label));}
   else if(journey==='none'){set(N.discover,names,discoveryURL+'&edit=1',t(p('Start the questions','ابدؤوا الأسئلة')));}
   else if(journey==='concerns'&&!D.allTopics(d).length&&!d.areas.length){set(N.topics,names,discoveryURL+'&edit=1',t(p('Choose topics','اختاروا المواضيع')));}
   else{
    const first=services.find(s=>s.priority&&s.id!=='journey');
    if(first){const [title,description,page,actionLabel]=window.RafiqParentExperience.services[first.id],topic=first.sources.map(topicOf).find(Boolean);
     Object.assign(step,{title:t(title),what:t(description),where:t(N.places[first.id]||title)});set(topic?N.priority:N.priorityGeneral,{topic:topic?t(topic.title):''},first.id==='specialists'&&first.specialties[0]?D.specialistHref(first.specialties[0]):page,t(actionLabel));step.service=first.id;}
-   else if(available&&!savedToday)set(N.activity,names,'daily-activity.html',t(C.tryIt));
-   else set(N.observe,names,'milestones.html',t(C.addObservation));
+   else if(available&&!savedToday)set(N.activity,names,'DailyActivity',t(C.tryIt));
+   else set(N.observe,names,'Milestones',t(C.addObservation));
   }
   // 1b. The family journey: four stations, so parents always see where they are.
   {const diagnosed=journey==='diagnosed',href=String(step.href||'');
-   const current=(['appointment','report'].includes(action.kind)||step.report||/bookings|report|follow-up/.test(href))?3:(journey==='none'&&/discovery/.test(href))?0:/activit|milestones|play|growth/.test(href)?1:/child-profile|about-me|onboarding|health/.test(href)?0:(diagnosed||model.concernJourney||journey==='concerns'||/screening|support-|specialist|discovery/.test(href))?2:journey==='none'?0:1;
-   const stations=[[p('Get to know','نتعرّف'),p('Who is '+child.name+'?','مين '+child.name+'؟'),'child-profile.html'],[p('Play and observe','نلعب ونلاحظ'),p('What do we do today?','شو نعمل اليوم؟'),'activities.html'],diagnosed?[p('Diagnosis support','دعم التشخيص'),p('Tools for daily life','أدوات لحياتكم اليومية'),'support-journey.html']:[p('Ask for support','نطلب دعم'),p('Something worries us','في إشي مقلقنا'),'support-areas.html'],[p('Follow up','نتابع'),p('What did the specialist say?','شو قال المختص؟'),'bookings.html']];
+   const current=(['appointment','report'].includes(action.kind)||step.report||/bookings|report|follow-?up/i.test(href))?3:(journey==='none'&&/discovery/i.test(href))?0:/activit|milestones|play|growth/i.test(href)?1:/child-?profile|about-?me|onboarding|health/i.test(href)?0:(diagnosed||model.concernJourney||journey==='concerns'||/screening|support|specialist|discovery/i.test(href))?2:journey==='none'?0:1;
+   const stations=[[p('Get to know','نتعرّف'),p('Who is '+child.name+'?','مين '+child.name+'؟'),'ChildProfile'],[p('Play and observe','نلعب ونلاحظ'),p('What do we do today?','شو نعمل اليوم؟'),'Activities'],diagnosed?[p('Diagnosis support','دعم التشخيص'),p('Tools for daily life','أدوات لحياتكم اليومية'),'SupportJourney']:[p('Ask for support','نطلب دعم'),p('Something worries us','في إشي مقلقنا'),'SupportAreas'],[p('Follow up','نتابع'),p('What did the specialist say?','شو قال المختص؟'),'Bookings']];
    const bar=section('familyJourney','hm-journey');bar.append(n('p',t(p('Your journey with Rafiq','رحلتكم مع رفيق')),'hm-kicker'));
    // Real progress per station (what the family actually did), so finished stations get a ✓.
    const J=(k,d)=>{try{const v=JSON.parse(RafiqData.getItem(k)||'null');return v==null?d:v;}catch{return d;}},live=a=>Array.isArray(a)?a.filter(r=>r&&!r._deletedAt):[],has=pre=>{for(let k=0;k<RafiqData.length;k++){const key=RafiqData.key(k)||'';if(key.startsWith(pre)&&key.includes(child.id))return true;}return false;};
@@ -177,7 +177,7 @@
   copy.append(n('small',t(C.todayKind),'hm-kind'),n('h3',available?translate(document.getElementById('dailyTitle')?.textContent):t(C.todayFallback)));
   if(available)copy.append(n('p',translate(document.getElementById('dailyInsight')?.textContent||'')),n('span',translate(document.getElementById('dailyDuration')?.textContent||''),'hm-soft'));else copy.append(n('p',t(C.todayNone)));
   if(savedToday)copy.append(n('span',t(C.saved),'experience-pill hm-pill'));
-  const acts=n('div',undefined,'hm-actions');acts.append(link(t(savedToday?C.review:available?C.tryIt:C.options),available?'daily-activity.html':'activities.html','hm-button'),link(t(C.browse),'activities.html'));copy.append(acts,n('p',t(C.sourced),'hm-note'));
+  const acts=n('div',undefined,'hm-actions');acts.append(link(t(savedToday?C.review:available?C.tryIt:C.options),available?'DailyActivity':'Activities','hm-button'),link(t(C.browse),'Activities'));copy.append(acts,n('p',t(C.sourced),'hm-note'));
   const art=n('img',undefined,'hm-art');art.src='assets/visual-play.svg';art.alt='';art.width=120;art.height=90;art.setAttribute('aria-hidden','true');activity.append(art,copy);today.append(activity);
   row.append(today);
   const care=n('section',undefined,'hm-section hm-care');care.id='careUpdates';care.dataset.noTranslate='';care.append(n('h2',t(C.careTitle)));
@@ -187,10 +187,10 @@
   // The next appointment is shown once: its own card says when something is still needed for it.
   const others=open.filter(b=>b.id!==model.upcoming?.booking.id);
   const when=x=>new Intl.DateTimeFormat(lang(),{weekday:'long',day:'numeric',month:'long'}).format(new Date(x.date+'T12:00:00'))+' · '+x.time;
-  if(others.length){const b=others[0],state=RA.stateOf(b),item=n('article',undefined,'hm-card hm-care-item'),body=n('div');item.dataset.care='request';item.dataset.state=state;item.append(icon('calendar','hm-care-icon'));body.append(n('small',t(RA.labels[state]),'hm-kind is-new'),n('strong',b.specialistName||t(C.yourSpecialist)),n('span',when(b.proposal&&state==='reschedule_proposed'?b.proposal:b),'hm-soft'),link(t(state==='reschedule_proposed'?p('Answer the new time','ردّوا على الوقت الجديد'):RA.paymentDue(b)?p('Pay to confirm','ادفعوا لتأكيد الموعد'):p('View request','شوفوا الطلب')),'bookings.html?booking='+encodeURIComponent(b.id)));item.append(body);care.append(item);}
+  if(others.length){const b=others[0],state=RA.stateOf(b),item=n('article',undefined,'hm-card hm-care-item'),body=n('div');item.dataset.care='request';item.dataset.state=state;item.append(icon('calendar','hm-care-icon'));body.append(n('small',t(RA.labels[state]),'hm-kind is-new'),n('strong',b.specialistName||t(C.yourSpecialist)),n('span',when(b.proposal&&state==='reschedule_proposed'?b.proposal:b),'hm-soft'),link(t(state==='reschedule_proposed'?p('Answer the new time','ردّوا على الوقت الجديد'):RA.paymentDue(b)?p('Pay to confirm','ادفعوا لتأكيد الموعد'):p('View request','شوفوا الطلب')),'Bookings?booking='+encodeURIComponent(b.id)));item.append(body);care.append(item);}
   if(model.report){const item=n('article',undefined,'hm-card hm-care-item'),body=n('div');item.append(icon('report','hm-care-icon'));body.append(n('small',t(model.unseenReport?C.newReport:C.latestReport),'hm-kind'+(model.unseenReport?' is-new':'')),n('strong',model.report.specialistName||t(C.yourSpecialist)),reportLink(t(C.readReport),model.report));item.dataset.care='report';item.append(body);care.append(item);}
-  if(!model.upcoming&&!model.report&&!open.length){const item=n('article',undefined,'hm-card hm-care-item is-empty');item.dataset.care='empty';item.append(icon('calendar','hm-care-icon'));const body=n('div');const specialty=services.find(s=>s.id==='specialists')?.specialties[0];body.append(n('p',t(C.noCare)),link(t(C.findSpecialist),D&&specialty?D.specialistHref(specialty):'specialists.html'));item.append(body);care.append(item);}
-  else care.append(link(t(C.allAppointments),'bookings.html'));
+  if(!model.upcoming&&!model.report&&!open.length){const item=n('article',undefined,'hm-card hm-care-item is-empty');item.dataset.care='empty';item.append(icon('calendar','hm-care-icon'));const body=n('div');const specialty=services.find(s=>s.id==='specialists')?.specialties[0];body.append(n('p',t(C.noCare)),link(t(C.findSpecialist),D&&specialty?D.specialistHref(specialty):'Specialists'));item.append(body);care.append(item);}
+  else care.append(link(t(C.allAppointments),'Bookings'));
   row.append(care);
 
   // 4. This week: a small, honest summary of what the family recorded (proof that the effort adds up).
@@ -201,9 +201,9 @@
    const week=section('weekSummary','hm-week'),fmt=v=>new Intl.NumberFormat(lang()).format(v),line=n('div',undefined,'hm-week-line');
    week.append(n('p',t(p('This week','هالأسبوع')),'hm-kicker'),line);
    // Only what really happened; a kind sentence instead of a row of zeros.
-   for(const [count,one,label,href] of [[moments.length,p('activity together','نشاط سوا'),p('activities together','أنشطة سوا'),'activities.html'],[notes.length,p('note from home','ملاحظة من البيت'),p('notes from home','ملاحظات من البيت'),'milestones.html'],[reports.length,p('specialist report','تقرير مختص'),p('specialist reports','تقارير مختص'),'bookings.html']]){if(!count)continue;const a=n('a',undefined,'hm-week-item');a.href=href;a.append(n('b',fmt(count)),n('span',t(count===1?one:label)));line.append(a);}
+   for(const [count,one,label,href] of [[moments.length,p('activity together','نشاط سوا'),p('activities together','أنشطة سوا'),'Activities'],[notes.length,p('note from home','ملاحظة من البيت'),p('notes from home','ملاحظات من البيت'),'Milestones'],[reports.length,p('specialist report','تقرير مختص'),p('specialist reports','تقارير مختص'),'Bookings']]){if(!count)continue;const a=n('a',undefined,'hm-week-item');a.href=href;a.append(n('b',fmt(count)),n('span',t(count===1?one:label)));line.append(a);}
    if(!line.children.length)line.append(n('span',t(p('A quiet week so far. One small moment together is enough.','أسبوع هادي لهلأ. لحظة صغيرة سوا بتكفّي.')),'hm-week-quiet'));
-   week.append(link(t(p('Add a note','أضيفوا ملاحظة')),'milestones.html','hm-link'));
+   week.append(link(t(p('Add a note','أضيفوا ملاحظة')),'Milestones','hm-link'));
   }catch{}
   const footer=n('footer',t(C.footer),'hm-footer');footer.dataset.noTranslate='';root.append(footer);
   if(model.warnings.length){const warning=n('p',t(C.warning),'hm-warning');warning.setAttribute('role','status');root.prepend(warning);}

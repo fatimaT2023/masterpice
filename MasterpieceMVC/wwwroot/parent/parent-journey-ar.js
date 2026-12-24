@@ -1,5 +1,10 @@
 /* Loaded before the shared translator. */
 Object.assign(window.RafiqHomeArabic=window.RafiqHomeArabic||{},{
+  "View plans": "شوفوا الخطط",
+  "Open existing child profile": "افتحوا ملف طفلكم الحالي",
+  "The free plan includes one child. Upgrade to Plus to add up to 5 children. Existing records stay accessible.": "الخطة المجانية لطفل واحد. مع Plus بتضيفوا لحد 5 أطفال. وسجلاتكم الحالية بتضل موجودة.",
+  "Plus supports up to 5 child profiles. Existing profiles remain accessible.": "خطة Plus لحد 5 أطفال. والملفات الموجودة بتضل مفتوحة إلكم.",
+  "Free includes 1 child profile. Plus supports up to 5. Existing profiles and records remain accessible after a plan ends.": "المجاني لطفل واحد، وPlus لحد 5 أطفال. وسجلاتكم بتضل موجودة إذا خلصت الخطة.",
   "Please select your child’s gender.": "اختاروا جنس الطفل قبل المتابعة.",
   "Your child’s story": "حكاية طفلكم",
   "Step 1 of 3: start with your child’s details, add their story and play readiness, then see how Rafiq can support your family.": "الخطوة ١ من ٣: نبدأ ببيانات طفلكم وحكايته وجاهزيته للعب، وبعدين تشوفوا كيف رفيق بقدر يساعد العيلة.",

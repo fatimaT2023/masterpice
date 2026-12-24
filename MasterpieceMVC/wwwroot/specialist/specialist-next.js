@@ -27,19 +27,19 @@
     const noReport = all.filter(b => b.status === 'completed' && !hasReport(b)).sort((a, b) => String(b.date).localeCompare(String(a.date)));
     if (todays.length) {
       const b = todays[0]; const home = homeFor(b.childId, all.filter(o => o.childId === b.childId && o.id !== b.id).map(o => o.id));
-      return { kicker: x('Session today', 'جلسة اليوم'), title: x(b.childName + ' at ' + b.time, b.childName + ' · الساعة ' + b.time), text: home ? x('The family tried your recommendations at home — see what they wrote before you start.', 'العائلة جرّبت توصياتك في البيت — اطّلع على ما كتبته قبل أن تبدأ.') : x('Review the reason for the visit before you start.', 'راجع سبب الزيارة قبل أن تبدأ.'), cta: x('Open the session', 'افتح الجلسة'), go: () => open(b.id, 'booking-details.html') };
+      return { kicker: x('Session today', 'جلسة اليوم'), title: x(b.childName + ' at ' + b.time, b.childName + ' · الساعة ' + b.time), text: home ? x('The family tried your recommendations at home — see what they wrote before you start.', 'العائلة جرّبت توصياتك في البيت — اطّلع على ما كتبته قبل أن تبدأ.') : x('Review the reason for the visit before you start.', 'راجع سبب الزيارة قبل أن تبدأ.'), cta: x('Open the session', 'افتح الجلسة'), go: () => open(b.id, 'BookingDetails') };
     }
     if (reqs.length) {
       const b = reqs[0];
-      return { kicker: x('New request', 'طلب جديد'), title: x('The family of ' + b.childName + ' is waiting for your reply', 'عائلة ' + b.childName + ' تنتظر ردّك'), text: (b.reason ? '«' + b.reason + '» · ' : '') + nice(b.date) + ' · ' + b.time, cta: x('Review the request', 'راجع الطلب'), go: () => open(b.id, 'booking-details.html') };
+      return { kicker: x('New request', 'طلب جديد'), title: x('The family of ' + b.childName + ' is waiting for your reply', 'عائلة ' + b.childName + ' تنتظر ردّك'), text: (b.reason ? '«' + b.reason + '» · ' : '') + nice(b.date) + ' · ' + b.time, cta: x('Review the request', 'راجع الطلب'), go: () => open(b.id, 'BookingDetails') };
     }
     if (noReport.length) {
       const b = noReport[0];
-      return { kicker: x('Report to write', 'تقرير بانتظارك'), title: x('Write ' + b.childName + '’s session report', 'اكتب تقرير جلسة ' + b.childName), text: x('The family is waiting for it. Each recommendation becomes a checklist they try at home.', 'العائلة تنتظره. كل توصية تكتبها تصبح بندًا تجرّبه العائلة في البيت.'), cta: x('Write the report', 'اكتب التقرير'), go: () => open(b.id, 'report-form.html') };
+      return { kicker: x('Report to write', 'تقرير بانتظارك'), title: x('Write ' + b.childName + '’s session report', 'اكتب تقرير جلسة ' + b.childName), text: x('The family is waiting for it. Each recommendation becomes a checklist they try at home.', 'العائلة تنتظره. كل توصية تكتبها تصبح بندًا تجرّبه العائلة في البيت.'), cta: x('Write the report', 'اكتب التقرير'), go: () => open(b.id, 'ReportForm') };
     }
     const up = all.filter(b => ['confirmed', 'accepted'].includes(b.status) && b.date >= today).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
-    if (up) return { kicker: x('Next appointment', 'الموعد القادم'), title: up.childName + ' · ' + nice(up.date), text: x('Nothing urgent now. ', 'لا شيء عاجل الآن. ') + up.time, cta: x('Open', 'افتح'), go: () => open(up.id, 'booking-details.html') };
-    return { kicker: x('All done', 'كل شيء جاهز'), title: x('No tasks right now', 'لا مهام الآن'), text: x('Keep your availability up to date so families can book.', 'حدّث أوقاتك المتاحة حتى تتمكّن العائلات من الحجز.'), cta: x('Availability', 'التوافر'), go: () => { location.href = 'availability.html'; } };
+    if (up) return { kicker: x('Next appointment', 'الموعد القادم'), title: up.childName + ' · ' + nice(up.date), text: x('Nothing urgent now. ', 'لا شيء عاجل الآن. ') + up.time, cta: x('Open', 'افتح'), go: () => open(up.id, 'BookingDetails') };
+    return { kicker: x('All done', 'كل شيء جاهز'), title: x('No tasks right now', 'لا مهام الآن'), text: x('Keep your availability up to date so families can book.', 'حدّث أوقاتك المتاحة حتى تتمكّن العائلات من الحجز.'), cta: x('Availability', 'التوافر'), go: () => { location.href = 'Availability'; } };
   }
 
   function render() {
@@ -69,7 +69,7 @@
       const li = el('li', 'sn-row');
       const who = el('button', 'sn-who', name); who.type = 'button';
       const target = rows.find(b => b.status === 'requested') || rows.filter(b => ['confirmed', 'accepted'].includes(b.status)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0] || rows.find(b => b.status === 'completed' && !d.hasReport(b)) || rows[0];
-      who.addEventListener('click', () => open(target.id, target.status === 'completed' && !d.hasReport(target) ? 'report-form.html' : 'booking-details.html'));
+      who.addEventListener('click', () => open(target.id, target.status === 'completed' && !d.hasReport(target) ? 'ReportForm' : 'BookingDetails'));
       const ol = el('ol', 'sn-stages');
       let current = stages.findIndex(s => !s[1]);
       stages.forEach(([label, ok], i) => { const s = el('li', ok ? 'is-done' : i === current ? 'is-current' : ''); s.append(el('span', 'sn-dot', ok ? '✓' : String(i + 1)), el('span', '', label)); ol.append(s); });

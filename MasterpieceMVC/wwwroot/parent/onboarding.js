@@ -55,7 +55,7 @@ form.addEventListener('submit',event=>{
  (window.RafiqFamily ? window.RafiqFamily.select(child.id) : RafiqData.setItem('rafiqCurrentChildId',child.id));
  if(!editId||new URLSearchParams(location.search).get('return')!=='profile')RafiqData.setItem('rafiqSetupPendingChildId',child.id);
  RafiqData.setItem('rafiqParentOnboardingComplete','true');
- savedProfile=child;if(['guide','profile'].includes(new URLSearchParams(location.search).get('return'))&&new URLSearchParams(location.search).get('section')==='details'){location.assign((new URLSearchParams(location.search).get('return')==='profile'?'child-profile.html?child=':'getting-started.html?child=')+encodeURIComponent(child.id));return;}openStory(child);
+ savedProfile=child;if(['guide','profile'].includes(new URLSearchParams(location.search).get('return'))&&new URLSearchParams(location.search).get('section')==='details'){location.assign((new URLSearchParams(location.search).get('return')==='profile'?'ChildProfile?child=':'GettingStarted?child=')+encodeURIComponent(child.id));return;}openStory(child);
  }catch{message('We couldn’t save the profile in this browser. Check that browser storage is available, then try again.');button.disabled=false;button.textContent='Continue';form.setAttribute('aria-busy','false');}
 });
 if(savedProfile&&new URLSearchParams(location.search).get('section')==='story')openStory(savedProfile);

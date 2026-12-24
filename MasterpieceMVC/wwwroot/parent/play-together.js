@@ -1,4 +1,4 @@
-/* daily-activity.html: opens straight into playing. One instruction per screen, then how it went, then saved.
+/* DailyActivity: opens straight into playing. One instruction per screen, then how it went, then saved.
    Without ?activity= it plays today's activity. Which activity may open (age, readiness, plan) is decided by
    RafiqDailyMoments.open; one record per activity per day is saved in the child's observations. */
 document.addEventListener('DOMContentLoaded', () => {
@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return 0;
   }
   function show(body, actions, focus) {
-    const card = el('section', 'cr-card pt-card'), top = el('div', 'pt-top'), back = link('pt-back', say('All activities', 'كل الأنشطة'), 'activities.html'), foot = el('div', 'pt-foot');
+    const card = el('section', 'cr-card pt-card'), top = el('div', 'pt-top'), back = link('pt-back', say('All activities', 'كل الأنشطة'), 'Activities'), foot = el('div', 'pt-foot');
     top.append(back, P.soundToggle()); foot.append(...actions); card.dataset.screen = screen; card.append(top, ...body); if (actions.length) card.append(foot);
     const tabs = root.querySelector(':scope>.parent-records-tabs'); root.replaceChildren(...(tabs ? [tabs] : []), card);
     if (focus) { const h = card.querySelector('[data-focus]'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
@@ -73,7 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function drawDone(focus) {
     const words = { tried: [say('Lovely time together', 'وقت حلو سوا'), say('It is saved in what you played. A new activity comes tomorrow.', 'انحفظت مع «شو لعبنا». وبكرا في نشاط جديد.')], later: [say('Saved for later', 'انحفظ لبعدين'), say('No need to finish today. Come back when it suits you.', 'مش لازم تكملوه اليوم. ارجعوله وقت ما يناسبكم.')], 'not-for-us': [say('Thanks for telling us', 'شكرًا إنكم حكيتولنا'), say('We won’t suggest this one again.', 'ما رح نقترحه مرة ثانية.')] }[outcome];
     const title = el('h1', 'pt-title', words[0]); title.dataset.focus = '';
-    show([art('check', 'is-done'), title, el('p', 'pt-lead', words[1])], [link('screen-flow-secondary', say('What we played', 'شو لعبنا'), 'activities.html?tab=history'), link('screen-flow-primary', say('Back to activities', 'ارجعوا للأنشطة'), 'activities.html')], focus);
+    show([art('check', 'is-done'), title, el('p', 'pt-lead', words[1])], [link('screen-flow-secondary', say('What we played', 'شو لعبنا'), 'Activities?tab=history'), link('screen-flow-primary', say('Back to activities', 'ارجعوا للأنشطة'), 'Activities')], focus);
   }
   function drawProblem(title, message, label, href) {
     screen = 'problem'; show([art('heart'), el('h1', 'pt-title', title), el('p', 'pt-lead', message)], [link('screen-flow-primary', label, href)]);
@@ -87,18 +87,18 @@ document.addEventListener('DOMContentLoaded', () => {
       const rows = readNotes(), old = rows.find(n => n?.type === 'daily-moment' && n.childId === child.id && n.day === chosen.day && n.activityId === item.id);
       if (chosen.isExtra && !old && !window.RafiqMembership.state().active) return say('Your Plus plan has ended, so this one was not saved. Everything you saved before is still here.', 'خطة Plus انتهت، فما انحفظ هالنشاط. كل اللي حفظتوه قبل لسا موجود.');
       const id = old?.id || 'daily_' + child.id + '_' + chosen.day + (chosen.isExtra ? '_' + item.id : ''), words = note.trim(), now = new Date().toISOString();
-      const record = window.RafiqFamily.stamp({ id, isExtra: old?.isExtra ?? !!chosen.isExtra, childId: child.id, type: 'daily-moment', sourcePage: 'daily-activity.html', day: chosen.day, activityId: item.id, activityTitle: item.title, targetSkill: item.targetSkill, difficulty: item.difficulty, prerequisites: item.prerequisites, activitySource: item.sourceUrl, outcome, note: words, noticed: [...noticed], text: item.title + ' — ' + outcomes[outcome][0] + (words ? '\n' + words : ''), createdAt: old?.createdAt || now, updatedAt: now, chronologicalAgeMonths: context.chronological.totalMonths, ageDays: context.chronological.days, ageBandId: context.band?.id || null, ageBasis: context.basis }, old);
+      const record = window.RafiqFamily.stamp({ id, isExtra: old?.isExtra ?? !!chosen.isExtra, childId: child.id, type: 'daily-moment', sourcePage: 'DailyActivity', day: chosen.day, activityId: item.id, activityTitle: item.title, targetSkill: item.targetSkill, difficulty: item.difficulty, prerequisites: item.prerequisites, activitySource: item.sourceUrl, outcome, note: words, noticed: [...noticed], text: item.title + ' — ' + outcomes[outcome][0] + (words ? '\n' + words : ''), createdAt: old?.createdAt || now, updatedAt: now, chronologicalAgeMonths: context.chronological.totalMonths, ageDays: context.chronological.days, ageBandId: context.band?.id || null, ageBasis: context.basis }, old);
       const at = rows.findIndex(n => n?.id === id); if (at >= 0) rows[at] = record; else rows.push(record);
-      RafiqData.setItem(notesKey(), JSON.stringify(rows)); window.RafiqFamily.notify(child.id, 'Activity response saved', 'milestones.html');
+      RafiqData.setItem(notesKey(), JSON.stringify(rows)); window.RafiqFamily.notify(child.id, 'Activity response saved', 'Milestones');
       place(null); window.dispatchEvent(new Event('rafiq:moment-saved')); return '';
     } catch { return say('This was not saved. Your choices are still here; please try again.', 'ما انحفظت. اختياراتكم لسا هون، جرّبوا كمان مرة.'); }
   }
   function draw(focus = false) {
     document.title = (item ? text(item.title) : say('Play together', 'نلعب سوا')) + ' | ' + say('RAFIQ', 'رفيق');
-    const toList = [say('See other activities', 'شوفوا أنشطة ثانية'), 'activities.html'];
+    const toList = [say('See other activities', 'شوفوا أنشطة ثانية'), 'Activities'];
     if (!chosen) return drawProblem(say('We could not open the activity', 'ما قدرنا نفتح النشاط'), say('Your records are safe. Please reload the page.', 'سجلاتكم محفوظة. حدّثوا الصفحة.'), ...toList);
     if (chosen.requestDenied) return drawProblem(say('This activity is not open now', 'هالنشاط مش مفتوح هلّق'), say('It may be for another age, or part of Plus.', 'ممكن يكون لعمر ثاني، أو من أنشطة Plus.'), ...toList);
-    if (chosen.reason === 'needs-due-date') return drawProblem(say('One detail is missing', 'ناقصنا معلومة وحدة'), say('Add the expected due date, so activities fit the corrected age.', 'أضيفوا موعد الولادة المتوقع، لتكون الأنشطة على قد العمر المصحّح.'), say('Open child details', 'افتحوا بيانات الطفل'), 'child-profile.html');
+    if (chosen.reason === 'needs-due-date') return drawProblem(say('One detail is missing', 'ناقصنا معلومة وحدة'), say('Add the expected due date, so activities fit the corrected age.', 'أضيفوا موعد الولادة المتوقع، لتكون الأنشطة على قد العمر المصحّح.'), say('Open child details', 'افتحوا بيانات الطفل'), 'ChildProfile');
     if (!item || (chosen.noLongerSuggested && !chosen.saved)) return drawProblem(say('No activity fits today', 'ما في نشاط مناسب اليوم'), say('Look through the other ideas, or simply enjoy time together.', 'شوفوا الأفكار الثانية، أو استمتعوا بوقتكم سوا.'), ...toList);
     ({ step: drawStep, finish: drawFinish, done: drawDone })[screen](focus);
   }
@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
   root.dataset.noTranslate = '';
   try {
     const children = setup.readChildren(); child = children.find(c => c.id === window.RafiqFamily.selected()) || children[0];
-    if (!child) { location.replace('onboarding.html'); return; }
+    if (!child) { location.replace('Onboarding'); return; }
     chosen = daily.open(child, readNotes(), new URLSearchParams(location.search).get('activity')); item = chosen.requestDenied ? null : chosen.item;
     if (item) { index = place(); if (chosen.saved) { outcome = chosen.saved.outcome; noticed = new Set(chosen.saved.noticed || []); note = chosen.saved.note || ''; } }
   } catch { chosen = null; }

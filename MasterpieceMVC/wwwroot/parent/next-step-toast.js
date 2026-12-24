@@ -11,15 +11,15 @@
   const go = (href, en, a) => ({ href, label: x(en, a) });
   // prefix -> () => { title, text, next } ; `grow` = only when a list got longer
   const RULES = [
-    ['rafiqVaccinations_', () => ({ title: x('Vaccine saved ✓', 'انسجّل المطعوم ✓'), text: x('The schedule is updated and shows what comes next.', 'الجدول تحدّث وبيبيّن شو الجاي.'), next: page === 'health.html' ? null : go('health.html', 'See the schedule', 'شوفوا الجدول') })],
-    ['rafiqGrowth_', () => ({ title: x('Measurement saved ✓', 'انحفظ القياس ✓'), text: x('Add a note about how ' + (kid() || 'your child') + ' is doing?', 'بتحبّوا تسجّلوا ملاحظة عن ' + (kid() || 'طفلكم') + '؟'), next: go('milestones.html', 'Growth journal', 'دفتر النمو') })],
+    ['rafiqVaccinations_', () => ({ title: x('Vaccine saved ✓', 'انسجّل المطعوم ✓'), text: x('The schedule is updated and shows what comes next.', 'الجدول تحدّث وبيبيّن شو الجاي.'), next: page === 'Health' ? null : go('Health', 'See the schedule', 'شوفوا الجدول') })],
+    ['rafiqGrowth_', () => ({ title: x('Measurement saved ✓', 'انحفظ القياس ✓'), text: x('Add a note about how ' + (kid() || 'your child') + ' is doing?', 'بتحبّوا تسجّلوا ملاحظة عن ' + (kid() || 'طفلكم') + '؟'), next: go('Milestones', 'Growth journal', 'دفتر النمو') })],
     ['rafiqHealthNotes_', () => ({ title: x('Health note saved ✓', 'انحفظت الملاحظة الصحية ✓'), text: x('It will be ready to show the doctor at the next visit.', 'بتكون جاهزة تفرجوها للدكتور بالزيارة الجاية.'), next: null })],
-    ['rafiqAgeObservations_', () => ({ title: x('Note saved in the growth journal ✓', 'انحفظت الملاحظة بدفتر النمو ✓'), text: x('Next: a short game that fits this age.', 'الجاي: لعبة قصيرة بتناسب هالعمر.'), next: page === 'daily-activity.html' ? null : go('daily-activity.html', 'Today’s activity', 'نشاط اليوم') }), 'grow'],
-    ['rafiqMilestoneChecks_', () => ({ title: x('Marked ✓', 'انعلّمت ✓'), text: x('For skills that are “not yet”, a game can help practise them.', 'المهارات اللي «لسّا»، في ألعاب بتساعد تتدرّب عليها.'), next: go('activities.html', 'Find a game', 'لاقوا لعبة') }), 'quiet'],
-    ['rafiqMilestones_', () => ({ title: x('Marked ✓', 'انعلّمت ✓'), text: x('For skills that are “not yet”, a game can help practise them.', 'المهارات اللي «لسّا»، في ألعاب بتساعد تتدرّب عليها.'), next: go('activities.html', 'Find a game', 'لاقوا لعبة') }), 'quiet'],
-    ['rafiqDailyAssignments_', () => ({ title: x('Today’s activity saved ✓', 'انحفظ نشاط اليوم ✓'), text: x('Write down what you noticed — it builds the growth journal.', 'سجّلوا شو لاحظتوا — هيك بيكبر دفتر النمو.'), next: page === 'milestones.html' ? null : go('milestones.html', 'Add a note', 'أضيفوا ملاحظة') })],
-    ['rafiqBookings', () => ({ title: x('Booking request sent ✓', 'انبعت طلب الحجز ✓'), text: x('You will see the specialist’s reply in Appointments.', 'ردّ المختص بيظهر بالمواعيد.'), next: page === 'bookings.html' ? null : go('bookings.html', 'My appointments', 'مواعيدي') }), 'grow'],
-    ['rafiqReportFollowup_', () => ({ title: x('Home practice saved ✓', 'انحفظت تجربتكم بالبيت ✓'), text: x('Your specialist can see it at the follow-up.', 'المختص بيشوفها بالمتابعة.'), next: go('messages.html', 'My specialists', 'مختصّيني') })],
+    ['rafiqAgeObservations_', () => ({ title: x('Note saved in the growth journal ✓', 'انحفظت الملاحظة بدفتر النمو ✓'), text: x('Next: a short game that fits this age.', 'الجاي: لعبة قصيرة بتناسب هالعمر.'), next: page === 'DailyActivity' ? null : go('DailyActivity', 'Today’s activity', 'نشاط اليوم') }), 'grow'],
+    ['rafiqMilestoneChecks_', () => ({ title: x('Marked ✓', 'انعلّمت ✓'), text: x('For skills that are “not yet”, a game can help practise them.', 'المهارات اللي «لسّا»، في ألعاب بتساعد تتدرّب عليها.'), next: go('Activities', 'Find a game', 'لاقوا لعبة') }), 'quiet'],
+    ['rafiqMilestones_', () => ({ title: x('Marked ✓', 'انعلّمت ✓'), text: x('For skills that are “not yet”, a game can help practise them.', 'المهارات اللي «لسّا»، في ألعاب بتساعد تتدرّب عليها.'), next: go('Activities', 'Find a game', 'لاقوا لعبة') }), 'quiet'],
+    ['rafiqDailyAssignments_', () => ({ title: x('Today’s activity saved ✓', 'انحفظ نشاط اليوم ✓'), text: x('Write down what you noticed — it builds the growth journal.', 'سجّلوا شو لاحظتوا — هيك بيكبر دفتر النمو.'), next: page === 'Milestones' ? null : go('Milestones', 'Add a note', 'أضيفوا ملاحظة') })],
+    ['rafiqBookings', () => ({ title: x('Booking request sent ✓', 'انبعت طلب الحجز ✓'), text: x('You will see the specialist’s reply in Appointments.', 'ردّ المختص بيظهر بالمواعيد.'), next: page === 'Bookings' ? null : go('Bookings', 'My appointments', 'مواعيدي') }), 'grow'],
+    ['rafiqReportFollowup_', () => ({ title: x('Home practice saved ✓', 'انحفظت تجربتكم بالبيت ✓'), text: x('Your specialist can see it at the follow-up.', 'المختص بيشوفها بالمتابعة.'), next: go('Messages', 'My specialists', 'مختصّيني') })],
     ['rafiqChildAlbums', () => ({ title: x('Memory saved ✓', 'انحفظت الذكرى ✓'), text: x('It is now part of ' + (kid() || 'your child') + '’s story.', 'صارت جزء من حكاية ' + (kid() || 'طفلكم') + '.'), next: null })],
     ['rafiqDirectConversations', () => ({ title: x('Message sent ✓', 'انبعتت الرسالة ✓'), text: x('You will get a notification when they reply.', 'بيوصلكم تنبيه لما يردّوا.'), next: null }), 'grow']
   ];
@@ -28,27 +28,27 @@
   const size = v => { try { const j = JSON.parse(v); if (Array.isArray(j)) return j.filter(r => !r?._deletedAt).length; if (j && typeof j === 'object') return Object.keys(j).length; } catch {} return -1; };
 
   // Specialist workspace: messages in the specialist's (formal) wording.
-  const isSpecialist = /\/specialist\//.test(location.pathname);
+  const isSpecialist = /^\/Specialist\//.test(location.pathname);
   const count = (v, fn) => { try { const j = JSON.parse(v || '[]'); return Array.isArray(j) ? j.filter(fn).length : 0; } catch { return 0; } };
   function specialistMessage(key, value, before) {
     const me = sessionStorage.getItem('rafiqSpecialistId');
     if (key === 'rafiqSpecialistReports' && count(value, r => r?.specialistId === me && r.status !== 'draft') > count(before, r => r?.specialistId === me && r.status !== 'draft'))
-      return { title: x('Report sent ✓', 'أُرسل التقرير ✓'), text: x('The family can read it now, and each recommendation is a checklist item for them.', 'تستطيع العائلة قراءته الآن، وكل توصية أصبحت بندًا عندها.'), next: { href: 'specialist-dashboard.html', label: x('Dashboard', 'اللوحة الرئيسية') } };
+      return { title: x('Report sent ✓', 'أُرسل التقرير ✓'), text: x('The family can read it now, and each recommendation is a checklist item for them.', 'تستطيع العائلة قراءته الآن، وكل توصية أصبحت بندًا عندها.'), next: { href: 'SpecialistDashboard', label: x('Dashboard', 'اللوحة الرئيسية') } };
     if (key !== 'rafiqBookings') return null;
     const mine = s => r => r?.specialistId === me && r.status === s;
-    if (count(value, mine('completed')) > count(before, mine('completed'))) return { title: x('Session completed ✓', 'اكتملت الجلسة ✓'), text: x('Write the report while it is fresh — the family is waiting for it.', 'اكتب التقرير الآن والتفاصيل حاضرة — العائلة تنتظره.'), next: { href: 'report-form.html', label: x('Write the report', 'اكتب التقرير') } };
+    if (count(value, mine('completed')) > count(before, mine('completed'))) return { title: x('Session completed ✓', 'اكتملت الجلسة ✓'), text: x('Write the report while it is fresh — the family is waiting for it.', 'اكتب التقرير الآن والتفاصيل حاضرة — العائلة تنتظره.'), next: { href: 'ReportForm', label: x('Write the report', 'اكتب التقرير') } };
     if (count(value, mine('requested')) < count(before, mine('requested'))) {
       const accepted = count(value, r => r?.specialistId === me && ['confirmed', 'accepted'].includes(r.status)) > count(before, r => r?.specialistId === me && ['confirmed', 'accepted'].includes(r.status));
-      return accepted ? { title: x('Request accepted ✓', 'قبلت الطلب ✓'), text: x('The appointment is in your schedule and the family has been told.', 'أصبح الموعد في جدولك وتم إبلاغ العائلة.'), next: { href: 'schedule.html', label: x('Schedule', 'الجدول') } } : { title: x('Reply sent ✓', 'أُرسل الرد ✓'), text: x('The family has been told.', 'تم إبلاغ العائلة.'), next: null };
+      return accepted ? { title: x('Request accepted ✓', 'قبلت الطلب ✓'), text: x('The appointment is in your schedule and the family has been told.', 'أصبح الموعد في جدولك وتم إبلاغ العائلة.'), next: { href: 'Schedule', label: x('Schedule', 'الجدول') } } : { title: x('Reply sent ✓', 'أُرسل الرد ✓'), text: x('The family has been told.', 'تم إبلاغ العائلة.'), next: null };
     }
     return null;
   }
 
   // Admin area
-  const isAdmin = /\/admin\//.test(location.pathname);
+  const isAdmin = /^\/Admin\//.test(location.pathname);
   function adminMessage(key, value, before) {
     if (key === 'rafiqSpecialists') {
-      if (count(value, r => r?.status === 'approved') > count(before, r => r?.status === 'approved')) return { title: x('Specialist approved ✓', 'تم اعتماد الأخصائي ✓'), text: x('Families can now find and book them in the specialist search.', 'أصبح ظاهرًا للعائلات في البحث ويمكنهم الحجز معه.'), next: { href: 'specialists-management.html', label: x('Specialists', 'الأخصائيون') } };
+      if (count(value, r => r?.status === 'approved') > count(before, r => r?.status === 'approved')) return { title: x('Specialist approved ✓', 'تم اعتماد الأخصائي ✓'), text: x('Families can now find and book them in the specialist search.', 'أصبح ظاهرًا للعائلات في البحث ويمكنهم الحجز معه.'), next: { href: 'SpecialistsManagement', label: x('Specialists', 'الأخصائيون') } };
       if (count(value, r => r?.status === 'pending') < count(before, r => r?.status === 'pending')) return { title: x('Decision saved ✓', 'تم حفظ القرار ✓'), text: x('The applicant has been told.', 'تم إبلاغ المتقدّم.'), next: null };
     }
     if (key === 'rafiqSupportTickets') {
@@ -70,7 +70,7 @@
     }
     let rule = RULES.find(([p]) => key === p || key.startsWith(p)); if (!rule) return;
     // On the report page every save is the home follow-up for the specialist.
-    if (page === 'specialist-report.html' && /^rafiq(AgeObservations|ReportFollowup)_/.test(key)) rule = RULES.find(([p]) => p === 'rafiqReportFollowup_');
+    if (page === 'SpecialistReport' && /^rafiq(AgeObservations|ReportFollowup)_/.test(key)) rule = RULES.find(([p]) => p === 'rafiqReportFollowup_');
     const [, make, mode] = rule;
     if (mode === 'grow' && !(size(value) > size(before))) return;
     const msg = make(); const id = msg.title;

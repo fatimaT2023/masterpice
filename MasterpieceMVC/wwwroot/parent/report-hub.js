@@ -1,4 +1,4 @@
-/* specialist-report.html?booking=: the specialist's report on one side, what the family tries at home on the other.
+/* SpecialistReport?booking=: the specialist's report on one side, what the family tries at home on the other.
    Rafiq's AI can explain the report in plain words (AiToolsController); it never changes it. */
 document.addEventListener('DOMContentLoaded', () => {
   'use strict';
@@ -28,8 +28,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function home() {
     const box = el('section', 'cr-card rp-home'), status = H.line(), ideas = H.ideas(child, report); box.append(el('h2', '', say('Try it at home', 'جرّبوها بالبيت')));
     if (ideas.length) box.append(el('p', '', say('Start with one idea this week. Tell us how it goes.', 'ابدأوا بفكرة وحدة هالأسبوع، وعلّموا كيف مشيت.')), H.list(child, report, status));
-    const play = (report.homeActivities || []).filter(a => a.kind === 'screen' ? games[a.id] : window.RafiqDailyMoments?.library.some(i => i.id === a.id)); if (play.length) { const row = el('div', 'rp-play'); for (const a of play) row.append(link('hp-chip', a.kind === 'screen' ? say(...games[a.id]) : K.dict(a.title), a.kind === 'screen' ? 'play-on-screen.html?game=' + encodeURIComponent(a.id) : 'daily-activity.html?activity=' + encodeURIComponent(a.id))); box.append(el('h3', '', say('Games the specialist suggests', 'ألعاب بيقترحها المختص')), row); }
-    box.append(H.note(child, report, status), status); const foot = el('div', 'ap-more'); foot.append(link('sp-link', say('Book again', 'احجزوا كمان مرة'), 'booking.html?specialist=' + encodeURIComponent(report.specialistId)), link('sp-link', say('Ask for ongoing follow-up', 'اطلبوا متابعة مستمرة'), 'follow-up-request.html?specialist=' + encodeURIComponent(report.specialistId) + '&child=' + encodeURIComponent(child.id)), button('sp-link', say('Remind me', 'ذكّروني'), remind)); box.append(foot); return box;
+    const play = (report.homeActivities || []).filter(a => a.kind === 'screen' ? games[a.id] : window.RafiqDailyMoments?.library.some(i => i.id === a.id)); if (play.length) { const row = el('div', 'rp-play'); for (const a of play) row.append(link('hp-chip', a.kind === 'screen' ? say(...games[a.id]) : K.dict(a.title), a.kind === 'screen' ? 'PlayOnScreen?game=' + encodeURIComponent(a.id) : 'DailyActivity?activity=' + encodeURIComponent(a.id))); box.append(el('h3', '', say('Games the specialist suggests', 'ألعاب بيقترحها المختص')), row); }
+    box.append(H.note(child, report, status), status); const foot = el('div', 'ap-more'); foot.append(link('sp-link', say('Book again', 'احجزوا كمان مرة'), 'Booking?specialist=' + encodeURIComponent(report.specialistId)), link('sp-link', say('Ask for ongoing follow-up', 'اطلبوا متابعة مستمرة'), 'FollowUpRequest?specialist=' + encodeURIComponent(report.specialistId) + '&child=' + encodeURIComponent(child.id)), button('sp-link', say('Remind me', 'ذكّروني'), remind)); box.append(foot); return box;
   }
   function remind() {
     const old = H.state(child, report).reminderDate || '', input = el('input'), status = H.line(), acts = el('div', 'ap-actions'), today = new Date().toLocaleDateString('en-CA'); input.type = 'date'; input.min = today; input.value = old; input.setAttribute('aria-label', say('Reminder date', 'تاريخ التذكير'));
@@ -44,12 +44,12 @@ document.addEventListener('DOMContentLoaded', () => {
   function draw() {
     document.title = say('Specialist report | RAFIQ', 'تقرير المختص | رفيق'); const tabs = root.querySelector(':scope>.parent-records-tabs'); let view;
     if (report) { view = el('div', 'rp-top'); view.append(paper(H.reports(child)), home()); }
-    else { view = el('section', 'cr-card pf-missing'); const a = el('div', 'bk-actions'); a.append(link('screen-flow-primary', say('See the appointments', 'شوفوا المواعيد'), 'bookings.html')); view.append(el('h1', '', say('No report yet', 'لسا ما في تقرير')), el('p', '', say('The report comes here after a session, when the specialist sends it.', 'التقرير بيوصل هون بعد الجلسة، لما المختص يبعته.')), a); }
+    else { view = el('section', 'cr-card pf-missing'); const a = el('div', 'bk-actions'); a.append(link('screen-flow-primary', say('See the appointments', 'شوفوا المواعيد'), 'Bookings')); view.append(el('h1', '', say('No report yet', 'لسا ما في تقرير')), el('p', '', say('The report comes here after a session, when the specialist sends it.', 'التقرير بيوصل هون بعد الجلسة، لما المختص يبعته.')), a); }
     root.replaceChildren(...(tabs ? [tabs] : []), view);
   }
   root.dataset.noTranslate = '';
   try {
-    const kids = window.RafiqSetup.readChildren(), all = S.stored('rafiqSpecialistReports') || [], wanted = params.get('booking'), asked = all.find(r => r?.bookingId === wanted), who = asked?.childId || params.get('child') || window.RafiqFamily.selected(); child = kids.find(c => c.id === who) || kids[0]; if (!child) { location.replace('onboarding.html'); return; }
+    const kids = window.RafiqSetup.readChildren(), all = S.stored('rafiqSpecialistReports') || [], wanted = params.get('booking'), asked = all.find(r => r?.bookingId === wanted), who = asked?.childId || params.get('child') || window.RafiqFamily.selected(); child = kids.find(c => c.id === who) || kids[0]; if (!child) { location.replace('Onboarding'); return; }
     if (window.RafiqFamily.selected() !== child.id) window.RafiqFamily.select(child.id); const list = H.reports(child); open(list.find(r => r.bookingId === wanted) || (!wanted && list.find(r => r.bookingId === sessionStorage.getItem('rafiqSelectedReportBooking'))) || (wanted ? null : list[0]) || null); draw(); K.onLang(draw);
   } catch { root.replaceChildren(el('p', 'cr-card', say('The page could not load. Please reload it; your records are safe.', 'ما قدرنا نفتح الصفحة. حدّثوها، وسجلاتكم محفوظة.'))); }
 });

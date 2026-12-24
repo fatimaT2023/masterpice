@@ -58,11 +58,11 @@
  // ---------- Notifications (in-app only; nothing is sent outside this browser) ----------
  function notifyParent(b,kind,title,message,storage=RafiqData){
   try{const list=JSON.parse(storage.getItem('rafiqNotifications')||'[]');const rows=Array.isArray(list)?list:[];const sourceId='appt_'+kind+'_'+b.id+'_'+(b.history?.length||0);if(rows.some(n=>n.sourceId===sourceId))return;
-   rows.unshift({id:'notification_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),sourceId,type:kind==='report'?'report':'booking',title:title.en,titleAr:title.ar,message:message.en,messageAr:message.ar,link:'bookings.html?booking='+encodeURIComponent(b.id),childId:b.childId,bookingId:b.id,read:false,createdAt:nowIso()});storage.setItem('rafiqNotifications',JSON.stringify(rows.slice(0,200)));}catch{/* Notifications never block the change itself. */}
+   rows.unshift({id:'notification_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),sourceId,type:kind==='report'?'report':'booking',title:title.en,titleAr:title.ar,message:message.en,messageAr:message.ar,link:'Bookings?booking='+encodeURIComponent(b.id),childId:b.childId,bookingId:b.id,read:false,createdAt:nowIso()});storage.setItem('rafiqNotifications',JSON.stringify(rows.slice(0,200)));}catch{/* Notifications never block the change itself. */}
  }
  function notifySpecialist(b,kind,title,message,storage=RafiqData){
   try{const key='rafiqSpecialistNotifications_'+b.specialistId,list=JSON.parse(storage.getItem(key)||'[]'),rows=Array.isArray(list)?list:[];const id='appt_'+kind+'_'+b.id+'_'+(b.history?.length||0);if(rows.some(n=>n.id===id))return;
-   rows.push({id,type:'booking',title:title.en,titleAr:title.ar,message:message.en,messageAr:message.ar,bookingId:b.id,read:false,createdAt:nowIso(),destination:'booking-details.html'});storage.setItem(key,JSON.stringify(rows));}catch{/* Same as above. */}
+   rows.push({id,type:'booking',title:title.en,titleAr:title.ar,message:message.en,messageAr:message.ar,bookingId:b.id,read:false,createdAt:nowIso(),destination:'BookingDetails'});storage.setItem(key,JSON.stringify(rows));}catch{/* Same as above. */}
  }
  const when=b=>(b.date||'')+' · '+(b.time||'');
  // ---------- Request ----------

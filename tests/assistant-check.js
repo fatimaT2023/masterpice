@@ -40,13 +40,13 @@ function client() {
   return { req, token, form };
 }
 async function signUp(name, email, role) {
-  const c = client(), tk = await c.token('/public/register.html');
-  await c.form('/public/register.html', { FullName: name, Email: email, Phone: '0791234567', Password: PASS, ConfirmPassword: PASS, Role: role, Terms: 'true' }, tk);
+  const c = client(), tk = await c.token('/Account/Register');
+  await c.form('/Account/Register', { FullName: name, Email: email, Phone: '0791234567', Password: PASS, ConfirmPassword: PASS, Role: role, Terms: 'true' }, tk);
   return c;
 }
 async function signIn(email) {
-  const c = client(), tk = await c.token('/public/login.html');
-  await c.form('/public/login.html', { Email: email, Password: PASS }, tk);
+  const c = client(), tk = await c.token('/Account/Login');
+  await c.form('/Account/Login', { Email: email, Password: PASS }, tk);
   return c;
 }
 
@@ -67,7 +67,7 @@ async function signIn(email) {
     insert Payments(Amount,Currency,Status,CommissionRate,Commission,SpecialistNet,PayoutStatus,PaidAt,Reference,Method,BookingId,UserId)
       select 20,'JOD','paid',0.1,2,18,'held',sysutcdatetime(),'test-t7c','cliq',BookingId,@p from Bookings where ClientId='bk3_t7c';`);
   const [sp, ad, guest] = [await signIn('d7c_s@rafiq.test'), await signIn('d7c_a@rafiq.test'), client()];
-  const spT = await sp.token('/specialist/specialist-dashboard.html'), adT = await ad.token('/admin/admin-dashboard.html'), paT = await pa.token('/parent/parent-dashboard.html');
+  const spT = await sp.token('/Specialist/SpecialistDashboard'), adT = await ad.token('/Admin/AdminDashboard'), paT = await pa.token('/Parent/ParentDashboard');
   const ask = async (c, tk, question, intent = '', lang = 'en') => {
     const r = await c.form('/assistant/ask', { question, intent, lang }, tk), text = await r.text();
     try { return { status: r.status, ...JSON.parse(text) }; } catch { return { status: r.status, text }; }
@@ -76,8 +76,8 @@ async function signIn(email) {
   const db = (col, id) => sql(`select ${col} from Bookings b left join Payments p on p.BookingId=b.BookingId where b.ClientId='${id}'`);
 
   // ---------- who may use it ----------
-  check('parent page has no assistant window', !(await (await pa.req('/parent/parent-dashboard.html')).text()).includes('staff-assistant'));
-  check('specialist and admin pages have it', (await (await sp.req('/specialist/schedule.html')).text()).includes('staff-assistant.js') && (await (await ad.req('/admin/users-management.html')).text()).includes('staff-assistant.js'));
+  check('parent page has no assistant window', !(await (await pa.req('/Parent/ParentDashboard')).text()).includes('staff-assistant'));
+  check('specialist and admin pages have it', (await (await sp.req('/Specialist/Schedule')).text()).includes('staff-assistant.js') && (await (await ad.req('/Admin/UsersManagement')).text()).includes('staff-assistant.js'));
   check('guest cannot ask', (await guest.req('/assistant/history')).status !== 200);
   check('parent cannot ask', (await pa.form('/assistant/ask', { question: 'hi' }, paT)).status !== 200);
   check('missing anti-forgery token rejected', (await sp.form('/assistant/ask', { question: 'hi' }, 'bad')).status === 400);
@@ -104,7 +104,7 @@ async function signIn(email) {
     [ad, adT, 'unknown name', 'suspend Zubaida Nobody', x => !x.cards && x.text.includes('Zubaida')],
     [ad, adT, 'commission', 'خلي العمولة ١٢٪', x => x.cards?.[0].actions[0].fields.value === '12'],
     [ad, adT, 'find', 'مين هو D7c Parent؟', x => x.text.includes('d7c_p@rafiq.test')],
-    [ad, adT, 'deactivate', 'deactivate the account of D7c Parent', x => !x.cards && x.links?.[0].href.includes('users-management')]
+    [ad, adT, 'deactivate', 'deactivate the account of D7c Parent', x => !x.cards && x.links?.[0].href.includes('UsersManagement')]
   ];
   const got = {};
   for (const [c, tk, name, q, ok] of free) { const t0 = Date.now(); got[name] = await ask(c, tk, q); check(`understands: ${name} (${Date.now() - t0} ms)`, ok(got[name]), JSON.stringify(got[name])); }
@@ -124,7 +124,7 @@ async function signIn(email) {
     check('a specialist cannot record their own transfer', (await run(sp, spT, pay.actions[0])).status !== 200 && db('p.PayoutStatus', 'bk3_t7c') === 'pending');
     check('admin records the transfer', (await run(ad, adT, pay.actions[0])).status === 200 && db('p.PayoutStatus', 'bk3_t7c') === 'transferred');
   }
-  const hp = await pa.token('/public/help-center.html');
+  const hp = await pa.token('/Public/HelpCenter');
   await pa.form('/support/tickets/create', { name: 'D7c Parent', email: 'd7c_p@rafiq.test', category: 'booking', subject: 'T7c question', message: 'Where is my booking?' }, hp);
   a = await ask(ad, adT, 'Tickets', 'tickets');
   const ticket = a.cards?.find(c => c.title === 'T7c question');
@@ -145,6 +145,8 @@ async function signIn(email) {
     const back = a.cards?.find(c => c.title === 'Lina Testova');
     check('reactivate runs', back && (await run(ad, adT, back.actions[0])).status === 200 && sql(`select VerificationStatus from Specialists where ClientId='specialist_t7c'`) === 'approved');
   }
+
+  const talk = await sp.req('/specialist/data/messages'); check('an approved specialist reads their conversations', talk.status === 200 && 'rafiqDirectConversations' in (await talk.json()).values, talk.status);
 
   // ---------- the conversation ----------
   const h = await (await sp.req('/assistant/history')).json();

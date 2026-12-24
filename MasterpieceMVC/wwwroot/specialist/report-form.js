@@ -310,7 +310,7 @@ document.addEventListener(
     if (!specialist) {
 
       window.location.href =
-        "specialist-onboarding.html";
+        "SpecialistOnboarding";
 
       return;
     }
@@ -1597,7 +1597,7 @@ document.addEventListener(
         */
 
         link:
-          "bookings.html",
+          "Bookings",
 
 
         childId:

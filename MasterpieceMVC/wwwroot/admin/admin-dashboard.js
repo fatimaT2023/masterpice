@@ -26,7 +26,7 @@ document.addEventListener(
     ) {
 
       window.location.href =
-        "../public/login.html";
+        "../Account/Login";
 
       return;
     }
@@ -787,7 +787,7 @@ document.addEventListener(
 
 
                 window.location.href =
-                  "specialist-approvals.html";
+                  "SpecialistApprovals";
 
               }
             );

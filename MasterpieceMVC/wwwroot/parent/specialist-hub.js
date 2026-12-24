@@ -1,4 +1,4 @@
-/* specialists.html: the approved specialists, with one search row and two buttons on each card (book, or read the profile).
+/* Specialists: the approved specialists, with one search row and two buttons on each card (book, or read the profile).
    A specialty that matches the family's own support choices comes first and says why; it is never a referral.
    Opens with ?specialty=, ?search= or ?specialist=; "support=1" comes from the autism start guide. */
 document.addEventListener('DOMContentLoaded', () => {
@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
     fact('check', S.years(s)); fact('home', S.typesText(s)); fact('talk', S.languagesText(s)); box.append(facts);
     const line = el('dl', 'sp-line'), pair = (k, v) => { const d = el('div'); d.append(el('dt', '', k), el('dd', '', v)); line.append(d); };
     pair(say('First free time', 'أقرب موعد'), freeText(s.id)); pair(say('Session', 'الجلسة'), S.priceText(s)); box.append(line);
-    const actions = el('div', 'sp-actions'), go = button('screen-flow-primary', say('Book a session', 'احجزوا جلسة'), () => book(s)), more = link('screen-flow-secondary', say('See the profile', 'شوفوا الملف'), 'specialist-profile.html?specialist=' + encodeURIComponent(s.id));
+    const actions = el('div', 'sp-actions'), go = button('screen-flow-primary', say('Book a session', 'احجزوا جلسة'), () => book(s)), more = link('screen-flow-secondary', say('See the profile', 'شوفوا الملف'), 'SpecialistProfile?specialist=' + encodeURIComponent(s.id));
     go.setAttribute('aria-label', go.textContent + ': ' + name); more.setAttribute('aria-label', more.textContent + ': ' + name); actions.append(go, more); box.append(actions); box.dataset.specialist = s.id; return box;
   }
   function results() {
@@ -48,13 +48,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (draft?.text.trim()) { const box = el('div', 'sp-note'); box.append(el('span', '', say('Your answers will go with the booking. You can edit them there.', 'إجاباتكم رح تروح مع الحجز. وبتقدروا تعدّلوها هناك.')), button('sp-link', say('Remove them', 'شيلوها'), () => { try { window.RafiqConcernBooking.clear(child.id); box.remove(); } catch { /* It stays editable on the booking page. */ } })); extra.push(box); }
     if (autism) { const box = el('div', 'sp-autism'), l = el('label'), c = el('input'); c.type = 'checkbox'; c.checked = mentions; c.onchange = () => { mentions = c.checked; only = null; results(); }; l.append(c, el('span', '', say('Mentions autism in the profile', 'بيذكر التوحد بملفه'))); const b = button('sp-link', say('Which specialist do we need?', 'أي مختص بنحتاج؟'), () => window.RafiqSupportStartUI.dialog(child, b)); box.append(l, b); extra.push(box); }
     head.append(...extra); bar.append(status, button('sp-link sp-all', say('Show everyone', 'اعرضوا الكل'), () => { search = specialty = kind = missing = ''; mentions = false; only = null; history.replaceState(null, '', location.pathname); draw(); }));
-    const help = el('p', 'sp-help', say('Not sure who you need? ', 'مش متأكدين مين بتحتاجوا؟ ')); help.append(link('sp-link', say('Tell Rafiq what worries you', 'احكوا لرفيق شو مقلقكم'), 'screening.html'));
+    const help = el('p', 'sp-help', say('Not sure who you need? ', 'مش متأكدين مين بتحتاجوا؟ ')); help.append(link('sp-link', say('Tell Rafiq what worries you', 'احكوا لرفيق شو مقلقكم'), 'Screening'));
     const tabs = root.querySelector(':scope>.parent-records-tabs'); root.replaceChildren(...(tabs ? [tabs] : []), head, bar, grid, help); results();
   }
 
   root.dataset.noTranslate = '';
   try {
-    const children = window.RafiqSetup.readChildren(), wanted = params.get('child') || window.RafiqFamily.selected(); child = children.find(c => c.id === wanted) || children[0]; if (!child) { location.replace('onboarding.html'); return; }
+    const children = window.RafiqSetup.readChildren(), wanted = params.get('child') || window.RafiqFamily.selected(); child = children.find(c => c.id === wanted) || children[0]; if (!child) { location.replace('Onboarding'); return; }
     window.RafiqFamily.select(child.id); autism = start.enabled(child);
     const rows = stored('rafiqSpecialists'); list = (Array.isArray(rows) ? rows : []).filter(s => s?.id && s.status === 'approved' && !window.RafiqAccountStatus.inactive({ ...s, role: 'specialist' }));
     try { suggested = A.recommend(child); } catch { suggested = []; }

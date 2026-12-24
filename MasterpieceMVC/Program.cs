@@ -32,9 +32,9 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
-    options.LoginPath = "/public/login.html";
-    options.AccessDeniedPath = "/account/access-denied";
-    options.LogoutPath = "/account/logout";
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+    options.LogoutPath = "/Account/Logout";
     options.SlidingExpiration = true;
 });
 
@@ -98,6 +98,8 @@ else
 }
 
 app.UseHttpsRedirection();
+// In dark mode the style files are sent with their dark colours (Services/DarkCss.cs).
+MasterpieceMVC.Services.DarkCss.UseDarkCss(app);
 // Without this header browsers guess how long to keep a script or style, and go on showing the old one after an update.
 // "no-cache" keeps the copy but asks each time (a 304 when nothing changed); addresses with ?v= change by themselves.
 app.UseStaticFiles(new StaticFileOptions
@@ -118,7 +120,33 @@ app.Use(async (context, next) =>
     }
     await next();
 });
+// An old address (/parent/bookings.html) goes to the page's own one (/Parent/Bookings).
+app.Use(async (context, next) =>
+{
+    if (HttpMethods.IsGet(context.Request.Method) && MasterpieceMVC.Services.PageLinks.FromOldPath(context.Request.Path) is { } page)
+    {
+        context.Response.Redirect(page + context.Request.QueryString, permanent: true);
+        return;
+    }
+    await next();
+});
 app.UseRouting();
+// One address per page: "/", "/parent/bookings" and "/Parent/Bookings/" all end at the full /Controller/Action. The page scripts
+// read the page's name from the address, and its links are written from there.
+app.Use(async (context, next) =>
+{
+    var action = context.GetEndpoint()?.Metadata.GetMetadata<Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor>();
+    if (HttpMethods.IsGet(context.Request.Method) && action is { AttributeRouteInfo: null })
+    {
+        var address = "/" + action.ControllerName + "/" + action.ActionName;
+        if (!string.Equals(context.Request.Path.Value, address, StringComparison.Ordinal))
+        {
+            context.Response.Redirect(address + context.Request.QueryString);
+            return;
+        }
+    }
+    await next();
+});
 
 app.UseAuthentication();
 

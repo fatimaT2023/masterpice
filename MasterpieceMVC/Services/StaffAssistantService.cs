@@ -473,7 +473,7 @@ public partial class StaffAssistantService(ApplicationDbContext db, BookingServi
     private static Link Page(Request r, (string Key, string En, string Ar)[] pages, string area, string key)
     {
         var p = pages.First(x => x.Key == key);
-        return new Link(r.T(p.En, p.Ar), "/" + area + "/" + key + ".html");
+        return new Link(r.T(p.En, p.Ar), "/" + PageLinks.ActionName(area) + "/" + PageLinks.ActionName(key));
     }
 
     // The records that fit the name in the question. When none fits, a list shows everything and says so,

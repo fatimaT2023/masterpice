@@ -9,9 +9,9 @@
    const report=records.find(r=>r.bookingId===booking.id&&r.childId===booking.childId&&r.specialistId===booking.specialistId&&r.status==='submitted');
    mount.append(make('strong',report?'Session completed · report ready':'Session completed · report pending'));
    if(role==='parent'){
-    if(report){const a=link('Read report and record my follow-up','specialist-report.html');a.addEventListener('click',()=>{sessionStorage.setItem('rafiqSelectedReportBooking',booking.id);(window.RafiqFamily ? window.RafiqFamily.select(booking.childId) : RafiqData.setItem('rafiqCurrentChildId',booking.childId));});mount.append(a);}
+    if(report){const a=link('Read report and record my follow-up','SpecialistReport');a.addEventListener('click',()=>{sessionStorage.setItem('rafiqSelectedReportBooking',booking.id);(window.RafiqFamily ? window.RafiqFamily.select(booking.childId) : RafiqData.setItem('rafiqCurrentChildId',booking.childId));});mount.append(a);}
     else mount.append(make('p','Your specialist’s report will appear after they submit it. You can send a message if you have a question.'));
-   }else{const a=link(report?'Review submitted report':'Write the session report','report-form.html');a.addEventListener('click',()=>sessionStorage.setItem('rafiqSelectedSpecialistBooking',booking.id));mount.append(a);}
+   }else{const a=link(report?'Review submitted report':'Write the session report','ReportForm');a.addEventListener('click',()=>sessionStorage.setItem('rafiqSelectedSpecialistBooking',booking.id));mount.append(a);}
    return;
   }
   const calendarButton=make('button','Add appointment to my calendar');calendarButton.type='button';calendarButton.addEventListener('click',()=>{
@@ -23,7 +23,7 @@
   if(booking.consultationType==='online'){
    const availability=window.RafiqMeetingRoom.availability(booking);mount.append(make('p',availability.message),link('Open video room',window.RafiqMeetingRoom.url(booking.id)));
   }else mount.append(make('p','Attend at the specialist’s practice. No video room is needed.'));
-  if(role==='specialist'&&location.pathname.endsWith('/booking-details.html')){const a=link('Open consultation workspace','consultation.html');a.addEventListener('click',()=>sessionStorage.setItem('rafiqSelectedSpecialistBooking',booking.id));mount.append(a);}
+  if(role==='specialist'&&location.pathname.endsWith('/BookingDetails')){const a=link('Open consultation workspace','Consultation');a.addEventListener('click',()=>sessionStorage.setItem('rafiqSelectedSpecialistBooking',booking.id));mount.append(a);}
  }
  window.RafiqAppointmentUI={render};
 })();

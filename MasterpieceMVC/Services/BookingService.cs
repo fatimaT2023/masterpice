@@ -303,7 +303,7 @@ public partial class BookingService(ApplicationDbContext db, FamilyService famil
         // A specialist's decision reaches the child's family.
         if (noticeTitle != null)
             await notices.ForChildAsync(b.Child, b.Status == Cancelled ? "cancelled" : "booking", noticeTitle, noticeMessage ?? "",
-                "bookings.html", b.Specialist.UserId);
+                "Bookings", b.Specialist.UserId);
         return Result.Ok;
     }
 
@@ -439,7 +439,7 @@ public partial class BookingService(ApplicationDbContext db, FamilyService famil
                 email.Queue(to, "تأكد موعدكم · Your RAFIQ appointment is confirmed",
                     $"تأكدت جلستكم مع {b.Specialist.User.FullName} يوم {b.SessionDate.ToString("d/M/yyyy", Inv)} الساعة {arTime}. افتحوا مواعيدكم لتشوفوا التفاصيل والدفع.",
                     $"{b.Specialist.User.FullName} confirmed your session on {b.SessionDate.ToString("d MMMM yyyy", Inv)} at {TimeText(b.SessionTime)}. Open your appointments for the details and payment.",
-                    "مواعيدي", "My appointments", "/parent/bookings.html");
+                    "مواعيدي", "My appointments", "/Parent/Bookings");
             }
             return saved;
         }

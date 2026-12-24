@@ -43,8 +43,9 @@
 
   // Saves go out one after another, in the order the page made them (a new conversation must exist on the
   // server before its first message; a follow-up request before its introduction).
-  var queue = Promise.resolve();
+  var queue = Promise.resolve(), writes = 0, version = '';
   function post(action, fields) {
+    writes++;
     var next = queue.then(function () { return send(action, fields); });
     queue = next.catch(function () { return false; });
     return next;
@@ -143,7 +144,7 @@
       if (cfg.me && key === 'rafiqNotificationPreferences_' + cfg.me) post('notification-preferences', { json: newText });
       return;
     }
-    // rafiqChat_*: the assistant page saves its messages itself (parent/ai-assistant.js); rafiqAIUsage is counted
+    // rafiqChat_*: the assistant page saves its messages itself (parent/chat-hub.js); rafiqAIUsage is counted
     // by the server; rafiqCareReviews are written by specialists only.
     if (listActions[key]) {
       changedRecords(oldText, newText, 'id').forEach(function (record) {
@@ -310,12 +311,46 @@
       case 'rafiqParentUserId': return role === 'parent' ? me : null;
       case 'rafiqSpecialistRegistrationUserId': return role === 'specialist' ? me : null;
       case 'rafiqAdminEmail': return role === 'admin' ? (cfg.email || null) : null;
+      case 'rafiqUserEmail': return cfg.email || null;
+      case 'rafiqUserName': return cfg.name || null;
       case 'rafiqAdminName': return role === 'admin' ? (cfg.name || null) : null;
       default: return null;
     }
   }
 
+  // Reads the conversations again from the server, without a reload. True when something is different.
+  // Waits for this page's own saves first; an answer that crossed a newer save is dropped (the next one has it).
+  async function pullMessages() {
+    await queue;
+    var before = writes, response = await fetch('/' + cfg.role + '/data/messages?version=' + version, { credentials: 'same-origin' });
+    if (response.redirected || response.status === 401 || response.status === 403) throw Object.assign(new Error('signed out'), { stop: true });
+    if (response.status === 204 || !response.ok) return false;
+    var answer = await response.json(), changed = false;
+    if (before !== writes) return false;
+    version = answer.version;
+    Object.keys(answer.values).forEach(function (key) {
+      if (!sameJson(getItem(key), answer.values[key])) changed = true;
+      values[key] = answer.values[key];
+    });
+    return changed;
+  }
+  // Keeps an open messages page current: asks every few seconds while the page is on screen, and at once when it comes back.
+  function watchMessages(changed, busy) {
+    var timer, asking = false, stopped = false;
+    async function look() {
+      clearTimeout(timer);
+      if (stopped || asking || document.hidden) return;
+      asking = true;
+      try { if (!busy || !busy()) { if (await pullMessages()) changed(); } } catch (e) { if (e.stop) stopped = true; /* offline: try again later */ }
+      asking = false;
+      if (!stopped) timer = setTimeout(look, 5000);
+    }
+    document.addEventListener('visibilitychange', look);
+    timer = setTimeout(look, 5000);
+  }
+
   window.RafiqData = {
+    watchMessages: watchMessages,
     identity: identity,
     getItem: getItem,
     setItem: setItem,

@@ -2,19 +2,19 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MasterpieceMVC.Controllers;
 
-// Existing .html URLs are MVC routes, not static HTML files.
+// The pages open at /Controller/Action (the default route in Program.cs).
 public class PublicController : Controller
 {
-    [HttpGet("/public/about.html")]
+    [HttpGet]
     public IActionResult About() => View();
 
-    [HttpGet("/public/caregiver-invitation.html")]
+    [HttpGet]
     public IActionResult CaregiverInvitation() => View();
 
-    [HttpGet("/public/help-center.html")]
+    [HttpGet]
     public IActionResult HelpCenter() => View();
 
-    [HttpGet("/public/index.html")]
+    [HttpGet]
     public IActionResult Index() => View();
 
 }

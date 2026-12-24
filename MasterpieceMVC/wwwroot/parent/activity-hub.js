@@ -1,5 +1,5 @@
 /* "Play and observe": today's activity first, more ideas for the child's age, the saved ones and what was played.
-   Every idea opens in a window with its steps; playing itself is on daily-activity.html.
+   Every idea opens in a window with its steps; playing itself is on DailyActivity.
    Age, readiness and plan rules come from activity-hub-model.js and are not changed here. */
 document.addEventListener('DOMContentLoaded', () => {
   'use strict';
@@ -28,19 +28,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const main = el('section', 'pl-today'), copy = el('div'), actions = el('div', 'pl-actions'), row = item && state.items.find(r => r.item.id === item.id);
     if (item) {
       copy.append(el('p', 'pl-kicker', row?.savedToday ? say('You played today ✓', 'لعبتوا اليوم ✓') : say('Today’s activity', 'نشاط اليوم')), el('h2', '', text(item.title)), el('p', '', text(item.insight)));
-      if (!row?.savedToday) actions.append(link(say('Start playing', 'يلا نلعب'), 'daily-activity.html', 'screen-flow-primary'));
-      else actions.append(link(say('Open it again', 'افتحوه كمان مرة'), 'daily-activity.html', 'screen-flow-secondary'));
+      if (!row?.savedToday) actions.append(link(say('Start playing', 'يلا نلعب'), 'DailyActivity', 'screen-flow-primary'));
+      else actions.append(link(say('Open it again', 'افتحوه كمان مرة'), 'DailyActivity', 'screen-flow-secondary'));
       if (row) actions.append(button('pl-link', say('See the steps', 'شوفوا الخطوات'), () => openIdea(row)));
     } else if (today.reason === 'needs-due-date') {
       copy.append(el('h2', '', say('One detail is missing', 'ناقصنا معلومة وحدة')), el('p', '', say('Add the expected due date, so activities fit the corrected age.', 'أضيفوا موعد الولادة المتوقع، لتكون الأنشطة على قد العمر المصحّح.')));
-      actions.append(link(say('Open child details', 'افتحوا بيانات الطفل'), 'child-profile.html', 'screen-flow-primary'));
+      actions.append(link(say('Open child details', 'افتحوا بيانات الطفل'), 'ChildProfile', 'screen-flow-primary'));
     } else {
       copy.append(el('h2', '', say('No activity fits today', 'ما في نشاط مناسب اليوم')), el('p', '', state.context.supported ? say('Look through the ideas below, or update what your child can do now.', 'شوفوا الأفكار تحت، أو حدّثوا شو بيقدر طفلكم يعمل هلّق.') : say('Activities cover birth until the seventh birthday.', 'الأنشطة من الولادة لعيد الميلاد السابع.')));
     }
     copy.append(actions); main.append(K.icon(icons[item?.targetSkill] || 'heart', 'pl-art', 62), copy);
     const screen = el('section', 'pl-screen'), ready = (age?.totalMonths ?? 0) >= 24;
     screen.append(K.icon('puzzle', 'pl-icon', 22), el('h2', '', say('Play on screen', 'نلعب على الشاشة')), el('p', '', ready ? say('Short games for two, with no timer and no score.', 'ألعاب قصيرة تلعبوها سوا، بدون وقت ولا علامات.') : say('Screen games start from 2 years. Real play is best for now.', 'ألعاب الشاشة بتبلّش من سنتين. هلّق اللعب الحقيقي أحسن.')));
-    if (ready) screen.append(link(say('Choose a game', 'اختاروا لعبة'), 'play-on-screen.html'));
+    if (ready) screen.append(link(say('Choose a game', 'اختاروا لعبة'), 'PlayOnScreen'));
     const grid = el('div', 'pl-hero-grid'); grid.append(main, screen); box.append(grid);
     return box;
   }
@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!rows.length) list.append(el('p', 'pl-none', say('Nothing matches. Try all ages or another skill.', 'ما في نتائج. جرّبوا كل الأعمار أو مهارة ثانية.')));
       foot.replaceChildren();
       if (rows.length > shown) foot.append(button('screen-flow-secondary', say('Show more', 'اعرضوا كمان'), () => { shown += PER_PAGE; draw(); }));
-      if (!state.active && rows.some(r => r.suitable && !r.readable)) { const p = el('p', '', say('Today’s activity is always free. The rest open with Plus. ', 'نشاط اليوم دايمًا مجاني، والباقي بيفتح مع Plus. ')); p.append(link(say('See Plus', 'شوفوا Plus'), 'subscription.html', 'pl-inline')); foot.append(p); }
+      if (!state.active && rows.some(r => r.suitable && !r.readable)) { const p = el('p', '', say('Today’s activity is always free. The rest open with Plus. ', 'نشاط اليوم دايمًا مجاني، والباقي بيفتح مع Plus. ')); p.append(link(say('See Plus', 'شوفوا Plus'), 'Subscription', 'pl-inline')); foot.append(p); }
     }
     search.oninput = () => { filters.query = search.value; shown = PER_PAGE; draw(); };
     age.onchange = () => { filters.age = age.value; shown = PER_PAGE; draw(); }; goal.onchange = () => { filters.goal = goal.value; shown = PER_PAGE; draw(); };
@@ -100,7 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (seen.length) copy.append(el('small', 'pl-seen', seen.join(' · ')));
       if (r.note) { const p = el('p', '', r.note); p.setAttribute('data-user-content', ''); copy.append(p); }
       li.append(K.icon(screen ? 'puzzle' : icons[row?.item.targetSkill] || 'heart', 'pl-icon', 22), copy);
-      if (screen) li.append(link(say('Play again', 'العبوا كمان مرة'), 'play-on-screen.html?game=' + encodeURIComponent(String(r.activityId).replace(/^screen-/, '')), 'pl-link')); else if (row) li.append(button('pl-link', say('Steps', 'الخطوات'), () => openIdea(row)));
+      if (screen) li.append(link(say('Play again', 'العبوا كمان مرة'), 'PlayOnScreen?game=' + encodeURIComponent(String(r.activityId).replace(/^screen-/, '')), 'pl-link')); else if (row) li.append(button('pl-link', say('Steps', 'الخطوات'), () => openIdea(row)));
       list.append(li);
     }
     host.append(rows.length ? list : el('p', 'pl-none', say('After you play and save how it went, it appears here.', 'بعد ما تلعبوا وتحفظوا كيف كانت، بتطلع هون.')));
@@ -116,11 +116,11 @@ document.addEventListener('DOMContentLoaded', () => {
     top.append(title, el('p', '', text(match.skills[item.targetSkill]) + ' · ' + text(item.duration))); head.append(top, close);
     const body = [head, el('p', 'pl-insight', text(item.insight))], actions = el('div', 'pl-actions');
     if (!row.inAge || !row.suitable) body.push(el('p', 'pl-box', !row.inAge ? say('This idea is for ages ', 'هالفكرة لعمر ') + ages(item) + '.' : say('Not suggested now, from your child’s readiness or because you chose “Not for us”.', 'مش مقترح هلّق، حسب جاهزية طفلكم أو لأنكم اخترتوا «مش مناسب إلنا».')));
-    else if (!row.readable) { body.push(el('p', 'pl-box', say('This one opens with Plus. Today’s activity is free.', 'هالنشاط بيفتح مع Plus. نشاط اليوم مجاني.'))); actions.append(link(say('See Plus', 'شوفوا Plus'), 'subscription.html', 'screen-flow-primary')); }
+    else if (!row.readable) { body.push(el('p', 'pl-box', say('This one opens with Plus. Today’s activity is free.', 'هالنشاط بيفتح مع Plus. نشاط اليوم مجاني.'))); actions.append(link(say('See Plus', 'شوفوا Plus'), 'Subscription', 'screen-flow-primary')); }
     else {
       const steps = el('ol'); steps.append(...item.steps.map(s => el('li', '', text(s))));
       body.push(steps, el('p', 'pl-box', text(item.care)));
-      actions.append(link(say('Start playing', 'يلا نلعب'), 'daily-activity.html' + (row.isToday ? '' : '?activity=' + encodeURIComponent(item.id)), 'screen-flow-primary'));
+      actions.append(link(say('Start playing', 'يلا نلعب'), 'DailyActivity' + (row.isToday ? '' : '?activity=' + encodeURIComponent(item.id)), 'screen-flow-primary'));
     }
     actions.append(heart(row, true)); body.push(actions);
     if (row.readable && /^https:\/\//.test(item.sourceUrl)) { const source = link(say('Where this idea comes from', 'من وين هالفكرة'), item.sourceUrl, 'pl-source'); source.target = '_blank'; source.rel = 'noopener noreferrer'; body.push(source); }
@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
     box.append(tabs); ({ ideas, saved, history })[tab](box);
     const parts = [hero(), status, box];
     // Tools for a family that chose autism support.
-    if (window.RafiqSupportJourney?.active(child)) { const more = el('p', 'pl-tools', say('Also for you: ', 'وكمان إلكم: ')); more.append(link(say('Visual routines', 'روتين بالصور'), 'support-tools.html?tool=boards', 'pl-inline'), ' · ', link(say('Get to know my child', 'تعرّفوا على طفلي'), 'about-me.html', 'pl-inline')); parts.push(more); }
+    if (window.RafiqSupportJourney?.active(child)) { const more = el('p', 'pl-tools', say('Also for you: ', 'وكمان إلكم: ')); more.append(link(say('Visual routines', 'روتين بالصور'), 'SupportTools?tool=boards', 'pl-inline'), ' · ', link(say('Get to know my child', 'تعرّفوا على طفلي'), 'AboutMe', 'pl-inline')); parts.push(more); }
     const stations = root.querySelector(':scope>.parent-records-tabs'); root.dataset.noTranslate = '';
     root.replaceChildren(...(stations ? [stations] : []), ...parts);
   }
@@ -151,7 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   const children = window.RafiqSetup.readChildren();
   child = children.find(c => c.id === window.RafiqFamily.selected()) || children[0];
-  if (!child) { location.replace('onboarding.html'); return; }
+  if (!child) { location.replace('Onboarding'); return; }
   start();
   const requested = state?.items.find(r => r.item.id === params.get('activity')); if (requested) openIdea(requested);
   if (params.has('fit')) openFit();

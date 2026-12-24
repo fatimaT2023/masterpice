@@ -40,6 +40,6 @@
   if(!record)throw Error('The room is not ready yet. Reload the page in a moment.');
   return {...current,roomName:record.roomName};
  }
- const url=id=>'../meetingZoom/index.html?booking='+encodeURIComponent(id);
+ const url=id=>'../Meeting/Index?booking='+encodeURIComponent(id);
  window.RafiqMeetingRoom={appointment,availability,room,url};
 })();

@@ -16,8 +16,8 @@
     const e = document.createElement(tag); if (tag === 'script') e.src = new URL(file, here).href; else { e.rel = 'stylesheet'; e.href = new URL(file, here).href; } document.head.append(e);
   }
   const GROUPS = [
-    [['specialist-bookings.html', 'Bookings', 'الحجوزات'], ['schedule.html', 'Schedule', 'الجدول'], ['clients.html', 'Consultation history', 'سجل الاستشارات']],
-    [['profile.html', 'Public profile', 'الملف العام'], ['availability.html', 'Availability', 'التوافر'], ['earnings.html', 'Earnings', 'الأرباح']]
+    [['SpecialistBookings', 'Bookings', 'الحجوزات'], ['Schedule', 'Schedule', 'الجدول'], ['Clients', 'Consultation history', 'سجل الاستشارات']],
+    [['Profile', 'Public profile', 'الملف العام'], ['Availability', 'Availability', 'التوافر'], ['Earnings', 'Earnings', 'الأرباح']]
   ];
   function tabs() {
     const group = GROUPS.find(g => g.some(([href]) => href === page)); if (!group) return;
@@ -28,7 +28,7 @@
     nav.replaceChildren(...group.map(([href, en, a]) => { const l = document.createElement('a'); l.href = href; l.textContent = x(en, a); if (href === page) l.setAttribute('aria-current', 'page'); return l; }));
   }
   function menuLabel() {
-    const l = document.querySelector('#sidebar a[href="profile.html"].nav-link .nav-label, #sidebar nav a[href="profile.html"] span:not(.nav-icon)');
+    const l = document.querySelector('#sidebar a[href="Profile"].nav-link .nav-label, #sidebar nav a[href="Profile"] span:not(.nav-icon)');
     if (l) { l.dataset.noTranslate = ''; l.textContent = x('My practice', 'عيادتي'); }
   }
   const WORDS = { Sunday: 'الأحد', Monday: 'الاثنين', Tuesday: 'الثلاثاء', Wednesday: 'الأربعاء', Thursday: 'الخميس', Friday: 'الجمعة', Saturday: 'السبت', Available: 'متاح', Unavailable: 'غير متاح', Scheduled: 'مجدول', 'In-person': 'حضوري', Online: 'عن بُعد', online: 'عن بُعد' };

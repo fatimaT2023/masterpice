@@ -41,3 +41,4 @@
  .sp-filters{flex-wrap:wrap}.sp-filters input{flex:1 0 100%}.sp-filters select{flex:1;padding:0 12px}
  .sp-card{padding:18px;border-radius:24px}
 }
+@media(max-width:360px){.sp-filters select{flex:1 0 100%}}

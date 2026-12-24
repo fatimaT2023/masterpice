@@ -1,9 +1,9 @@
 /* Parent navbar — compact frosted-glass capsule (reference: "glassy navigation tabs").
    Sits at the top of the page and scrolls with it (not sticky).
    Wide/medium screens: one capsule; small tablets: links on a second row.
-   Phones (<=760px) keep the existing menu. Loaded last by parent-sidebar.js. */
+   Phones (<=760px): a bar at the bottom of the screen (end of this file). Loaded last by parent-sidebar.js. */
 @media (min-width:761px){
-  html body header.parent-navigation{position:relative!important;top:auto!important;inset:auto!important;z-index:30!important;margin:14px auto 22px!important;max-width:1180px!important;padding:0 16px!important;background:none!important;border:0!important;box-shadow:none!important;transform:none!important}
+  html body header.parent-navigation{position:relative!important;top:auto!important;inset:auto!important;z-index:30!important;margin:14px auto 22px!important;width:calc(100% - 32px)!important;max-width:1180px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;transform:none!important}
   html body header.parent-navigation .parent-navigation-top{
     display:grid!important;align-items:center!important;column-gap:10px!important;row-gap:6px!important;
     padding:6px 10px!important;min-height:0!important;border-radius:999px!important;
@@ -17,32 +17,31 @@
   html body header.parent-navigation .parent-header-actions{grid-area:actions!important;margin:0!important;display:flex!important;align-items:center!important;gap:4px!important;justify-self:end!important;align-self:center!important}
   html body header.parent-navigation .parent-primary-nav{grid-area:nav!important;display:flex!important;flex-wrap:nowrap!important;align-items:stretch!important;justify-content:center!important;gap:2px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;min-height:0!important;width:auto!important}
 
-  /* Links: small icon on top, tiny label underneath */
+  /* Links: plain words; the open page is a button in the child's colour with its icon */
   html body header.parent-navigation .parent-primary-nav>a{
-    position:relative!important;flex:0 0 auto!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;
-    width:auto!important;min-width:68px!important;height:52px!important;min-height:0!important;padding:4px 10px 6px!important;margin:0!important;
-    border-radius:18px!important;border:0!important;background:transparent!important;box-shadow:none!important;
-    color:#4d6064!important;font-size:11.5px!important;font-weight:600!important;line-height:1.1!important;white-space:nowrap!important;text-decoration:none!important;transform:none!important;transition:color .2s ease,background .2s ease
+    position:relative!important;flex:0 0 auto!important;display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+    width:auto!important;min-width:0!important;height:46px!important;min-height:0!important;padding:0 15px!important;margin:0!important;
+    border-radius:999px!important;border:0!important;background:transparent!important;box-shadow:none!important;
+    color:color-mix(in srgb,var(--child-theme-accent,#28675f) 40%,#2a3634)!important;font-size:15px!important;font-weight:600!important;line-height:1.2!important;white-space:nowrap!important;text-decoration:none!important;transform:none!important;transition:color .2s ease,background .2s ease
   }
-  html body header.parent-navigation .parent-primary-nav>a::before{display:none!important}
-  html body header.parent-navigation .parent-primary-nav>a::after{content:""!important;display:block!important;position:absolute!important;left:50%!important;bottom:2px!important;width:0!important;height:3px!important;border-radius:999px!important;background:#5fd3b8!important;box-shadow:0 0 10px 2px rgba(95,211,184,.75)!important;transform:translateX(-50%)!important;transition:width .25s ease,opacity .25s ease;top:auto!important;right:auto!important;opacity:0!important}
-  html body header.parent-navigation .parent-primary-nav>a:hover{color:#28675f!important;background:rgba(255,255,255,.45)!important}
+  html body header.parent-navigation .parent-primary-nav>a::before,html body header.parent-navigation .parent-primary-nav>a::after{display:none!important}
+  html body header.parent-navigation .parent-primary-nav>a:hover{color:var(--child-theme-accent,#28675f)!important;background:rgba(255,255,255,.7)!important}
   html body header.parent-navigation .parent-primary-nav>a.is-active,html body header.parent-navigation .parent-primary-nav>a[aria-current]{
-    color:#1f5a52!important;
-    background:radial-gradient(120% 90% at 50% 100%,rgba(95,211,184,.32),rgba(95,211,184,0) 70%),rgba(255,255,255,.55)!important;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 14px rgba(40,103,95,.12)!important
+    padding:0 20px 0 16px!important;color:#fff!important;background:var(--child-theme-accent,#28675f)!important;box-shadow:0 12px 22px -12px rgba(var(--child-theme-rgb,40,103,95),.95)!important
   }
-  html body header.parent-navigation .parent-primary-nav>a.is-active::after,html body header.parent-navigation .parent-primary-nav>a[aria-current]::after{width:26px!important;opacity:1!important}
-  html body header.parent-navigation .parent-primary-nav>a:focus-visible{outline:2px solid #28675f!important;outline-offset:1px!important}
-  html body header.parent-navigation .parent-primary-nav .parent-nav-icon{width:19px!important;height:19px!important;margin:0!important;flex:none!important;position:static!important;stroke-width:1.7}
-  html body header.parent-navigation .parent-primary-nav .parent-nav-icon+.parent-nav-icon{display:none!important}
-  html body header.parent-navigation .parent-primary-nav .parent-nav-badge{position:absolute!important;top:4px!important;inset-inline-end:calc(50% - 20px)!important;margin:0!important;min-width:15px!important;height:15px!important;padding:0 4px!important;border-radius:999px!important;font-size:9.5px!important;line-height:15px!important;transform:none!important;background:#c0466b!important;color:#fff!important;box-shadow:0 0 0 2px rgba(255,255,255,.9)!important}
+  html[dir=rtl] body header.parent-navigation .parent-primary-nav>a:is(.is-active,[aria-current]){padding:0 16px 0 20px!important}
+  html body header.parent-navigation .parent-primary-nav>a:focus-visible{outline:3px solid rgba(var(--child-theme-rgb,40,103,95),.5)!important;outline-offset:2px!important}
+  html body header.parent-navigation .parent-primary-nav .parent-nav-icon{display:none!important}
+  html body header.parent-navigation .parent-primary-nav>a:is(.is-active,[aria-current])>.parent-nav-icon{display:block!important;width:20px!important;height:20px!important;margin:0!important;flex:none!important;stroke-width:1.8}
+  html body header.parent-navigation .parent-primary-nav .parent-nav-badge{position:static!important;display:grid!important;place-items:center!important;margin:0!important;min-width:20px!important;height:20px!important;padding:0 5px!important;border-radius:999px!important;font-size:12.5px!important;font-weight:700!important;line-height:1!important;transform:none!important;background:var(--child-theme-accent,#28675f)!important;color:#fff!important;box-shadow:none!important}
+  html body header.parent-navigation .parent-primary-nav>a:is(.is-active,[aria-current]) .parent-nav-badge{background:#fff!important;color:var(--child-theme-accent,#28675f)!important}
+  .parent-tabbar,.parent-top-messages{display:none!important}
 
   /* Child picker and actions: small glass chips */
   html body header.parent-navigation .parent-child-control{height:40px!important;min-height:0!important;border-radius:999px!important;max-width:170px!important;background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.8)!important;box-shadow:none!important}
   html body header.parent-navigation .parent-child-button{padding:0 6px!important;gap:6px!important;min-height:0!important}
   html body header.parent-navigation .parent-child-avatar{width:28px!important;height:28px!important;font-size:12px!important}
-  html body header.parent-navigation .parent-child-copy strong{font-size:13px!important}
+  html body header.parent-navigation .parent-child-copy strong{font-size:14.5px!important}
   html body header.parent-navigation .parent-child-copy span{display:none!important}
   html body header.parent-navigation .parent-ask,html body header.parent-navigation .parent-account>summary,html body header.parent-navigation .notification-bell{height:38px!important;min-height:0!important;border-radius:999px!important;padding:0 10px!important;font-size:13px!important;background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.8)!important;box-shadow:none!important}
   html body header.parent-navigation .notification-bell{width:38px!important;padding:0!important}
@@ -53,14 +52,15 @@
   html body header.parent-navigation .parent-account>summary .parent-chevron{display:none!important}
 }
 /* One capsule */
-@media (min-width:980px){
+@media (min-width:1100px){
   html body header.parent-navigation .parent-navigation-top{grid-template-columns:auto 1fr auto auto!important;grid-template-areas:"brand nav child actions"!important}
 }
+@media (min-width:1100px) and (max-width:1240px){html body header.parent-navigation .parent-primary-nav>a{padding:0 9px!important;font-size:14px!important}}
 /* Small tablets: links on a second row inside the same capsule */
-@media (min-width:761px) and (max-width:979px){
+@media (min-width:761px) and (max-width:1099px){
   html body header.parent-navigation .parent-navigation-top{grid-template-columns:auto 1fr auto!important;grid-template-areas:"brand child actions" "nav nav nav"!important;border-radius:26px!important}
   html body header.parent-navigation .parent-primary-nav{justify-content:space-between!important}
-  html body header.parent-navigation .parent-primary-nav>a{flex:1 1 0!important;min-width:0!important}
+  html body header.parent-navigation .parent-primary-nav>a{flex:0 1 auto!important}
   html body header.parent-navigation .child-switcher{justify-self:start!important}
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
@@ -69,8 +69,53 @@
 @media (prefers-reduced-motion:reduce){html body header.parent-navigation *{transition:none!important}}
 
 /* Language switch in the "My account" menu (all screen sizes) */
-html body .parent-account-language{display:flex;align-items:center;gap:8px;padding:10px 12px;margin:6px 0;border-radius:14px;background:rgba(40,103,95,.06)}
-html body .parent-account-language-title{flex:1;font-weight:700;font-size:14px;color:#1f3b40}
-html body .parent-account-language button{min-height:34px!important;padding:0 14px!important;border-radius:999px!important;border:1px solid rgba(40,103,95,.25)!important;background:#fff!important;color:#28675f!important;font:inherit;font-size:13px!important;font-weight:700!important;cursor:pointer;box-shadow:none!important;width:auto!important}
-html body .parent-account-language button.is-on{background:#28675f!important;border-color:#28675f!important;color:#fff!important}
-html body .parent-account-language button:focus-visible{outline:2px solid #28675f;outline-offset:2px}
+html body .parent-account-language{display:flex;align-items:center;gap:0;padding:6px 10px 12px;margin:0 0 6px;border-bottom:1px solid rgba(var(--child-theme-rgb,40,103,95),.12)}
+html body .parent-account-language-title{flex:1;font-weight:600;font-size:14px;color:#1f3b40}
+html body .parent-account-language button{min-height:34px!important;padding:0 13px!important;border:0!important;background:rgba(var(--child-theme-rgb,40,103,95),.1)!important;color:var(--child-theme-accent,#28675f)!important;font:inherit;font-size:13px!important;font-weight:650!important;cursor:pointer;box-shadow:none!important;width:auto!important;border-radius:0!important}
+html body .parent-account-language button:nth-of-type(1){border-start-start-radius:999px!important;border-end-start-radius:999px!important}
+html body .parent-account-language button:nth-of-type(2){border-start-end-radius:999px!important;border-end-end-radius:999px!important}
+html body .parent-account-language button.is-on{background:var(--child-theme-accent,#28675f)!important;color:#fff!important}
+html body .parent-account-language button:focus-visible{outline:2px solid var(--child-theme-accent,#28675f);outline-offset:2px}
+
+/* ---------- Phones: brand, child, messages, account and bell on top; five places at the bottom ---------- */
+@media (max-width:760px){
+ html body header.parent-navigation .parent-primary-nav{display:none!important}
+ html body header.parent-navigation .parent-navigation-top{grid-template-columns:32px minmax(0,1fr) auto!important}
+ html body header.parent-navigation .parent-header-actions{gap:2px!important}
+ html body header.parent-navigation .parent-child-copy strong{font-size:15px!important}
+ html body header.parent-navigation .parent-child-copy>span{font-size:12.5px!important}
+ .parent-navigation .parent-top-messages{position:relative;display:grid;place-items:center;width:40px;height:44px;border-radius:14px;color:var(--nav-ink);text-decoration:none}
+ .parent-navigation .parent-top-messages .parent-nav-icon{display:block!important;width:21px;height:21px}
+ .parent-navigation .parent-top-messages[aria-current]{background:var(--child-theme-accent,#28675f);color:#fff}
+ .parent-navigation .parent-top-messages .parent-nav-badge,.parent-tabbar .parent-nav-badge{position:absolute;display:grid;place-items:center;min-width:18px;height:18px;margin:0;padding:0 4px;border:2px solid #fff;box-sizing:content-box;border-radius:99px;background:var(--child-theme-accent,#28675f);color:#fff;font-size:12px;font-weight:700;line-height:1}
+ .parent-navigation .parent-top-messages .parent-nav-badge{top:-3px;right:-3px}
+
+ .parent-tabbar{position:fixed;z-index:58;inset-inline:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;box-sizing:border-box;padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.95);border-radius:26px 26px 0 0;background:rgba(255,255,255,.93);box-shadow:0 -14px 34px -18px rgba(var(--child-theme-rgb,40,103,95),.5);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-family:inherit}
+ .parent-tabbar a{position:relative;display:grid;justify-items:center;gap:3px;min-width:0;min-height:52px;align-content:end;color:#566a66;font-size:12.5px;font-weight:600;line-height:1.35;text-align:center;text-decoration:none;-webkit-tap-highlight-color:transparent}
+ .parent-tabbar a>span:not(.parent-nav-badge){max-width:100%;white-space:nowrap}
+ .parent-tabbar i{display:grid;place-items:center;width:46px;height:28px;border-radius:99px;transition:background .2s,color .2s}
+ .parent-tabbar .parent-nav-icon{display:block;width:22px;height:22px}
+ .parent-tabbar a[aria-current]{color:var(--child-theme-accent,#28675f);font-weight:750}
+ .parent-tabbar a[aria-current]:not(.is-main) i{background:rgba(var(--child-theme-rgb,40,103,95),.15)}
+ .parent-tabbar .is-main i{width:58px;height:58px;margin-top:-34px;border:5px solid #fff;box-sizing:content-box;border-radius:50%;background:var(--child-theme-accent,#28675f);color:#fff;box-shadow:0 12px 22px -8px rgba(var(--child-theme-rgb,40,103,95),.75)}
+ .parent-tabbar .is-main .parent-nav-icon{width:29px;height:29px}
+ .parent-tabbar .is-main:active i{transform:scale(.95)}
+ .parent-tabbar .parent-nav-badge{top:-3px;inset-inline-start:calc(50% + 7px)}
+ .parent-tabbar a:focus-visible{outline:3px solid rgba(var(--child-theme-rgb,40,103,95),.5);outline-offset:-1px;border-radius:16px}
+
+ /* Everything that used the bottom of the screen moves above the bar. */
+ body.has-parent-navigation{--tabbar:calc(72px + env(safe-area-inset-bottom,0px));padding-bottom:calc(var(--tabbar) + 22px)!important}
+ body.has-parent-navigation .rh{bottom:calc(var(--tabbar) + 14px)}
+ body.has-parent-navigation .rh.is-open{z-index:70;bottom:12px}
+ body.has-parent-navigation .rafiq-step-toast{bottom:calc(var(--tabbar) + 14px)}
+ body.has-parent-navigation :is(main .sx-savebar,#growthSelection){bottom:calc(var(--tabbar) + 24px)}
+ body.has-parent-navigation:has(main .sx-savebar) .rh:not(.is-open){bottom:calc(var(--tabbar) + 104px)}
+ body.has-parent-navigation .ch-chat{height:max(400px,calc(100dvh - 222px))}
+ /* While writing, or inside a conversation, the bar steps aside. */
+ body.has-parent-navigation:has(:is(textarea,input:not([type=checkbox],[type=radio],[type=button],[type=submit],[type=range],[type=file])):focus) .parent-tabbar,body.has-parent-navigation:has(#messagesHub.is-chat) .parent-tabbar,body.has-parent-navigation:has(.rh.is-open) .parent-tabbar{display:none}
+ body.has-parent-navigation:has(#messagesHub.is-chat){padding-bottom:12px!important}
+ body.has-parent-navigation:has(#messagesHub.is-chat) .rh{display:none}
+}
+@media (max-width:350px){.parent-tabbar{padding-inline:3px}.parent-tabbar a{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.parent-tabbar *{transition:none!important}}
+@media print{.parent-tabbar{display:none!important}}

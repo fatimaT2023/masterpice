@@ -38,7 +38,7 @@
     try { RafiqData.setItem('rafiqAlbumChanged', Date.now() + '_' + crypto.randomUUID()); } catch {}
     return response;
   }
-  const notify = () => { try { window.RafiqFamily?.notify(child.id, 'Child memories updated', 'album.html'); } catch {} };
+  const notify = () => { try { window.RafiqFamily?.notify(child.id, 'Child memories updated', 'Album'); } catch {} };
   const form = values => { const body = new FormData(); for (const [key, value] of Object.entries(values)) body.append(key, value); return body; };
   async function uploadPhoto(file, date, description) {
     const body = form({ childId: child.id, date, description }); body.append('photo', file, file.name);

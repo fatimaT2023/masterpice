@@ -1,4 +1,4 @@
-/* support-practice.html: everything the specialists asked the family to try at home, from all the child's reports.
+/* SupportPractice: everything the specialists asked the family to try at home, from all the child's reports.
    Families with a diagnosis can also keep instructions from a specialist outside Rafiq (support-journey-model.js). */
 document.addEventListener('DOMContentLoaded', () => {
   'use strict';
@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function fromReport(list) {
     const report = list.find(r => r.bookingId === chosen) || list[0], box = el('section', 'cr-card rp-home'), status = H.line(), h = el('h2'), ideas = H.ideas(child, report), done = ideas.filter(x => x.status === 'tried').length; h.append(say('From ', 'من '), bdi(S.nameOf(S.of(report)))); box.append(h, el('p', '', H.dateText(report) + (ideas.length ? say(', tried ' + done + ' of ' + ideas.length, '، جرّبتوا ' + done + ' من ' + ideas.length) : '')));
     if (list.length > 1) { const pick = el('div', 'rp-pick'); pick.setAttribute('role', 'group'); pick.setAttribute('aria-label', say('Reports', 'التقارير')); for (const r of list) { const b = button('hp-chip', H.dateText(r), () => { chosen = r.bookingId; draw(); root.querySelector('.rp-pick [aria-pressed=true]').focus(); }); b.setAttribute('aria-pressed', String(r === report)); pick.append(b); } box.append(pick); }
-    const foot = el('div', 'ap-more'); foot.append(link('sp-link', say('Read the whole report', 'اقرأوا التقرير كامل'), 'specialist-report.html?booking=' + encodeURIComponent(report.bookingId))); box.append(H.list(child, report, status), H.note(child, report, status), status, foot); return box;
+    const foot = el('div', 'ap-more'); foot.append(link('sp-link', say('Read the whole report', 'اقرأوا التقرير كامل'), 'SpecialistReport?booking=' + encodeURIComponent(report.bookingId))); box.append(H.list(child, report, status), H.note(child, report, status), status, foot); return box;
   }
   // ---------- instructions from outside Rafiq ----------
   function add() {
@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const go = button('screen-flow-primary', say('Save', 'احفظوا'), async () => { busy = go.disabled = true; try { await change(() => M.log(child, { practiceId: item.id, result, note: area.value })); busy = false; said = say('Saved.', 'انحفظت.'); d.close(); draw(); root.querySelector('.ap-said')?.focus(); } catch (error) { busy = go.disabled = false; status.textContent = friendly(error); } }); acts.append(go); const d = S.dialog(say(...RESULTS[result]), [area, acts, status], () => busy);
   }
   function empty() {
-    const box = el('section', 'cr-card pf-missing'), a = el('div', 'bk-actions'); a.append(link('screen-flow-primary', say('Try today’s activity', 'جرّبوا نشاط اليوم'), 'daily-activity.html'), link('screen-flow-secondary', say('Find a specialist', 'لاقوا مختص'), 'specialists.html'));
+    const box = el('section', 'cr-card pf-missing'), a = el('div', 'bk-actions'); a.append(link('screen-flow-primary', say('Try today’s activity', 'جرّبوا نشاط اليوم'), 'DailyActivity'), link('screen-flow-secondary', say('Find a specialist', 'لاقوا مختص'), 'Specialists'));
     box.append(el('h2', '', say('Nothing to practise yet', 'لسا ما في إشي نطبّقه')), el('p', '', say('After a session, the ideas from the specialist’s report come here, so you can try them and note how it went.', 'بعد الجلسة، أفكار تقرير المختص بتيجي هون، عشان تجرّبوها وتسجّلوا كيف مشيت.')), a); return box;
   }
   function draw() {
@@ -43,6 +43,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const grid = el('div', 'pr-top'); if (list.length) grid.append(fromReport(list)); if (active) grid.append(own()); if (!list.length) grid.prepend(empty()); if (grid.children.length === 1) grid.classList.add('is-single'); view.push(grid); root.replaceChildren(...(tabs ? [tabs] : []), ...view);
   }
   root.dataset.noTranslate = '';
-  try { const kids = window.RafiqSetup.readChildren(), who = params.get('child') || window.RafiqFamily.selected(); child = kids.find(c => c.id === who) || kids[0]; if (!child) { location.replace('onboarding.html'); return; } if (window.RafiqFamily.selected() !== child.id) window.RafiqFamily.select(child.id); draw(); K.onLang(draw); }
+  try { const kids = window.RafiqSetup.readChildren(), who = params.get('child') || window.RafiqFamily.selected(); child = kids.find(c => c.id === who) || kids[0]; if (!child) { location.replace('Onboarding'); return; } if (window.RafiqFamily.selected() !== child.id) window.RafiqFamily.select(child.id); draw(); K.onLang(draw); }
   catch { root.replaceChildren(el('p', 'cr-card', say('The page could not load. Please reload it; your records are safe.', 'ما قدرنا نفتح الصفحة. حدّثوها، وسجلاتكم محفوظة.'))); }
 });

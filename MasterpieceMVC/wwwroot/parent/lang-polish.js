@@ -41,7 +41,7 @@
     [/^(\d+) appointment and report updates?$/, (m, n) => n + ' تحديثات عن المواعيد والتقارير']
   ];
   const after = [[/(^|\n)(No|Yes)(?=\n|$)/g, (m, s, w) => s + (w === 'Yes' ? 'نعم' : 'لا')]];
-  const titles = { 'daily-activity.html': 'نشاط اليوم | رفيق', 'milestones.html': 'دفتر النمو | رفيق', 'support-practice.html': 'نطبّق بالبيت | رفيق' };
+  const titles = { 'DailyActivity': 'نشاط اليوم | رفيق', 'Milestones': 'دفتر النمو | رفيق', 'SupportPractice': 'نطبّق بالبيت | رفيق' };
 const page = location.pathname.split('/').pop();
   const original = new WeakMap(); const changed = new Set();
   let originalTitle = null, busy = false;

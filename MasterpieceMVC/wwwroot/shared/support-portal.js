@@ -4,7 +4,7 @@
   if (!root) return;
   const admin = root.dataset.admin === 'true', api = window.RafiqSupport;
   if (admin && RafiqData.identity('rafiqRole') && RafiqData.identity('rafiqRole') !== 'admin') {
-    location.replace('../public/login.html');
+    location.replace('../Account/Login');
     return;
   }
   let selected = null, tickets = [];

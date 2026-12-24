@@ -154,7 +154,7 @@ document.addEventListener(
     if (!specialist) {
 
       window.location.href =
-        "specialist-onboarding.html";
+        "SpecialistOnboarding";
 
       return;
     }
@@ -982,7 +982,7 @@ document.addEventListener(
             </div>
 
 
-            <div class="booking-actions">${status==='requested'?`<div class="booking-decision"><button type="button" class="practice-btn primary" data-decision="accept">Accept</button><button type="button" class="practice-btn ghost" data-decision="decline">Decline</button></div>`:''}${booking.consultationType==='online'&&status==='upcoming'?`<a class="care-link" href="../meetingZoom/index.html?booking=${encodeURIComponent(booking.id)}">Open video room</a>`:''}
+            <div class="booking-actions">${status==='requested'?`<div class="booking-decision"><button type="button" class="practice-btn primary" data-decision="accept">Accept</button><button type="button" class="practice-btn ghost" data-decision="decline">Decline</button></div>`:''}${booking.consultationType==='online'&&status==='upcoming'?`<a class="care-link" href="../Meeting/Index?booking=${encodeURIComponent(booking.id)}">Open video room</a>`:''}
 
               <span
                 class="status-badge ${status}"
@@ -1065,7 +1065,7 @@ document.addEventListener(
 
 
       window.location.href =
-        "booking-details.html";
+        "BookingDetails";
     }
 
 

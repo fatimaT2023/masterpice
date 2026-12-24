@@ -10,13 +10,13 @@ document.addEventListener('DOMContentLoaded',()=>{
    const list=get('todayActivitiesList');list.replaceChildren();
    for(const record of today){
     const link=document.createElement('a'),title=document.createElement('strong'),label=document.createElement('span');
-    link.className='today-saved-activity';link.href='daily-activity.html?activity='+encodeURIComponent(record.activityId);
+    link.className='today-saved-activity';link.href='DailyActivity?activity='+encodeURIComponent(record.activityId);
     title.textContent=record.activityTitle;label.textContent=({tried:'We tried it',later:'Maybe later','not-for-us':'Not for us'})[record.outcome]||'Saved response';
     link.append(title,label);list.append(link);
    }
    const active=window.RafiqMembership.state().active,more=daily.additional(child,notes),action=get('todayMoreAction');
    action.hidden=active&&!more.length;
-   action.href=active&&more.length?'daily-activity.html?activity='+encodeURIComponent(more[0].id):'subscription.html';
+   action.href=active&&more.length?'DailyActivity?activity='+encodeURIComponent(more[0].id):'Subscription';
    action.textContent=active?'Try another activity →':'Explore Plus for more activities';
    get('todayMoreStatus').textContent=active?(more.length?'Each activity keeps its own response and note.':'You have explored all available ideas for this stage today. Your saved activities are still here.'):'Your free activity renews tomorrow. All saved responses remain available, even after a plan ends.';
   }catch{get('todayMoreStatus').textContent='Could not read today’s activities. Your saved records have not been changed.';}

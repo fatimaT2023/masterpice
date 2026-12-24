@@ -94,7 +94,7 @@
   }
   if(state.screen==='done'){
    const P2=window.RafiqPlayKit,c=child();
-   const hist=K.link(t(window.RafiqPlayKit.copy.history),'activities.html?tab=history','pk-primary');hist.id='pkHistory';
+   const hist=K.link(t(window.RafiqPlayKit.copy.history),'Activities?tab=history','pk-primary');hist.id='pkHistory';
    const box=P2.completion({title:t(copy.doneTitle[state.outcome]),message:t(copy.doneText[state.outcome]),child:c,noticedKeys:[...state.noticed]});
    box.querySelector('h2').id='pkTitle';
    const close=button(t(window.RafiqPlayKit.copy.close),'pk-secondary',closeDialog);close.dataset.autofocus='';

@@ -112,7 +112,7 @@ document.addEventListener(
     if (!specialist) {
 
       window.location.href =
-        "specialist-onboarding.html";
+        "SpecialistOnboarding";
 
       return;
     }

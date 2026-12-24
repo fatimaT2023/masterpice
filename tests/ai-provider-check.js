@@ -45,16 +45,16 @@ async function token(path) { const h = await (await req(path)).text(); return (h
 
 (async () => {
   await new Promise(r => fake.listen(5399, r));
-  for (let i = 0; i < 40; i++) { try { await fetch(BASE + '/public/login.html'); break; } catch { await wait(500); } }
+  for (let i = 0; i < 40; i++) { try { await fetch(BASE + '/Account/Login'); break; } catch { await wait(500); } }
   sql(CLEAN);
   try {
     const email = 'tgq_p1@rafiq.test';
-    await form('/public/register.html', { FullName: 'Tgq Parent', Email: email, Phone: '0791234567', Password: PASS, ConfirmPassword: PASS, Role: 'parent', Terms: 'true' }, await token('/public/register.html'));
+    await form('/Account/Register', { FullName: 'Tgq Parent', Email: email, Phone: '0791234567', Password: PASS, ConfirmPassword: PASS, Role: 'parent', Terms: 'true' }, await token('/Account/Register'));
     const id = sql(`select Id from AspNetUsers where Email='${email}'`);
     sql(`if not exists(select 1 from Families where UserId='${id}') insert Families(Name,CreatedAt,UserId,BillingPaused) values('Tgq family',sysutcdatetime(),'${id}',0);
       insert Children(Name,DateOfBirth,Gender,BornEarly,CreatedAt,FamilyId,ClientId,UpdatedAt,ResponsibilityHold)
       select N'Lolo Test',dateadd(day,-5,dateadd(month,-7,cast(getdate() as date))),'female',0,sysutcdatetime(),FamilyId,'child_tgq',sysutcdatetime(),0 from Families where UserId='${id}'`);
-    const t = await token('/parent/ai-assistant.html');
+    const t = await token('/Parent/AiAssistant');
     let n = 0;
     const ask = async question => {
       calls = []; n++;

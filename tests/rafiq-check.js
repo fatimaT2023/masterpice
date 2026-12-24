@@ -64,13 +64,13 @@ function client() {
 }
 
 async function register(c, name, email, role) {
-  const p = await c.page('/public/register.html');
-  const r = await c.form('/public/register.html', { FullName: name, Email: email, Phone: '0791234567', Password: PASS, ConfirmPassword: PASS, Role: role, Terms: 'true' }, p.token);
+  const p = await c.page('/Account/Register');
+  const r = await c.form('/Account/Register', { FullName: name, Email: email, Phone: '0791234567', Password: PASS, ConfirmPassword: PASS, Role: role, Terms: 'true' }, p.token);
   return r.status;
 }
 async function login(c, email) {
-  const p = await c.page('/public/login.html');
-  return (await c.form('/public/login.html', { Email: email, Password: PASS }, p.token)).status;
+  const p = await c.page('/Account/Login');
+  return (await c.form('/Account/Login', { Email: email, Password: PASS }, p.token)).status;
 }
 
 (async () => {
@@ -94,7 +94,7 @@ async function login(c, email) {
   // ---------- support ----------
   const g = await guest.req('/support/tickets');
   check('guest list -> 401', g.status === 401, g.status);
-  const hp1 = await p1.page('/public/help-center.html?from=parent');
+  const hp1 = await p1.page('/Public/HelpCenter?from=parent');
   check('help center opens for parent', hp1.status === 200 && !!hp1.token, hp1.status);
   let r = await p1.form('/support/tickets/create', { name: 'Parent One', email: 'd7b_p1@rafiq.test', category: 'booking', subject: 'Cannot see my booking', message: 'I booked yesterday and it is not listed.' }, hp1.token);
   const t1 = r.status === 200 ? await r.json() : null;
@@ -110,7 +110,7 @@ async function login(c, email) {
   r = await p1.req('/support/tickets');
   let list = await r.json();
   check('parent lists own ticket', list.length === 1 && list[0].id === t1.id);
-  const hp2 = await p2.page('/public/help-center.html?from=parent');
+  const hp2 = await p2.page('/Public/HelpCenter?from=parent');
   r = await p2.req('/support/tickets'); list = await r.json();
   check('other parent sees none', Array.isArray(list) && list.length === 0);
   r = await p2.form('/support/tickets/reply', { id: t1.id, body: 'sneaky' }, hp2.token);
@@ -123,12 +123,12 @@ async function login(c, email) {
   check('parent cannot change status', r.status === 403, r.status);
   r = await p1.form('/support/tickets/reply', { id: t1.id, body: 'Booking id is 42.' }, hp1.token);
   check('owner replies', r.status === 200 && (await r.json()).messages.at(-1).authorRole === 'parent', r.status);
-  const hsp = await sp.page('/public/help-center.html?from=specialist');
+  const hsp = await sp.page('/Public/HelpCenter?from=specialist');
   r = await sp.form('/support/tickets/create', { name: 'Spec', email: 'd7b_s@rafiq.test', category: 'profile', subject: 'Profile photo', message: 'Upload fails.' }, hsp.token);
   const t2 = r.status === 200 ? await r.json() : null;
   check('specialist creates ticket', !!t2 && t2.requesterRole === 'specialist', r.status);
 
-  const adm = await ad.page('/admin/support-requests.html');
+  const adm = await ad.page('/Admin/SupportRequests');
   check('admin support page opens', adm.status === 200 && !!adm.token, adm.status);
   r = await ad.req('/support/tickets?admin=true'); list = await r.json();
   check('admin lists all', list.filter(t => [t1.id, t2.id].includes(t.id)).length === 2);
@@ -141,14 +141,14 @@ async function login(c, email) {
   check('admin resolves', r.status === 200 && (await r.json()).status === 'resolved', r.status);
   const notes = sql(`select count(*) from Notifications where UserId='${P1}' and Type='support'`);
   check('parent got 2 support notices', notes === '2', notes);
-  const pd = await p1.page('/parent/parent-dashboard.html');
+  const pd = await p1.page('/Parent/ParentDashboard');
   const served = JSON.parse(pd.data?.values?.rafiqSupportTickets || '[]');
   check('parent page serves own tickets', served.length === 1 && served[0].status === 'resolved', pd.status);
   const nserved = JSON.parse(pd.data?.values?.rafiqNotifications || '[]');
   check('parent page serves support notice', nserved.some(n => n.type === 'support'));
 
   // ---------- AI governance ----------
-  let ag = await ad.page('/admin/ai-governance.html');
+  let ag = await ad.page('/Admin/AiGovernance');
   check('admin AI page opens', ag.status === 200, ag.status);
   const knowledge = [{ id: 'knowledge_t7b', title: 'Screen time', category: 'Behavior', ageGroup: 'all', content: 'Keep screens under one hour a day for young children.', sourceLabel: 'Test', status: 'active', createdAt: new Date().toISOString(), extra: 'kept' },
                      { id: 'knowledge_t7b_off', title: 'Inactive entry', category: 'X', ageGroup: 'all', content: 'Not used.', status: 'inactive' }];
@@ -163,13 +163,13 @@ async function login(c, email) {
   check('safety trigger stored per line', sql(`select len(TriggerText)-len(replace(TriggerText,char(10),'')) from AiSafetyRules where ClientId='safety_t7b' and TriggerText like 'swallowed a battery'+char(10)+'%' and unicode(substring(TriggerText,21,1))=1576`) === '1');
   r = await ad.form('/admin/data/ai-safety', { json: JSON.stringify([{ id: 's_bad', triggerTerms: ['ab'], response: 'x' }]) }, ag.token);
   check('too-short trigger rejected', r.status === 400, r.status);
-  ag = await ad.page('/admin/ai-governance.html');
+  ag = await ad.page('/Admin/AiGovernance');
   const kServed = JSON.parse(ag.data?.values?.rafiqAIKnowledgeBase || '[]');
   check('knowledge served back with extra field', kServed.some(k => k.id === 'knowledge_t7b' && k.extra === 'kept' && k.status === 'active'));
   const sServed = JSON.parse(ag.data?.values?.rafiqAISafetyRules || '[]');
   check('safety served back with terms', sServed.some(s => s.id === 'safety_t7b' && s.triggerTerms.length === 2));
   // The assistant answers the admin's rule before any model, without counting.
-  const ai = await p1.page('/parent/ai-assistant.html');
+  const ai = await p1.page('/Parent/AiAssistant');
   r = await p1.form('/parent/data/ai-ask', { childId: 'child_t7b', id: 'q_t7b1', replyId: 'a_t7b1', question: 'My son swallowed a battery what do I do' }, ai.token);
   let ans = r.status === 200 ? await r.json() : {};
   check('safety rule answers first', ans.answer === 'Go to the emergency room now.' && ans.emergency === true, r.status + ' ' + JSON.stringify(ans));
@@ -179,13 +179,13 @@ async function login(c, email) {
   // Removing a rule from the list removes it from the database.
   r = await ad.form('/admin/data/ai-safety', { json: '[]' }, ag.token);
   check('emptying safety list removes rows', r.status === 200 && sql(`select count(*) from AiSafetyRules where ClientId='safety_t7b'`) === '0');
-  ag = await ad.page('/admin/ai-governance.html');
+  ag = await ad.page('/Admin/AiGovernance');
   check('emptied list served as [] (not re-seeded)', ag.data?.values?.rafiqAISafetyRules === '[]', ag.data?.values?.rafiqAISafetyRules);
   r = await p1.form('/admin/data/ai-safety', { json: '[]' }, ai.token);
   check('parent cannot save admin data', r.status === 302 || r.status === 403, r.status);
 
   // ---------- content ----------
-  const cm = await ad.page('/admin/content-management.html');
+  const cm = await ad.page('/Admin/ContentManagement');
   check('content page opens', cm.status === 200, cm.status);
   const ms = [{ id: 'm_t7b', title: 'Walks alone', ageGroup: '12-18' }];
   r = await ad.form('/admin/data/content', { key: 'rafiqContentMilestones', json: JSON.stringify(ms) }, cm.token);
@@ -194,13 +194,13 @@ async function login(c, email) {
   check('unknown content key rejected', r.status === 400, r.status);
   r = await ad.form('/admin/data/content', { key: 'rafiqContentMilestones', json: '{bad' }, cm.token);
   check('bad content JSON rejected', r.status === 400, r.status);
-  const cm2 = await ad.page('/admin/content-management.html');
+  const cm2 = await ad.page('/Admin/ContentManagement');
   check('content served back', cm2.data?.values?.rafiqContentMilestones === JSON.stringify(ms));
-  const ov = await ad.page('/admin/admin-dashboard.html');
+  const ov = await ad.page('/Admin/AdminDashboard');
   check('admin overview gets support tickets', JSON.parse(ov.data?.values?.rafiqSupportTickets || '[]').length >= 2);
 
   // ---------- primary caregiver ----------
-  const fd = await ad.page('/admin/users-management.html');
+  const fd = await ad.page('/Admin/UsersManagement');
   const kids = JSON.parse(fd.data?.values?.rafiqChildren || '[]');
   const kid = kids.find(k => k.id === 'child_t7b');
   check('child served with owner as primary', kid?.primaryManagerId === P1, kid?.primaryManagerId);
@@ -209,7 +209,7 @@ async function login(c, email) {
   check('unlinked person rejected', r.status === 400, r.status);
   r = await ad.form('/admin/data/child-primary', { json: JSON.stringify({ id: 'child_t7b', primaryManagerId: P2, responsibilityHold: false }) }, fd.token);
   check('linked caregiver assigned', r.status === 200 && sql(`select PrimaryManagerId from Children where ClientId='child_t7b'`) === P2, r.status);
-  const p2page = await p2.page('/parent/parent-dashboard.html');
+  const p2page = await p2.page('/Parent/ParentDashboard');
   const kid2 = JSON.parse(p2page.data?.values?.rafiqChildren || '[]').find(k => k.id === 'child_t7b');
   check('caregiver sees self as primary', kid2?.primaryManagerId === P2);
   // Deactivating the primary caregiver puts the child on hold.
@@ -221,12 +221,25 @@ async function login(c, email) {
   r = await ad.form('/admin/data/child-primary', { json: JSON.stringify({ id: 'child_t7b', primaryManagerId: P1, responsibilityHold: false }) }, fd.token);
   check('owner reassigned (stored as null)', r.status === 200 && sql(`select isnull(PrimaryManagerId,'NULL') from Children where ClientId='child_t7b'`) === 'NULL', r.status);
 
+  // ---------- one address per page ----------
+  const goes = async (c, from) => { const x = await c.req(from); return x.status + ' ' + (x.headers.get('location') || ''); };
+  for (const [from, to] of [['/parent/bookings.html?booking=a%201', '301 /Parent/Bookings?booking=a%201'], ['/public/login.html', '301 /Account/Login'], ['/public/forgot-password.html?uid=x&token=y', '301 /Account/ForgotPassword?uid=x&token=y'],
+    ['/meetingZoom/index.html?booking=1', '301 /Meeting/Index?booking=1'], ['/parent/bookings', '302 /Parent/Bookings'], ['/', '302 /Home/Index']]) { const x = await goes(p1, from); check(from + ' leads to the page', x === to, x); }
+
+  // ---------- messages that arrive while the page is open ----------
+  r = await p1.req('/parent/data/messages'); const talk = r.status === 200 ? await r.json() : {};
+  check('parent reads the current conversations', Array.isArray(JSON.parse(talk.values?.rafiqDirectConversations || 'null')), r.status);
+  r = await p1.req('/parent/data/messages?version=' + talk.version); check('nothing is sent when nothing changed', r.status === 204, r.status);
+  r = await sp.req('/specialist/data/messages'); check('a specialist who is not approved cannot read conversations', r.status === 403, r.status);
+  r = await p1.req('/specialist/data/messages'); check('a parent cannot read the specialist address', r.status !== 200, r.status);
+  r = await guest.req('/parent/data/messages'); check('a guest cannot read conversations', r.status !== 200, r.status);
+
   // ---------- every page, per role ----------
   const routes = {
-    guest: ['/home/index.html','/home/about.html','/home/contact.html','/public/index.html','/public/about.html','/public/caregiver-invitation.html','/public/forgot-password.html','/public/help-center.html','/public/login.html','/public/register.html'],
-    parent: '/parent/about-me.html /parent/activities.html /parent/ai-assistant.html /parent/album.html /parent/booking.html /parent/bookings.html /parent/challenges.html /parent/child-history.html /parent/child-profile.html /parent/daily-activity.html /parent/follow-up-request.html /parent/getting-started.html /parent/guide.html /parent/health.html /parent/invited-child.html /parent/messages.html /parent/milestones.html /parent/onboarding.html /parent/parent-dashboard.html /parent/payment.html /parent/play-on-screen.html /parent/screening.html /parent/settings.html /parent/specialist-profile.html /parent/specialist-report.html /parent/specialists.html /parent/start-guide.html /parent/subscription.html /parent/support-areas.html /parent/support-detail.html /parent/support-discovery.html /parent/support-journey.html /parent/support-practice.html /parent/support-tools.html /parent/support-visit.html'.split(' '),
-    specialist: '/specialist/availability.html /specialist/booking-details.html /specialist/clients.html /specialist/consultation.html /specialist/earnings.html /specialist/follow-up.html /specialist/messages.html /specialist/profile.html /specialist/report-form.html /specialist/schedule.html /specialist/specialist-bookings.html /specialist/specialist-dashboard.html /specialist/specialist-onboarding.html /specialist/specialist-settings.html'.split(' '),
-    admin: '/admin/admin-dashboard.html /admin/admin-settings.html /admin/ai-governance.html /admin/appearance.html /admin/billing-management.html /admin/bookings-management.html /admin/content-management.html /admin/reports-analytics.html /admin/specialist-approvals.html /admin/specialists-management.html /admin/support-requests.html /admin/users-management.html'.split(' ')
+    guest: ['/Home/Index','/Home/About','/Home/Contact','/Public/Index','/Public/About','/Public/CaregiverInvitation','/Account/ForgotPassword','/Public/HelpCenter','/Account/Login','/Account/Register'],
+    parent: '/Parent/AboutMe /Parent/Activities /Parent/AiAssistant /Parent/Album /Parent/Booking /Parent/Bookings /Parent/Challenges /Parent/ChildHistory /Parent/ChildProfile /Parent/DailyActivity /Parent/FollowUpRequest /Parent/GettingStarted /Parent/Guide /Parent/Health /Parent/InvitedChild /Parent/Messages /Parent/Milestones /Parent/Onboarding /Parent/ParentDashboard /Parent/Payment /Parent/PlayOnScreen /Parent/Screening /Parent/Settings /Parent/SpecialistProfile /Parent/SpecialistReport /Parent/Specialists /Parent/StartGuide /Parent/Subscription /Parent/SupportAreas /Parent/SupportDetail /Parent/SupportDiscovery /Parent/SupportJourney /Parent/SupportPractice /Parent/SupportTools /Parent/SupportVisit'.split(' '),
+    specialist: '/Specialist/Availability /Specialist/BookingDetails /Specialist/Clients /Specialist/Consultation /Specialist/Earnings /Specialist/FollowUp /Specialist/Messages /Specialist/Profile /Specialist/ReportForm /Specialist/Schedule /Specialist/SpecialistBookings /Specialist/SpecialistDashboard /Specialist/SpecialistOnboarding /Specialist/SpecialistSettings'.split(' '),
+    admin: '/Admin/AdminDashboard /Admin/AdminSettings /Admin/AiGovernance /Admin/Appearance /Admin/BillingManagement /Admin/BookingsManagement /Admin/ContentManagement /Admin/ReportsAnalytics /Admin/SpecialistApprovals /Admin/SpecialistsManagement /Admin/SupportRequests /Admin/UsersManagement'.split(' ')
   };
   const who = { guest, parent: p1, specialist: sp, admin: ad };
   for (const [role, list] of Object.entries(routes)) {
@@ -240,16 +253,16 @@ async function login(c, email) {
     check(`${role}: ${list.length} pages open`, bad.length === 0, bad.join(', '));
   }
   // Signed-out visitors and other roles are kept out.
-  for (const [role, path] of [['guest', '/parent/parent-dashboard.html'], ['guest', '/admin/admin-dashboard.html'], ['parent', '/admin/admin-dashboard.html'], ['parent', '/specialist/specialist-dashboard.html'], ['specialist', '/parent/health.html']]) {
+  for (const [role, path] of [['guest', '/Parent/ParentDashboard'], ['guest', '/Admin/AdminDashboard'], ['parent', '/Admin/AdminDashboard'], ['parent', '/Specialist/SpecialistDashboard'], ['specialist', '/Parent/Health']]) {
     const res = await who[role].req(path);
     check(`${role} kept out of ${path}`, res.status === 302 && !/^\/(parent|admin|specialist)\//.test(new URL(res.headers.get('location'), BASE).pathname), res.status + ' ' + res.headers.get('location'));
   }
-  const home = await p1.page('/parent/parent-dashboard.html');
+  const home = await p1.page('/Parent/ParentDashboard');
   check('no identity kept in sessionStorage by the bridge', !/sessionStorage\.setItem\('rafiqRole'/.test(home.html));
   check('identity served by the server', home.data?.role === 'parent' && home.data?.me === P1);
 
   // ---------- payment through CliQ (JoPACC sandbox; needs internet) ----------
-  const pay1 = await p1.page('/parent/payment.html'), pay2 = await p2.page('/parent/payment.html');
+  const pay1 = await p1.page('/Parent/Payment'), pay2 = await p2.page('/Parent/Payment');
   const FAM = 'family_' + P1;
   r = await p1.form('/parent/data/membership', { json: JSON.stringify({ familyId: FAM, plan: 'plus', status: 'active' }) }, pay1.token);
   check('Plus cannot start without CliQ', r.status === 400, r.status);
@@ -278,7 +291,7 @@ async function login(c, email) {
   // A session the specialist accepted (status confirmed), price 12.50.
   sql(`insert Bookings(SessionDate,SessionTime,ConsultationType,Status,Price,CreatedAt,ChildId,UserId,SpecialistId,ClientId,DataJson,UpdatedAt)
        select dateadd(day,5,cast(getdate() as date)),'10:00','online','confirmed',12.50,sysutcdatetime(),ChildId,'${P1}',(select top 1 SpecialistId from Specialists where VerificationStatus='approved'),'bk_t7b','{}',sysutcdatetime() from Children where ClientId='child_t7b'`);
-  const bk = await p1.page('/parent/bookings.html');
+  const bk = await p1.page('/Parent/Bookings');
   r = await p1.form('/parent/data/booking', { json: JSON.stringify({ id: 'bk_t7b', status: 'confirmed', sessionPayment: { status: 'paid', amount: 12.5 } }) }, bk.token);
   check('session cannot be marked paid without CliQ', r.status === 400, r.status);
   r = await p1.form('/parent/checkout/start', { kind: 'session', target: 'bk_t7b' }, bk.token);
@@ -291,7 +304,7 @@ async function login(c, email) {
     check('session paid, commission and held payout from the server', sp1?.status === 'paid' && sp1.payoutStatus === 'held' && Math.abs(Number(sp1.commission) - Math.round(12.5 * rate) / 100) < 0.011 && Math.abs(Number(sp1.specialistNet) + Number(sp1.commission) - 12.5) < 0.001, JSON.stringify(sp1));
     r = await p1.form('/parent/data/booking', { json: JSON.stringify({ id: 'bk_t7b', status: 'confirmed', sessionPayment: { status: 'paid', amount: 12.5 } }) }, bk.token);
     check('page sync after CliQ payment is accepted', r.status === 200, r.status);
-    const again = await p1.page('/parent/bookings.html');
+    const again = await p1.page('/Parent/Bookings');
     const served = JSON.parse(again.data?.values?.rafiqBookings || '[]').find(b => b.id === 'bk_t7b');
     check('booking served with CliQ payment', served?.sessionPayment?.provider === 'cliq' && served.sessionPayment.reference === ss.messageId, JSON.stringify(served?.sessionPayment || null));
     r = await p1.form('/parent/checkout/start', { kind: 'session', target: 'bk_t7b' }, bk.token);
@@ -312,10 +325,10 @@ async function login(c, email) {
        insert Reports(Summary,Observations,FollowUpPlan,Status,SubmittedAt,BookingId,DataJson)
          select N'Expressive language below age expectations; good receptive language and joint attention.',N'Uses about 15 words' + char(10) + N'Fronting of /k/ and /g/' + char(10) + N'Good eye contact and turn taking','Review in 4 weeks.','submitted',sysutcdatetime(),BookingId,JSON_MODIFY('{}','$.specialistNote',N'Sami enjoyed the picture cards.') from Bookings where ClientId='bk2_t7b';
        insert ReportRecommendations(OrderNo,Text,ReportId) select 1,N'Model two-word phrases during play.',ReportId from Reports r join Bookings b on b.BookingId=r.BookingId where b.ClientId='bk2_t7b';`);
-  const bk1 = await p1.page('/parent/bookings.html');
+  const bk1 = await p1.page('/Parent/Bookings');
   r = await guest.req('/parent/ai/session-questions', { method: 'POST' });
   check('guest cannot use the AI tools', r.status === 302 || r.status === 401 || r.status === 400, r.status);
-  const sf = await sp.page('/specialist/report-form.html');
+  const sf = await sp.page('/Specialist/ReportForm');
   r = await sp.form('/parent/ai/session-questions', { bookingId: 'bk3_t7b' }, sf.token);
   check('specialist cannot use the parent AI tools', r.status === 302 || r.status === 403, r.status);
   r = await p1.form('/specialist/ai/report-draft', { bookingId: 'bk3_t7b', notes: 'x'.repeat(40) }, bk1.token);
@@ -335,7 +348,7 @@ async function login(c, email) {
   check('too long questions rejected', r.status === 400, r.status);
   r = await p1.form('/parent/ai/save-questions', { bookingId: 'bk3_t7b', text: '1. How many words should he say now?' }, bk1.token);
   check('family saves questions for the specialist', r.status === 200, r.status);
-  const sb = await sp.page('/specialist/booking-details.html');
+  const sb = await sp.page('/Specialist/BookingDetails');
   const sbk = JSON.parse(sb.data?.values?.rafiqBookings || '[]').find(b => b.id === 'bk3_t7b');
   check('specialist sees the family questions', sbk?.familyQuestions === '1. How many words should he say now?', JSON.stringify(sbk?.familyQuestions));
   r = await sp.form('/specialist/ai/report-draft', { bookingId: 'bk3_t7b', notes: 'short' }, sf.token);
@@ -351,7 +364,7 @@ async function login(c, email) {
     const dr = r.status === 200 ? await r.json() : null;
     check('AI drafts the report from notes', !!dr?.summary && typeof dr.recommendations === 'string' && dr.recommendations.length > 0, r.status);
     check('the draft is not saved as a report', sql("select count(*) from Reports r join Bookings b on b.BookingId=r.BookingId where b.ClientId='bk3_t7b'") === '0');
-    const rp = await p1.page('/parent/specialist-report.html');
+    const rp = await p1.page('/Parent/SpecialistReport');
     let t0 = Date.now();
     r = await p1.form('/parent/ai/explain-report', { reportId: 'report_bk2_t7b', lang: 'en' }, rp.token);
     const ex = r.status === 200 ? await r.json() : null;
@@ -360,7 +373,7 @@ async function login(c, email) {
     r = await p1.form('/parent/ai/explain-report', { reportId: 'report_bk2_t7b', lang: 'en' }, rp.token);
     const ex2 = r.status === 200 ? await r.json() : null;
     check('explanation saved with the report (second time instant)', ex2?.meaning === ex?.meaning && Date.now() - t0 < 3000, Date.now() - t0 + 'ms');
-    const rp2 = await p1.page('/parent/specialist-report.html');
+    const rp2 = await p1.page('/Parent/SpecialistReport');
     const served = JSON.parse(rp2.data?.values?.rafiqSpecialistReports || '[]').find(x => x.id === 'report_bk2_t7b');
     check('report served with its explanation', served?.aiExplain?.en?.meaning === ex?.meaning);
   }

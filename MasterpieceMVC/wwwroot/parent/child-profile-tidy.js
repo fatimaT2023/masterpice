@@ -76,7 +76,7 @@
     hide(document.getElementById('profileVaccineCount')?.closest('section'));
     hide(document.querySelector('.child-profile-links')?.closest('section'));
     hide(document.getElementById('questionFeatureSummary'));
-    [...main.querySelectorAll(':scope > a.screen-flow-link')].filter(a => /parent-dashboard\.html/.test(a.getAttribute('href') || '')).forEach(hide);
+    [...main.querySelectorAll(':scope > a.screen-flow-link')].filter(a => /ParentDashboard/.test(a.getAttribute('href') || '')).forEach(hide);
 
     story(child, mainCol.querySelector('.rafiq-child-story'));
     measurements(child, document.getElementById('profileMeasurementsHeading')?.closest('section'), side);

@@ -6,22 +6,19 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MasterpieceMVC.Controllers;
 
-// Existing .html URLs are MVC routes, not static HTML files.
+// The pages open at /Controller/Action (the default route in Program.cs).
 public class HomeController(ILogger<HomeController> logger) : Controller
 {
-    [HttpGet("/")]
-    public IActionResult Start() => LocalRedirect("/home/index.html");
-
     [HttpGet("/Home/Error")]
     public IActionResult Error() => Problem("An unexpected error occurred.");
 
-    [HttpGet("/home/about.html")]
+    [HttpGet]
     public IActionResult About() => View();
 
-    [HttpGet("/home/contact.html")]
+    [HttpGet]
     public IActionResult Contact() => View();
 
-    [HttpGet("/home/index.html")]
+    [HttpGet]
     public async Task<IActionResult> Index([FromServices] ApplicationDbContext db, [FromServices] SpecialistDirectory directory)
     {
         var pricing = new HomePricingViewModel();

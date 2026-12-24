@@ -1,5 +1,5 @@
 /* The week after a concern: the plan is kept inside the concern record (rafiqConcernJourney_<child>.plan).
-   Used by screening.html (concern-hub.js) and by the home page, which shows the plan as one card: tick today's
+   Used by Screening (concern-hub.js) and by the home page, which shows the plan as one card: tick today's
    try, and after a week answer "how is it now?". */
 (() => {
   'use strict';
@@ -16,7 +16,7 @@
   // Better: the concern is closed and the good news goes to the growth journal.
   function better(child, state) {
     const k = 'rafiqAgeObservations_' + child.id, notes = JSON.parse(RafiqData.getItem(k) || '[]'); if (!Array.isArray(notes)) throw Error('Invalid notes');
-    const months = window.RafiqSetup.childContext(child).chronological, entry = { id: state.id + '_better', childId: child.id, type: 'observation', sourcePage: 'screening.html', text: say('A week after our concern, things are better. We wrote then: ', 'بعد أسبوع من القلق، الوضع تحسّن. وقتها كتبنا: ') + (state.answers?.example || ''), createdAt: new Date().toISOString(), chronologicalAgeMonths: months.totalMonths, ageDays: months.days };
+    const months = window.RafiqSetup.childContext(child).chronological, entry = { id: state.id + '_better', childId: child.id, type: 'observation', sourcePage: 'Screening', text: say('A week after our concern, things are better. We wrote then: ', 'بعد أسبوع من القلق، الوضع تحسّن. وقتها كتبنا: ') + (state.answers?.example || ''), createdAt: new Date().toISOString(), chronologicalAgeMonths: months.totalMonths, ageDays: months.days };
     if (!notes.some(n => n?.id === entry.id)) { Object.assign(entry, window.RafiqFamily.stamp(entry, null)); notes.push(entry); RafiqData.setItem(k, JSON.stringify(notes)); }
     state.plan.closedAt = new Date().toISOString(); state.plan.outcome = 'better'; save(state);
   }
@@ -32,7 +32,7 @@
       const example = String(state.answers?.example || ''), short = example.length > 90 ? example.slice(0, 90) + '…' : example;
       copy.append(make('p', say('Rafiq is asking', 'رفيق بيسألكم'), 'hm-kicker'), make('h2', say('How is it now?', 'كيف صار الوضع؟')), make('p', say('You told us: “' + short + '”', 'حكيتولنا: «' + short + '»')));
       for (const [id, text] of answers()) button(text, id === 'better' ? 'hm-button' : 'hm-plan-other', async () => {
-        if (id !== 'better') { location.assign('screening.html?child=' + encodeURIComponent(child.id) + '&followup=' + id); return; }
+        if (id !== 'better') { location.assign('Screening?child=' + encodeURIComponent(child.id) + '&followup=' + id); return; }
         try { better(child, state); copy.replaceChildren(make('h2', say('Lovely news!', 'خبر بيفرّح!')), make('p', say('We closed it and kept it in the growth journal.', 'سكّرنا الموضوع وحفظناه بسجل النمو.'))); acts.replaceChildren(); } catch { failed(); }
       });
     } else {
@@ -42,7 +42,7 @@
         const label = () => days.includes(day()) ? say('Done today ✓', 'عملناها اليوم ✓') : say('We did it today', 'عملناها اليوم'), count = () => { status.textContent = days.length ? say(days.length + (days.length === 1 ? ' day so far' : ' days so far'), days.length === 1 ? 'يوم واحد لهلّق' : days.length === 2 ? 'يومين لهلّق' : days.length + ' أيام لهلّق') : ''; };
         const b = button(label(), 'hm-button', () => { try { tick(state); if (!days.length) days.push(...state.plan.days); b.textContent = label(); b.disabled = true; count(); } catch { failed(); } }); b.disabled = days.includes(day()); count();
       }
-      open(step ? say('See the plan', 'شوفوا الخطة') : say('Open the plan', 'افتحوا الخطة'), 'screening.html', step ? 'hm-link' : 'hm-button');
+      open(step ? say('See the plan', 'شوفوا الخطة') : say('Open the plan', 'افتحوا الخطة'), 'Screening', step ? 'hm-link' : 'hm-button');
     }
     acts.append(status); box.append(copy, acts); return box;
   }

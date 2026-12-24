@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json.Nodes;
 using MasterpieceMVC.Data;
 using MasterpieceMVC.Models.Entities;
@@ -120,6 +122,15 @@ public class MessagingService(ApplicationDbContext db, FamilyService families, N
         data["rafiqCareReviews"] = reviews.ToJsonString();
     }
 
+    // The same data for a page that is already open, with a fingerprint so an unchanged answer need not be sent again.
+    public async Task<(Dictionary<string, string?> Values, string Version)> CurrentAsync(IQueryable<Conversation> visible)
+    {
+        var values = new Dictionary<string, string?>();
+        await FillAsync(values, visible.OrderBy(t => t.ConversationId));
+        var text = string.Join('\n', values.OrderBy(v => v.Key, StringComparer.Ordinal).Select(v => v.Value));
+        return (values, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text))));
+    }
+
     // Threads a parent may open: those of the children they can open.
     public IQueryable<Conversation> ForParent(string userId) =>
         db.Conversations.Where(t => families.AccessibleChildren(userId).Any(c => c.ChildId == t.ChildId));
@@ -226,7 +237,7 @@ public class MessagingService(ApplicationDbContext db, FamilyService families, N
 
         if (asSpecialist != null)
             await notices.ForChildAsync(t.Child, "message", "New message from your specialist", me.FullName + " sent a message.",
-                "messages.html?thread=" + Uri.EscapeDataString(t.ClientId!), me.Id);
+                "Messages?thread=" + Uri.EscapeDataString(t.ClientId!), me.Id);
         return Result.Ok;
     }
 
@@ -317,7 +328,7 @@ public class MessagingService(ApplicationDbContext db, FamilyService families, N
         care.DataJson = extra.ToJsonString();
         await db.SaveChangesAsync();
 
-        var link = "messages.html?thread=" + Uri.EscapeDataString(t.ClientId!);
+        var link = "Messages?thread=" + Uri.EscapeDataString(t.ClientId!);
         if (op is "accept" or "decline")
             await notices.ForChildAsync(t.Child, "followup", op == "accept" ? "Follow-up accepted" : "Follow-up request declined",
                 t.Specialist.User.FullName + (op == "accept" ? " accepted ongoing follow-up. You can message now." : " is not able to take this follow-up."), link, me.Id);
@@ -383,7 +394,7 @@ public class MessagingService(ApplicationDbContext db, FamilyService families, N
         t.DataJson = data.ToJsonString();
         await db.SaveChangesAsync();
         await notices.ForChildAsync(t.Child, "child", "Your specialist reviewed a shared entry", "Open the family conversation to read the recommendation.",
-            "messages.html?thread=" + Uri.EscapeDataString(t.ClientId!), me.Id);
+            "Messages?thread=" + Uri.EscapeDataString(t.ClientId!), me.Id);
         return Result.Ok;
     }
 }

@@ -1306,7 +1306,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   );
 
-  // The account is created on the server (POST /public/register.html → AccountController.Register).
+  // The account is created on the server (POST /Account/Register → AccountController.Register).
   // ASP.NET Core Identity hashes the password and stores the user in the database.
   function startRegistration() {
     if (isSubmitting) return;

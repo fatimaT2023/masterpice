@@ -10,7 +10,7 @@
   creativity:{title:t('Imagination and expression','الخيال والتعبير'),copy:t('Find age-appropriate ways to enjoy stories, playful sounds and creative play.','نلاقي طرق مناسبة للعمر للاستمتاع بالحكايات والأصوات واللعب الإبداعي.')},
   self_help:{title:t('Joining everyday routines','المشاركة بالروتين اليومي'),copy:t('Invite comfortable participation in everyday moments, with your support.','نشجع مشاركة مريحة باللحظات اليومية مع دعمكم.')}
  };
- const routes={activities:'daily-activity.html',development:'milestones.html',concern:'screening.html',explore:'parent-dashboard.html'};
+ const routes={activities:'DailyActivity',development:'Milestones',concern:'Screening',explore:'ParentDashboard'};
  function build(child){
   if(!window.RafiqFamily.canAccessId(child.id))throw Error('This child profile is unavailable.');
   const ageContext=window.RafiqSetup.childContext(child),profile=window.RafiqActivityMatching.profile(child),stage=window.RafiqChildHistoryAge.forChild(child).stage;
@@ -43,7 +43,7 @@
   // Also read structured fields saved by other version-2 clients without answer entries.
   const health=rows[1];for(const [key,label] of [['allergies','Allergies'],['medication','Medicines']]){const value=history[key];if(value&&typeof value==='object'&&!answers['health.'+(key==='medication'?'medicines':key)]){if(value.details&&!health.parts.some(p=>p.text===value.details))health.parts.push({text:value.details,user:true,label});else if(['yes','no'].includes(value.has))health.parts.push({text:labels[value.has],label});}}
   if(!rows[4].parts.length){for(const choice of history.goals?.choices||[])if(labels[choice])rows[4].parts.push({text:labels[choice]});if(history.goals?.details)rows[4].parts.push({text:history.goals.details,user:true});}
-  for(const row of rows){row.recorded=row.parts.length>0;row.parts=row.parts.slice(0,2);row.href='onboarding.html?edit='+encodeURIComponent(child.id)+'&return=guide&section='+(row.section==='details'?'details':'story')+(row.section==='details'?'':'&interviewSection='+encodeURIComponent(row.section));}
+  for(const row of rows){row.recorded=row.parts.length>0;row.parts=row.parts.slice(0,2);row.href='Onboarding?edit='+encodeURIComponent(child.id)+'&return=guide&section='+(row.section==='details'?'details':'story')+(row.section==='details'?'':'&interviewSection='+encodeURIComponent(row.section));}
   return {rows,answeredSections:rows.filter(row=>row.recorded).length,mostlyEmpty:rows.filter(row=>row.recorded).length<3};
  }
  window.RafiqSupportGuide={areas,routes,build,preview,saveFocus,finish,summary};

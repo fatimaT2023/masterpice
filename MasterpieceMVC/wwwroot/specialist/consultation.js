@@ -274,7 +274,7 @@ document.addEventListener(
     if (!specialist) {
 
       window.location.href =
-        "specialist-onboarding.html";
+        "SpecialistOnboarding";
 
       return;
     }
@@ -1400,7 +1400,7 @@ document.addEventListener(
 
 
         window.location.href =
-          "report-form.html";
+          "ReportForm";
       }
     );
 

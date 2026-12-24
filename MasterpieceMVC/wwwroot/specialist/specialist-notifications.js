@@ -492,7 +492,7 @@ document.addEventListener(
               bookingId: booking.id,
               read: false,
               createdAt: booking.requestedAt || booking.createdAt || now.toISOString(),
-              destination: "booking-details.html"
+              destination: "BookingDetails"
             });
           }
 
@@ -540,7 +540,7 @@ document.addEventListener(
 
 
                 destination:
-                  "booking-details.html"
+                  "BookingDetails"
               }
             );
 
@@ -595,7 +595,7 @@ document.addEventListener(
 
 
                 destination:
-                  "booking-details.html"
+                  "BookingDetails"
               }
             );
 
@@ -678,7 +678,7 @@ document.addEventListener(
 
 
                     destination:
-                      "booking-details.html"
+                      "BookingDetails"
                   }
                 );
 
@@ -737,7 +737,7 @@ document.addEventListener(
 
 
                 destination:
-                  "report-form.html"
+                  "ReportForm"
               }
             );
 
@@ -797,7 +797,7 @@ document.addEventListener(
 
 
                 destination:
-                  "earnings.html"
+                  "Earnings"
               }
             );
 
@@ -1215,7 +1215,7 @@ document.addEventListener(
             </p>
 
             <a
-              href="specialist-settings.html"
+              href="SpecialistSettings"
               class="notification-settings-link"
             >
               Open Settings

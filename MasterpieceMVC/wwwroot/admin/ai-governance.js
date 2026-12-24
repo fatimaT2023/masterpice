@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
   ) {
 
     window.location.href =
-      "../public/login.html";
+      "../Account/Login";
 
     return;
   }

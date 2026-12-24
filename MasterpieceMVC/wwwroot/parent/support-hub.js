@@ -1,4 +1,4 @@
-/* support-areas.html: two ways to start (a worry, a diagnosis), then the 11 areas. Choosing an area, a search
+/* SupportAreas: two ways to start (a worry, a diagnosis), then the 11 areas. Choosing an area, a search
    or the diagnosis door shows its topics in the same place; one topic opens in a window (also from ?topic=). Browsing saves nothing. */
 document.addEventListener('DOMContentLoaded', () => {
   'use strict';
@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const areaOf = topic => data.categories.find(c => c.id === topic.category);
   const childName = () => child?.name || say('your child', 'طفلكم');
   const autism = () => window.RafiqSupportJourney.active(child);
-  const discovery = () => 'support-discovery.html' + (child ? '?child=' + encodeURIComponent(child.id) + '&return=profile' : '');
+  const discovery = () => 'SupportDiscovery' + (child ? '?child=' + encodeURIComponent(child.id) + '&return=profile' : '');
   function topics() {
     if (query.trim()) return data.search({ query });
     if (view === 'child') return data.topics.filter(x => chosen.includes(x.id));
@@ -44,8 +44,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.title = say('Support | RAFIQ', 'الدعم | رفيق');
     const hero = el('section', 'cr-card su-hero'), doors = el('div', 'su-doors');
     hero.append(el('h1', '', say('How can we help ' + childName() + '?', 'كيف بنقدر نساعد ' + childName() + '؟')));
-    doors.append(door('is-worry', 'talk', say('Something worries us', 'في إشي مقلقنا'), say('Tell Rafiq in your words, and get clear steps.', 'احكوا لرفيق بكلماتكم، وبيقترح عليكم خطوات واضحة.'), say('Start', 'ابدأوا'), 'screening.html'),
-      autism() ? door('is-diagnosis', 'heart', say('Our daily tools', 'أدواتنا اليومية'), say('Your autism support journey: visits, home practice and follow-up.', 'مسار دعم التوحد: الزيارات، والتدريب بالبيت، والمتابعة.'), say('Open', 'افتحوا'), 'support-journey.html')
+    doors.append(door('is-worry', 'talk', say('Something worries us', 'في إشي مقلقنا'), say('Tell Rafiq in your words, and get clear steps.', 'احكوا لرفيق بكلماتكم، وبيقترح عليكم خطوات واضحة.'), say('Start', 'ابدأوا'), 'Screening'),
+      autism() ? door('is-diagnosis', 'heart', say('Our daily tools', 'أدواتنا اليومية'), say('Your autism support journey: visits, home practice and follow-up.', 'مسار دعم التوحد: الزيارات، والتدريب بالبيت، والمتابعة.'), say('Open', 'افتحوا'), 'SupportJourney')
         : door('is-diagnosis', 'steth', say('We have a diagnosis', 'عنا تشخيص'), say('Autism, ADHD, Down syndrome and more.', 'توحد، فرط حركة، متلازمة داون وغيرها.'), say('See the topics', 'شوفوا المواضيع')));
     hero.append(doors);
 
@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
     for (const id of tools) if (!locked.includes(id)) row(icons[id], t(services[id][0]), say(...lines[id]), services[id][2]);
     if (locked.length) row('lock', say('Child card, picture routines and preferences', 'بطاقة الطفل، وروتين بالصور، والتفضيلات'), say('They open after you record the diagnosis in the support questions. Go to the questions.', 'بيفتحوا بعد ما تسجّلوا التشخيص بأسئلة الدعم. روحوا للأسئلة.'), discovery());
     if (rows.children.length) dialog.append(el('h3', '', say('What you can do now', 'شو بتقدروا تعملوا هلّق')), rows);
-    const diagnosis = topic.type === 'diagnosis', ask = link('', say('Tell Rafiq about it', 'احكوا لرفيق عنها'), 'screening.html?area=' + encodeURIComponent(area.id)), find = link('', say('Find a specialist', 'لاقوا مختص'), 'specialists.html?specialty=' + encodeURIComponent(topic.specialty));
+    const diagnosis = topic.type === 'diagnosis', ask = link('', say('Tell Rafiq about it', 'احكوا لرفيق عنها'), 'Screening?area=' + encodeURIComponent(area.id)), find = link('', say('Find a specialist', 'لاقوا مختص'), 'Specialists?specialty=' + encodeURIComponent(topic.specialty));
     const order = diagnosis ? [find, ask] : [ask, find]; order[0].className = 'screen-flow-primary'; order[1].className = 'screen-flow-secondary'; actions.append(...order);
     dialog.append(actions, el('p', 'su-note', say('This is a guide to what can help. It is not a diagnosis.', 'هاد دليل للأشياء اللي بتساعد، مش تشخيص.')));
     dialog.addEventListener('close', () => { dialog.remove(); if (shown === topic) shown = null; }); dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });

@@ -3553,8 +3553,8 @@ Object.assign(window.RafiqHomeArabic, {
   "? Not Sure": "؟ لست متأكدًا",
   "Mark all as read": "تحديد الكل كمقروء",
   "Your latest RAFIQ updates": "آخر تحديثات رفيق",
-  "You're all caught up.": "اطلعت على جميع التحديثات.",
-  "New RAFIQ updates will appear here.": "تظهر تحديثات رفيق الجديدة هنا.",
+  "You're all caught up.": "ما في إشعارات جديدة.",
+  "New RAFIQ updates will appear here.": "التحديثات الجديدة بتظهر هون.",
   "Choose a child": "اختر طفلًا",
   "+ Add another child": "+ إضافة طفل آخر",
   "My account": "حسابي",
@@ -4563,6 +4563,7 @@ Object.assign(window.RafiqHomeArabic=window.RafiqHomeArabic||{},{
   "Browse topics": "تصفح المواضيع",
   "Choose a topic or search for an answer.": "اختر موضوعاً أو ابحث عن إجابة."
 });
+Object.assign(window.RafiqHomeArabic,{"1 question":"سؤال واحد","1 request":"طلب واحد","← Back":"→ رجوع","2 questions":"سؤالان","Write to us and follow the reply here.":"اكتب لنا وتابع الرد من هنا."});
 (window.RafiqArabicTemplates=window.RafiqArabicTemplates||[]).push({en:"{0} questions",ar:"{0} أسئلة"},{en:"{0} matching answers",ar:"{0} إجابات مطابقة"},{en:"Signed in as {0}",ar:"تم تسجيل الدخول باسم {0}"});
 
 Object.assign(window.RafiqHomeArabic=window.RafiqHomeArabic||{},{"Signed in as":"تم تسجيل الدخول باسم"});

@@ -48,21 +48,37 @@ Rafiq does not diagnose. It is a graduation project from Orange Coding Academy.
 | “I have a concern”: a short plan for the week | Reports, with an AI draft to review | Payments, refunds and transfers |
 | Booking, payment, reports and home practice | Messages and follow-up with families | Support requests and AI settings |
 
-Each role also has its own assistant. The site works in Arabic and English, on phones and computers.
+Each role also has its own assistant. The site works in Arabic and English, on phones and computers, in light and dark mode.
 
 ## Screenshots
 
 The people in these pictures are demo data.
 
-| Home | Parent dashboard |
+### On a phone
+
+A bottom bar keeps the main pages close. The colours follow the child, and one button switches between light and dark.
+
+<p align="center">
+  <img src="docs/images/phone-light-dark.jpg" alt="Rafiq on four phones: Adam’s activities and Yara’s home page, each in light and dark mode" width="100%">
+</p>
+
+### Light and dark mode
+
+| Light | Dark |
 |---|---|
-| ![Home page](docs/images/home.jpg) | ![Parent dashboard with the next step and the journey](docs/images/parent-dashboard.jpg) |
-| **A plan from a concern** | **Activities** |
-| ![This week’s plan with three small steps](docs/images/concern-plan.jpg) | ![Activities for the child](docs/images/activities.jpg) |
-| **Appointments** | **Specialist’s report** |
-| ![Appointments and their steps](docs/images/appointments.jpg) | ![Report with ideas to try at home](docs/images/report.jpg) |
-| **Specialist dashboard** | **Admin dashboard** |
-| ![Specialist dashboard](docs/images/specialist-dashboard.jpg) | ![Admin dashboard](docs/images/admin-dashboard.jpg) |
+| ![Parent dashboard in light mode](docs/images/dashboard-light.jpg) | ![Parent dashboard in dark mode](docs/images/dashboard-dark.jpg) |
+
+### On a computer
+
+| Parent dashboard | A plan from a concern |
+|---|---|
+| ![Parent dashboard with the next step and the journey](docs/images/parent-dashboard.jpg) | ![This week’s plan with three small steps](docs/images/concern-plan.jpg) |
+| **Activities** | **Appointments** |
+| ![Activities for the child](docs/images/activities.jpg) | ![Appointments and their steps](docs/images/appointments.jpg) |
+| **Specialist’s report** | **Admin dashboard** |
+| ![Report with ideas to try at home](docs/images/report.jpg) | ![Admin dashboard](docs/images/admin-dashboard.jpg) |
+| **Specialist dashboard** | **Specialist dashboard, dark mode** |
+| ![Specialist dashboard](docs/images/specialist-dashboard.jpg) | ![Specialist dashboard in dark mode](docs/images/specialist-dark.jpg) |
 
 <details>
 <summary><b>Arabic, on a phone</b></summary>
@@ -175,8 +191,8 @@ node tests/assistant-check.js http://localhost:5291
 
 | Script | What it covers | Last result (24 December 2026) |
 |---|---|---|
-| `rafiq-check.js` | Pages, permissions, booking, payments and AI tools | 103 of 103 passed |
-| `assistant-check.js` | Specialist and administrator assistants | 37 of 37 passed |
+| `rafiq-check.js` | Pages, permissions, booking, payments and AI tools | 114 of 114 passed |
+| `assistant-check.js` | Specialist and administrator assistants | 38 of 38 passed |
 | `email-check.js` | E-mails, against a fake mail server | 19 of 19 passed |
 
 `email-check.js` needs the site to start with test settings, written at the top of the file.

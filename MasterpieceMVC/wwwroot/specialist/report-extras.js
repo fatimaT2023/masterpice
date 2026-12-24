@@ -1,4 +1,4 @@
-/* Phase 5 follow-up report additions (report-form.html): areas discussed, suggested home
+/* Phase 5 follow-up report additions (ReportForm): areas discussed, suggested home
    activities chosen from Rafiq's existing activity library (age-suitable for this child) and
    recommended next steps. Saved with the report via RafiqReportExtras.collect().
    Demonstration content only: never a diagnosis, treatment outcome or improvement score. */

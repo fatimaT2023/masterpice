@@ -35,7 +35,7 @@
     box.append(el('strong', '', seen ? say('You noticed ' + seen + ' of ' + items.length + ' skills', 'لاحظتوا ' + seen + ' من ' + items.length + ' مهارات') : say('Which of these have you seen at home?', 'شو من هالمهارات شفتوه بالبيت؟')));
     const line = el('span', '', waiting >= 2 ? say('Some skills are not showing yet. Every child has their own pace, and a doctor or specialist can help. ', 'في كم مهارة لسا ما بيّنت. كل طفل إله وتيرته، والطبيب أو المختص بيقدر يساعدكم. ')
       : say('Not a test. Tick what you notice, and add a note when something stays with you.', 'مش اختبار. علّموا اللي بتلاحظوه، واكتبوا ملاحظة لما يعلق ببالكم إشي.'));
-    if (waiting >= 2) { const a = el('a', '', say('Tell us what you notice', 'احكولنا شو لاحظتوا')); a.href = 'screening.html'; line.append(a); }
+    if (waiting >= 2) { const a = el('a', '', say('Tell us what you notice', 'احكولنا شو لاحظتوا')); a.href = 'Screening'; line.append(a); }
     box.append(line);
     if (context.basis === 'corrected') box.append(el('span', '', say('Skills follow the corrected age.', 'المهارات حسب العمر المصحّح.')));
   }

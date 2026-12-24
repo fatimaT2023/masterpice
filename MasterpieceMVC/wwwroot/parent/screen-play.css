@@ -1,0 +1,43 @@
+/* "Play on screen" (screen-play.js) in the look of the other child pages. Colours, headings and cards come from child-records.css,
+   the game pieces from activity-play.css; this file sets their sizes. */
+.child-records .screen-play{--ps-ink:var(--cp-ink);--ps-muted:var(--cp-muted);max-width:none;margin:0;padding:0;gap:16px;color:var(--cp-ink)}
+.child-records .pk-back{display:inline-flex;align-items:center;min-height:36px;font-size:14.5px}
+.child-records .pk-back::before{content:'‹';margin-inline-end:7px;font-size:20px;line-height:1}[dir=rtl] .child-records .pk-back::before{content:'›'}
+.child-records .sp-head{margin-top:-12px}.child-records .sp-head .ps-icon{display:none}
+.child-records .sp-head h1{margin:0;font-size:clamp(28px,2.8vw,38px)}.child-records .sp-head>div{gap:4px}
+.child-records :is(.pk-lead,.sp-game p){font-size:16px;line-height:1.6;color:var(--cp-muted)}
+.child-records :is(.pk-help,.pk-tip,.today-footnote){font-size:14.5px;line-height:1.6}
+.child-records .today-footnote{margin-top:16px;padding:0;border:0;font-size:14px;text-align:start}
+.child-records .sp-game{box-sizing:border-box;gap:8px;padding:22px 24px;border:1px solid rgba(255,255,255,.88);border-radius:28px;background:linear-gradient(150deg,rgba(255,255,255,.76),rgba(255,255,255,.46));box-shadow:0 30px 60px -44px rgba(var(--cp-rgb),.55),inset 0 1px 0 rgba(255,255,255,.9)}
+.child-records .sp-game h2{font-size:22px}
+.child-records .sp-game .ps-badge,.child-records .pk-chip-row .ps-badge{padding:5px 14px;border-radius:99px;background:rgba(var(--cp-rgb),.12);color:var(--cp);font-size:14px;font-weight:700;line-height:1.5}
+.child-records .sp-game .pk-primary{min-width:150px;margin-top:auto}
+.child-records .sp-together{text-align:start}.child-records .sp-together a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:700}
+.child-records .screen-play :is(.pk-primary,.pk-secondary){min-height:50px;font-size:16px}
+.child-records .screen-play .pk-ghost,.child-records .pk-sound{min-height:44px;font-size:15px}
+/* one game */
+.child-records .sp-stage{gap:12px;padding:18px 24px 22px;border:1px solid rgba(255,255,255,.88);border-radius:28px;background:linear-gradient(150deg,rgba(255,255,255,.8),rgba(255,255,255,.52));box-shadow:0 30px 60px -44px rgba(var(--cp-rgb),.55)}
+.child-records .sp-stage h2{font-size:clamp(24px,2.4vw,31px);outline:0}
+.child-records .sp-stage>.pk-scene{width:128px;height:128px}.child-records .sp-stage>.pk-scene svg{width:64px;height:64px}
+.child-records .pk-progress-label{font-size:14.5px}
+.child-records .sp-feedback{font-size:19px;font-weight:700;color:var(--cp)}
+.child-records .pk-outcomes,.child-records .pk-noticed,.child-records .pk-note{max-width:620px}
+.child-records .pk-outcome{font-size:16px}
+.child-records .pk-noticed{text-align:center}.child-records :is(.pk-noticed legend,.pk-note label){margin-inline:auto;padding:0;font-size:16px}.child-records .pk-note label{margin:0}
+.child-records .pk-chip-grid{justify-content:center}.child-records .pk-chip{min-height:44px;font-size:15px}
+.child-records .pk-note textarea{border:1.5px solid rgba(var(--cp-rgb),.24);border-radius:18px;font-size:16px;line-height:1.6;color:var(--cp-ink)}
+.child-records .pk-error{font-size:15px;color:#8c2318}.child-records .pk-error:empty{display:none}
+.child-records .sp-stage .pk-nav{justify-content:center}.child-records .sp-stage .pk-nav>:last-child{margin:0}
+@media(max-width:640px){
+ .child-records .sp-game{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;justify-items:start;gap:4px 16px;padding:18px;border-radius:24px;text-align:start}
+ .child-records .sp-game .pk-scene{grid-row:1/4;width:84px;height:84px}.child-records .sp-game .pk-scene svg{width:42px;height:42px}
+ .child-records .sp-game>:is(.pk-primary,.pk-help){grid-column:1/-1}.child-records .sp-game .pk-primary{justify-self:stretch;margin-top:10px}
+ .child-records .sp-stage{padding:14px 16px 18px;border-radius:24px}
+ .child-records .sp-stage .pk-nav>*{flex:1 1 40%}
+}
+/* while playing: the "Next round" button stays on the screen */
+.child-records .sp-stage.is-playing{gap:8px}
+.is-playing .sp-target svg{width:104px;height:104px;display:block}
+.is-playing .sp-choice{width:118px;height:118px}.child-records .is-playing[data-game=sizes] .sp-choice{width:146px;height:146px}
+.is-playing .pk-progress{gap:6px;margin-top:-34px}
+@media(max-width:640px){.is-playing .pk-progress{margin-top:0}.is-playing .sp-choices{gap:8px}.is-playing .sp-choice{width:96px;height:96px}.child-records .is-playing[data-game=sizes] .sp-choice{width:132px;height:132px}.child-records .screen-play .pk-nav :is(.pk-primary,.pk-secondary){padding-inline:12px}}

@@ -2,11 +2,11 @@
 (() => {
  'use strict';const p=(en,ar)=>({en,ar});
  const services={
-  health:{href:'health.html?record=note',label:p('Write a health note','اكتبوا ملاحظة صحية')},
-  play:{href:'activities.html',label:p('Explore existing activities','استكشفوا الأنشطة الموجودة')},
-  concern:{href:'screening.html',label:p('Organize my observations','رتّبوا ملاحظاتكم')},
-  growth:{href:'milestones.html',label:p('Open saved observations','افتحوا الملاحظات المحفوظة')},
-  explore:{href:'support-areas.html',label:p('Explore support topics','استكشفوا مواضيع الدعم')}
+  health:{href:'Health?record=note',label:p('Write a health note','اكتبوا ملاحظة صحية')},
+  play:{href:'Activities',label:p('Explore existing activities','استكشفوا الأنشطة الموجودة')},
+  concern:{href:'Screening',label:p('Organize my observations','رتّبوا ملاحظاتكم')},
+  growth:{href:'Milestones',label:p('Open saved observations','افتحوا الملاحظات المحفوظة')},
+  explore:{href:'SupportAreas',label:p('Explore support topics','استكشفوا مواضيع الدعم')}
  };
  function build(question){const q=String(question||'').toLowerCase();
   const key=/sleep|bedtime|nap|feed|food|eat|نوم|تغذي|رضاع|حليب|أكل|اكل/.test(q)?'health':/play|activit|لعب|نشاط/.test(q)?'play':/concern|worri|doctor|قلق|طبيب/.test(q)?'concern':/record|observ|milestone|سجل|ملاحظ|نمو/.test(q)?'growth':'explore';

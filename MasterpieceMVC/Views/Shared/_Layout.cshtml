@@ -1,10 +1,13 @@
 <!doctype html>
-@Html.Raw("<html" + ViewData["HtmlAttributes"] + ">")
+@{ var dark = MasterpieceMVC.Services.DarkCss.IsDark(Context.Request); }
+@Html.Raw("<html" + ViewData["HtmlAttributes"] + (dark ? " data-mode=\"dark\">" : ">"))
 <head>
 <partial name="_SessionBridge" />
 @await RenderSectionAsync("Head", required: true)
 <link rel="stylesheet" href="/shared/glass-buttons.css" asp-append-version="true">
 <link rel="stylesheet" href="/shared/brand.css" asp-append-version="true">
+<link rel="stylesheet" href="/shared/dark.css" asp-append-version="true">
+<script src="/shared/dark-mode.js" asp-append-version="true"></script>
 <link rel="icon" href="/favicon.ico" sizes="32x32" asp-append-version="true">
 <link rel="icon" href="/shared/rafiq-icon.svg" type="image/svg+xml" asp-append-version="true">
 </head>
@@ -14,7 +17,7 @@
     // The assistant window of the admin and specialist workspaces (AssistantController).
     var workspace = User.IsInRole(MasterpieceMVC.Models.AppRoles.Admin) ? "admin" : User.IsInRole(MasterpieceMVC.Models.AppRoles.Specialist) ? "specialist" : null;
 }
-@if (workspace != null && Context.Request.Path.StartsWithSegments("/" + workspace) && Context.Request.Path != "/specialist/specialist-onboarding.html")
+@if (workspace != null && Context.Request.Path.StartsWithSegments("/" + workspace) && Context.Request.Path != "/Specialist/SpecialistOnboarding")
 {
     <link rel="stylesheet" href="/shared/staff-assistant.css" asp-append-version="true">
     <script src="/shared/staff-assistant.js" data-role="@workspace" asp-append-version="true"></script>

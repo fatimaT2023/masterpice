@@ -16,7 +16,7 @@ document.addEventListener(
     ) {
 
       window.location.href =
-        "../public/login.html";
+        "../Account/Login";
 
       return;
     }
@@ -1278,7 +1278,7 @@ document.addEventListener(
                 `
                 : `
                   <a
-                    href="specialist-approvals.html"
+                    href="SpecialistApprovals"
                     class="account-button"
                   >
                     Review Status

@@ -20,7 +20,7 @@ function save(type,child,payload,{storage=RafiqData,today=new Date(),id=null,qui
  if(type==='vaccine'){Object.assign(record,{name:payload.name.trim(),provider:String(payload.provider||'').trim(),note:String(payload.note||'').trim()});if(payload.scheduleKey)record.scheduleKey=String(payload.scheduleKey).slice(0,40);}
  if(type==='growth')Object.assign(record,{height:String(payload.height??'').trim()?Number(payload.height):null,weight:String(payload.weight??'').trim()?Number(payload.weight):null});
  if(type==='note')Object.assign(record,{title:payload.title.trim(),category:payload.category,details:payload.details.trim()});
- if(index>=0)records[index]=record;else records.push(record);storage.setItem(keys[type]+child.id,JSON.stringify(records));if(storage===RafiqData&&!quiet)window.RafiqFamily?.notify(child.id,'Health record updated','health.html');return record;
+ if(index>=0)records[index]=record;else records.push(record);storage.setItem(keys[type]+child.id,JSON.stringify(records));if(storage===RafiqData&&!quiet)window.RafiqFamily?.notify(child.id,'Health record updated','Health');return record;
 }
 function removed(type,childId,id,remove,storage=RafiqData){if(storage===RafiqData&&window.RafiqFamily&&!window.RafiqFamily.canAccessId(childId))throw Error('This child is not linked to your account.');const records=read(type,childId,storage),record=records.find(r=>r.id===id);if(!record)throw Error('Record not found');if(remove)record._deletedAt=new Date().toISOString();else delete record._deletedAt;storage.setItem(keys[type]+childId,JSON.stringify(records));}
 window.RafiqHealthRecords={keys,read,validate,save,removed};})();

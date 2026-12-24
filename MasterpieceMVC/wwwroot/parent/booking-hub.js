@@ -1,4 +1,4 @@
-/* booking.html?specialist=: how, which day, which time and an optional note, with the summary and "send" always beside them.
+/* Booking?specialist=: how, which day, which time and an optional note, with the summary and "send" always beside them.
    It sends a request only. The specialist answers first; the CliQ payment is made later from the appointments page.
    ?date= and ?time= come from the free times on the specialist's profile. */
 document.addEventListener('DOMContentLoaded', () => {
@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const kindTitle = k => k === 'online' ? say('Online', 'أونلاين') : say('In the clinic', 'بالعيادة');
   const longDay = d => (d.add < 2 ? S.dayText(d) + say(', ', '، ') : '') + S.dayText({ ...d, add: 9 });
   const waiting = () => A.read().find(b => b.childId === child.id && b.specialistId === s.id && A.stateOf(b) === 'pending' && !A.passed(b));
-  const appointment = b => 'bookings.html?booking=' + encodeURIComponent(b.id);
+  const appointment = b => 'Bookings?booking=' + encodeURIComponent(b.id);
   const whenText = b => S.when(b).text;
 
   // ---------- the summary beside the choices ----------
@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const box = el('section', 'cr-card bk-done'), h = el('h1', '', say('Your request was sent', 'وصل طلبكم')), mark = el('span', 'bk-mark'), next = el('ol', 'bk-next'), actions = el('div', 'bk-actions'); mark.innerHTML = svg('check', 34); h.tabIndex = -1;
     const item = (title, text) => { const li = el('li'), d = el('div'); d.append(el('strong', '', title), el('p', '', text)); li.append(d); next.append(li); };
     item(say('You get a reply', 'بيوصلكم الرد'), say('The request is accepted, or another time is suggested. You will see it in your notifications.', 'بينقبل الطلب، أو بينقترح وقت ثاني. وبتشوفوه بالإشعارات.')); item(say('You pay with CliQ', 'بتدفعوا بكليك'), say('Only after the request is accepted: ', 'بس بعد ما ينقبل الطلب: ') + S.priceText(sent)); item(say('You meet', 'بتلتقوا'), sent.consultationType === 'online' ? say('The video room opens from the appointment at its time.', 'غرفة الفيديو بتنفتح من صفحة الموعد بوقته.') : say('In the clinic, at the time you chose.', 'بالعيادة، بالوقت اللي اخترتوه.'));
-    actions.append(link('screen-flow-primary', say('See my appointment', 'شوفوا موعدكم'), appointment(sent))); actions.append(start.enabled(child) ? link('screen-flow-secondary', say('Prepare for the visit', 'جهّزوا للزيارة'), 'support-visit.html?child=' + encodeURIComponent(child.id)) : link('screen-flow-secondary', say('Back to home', 'ارجعوا للرئيسية'), 'parent-dashboard.html'));
+    actions.append(link('screen-flow-primary', say('See my appointment', 'شوفوا موعدكم'), appointment(sent))); actions.append(start.enabled(child) ? link('screen-flow-secondary', say('Prepare for the visit', 'جهّزوا للزيارة'), 'SupportVisit?child=' + encodeURIComponent(child.id)) : link('screen-flow-secondary', say('Back to home', 'ارجعوا للرئيسية'), 'ParentDashboard'));
     const lead = el('p', 'bk-lead', say(childName() + ' with ' + sent.specialistName + ', ' + whenText(sent), childName() + ' مع ' + sent.specialistName + '، ' + whenText(sent))); lead.id = 'successMessage';
     box.append(mark, h, lead, next, actions); return box;
   }
@@ -84,10 +84,10 @@ document.addEventListener('DOMContentLoaded', () => {
     box.append(main, el('aside', 'cr-card bk-summary')); return box;
   }
   function draw() {
-    document.title = say('Book a session | RAFIQ', 'حجز جلسة | رفيق'); const tabs = root.querySelector(':scope>.parent-records-tabs'), find = () => link('screen-flow-primary', say('Find a specialist', 'لاقوا مختص'), 'specialists.html'); let view, pending;
+    document.title = say('Book a session | RAFIQ', 'حجز جلسة | رفيق'); const tabs = root.querySelector(':scope>.parent-records-tabs'), find = () => link('screen-flow-primary', say('Find a specialist', 'لاقوا مختص'), 'Specialists'); let view, pending;
     if (sent) view = done();
     else if (!s) view = message(say('Choose a specialist first', 'اختاروا المختص أول'), say('Then you will see the free times here.', 'وبعدها بتشوفوا المواعيد الفاضية هون.'), find());
-    else if (pending = waiting()) view = message(say('You already sent a request', 'عندكم طلب مبعوت'), say(childName() + ' with ' + S.nameOf(s) + ', ' + whenText(pending) + '. Wait for the reply, or cancel it and choose another time.', childName() + ' مع ' + S.nameOf(s) + '، ' + whenText(pending) + '. استنّوا الرد، أو الغوا الطلب واختاروا وقت ثاني.'), link('screen-flow-primary', say('See my appointment', 'شوفوا موعدكم'), appointment(pending)), link('screen-flow-secondary', say('Other specialists', 'مختصين ثانيين'), 'specialists.html'));
+    else if (pending = waiting()) view = message(say('You already sent a request', 'عندكم طلب مبعوت'), say(childName() + ' with ' + S.nameOf(s) + ', ' + whenText(pending) + '. Wait for the reply, or cancel it and choose another time.', childName() + ' مع ' + S.nameOf(s) + '، ' + whenText(pending) + '. استنّوا الرد، أو الغوا الطلب واختاروا وقت ثاني.'), link('screen-flow-primary', say('See my appointment', 'شوفوا موعدكم'), appointment(pending)), link('screen-flow-secondary', say('Other specialists', 'مختصين ثانيين'), 'Specialists'));
     else if (!day || !S.types(s).length) view = message(say('No free times right now', 'ما في مواعيد فاضية هلأ'), say(S.nameOf(s) + ' has no open times yet. Try another specialist, or come back later.', 'لسا ما في مواعيد مفتوحة عند ' + S.nameOf(s) + '. شوفوا مختص ثاني، أو ارجعوا بعدين.'), find());
     else view = form();
     root.replaceChildren(...(tabs ? [tabs] : []), view); summary(); window.dispatchEvent(new Event('rafiq-booking-note'));
@@ -95,7 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   root.dataset.noTranslate = '';
   try {
-    const children = window.RafiqSetup.readChildren(), wanted = params.get('child') || window.RafiqFamily.selected(); child = children.find(c => c.id === wanted) || children[0]; if (!child) { location.replace('onboarding.html'); return; }
+    const children = window.RafiqSetup.readChildren(), wanted = params.get('child') || window.RafiqFamily.selected(); child = children.find(c => c.id === wanted) || children[0]; if (!child) { location.replace('Onboarding'); return; }
     window.RafiqFamily.select(child.id); s = window.RafiqSpecialistPublic.find(params.get('specialist') || sessionStorage.getItem('rafiqSelectedSpecialistId'));
     if (s) {
       days = S.days(s.id); const asked = days.find(d => d.iso === params.get('date')); day = asked || days[0] || null; time = asked?.times.find(x => x.clock === params.get('time')) || null; more = days.indexOf(day) >= FEW; if (S.types(s).length === 1) type = S.types(s)[0];

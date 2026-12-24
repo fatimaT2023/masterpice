@@ -113,7 +113,7 @@ public class ReportService(ApplicationDbContext db, NotificationService notices)
             report.ReportRecommendations.Add(new ReportRecommendation { OrderNo = i + 1, Text = recommendations[i] });
         await db.SaveChangesAsync();
         await notices.ForChildAsync(booking.Child, "report", "Your specialist’s report is ready",
-            "Read the summary and recommendations, then mark what you tried at home.", "bookings.html", me.UserId);
+            "Read the summary and recommendations, then mark what you tried at home.", "Bookings", me.UserId);
         return Result.Ok;
     }
 }

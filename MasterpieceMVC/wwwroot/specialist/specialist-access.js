@@ -9,11 +9,11 @@
  const matches=p=>p&&(user?p.email?.toLowerCase()===user.email?.toLowerCase():id&&p.id===id);
  const profile=(Array.isArray(directory)?directory.find(matches):null)||(matches(saved)?saved:null);
  const disabled=(user&&window.RafiqAccountStatus?.inactive(user))||(profile&&window.RafiqAccountStatus?.inactive({...profile,role:'specialist'}));
- if(disabled){sessionStorage.clear();location.replace('../public/login.html?account=inactive');return;}
+ if(disabled){sessionStorage.clear();location.replace('../Account/Login?account=inactive');return;}
  const approved=profile?.status==='approved'&&profile.verificationStatus!=='rejected';
  window.RafiqSpecialistAccess={user,profile,approved};
  if(profile){RafiqData.setItem('rafiqSpecialistProfile',JSON.stringify(profile));RafiqData.setItem('rafiqCurrentSpecialistId',profile.id);sessionStorage.setItem('rafiqSpecialistId',profile.id);}
- const onboarding=location.pathname.endsWith('/specialist-onboarding.html');
- if(!onboarding&&!approved){document.documentElement.classList.add('specialist-access-redirect');location.replace('specialist-onboarding.html');}
- if(onboarding&&approved)location.replace('specialist-dashboard.html');
+ const onboarding=location.pathname.endsWith('/SpecialistOnboarding');
+ if(!onboarding&&!approved){document.documentElement.classList.add('specialist-access-redirect');location.replace('SpecialistOnboarding');}
+ if(onboarding&&approved)location.replace('SpecialistDashboard');
 })();

@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MasterpieceMVC.Controllers;
 
-// Existing .html URLs are MVC routes, not static HTML files.
+// The pages open at /Controller/Action (the default route in Program.cs).
 [Authorize(Roles = AppRoles.Specialist)]
 public class SpecialistController(MasterpieceMVC.Data.ApplicationDbContext db, UserManager<MasterpieceMVC.Models.Entities.ApplicationUser> userManager) : Controller
 {
@@ -21,53 +21,53 @@ public class SpecialistController(MasterpieceMVC.Data.ApplicationDbContext db, U
             var approved = await db.Specialists.AnyAsync(s => s.UserId == userId && s.VerificationStatus == "approved");
             if (!approved)
             {
-                context.Result = Redirect("/specialist/specialist-onboarding.html");
+                context.Result = Redirect("/Specialist/SpecialistOnboarding");
                 return;
             }
         }
         await next();
     }
 
-    [HttpGet("/specialist/availability.html")]
+    [HttpGet]
     public IActionResult Availability() => View();
 
-    [HttpGet("/specialist/booking-details.html")]
+    [HttpGet]
     public IActionResult BookingDetails() => View();
 
-    [HttpGet("/specialist/clients.html")]
+    [HttpGet]
     public IActionResult Clients() => View();
 
-    [HttpGet("/specialist/consultation.html")]
+    [HttpGet]
     public IActionResult Consultation() => View();
 
-    [HttpGet("/specialist/earnings.html")]
+    [HttpGet]
     public IActionResult Earnings() => View();
 
-    [HttpGet("/specialist/follow-up.html")]
+    [HttpGet]
     public IActionResult FollowUp() => View();
 
-    [HttpGet("/specialist/messages.html")]
+    [HttpGet]
     public IActionResult Messages() => View();
 
-    [HttpGet("/specialist/profile.html")]
+    [HttpGet]
     public IActionResult Profile() => View();
 
-    [HttpGet("/specialist/report-form.html")]
+    [HttpGet]
     public IActionResult ReportForm() => View();
 
-    [HttpGet("/specialist/schedule.html")]
+    [HttpGet]
     public IActionResult Schedule() => View();
 
-    [HttpGet("/specialist/specialist-bookings.html")]
+    [HttpGet]
     public IActionResult SpecialistBookings() => View();
 
-    [HttpGet("/specialist/specialist-dashboard.html")]
+    [HttpGet]
     public IActionResult SpecialistDashboard() => View();
 
-    [HttpGet("/specialist/specialist-onboarding.html")]
+    [HttpGet]
     public IActionResult SpecialistOnboarding() => View();
 
-    [HttpGet("/specialist/specialist-settings.html")]
+    [HttpGet]
     public IActionResult SpecialistSettings() => View();
 
 }

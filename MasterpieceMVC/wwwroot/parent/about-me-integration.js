@@ -6,7 +6,7 @@
  const tr=s=>language()==='ar'?(C.messages[s]||s):s;
  const text=(key,child)=>tr(C.ui[key]).replaceAll('{name}',child.name||'');
  const el=(tag,value)=>{const n=document.createElement(tag);if(value)n.textContent=value;return n;};
- function link(child,view=false){return 'about-me.html?child='+encodeURIComponent(child.id)+(view?'&view=1':'');}
+ function link(child,view=false){return 'AboutMe?child='+encodeURIComponent(child.id)+(view?'&view=1':'');}
  function selected(){const id=new URLSearchParams(location.search).get('child')||window.RafiqFamily.selected();return window.RafiqSetup.readChildren().find(c=>c.id===id);}
  function card(child){const c=el('section');c.className='about-integration';c.id='aboutProfileCard';c.append(el('h2',text('title',child)),el('p',tr(C.ui.done).replace('{count}',M.profile(child).sectionsDone.length)));const a=el('a',text('edit',child));a.href=link(child);c.append(a);return c;}
  function offer(child,note){
@@ -27,12 +27,12 @@
  }
  function mount(){
   try{const page=location.pathname.split('/').pop(),child=selected();if(!child)return;
-   if(page==='child-profile.html'&&(child.supportProfile?.focus==='autism'||M.hasContent(child))&&!document.getElementById('aboutProfileCard'))document.getElementById('profileContent')?.append(card(child));
-   if(page==='parent-dashboard.html')reminder(child);
-   if(M.hasContent(child)&&['booking.html','screening.html'].includes(page)){const note=document.getElementById(page==='booking.html'?'bookingReason':'bookingNoteText');if(note)offer(child,note);}
+   if(page==='ChildProfile'&&(child.supportProfile?.focus==='autism'||M.hasContent(child))&&!document.getElementById('aboutProfileCard'))document.getElementById('profileContent')?.append(card(child));
+   if(page==='ParentDashboard')reminder(child);
+   if(M.hasContent(child)&&['Booking','Screening'].includes(page)){const note=document.getElementById(page==='Booking'?'bookingReason':'bookingNoteText');if(note)offer(child,note);}
   }catch{/* Existing page remains available if optional passport data cannot be read. */}
  }
- document.addEventListener('DOMContentLoaded',()=>{mount();if(location.pathname.endsWith('/screening.html')){const observer=new MutationObserver(mount);observer.observe(document.getElementById('concernSummaryAnswers')||document.body,{childList:true,subtree:true});}});
+ document.addEventListener('DOMContentLoaded',()=>{mount();if(location.pathname.endsWith('/Screening')){const observer=new MutationObserver(mount);observer.observe(document.getElementById('concernSummaryAnswers')||document.body,{childList:true,subtree:true});}});
  window.addEventListener('rafiq-support-change',mount);window.addEventListener('rafiq-booking-note',mount);
  window.addEventListener('rafiq:conversation',event=>conversation(event.detail));
  function conversation(detail){

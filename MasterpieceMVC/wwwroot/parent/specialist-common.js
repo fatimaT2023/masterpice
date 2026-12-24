@@ -53,7 +53,7 @@
   const freeText = id => { const first = days(id, 1)[0]; return first ? dayText(first) + say(', ', '، ') + timeText(first.times[0].slot) : say('No free times now', 'ما في مواعيد فاضية هلأ'); };
   function book(s, day, time) {
     try { sessionStorage.setItem('rafiqSelectedSpecialistId', s.id); } catch { /* The address carries the choice too. */ }
-    location.assign('booking.html?specialist=' + encodeURIComponent(s.id) + (day ? '&date=' + day.iso + '&time=' + encodeURIComponent(time.clock) : ''));
+    location.assign('Booking?specialist=' + encodeURIComponent(s.id) + (day ? '&date=' + day.iso + '&time=' + encodeURIComponent(time.clock) : ''));
   }
   // An appointment's own specialist; the directory lists approved ones only, so fall back to what the appointment holds.
   const of = b => (stored('rafiqSpecialists') || []).find(s => s?.id === b.specialistId) || { id: b.specialistId, fullName: b.specialistName, specialty: b.specialty };

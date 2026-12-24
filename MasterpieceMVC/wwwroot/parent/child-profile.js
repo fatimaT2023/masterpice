@@ -13,7 +13,7 @@ window.RafiqChildAvatar.render(get('profileAvatar'),child);
 get('changeChildPhoto').onclick=()=>window.RafiqChildAvatar.pick(window.RafiqFamily.child(child.id)||child,updated=>window.RafiqChildAvatar.render(get('profileAvatar'),updated));
 document.addEventListener('rafiq-child-change',()=>{const updated=window.RafiqSetup.readChildren().find(c=>c.id===child.id);if(updated)window.RafiqChildAvatar.render(get('profileAvatar'),updated);});
 get('profileAge').textContent=window.RafiqSetup.formatAge(context.chronological)||'Review date of birth';
-get('editChildProfile').href='onboarding.html?edit='+encodeURIComponent(child.id)+'&return=profile';
+get('editChildProfile').href='Onboarding?edit='+encodeURIComponent(child.id)+'&return=profile';
 const date=value=>{if(!window.RafiqSetup.ageFromBirth(value,new Date(9999,11,31)))return 'Not provided';return new Date(value+'T00:00:00').toLocaleDateString(document.documentElement.lang==='ar'?'ar-JO':'en-GB',{day:'numeric',month:'long',year:'numeric'});};
 const early={yes:'Yes',no:'No',unknown:'Not sure'};
 const details={'Date of birth':date(child.dateOfBirth||child.dob||child.birthDate),'Your relationship':({mother:'Mother',father:'Father',guardian:'Guardian',other:'Other'})[child.relationship]||'Not provided','Gender':({male:'Male',female:'Female',boy:'Boy',girl:'Girl'})[child.gender]||'Not provided','Born before the expected due date':early[child.bornBeforeDueDate]||'Not provided'};
@@ -46,7 +46,7 @@ if(get('profileWeight').textContent==='Not recorded yet'&&get('profileHeight').t
  const grid=sections[2]?.querySelector('.profile-measurement-grid');
  if(grid){
    grid.hidden=true;
-   const empty=document.createElement('div');empty.className='profile-measurement-empty';const link=document.createElement('a');link.href='health.html';link.className='screen-flow-secondary';link.textContent='Add first measurement';empty.append(link);grid.after(empty);
+   const empty=document.createElement('div');empty.className='profile-measurement-empty';const link=document.createElement('a');link.href='Health';link.className='screen-flow-secondary';link.textContent='Add first measurement';empty.append(link);grid.after(empty);
  }
 }
 const invitations=get('caregiverInvitations');

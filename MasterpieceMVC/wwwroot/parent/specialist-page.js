@@ -1,4 +1,4 @@
-/* specialist-profile.html?specialist=: who the specialist is on one side, the nearest free times and the two next steps on the other.
+/* SpecialistProfile?specialist=: who the specialist is on one side, the nearest free times and the two next steps on the other.
    Anything the specialist has not filled in is left out instead of showing an empty heading. */
 document.addEventListener('DOMContentLoaded', () => {
   'use strict';
@@ -30,8 +30,8 @@ document.addEventListener('DOMContentLoaded', () => {
       box.append(list);
     } else box.append(el('p', '', say('No free times right now. New ones appear here when they open.', 'ما في مواعيد فاضية هلأ. بس ينفتح موعد جديد بتلاقوه هون.')));
     pair(say('Session', 'الجلسة'), S.priceText(s)); if (pub.duration) pair(say('Length', 'المدة'), pub.duration); box.append(line);
-    const actions = el('div', 'pf-actions'); if (days.length) actions.append(button('screen-flow-primary', say('See all free times', 'كل المواعيد الفاضية'), () => S.book(s))); else actions.append(link('screen-flow-primary', say('Other specialists', 'مختصين ثانيين'), 'specialists.html'));
-    actions.append(link('screen-flow-secondary', say('Request follow-up', 'اطلبوا متابعة'), 'follow-up-request.html?specialist=' + encodeURIComponent(s.id))); box.append(actions, el('p', 'pf-small', say('Follow-up lets you exchange messages between sessions.', 'المتابعة بتخليكم تتراسلوا بين الجلسات.')));
+    const actions = el('div', 'pf-actions'); if (days.length) actions.append(button('screen-flow-primary', say('See all free times', 'كل المواعيد الفاضية'), () => S.book(s))); else actions.append(link('screen-flow-primary', say('Other specialists', 'مختصين ثانيين'), 'Specialists'));
+    actions.append(link('screen-flow-secondary', say('Request follow-up', 'اطلبوا متابعة'), 'FollowUpRequest?specialist=' + encodeURIComponent(s.id))); box.append(actions, el('p', 'pf-small', say('Follow-up lets you exchange messages between sessions.', 'المتابعة بتخليكم تتراسلوا بين الجلسات.')));
     return box;
   }
   function details(pub) {
@@ -51,10 +51,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const tabs = root.querySelector(':scope>.parent-records-tabs'), out = tabs ? [tabs] : [];
     if (!s) {
       document.title = say('Specialist | RAFIQ', 'المختص | رفيق'); const box = el('section', 'cr-card pf-missing');
-      box.append(el('h1', '', say('This specialist is not available now', 'هالمختص مش متاح هلأ')), el('p', '', say('You can choose someone else from the list.', 'بتقدروا تختاروا حدا ثاني من القائمة.')), link('screen-flow-primary', say('Find a specialist', 'لاقوا مختص'), 'specialists.html')); root.replaceChildren(...out, box); return;
+      box.append(el('h1', '', say('This specialist is not available now', 'هالمختص مش متاح هلأ')), el('p', '', say('You can choose someone else from the list.', 'بتقدروا تختاروا حدا ثاني من القائمة.')), link('screen-flow-primary', say('Find a specialist', 'لاقوا مختص'), 'Specialists')); root.replaceChildren(...out, box); return;
     }
     document.title = S.nameOf(s) + say(' | RAFIQ', ' | رفيق'); const pub = window.RafiqSpecialistPublic.normalize(s.publicProfile), top = el('div', 'pf-top'), more = details(pub); top.append(intro(pub), side(pub)); out.push(top); if (more) out.push(more);
-    if (child && start.enabled(child)) { const p = el('p', 'sp-help', say('Not sure what to ask? ', 'مش عارفين شو تسألوا؟ ')); p.append(link('sp-link', say('Questions to ask the specialist', 'أسئلة تسألوها للمختص'), 'start-guide.html?child=' + encodeURIComponent(child.id) + '#questions')); out.push(p); }
+    if (child && start.enabled(child)) { const p = el('p', 'sp-help', say('Not sure what to ask? ', 'مش عارفين شو تسألوا؟ ')); p.append(link('sp-link', say('Questions to ask the specialist', 'أسئلة تسألوها للمختص'), 'StartGuide?child=' + encodeURIComponent(child.id) + '#questions')); out.push(p); }
     root.replaceChildren(...out);
   }
 

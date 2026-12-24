@@ -9,7 +9,7 @@
  }
  const input=get('invitePublicUrl'),status=get('inviteStatus'),preview=get('invitePreview'),message=get('inviteMessage'),draft=get('inviteEmailDraft');
  const hosted=['https:','http:'].includes(location.protocol)&&!['localhost','127.0.0.1','[::1]'].includes(location.hostname);
- if(hosted)input.value=new URL('../public/register.html?role=parent',location.href).href;input.required=true;
+ if(hosted)input.value=new URL('../Account/Register?role=parent',location.href).href;input.required=true;
  form.addEventListener('submit',event=>{
   event.preventDefault();if(RafiqData.identity('rafiqRole')!=='admin')return;if(!form.reportValidity())return;
   preview.hidden=false;draft.hidden=true;draft.removeAttribute('href');get('copyInvite').disabled=true;message.value='';

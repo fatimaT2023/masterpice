@@ -199,7 +199,7 @@ document.addEventListener(
     if (!specialist) {
 
       window.location.href =
-        "specialist-onboarding.html";
+        "SpecialistOnboarding";
 
       return;
     }
@@ -443,7 +443,7 @@ document.addEventListener(
 
 
         approvalAction.href =
-          "availability.html";
+          "Availability";
 
 
         heroMessage.textContent =
@@ -493,7 +493,7 @@ document.addEventListener(
 
 
         approvalAction.href =
-          "specialist-settings.html";
+          "SpecialistSettings";
 
 
         heroMessage.textContent =
@@ -526,7 +526,7 @@ document.addEventListener(
 
 
         approvalAction.href =
-          "specialist-settings.html";
+          "SpecialistSettings";
 
 
         heroMessage.textContent =
@@ -892,7 +892,7 @@ document.addEventListener(
         item.innerHTML=`<div class="schedule-time"><strong>${escapeHTML(booking.time)}</strong><span>Today</span></div>
           <div class="schedule-info"><h3 data-user-content>${escapeHTML(booking.childName)}</h3><p data-user-content>${escapeHTML(booking.reason||"Consultation")}</p></div>
           <span class="consultation-badge">${typeLabel(booking.consultationType)}</span>
-          <a class="session-action ${booking===next?'primary-action':''}" href="${join?window.RafiqMeetingRoom.url(booking.id):'booking-details.html'}">${join?'Join session':'Open booking'}</a>`;
+          <a class="session-action ${booking===next?'primary-action':''}" href="${join?window.RafiqMeetingRoom.url(booking.id):'BookingDetails'}">${join?'Join session':'Open booking'}</a>`;
         item.querySelector('.session-action').addEventListener('click',()=>sessionStorage.setItem('rafiqSelectedSpecialistBooking',booking.id));
         todaySchedule.appendChild(item);
       });
@@ -957,7 +957,7 @@ document.addEventListener(
         item.innerHTML=`<time class="date-chip">${escapeHTML(formatBookingDate(booking))}</time>
           <h3 data-user-content>${escapeHTML(booking.childName)}</h3><span>${escapeHTML(booking.time)}</span>
           <span class="consultation-badge">${typeLabel(booking.consultationType)}</span>
-          <a class="view-button" href="booking-details.html">Open</a>`;
+          <a class="view-button" href="BookingDetails">Open</a>`;
         item.querySelector('.view-button').addEventListener('click',()=>sessionStorage.setItem('rafiqSelectedSpecialistBooking',booking.id));
         upcomingList.appendChild(item);
       });
@@ -980,7 +980,7 @@ document.addEventListener(
 
 
       window.location.href =
-        "consultation.html";
+        "Consultation";
     }
 
 

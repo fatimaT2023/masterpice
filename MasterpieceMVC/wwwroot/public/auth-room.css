@@ -1,3 +1,4 @@
+@media(max-width:600px){body.auth-room,.auth-room .register-layout{overflow-x:clip}}
 /* Shared auth identity. Existing pose layers, state attributes and timing remain intact. */
 body.auth-room {
   background: #eee8e2;

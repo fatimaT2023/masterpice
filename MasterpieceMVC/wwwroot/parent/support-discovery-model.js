@@ -78,7 +78,7 @@
   return {assessment:{situation:'worried',focus:null},concerns:{situation:'worried',focus:null},monitoring:{situation:'none',focus:null},private:{situation:'skipped',focus:null}}[d.status]||null;
  }
  function autismActive(d){const prof=profileFor(d);return prof?.focus==='autism'&&situations.includes(prof.situation);}
- function specialistHref(specialty){return 'specialists.html'+(specialty?'?specialty='+encodeURIComponent(specialty):'');}
+ function specialistHref(specialty){return 'Specialists'+(specialty?'?specialty='+encodeURIComponent(specialty):'');}
  // Relevant existing services, with the topics that led to each one. Priorities come first.
  function services(d){
   const map=new Map(),add=(id,source,extra={})=>{const e=map.get(id)||{id,sources:[],specialties:[],locked:false,priority:false};if(source&&!e.sources.includes(source))e.sources.push(source);if(extra.specialty&&!e.specialties.includes(extra.specialty))e.specialties.push(extra.specialty);map.set(id,e);};

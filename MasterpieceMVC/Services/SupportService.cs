@@ -124,6 +124,6 @@ public partial class SupportService(ApplicationDbContext db, NotificationService
     // Parents see support notices with their other notifications (specialists have no notification list yet).
     private Task NotifyAsync(SupportTicket ticket, string title, string message) =>
         ticket.RequesterRole == "parent"
-            ? notices.ForUserAsync(ticket.UserId, "support", title, message, "../public/help-center.html?from=parent")
+            ? notices.ForUserAsync(ticket.UserId, "support", title, message, "../Public/HelpCenter?from=parent")
             : Task.CompletedTask;
 }

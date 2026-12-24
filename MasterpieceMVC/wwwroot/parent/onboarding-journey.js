@@ -40,7 +40,7 @@
   }
   for(const id of ['previewAge','ageText'])get(id)?.setAttribute('data-no-translate','');
   // Move the plan note next to the save button, where the one-child limit matters.
-  function placeNote(){const note=document.querySelector('.membership-access-note');if(note&&!pages[2].contains(note))get('formStatus').before(note);}
+  function placeNote(){const note=document.querySelector('.membership-access-note');if(note&&!document.querySelector('.membership-actions')&&!pages[2].contains(note))get('formStatus').before(note);}
   placeNote();window.addEventListener('load',placeNote);
   // Clear a field's error as soon as its value becomes valid.
   name.addEventListener('input',()=>{if(get('nameField').classList.contains('has-error')&&name.value.trim()&&name.value.trim().length<=80)setError('nameField','nameError','');});

@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const addCert=make('button','+ Add another certificate','secondary-button');addCert.type='button';addCert.hidden=filled>=MAX_CERTS;
  addCert.onclick=()=>{const next=certRows.find(r=>r.row.hidden);if(next){next.row.hidden=false;next.title.focus();}addCert.hidden=!certRows.some(r=>r.row.hidden);};
  media.append(addCert);
- const preview=make('a','Open your public page as families see it ↗','text-link clinic-preview-link');preview.href='../parent/specialist-profile.html?specialist='+encodeURIComponent(profile.id);preview.target='_blank';preview.rel='noopener';media.append(preview);
+ const preview=make('a','Open your public page as families see it ↗','text-link clinic-preview-link');preview.href='../Parent/SpecialistProfile?specialist='+encodeURIComponent(profile.id);preview.target='_blank';preview.rel='noopener';media.append(preview);
 
  button.closest('.save-bar').before(work,media);
 

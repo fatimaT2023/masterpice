@@ -1,6 +1,6 @@
 /* Account directory with reversible restrictions and explicit family impact review. */
 (()=>{'use strict';
-if(RafiqData.identity('rafiqRole')!=='admin'){location.replace('../public/login.html');return;}
+if(RafiqData.identity('rafiqRole')!=='admin'){location.replace('../Account/Login');return;}
 const get=id=>document.getElementById(id),api=window.RafiqAccountStatus,family=window.RafiqAdminFamilies,dialog=get('accountActionDialog'),search=get('userSearch');let users=[],target=null,previous=null;
 const read=key=>{const records=JSON.parse(RafiqData.getItem(key)||'[]');if(!Array.isArray(records))throw Error('Invalid directory');return records;};
 const el=(tag,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node;};

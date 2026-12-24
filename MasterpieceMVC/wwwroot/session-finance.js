@@ -33,10 +33,10 @@
 
   function panel() {
     reconcile();
-    const admin = location.pathname.endsWith('/billing-management.html');
+    const admin = location.pathname.endsWith('/BillingManagement');
     if (admin) return; // Admin finance has its own unified workspace.
-    const doctor = location.pathname.endsWith('/earnings.html');
-    const parent = location.pathname.endsWith('/bookings.html');
+    const doctor = location.pathname.endsWith('/Earnings');
+    const parent = location.pathname.endsWith('/Bookings');
     if (!admin && !doctor && !parent) return;
     const profile = read('rafiqSpecialistProfile', null);
     if (doctor && (!profile || profile.status !== 'approved')) return;

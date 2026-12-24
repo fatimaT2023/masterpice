@@ -79,7 +79,7 @@ public class NotificationService(ApplicationDbContext db, FamilyService families
             o["type"] = n.Type ?? "general";
             o["title"] = n.Title;
             o["message"] = n.Body ?? "";
-            o["link"] = n.Link;
+            o["link"] = PageLinks.Current(n.Link);
             o["createdAt"] = Stamp(n.CreatedAt);
             if (n.Child != null) o["childId"] = n.Child.ClientId;
             o["readBy"] ??= new JsonObject();

@@ -4,7 +4,7 @@ const titles={vaccine:'Record a vaccine received',growth:'Record height or weigh
 function error(message){get('healthError').textContent=message;get('healthError').hidden=false;}
 function today(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
 function load(){records=Object.keys(store.keys).flatMap(type=>store.read(type,child.id).map(record=>({type,record})));}
-try{const children=api.readChildren();child=children.find(c=>c.id===(window.RafiqFamily ? window.RafiqFamily.selected() : RafiqData.getItem('rafiqCurrentChildId')))||children[0];if(!child){location.replace('onboarding.html');return;}load();}catch{error('We couldn’t read the health records in this browser. Existing records have not been changed. Check browser storage and reload.');return;}
+try{const children=api.readChildren();child=children.find(c=>c.id===(window.RafiqFamily ? window.RafiqFamily.selected() : RafiqData.getItem('rafiqCurrentChildId')))||children[0];if(!child){location.replace('Onboarding');return;}load();}catch{error('We couldn’t read the health records in this browser. Existing records have not been changed. Check browser storage and reload.');return;}
 const K=window.RafiqServicesKit,view=window.RafiqHealthView;
 get('recordDate').min=child.dateOfBirth||'';get('recordDate').max=today();
 const errors={date:['recordDate','errorDate'],name:['recordVaccineName','errorName'],height:['recordHeight','errorHeight'],weight:['recordWeight','errorWeight'],measurement:['recordHeight','errorMeasurement'],title:['recordNoteTitle','errorTitle'],details:['recordDetails','errorDetails']};

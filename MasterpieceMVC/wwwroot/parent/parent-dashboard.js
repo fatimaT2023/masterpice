@@ -4,7 +4,7 @@ const get=id=>document.getElementById(id),text=(id,value)=>{get(id).textContent=
 let children,child,model;
 function fail(message){text('todayError',message);get('todayError').hidden=false;}
 try{
- children=window.RafiqSetup.readChildren();if(!children.length){location.replace('onboarding.html');return;}
+ children=window.RafiqSetup.readChildren();if(!children.length){location.replace('Onboarding');return;}
  // An explicit ?child= (used by the Home child switcher) wins, so theme and data never lag behind the selection.
  const requested=new URLSearchParams(location.search).get('child');
  child=children.find(item=>item.id===requested)||children.find(item=>item.id===(window.RafiqFamily ? window.RafiqFamily.selected() : RafiqData.getItem('rafiqCurrentChildId')))||children[0];
@@ -24,7 +24,7 @@ if(model.next.support || model.next.report || (model.upcoming && model.upcoming.
  priority={title:model.next.title,description:model.next.description,label:model.next.label,url:model.next.url,reason:model.next.reason,report:model.next.report};
 }else if(model.upcoming){
  const booking=model.upcoming.booking;
- priority={title:'Your next appointment',description:(booking.specialistName||'Your specialist')+' · '+new Intl.DateTimeFormat('en',{day:'numeric',month:'short'}).format(model.upcoming.date)+(booking.time?' · '+booking.time:''),label:'View appointment',url:'bookings.html',reason:'COMING UP'};
+ priority={title:'Your next appointment',description:(booking.specialistName||'Your specialist')+' · '+new Intl.DateTimeFormat('en',{day:'numeric',month:'short'}).format(model.upcoming.date)+(booking.time?' · '+booking.time:''),label:'View appointment',url:'Bookings',reason:'COMING UP'};
 }
 if(priority){
  get('todayPriority').hidden=false;

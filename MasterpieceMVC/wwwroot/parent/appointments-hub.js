@@ -1,4 +1,4 @@
-/* bookings.html: the child's appointments. The list is on one side; the chosen appointment is on the other with its one next step
+/* Bookings: the child's appointments. The list is on one side; the chosen appointment is on the other with its one next step
    (answer a new time, pay with CliQ, enter the video room, read the report). ?booking= opens one appointment.
    Every change goes through RafiqAppointments and waits for the server (RafiqSpecialists.commit). */
 document.addEventListener('DOMContentLoaded', () => {
@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const paid = await window.RafiqCliQ.pay('session', b.id, step => { status.textContent = step === 'sending' ? say('Sending the request to CliQ…', 'عم نبعت الطلب لكليك…') : say('Waiting for CliQ to confirm…', 'بنستنى تأكيد كليك…'); });
         // The server already recorded the payment; this only brings the page's own copy up to date.
         try { await change(b, 'pay', { payment: { payerId: paid.payerId, payerName: window.RafiqFamily?.actor().name || '', refundTo: 'original_payment_method', provider: 'cliq', status: 'paid', amount: Number(paid.amount), commissionRate: Number(paid.commissionRate), commission: Number(paid.commission), specialistNet: Number(paid.specialistNet), payoutStatus: paid.payoutStatus || 'held', reference: paid.reference, paidAt: paid.paidAt, isSandbox: true } }); }
-        catch { location.replace('bookings.html?booking=' + id(b.id)); return; }
+        catch { location.replace('Bookings?booking=' + id(b.id)); return; }
         busy = false; const mark = el('span', 'bk-mark'); mark.innerHTML = svg('check', 34); d.querySelector('h2').textContent = say('Paid. Your appointment is confirmed', 'اندفع، وموعدكم تأكد');
         const ref = el('p', '', say('Reference: ', 'رقم الدفع: ')); ref.append(el('bdi', '', paid.reference)); body.replaceChildren(mark, el('p', 'ap-strong', S.when(b).text), ref, actionsBox(button('screen-flow-primary', say('Done', 'تمام'), () => d.close()))); d.addEventListener('close', () => root.querySelector('.ap-one h2')?.focus()); draw(); body.querySelector('button').focus();
       } catch (error) { busy = go.disabled = false; back.hidden = false; status.textContent = payError(error.message); }
@@ -102,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ---------- the chosen appointment ----------
   function facts(list) { const dl = el('dl', 'bk-rows'); for (const [k, v] of list) { const d = el('div'), dd = el('dd', '', v); dd.dir = 'auto'; d.append(el('dt', '', k), dd); dl.append(d); } return dl; }
-  const reportLink = (cls, b) => { const a = link(cls, say('Read the report', 'اقرأوا التقرير'), 'specialist-report.html?booking=' + id(b.id)); a.onclick = () => window.RafiqCareJourney?.openReport(b); return a; };
+  const reportLink = (cls, b) => { const a = link(cls, say('Read the report', 'اقرأوا التقرير'), 'SpecialistReport?booking=' + id(b.id)); a.onclick = () => window.RafiqCareJourney?.openReport(b); return a; };
   function steps(b, kind, report) {
     const now = { wait: 1, answer: 1, pay: 2, ready: 3, closing: 4, done: report ? 5 : 4 }[kind]; if (now === undefined) return null; const ol = el('ol', 'ap-steps');
     [say('Request', 'الطلب'), say('Reply', 'الرد'), say('Payment', 'الدفع'), say('Session', 'الجلسة'), say('Report', 'التقرير')].forEach((name, i) => { const li = el('li', i < now ? 'is-done' : i === now ? 'is-now' : '', name); if (i === now) li.setAttribute('aria-current', 'step'); ol.append(li); }); return ol;
@@ -126,14 +126,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const time = el('div', 'ap-when'), icon = el('span', 'ap-icon'), words = el('div'); icon.innerHTML = svg('calendar', 26); words.append(el('strong', '', when.day), el('span', '', when.time + say(', ', '، ') + (online(b) ? say('online', 'أونلاين') : say('in the clinic', 'بالعيادة')))); time.append(icon, words);
     box.append(top, time); const track = steps(b, kind, report); if (track) box.append(track); box.append(el('p', 'ap-advice', advice(b, kind, report)));
     const words2 = kind === 'answer' ? b.proposal?.note : kind === 'rejected' ? b.declineReason : ''; if (words2) { const q = el('blockquote', 'ap-quote', words2); q.dir = 'auto'; q.dataset.userContent = ''; box.append(q); }
-    const main = [], more = [], again = () => link('screen-flow-primary', say('Choose another time', 'اختاروا وقت ثاني'), 'booking.html?specialist=' + id(b.specialistId)), others = () => link('screen-flow-secondary', say('Other specialists', 'مختصين ثانيين'), 'specialists.html'), questions = cls => button(cls, questionsOf(b) ? say('Your questions', 'أسئلتكم') : say('Prepare your questions', 'جهّزوا أسئلتكم'), () => askQuestions(b));
+    const main = [], more = [], again = () => link('screen-flow-primary', say('Choose another time', 'اختاروا وقت ثاني'), 'Booking?specialist=' + id(b.specialistId)), others = () => link('screen-flow-secondary', say('Other specialists', 'مختصين ثانيين'), 'Specialists'), questions = cls => button(cls, questionsOf(b) ? say('Your questions', 'أسئلتكم') : say('Prepare your questions', 'جهّزوا أسئلتكم'), () => askQuestions(b));
     if (kind === 'answer') { const yes = button('screen-flow-primary', say('Accept this time', 'بناسبنا'), () => { no.disabled = true; quick(b, 'acceptProposal', say('Great. Now pay to confirm the appointment.', 'تمام. هلأ ادفعوا عشان يتأكد الموعد.'), yes); }), no = button('screen-flow-secondary', say('It does not suit us', 'ما بناسبنا'), () => { yes.disabled = true; quick(b, 'declineProposal', say('The request is closed. You can choose another time.', 'انسكّر الطلب. بتقدروا تختاروا وقت ثاني.'), no); }); main.push(yes, no); }
     if (kind === 'pay') main.push(button('screen-flow-primary', say('Pay with CliQ: ' + money(b), 'ادفعوا بكليك: ' + money(b)), () => askPay(b)), questions('screen-flow-secondary'));
     if (kind === 'ready') { if (canEnter(b)) main.push(link('screen-flow-primary', say('Enter the video room', 'ادخلوا غرفة الفيديو'), M.url(b.id))); main.push(questions(canEnter(b) ? 'screen-flow-secondary' : 'screen-flow-primary')); }
     if (kind === 'wait') main.push(questions('screen-flow-primary'));
-    if (kind === 'done') { if (report) main.push(reportLink('screen-flow-primary', b)); if (!b.review) main.push(button(report ? 'screen-flow-secondary' : 'screen-flow-primary', say('Rate the session', 'قيّموا الجلسة'), () => askRating(b))); more.push(link('sp-link', say('Book again', 'احجزوا كمان مرة'), 'booking.html?specialist=' + id(b.specialistId)), link('sp-link', say('Ask for ongoing follow-up', 'اطلبوا متابعة مستمرة'), 'follow-up-request.html?specialist=' + id(b.specialistId) + '&child=' + id(child.id))); }
+    if (kind === 'done') { if (report) main.push(reportLink('screen-flow-primary', b)); if (!b.review) main.push(button(report ? 'screen-flow-secondary' : 'screen-flow-primary', say('Rate the session', 'قيّموا الجلسة'), () => askRating(b))); more.push(link('sp-link', say('Book again', 'احجزوا كمان مرة'), 'Booking?specialist=' + id(b.specialistId)), link('sp-link', say('Ask for ongoing follow-up', 'اطلبوا متابعة مستمرة'), 'FollowUpRequest?specialist=' + id(b.specialistId) + '&child=' + id(child.id))); }
     if (['late', 'unpaid', 'rejected', 'cancelled'].includes(kind)) main.push(again(), others());
-    if (['wait', 'pay', 'ready'].includes(kind) && window.RafiqSupportStart?.enabled(child)) more.push(link('sp-link', say('Prepare for the visit', 'جهّزوا للزيارة'), 'support-visit.html?child=' + id(child.id)));
+    if (['wait', 'pay', 'ready'].includes(kind) && window.RafiqSupportStart?.enabled(child)) more.push(link('sp-link', say('Prepare for the visit', 'جهّزوا للزيارة'), 'SupportVisit?child=' + id(child.id)));
     if (['pay', 'ready'].includes(kind)) more.push(button('sp-link', say('Add to my calendar', 'ضيفوه للتقويم'), () => calendar(b)));
     if (['wait', 'pay', 'ready'].includes(kind)) more.push(button('sp-link ap-cancel', kind === 'wait' ? say('Cancel the request', 'الغوا الطلب') : say('Cancel the appointment', 'الغوا الموعد'), () => askCancel(b)));
     if (['late', 'unpaid'].includes(kind)) more.push(button('sp-link ap-cancel', say('Close this request', 'سكّروا هالطلب'), () => askCancel(b)));
@@ -151,9 +151,9 @@ document.addEventListener('DOMContentLoaded', () => {
   function draw() {
     document.title = say('Appointments | RAFIQ', 'المواعيد | رفيق'); const tabs = root.querySelector(':scope>.parent-records-tabs'), list = rows(), open = list.filter(b => !A.over(b)).sort((a, b) => rank(a) - rank(b) || at(a) - at(b)), past = list.filter(b => A.over(b)).sort((a, b) => at(b) - at(a));
     const current = list.find(b => b.id === chosen) || open[0] || past[0] || null, head = el('div', 'ap-head'), h = el('h1', '', say(childName() + '’s appointments', 'مواعيد ' + childName())), view = [head]; head.append(h);
-    if (list.length) head.append(link('screen-flow-secondary', say('Book a session', 'احجزوا جلسة'), 'specialists.html'));
+    if (list.length) head.append(link('screen-flow-secondary', say('Book a session', 'احجزوا جلسة'), 'Specialists'));
     if (said) { const p = el('p', 'ap-said', said); p.setAttribute('role', 'status'); p.tabIndex = -1; view.push(p); }
-    if (!current) { const box = el('section', 'cr-card pf-missing'), a = el('div', 'bk-actions'); a.append(link('screen-flow-primary', say('Find a specialist', 'لاقوا مختص'), 'specialists.html'), link('screen-flow-secondary', say('Tell Rafiq what worries you', 'احكوا لرفيق شو مقلقكم'), 'screening.html')); box.append(el('h2', '', say('No appointments yet', 'لسا ما في مواعيد')), el('p', '', say('When you book a session, you will follow it here: the reply, the payment, the video room and the report.', 'لما تحجزوا جلسة بتتابعوها من هون: الرد، والدفع، وغرفة الفيديو، والتقرير.')), a); view.push(box); }
+    if (!current) { const box = el('section', 'cr-card pf-missing'), a = el('div', 'bk-actions'); a.append(link('screen-flow-primary', say('Find a specialist', 'لاقوا مختص'), 'Specialists'), link('screen-flow-secondary', say('Tell Rafiq what worries you', 'احكوا لرفيق شو مقلقكم'), 'Screening')); box.append(el('h2', '', say('No appointments yet', 'لسا ما في مواعيد')), el('p', '', say('When you book a session, you will follow it here: the reply, the payment, the video room and the report.', 'لما تحجزوا جلسة بتتابعوها من هون: الرد، والدفع، وغرفة الفيديو، والتقرير.')), a); view.push(box); }
     else {
       if (earlier === null || !open.length || !past.length) earlier = !open.length; if (chosen && list.some(b => b.id === chosen)) earlier = past.includes(current); const grid = el('div', 'ap-top'), side = el('aside', 'cr-card ap-side'), shown = earlier ? past : open, many = all ? shown : shown.slice(0, FEW);
       if (open.length && past.length) { const pick = el('div', 'ap-pick'); for (const [is, label] of [[false, say('Coming up', 'الجاي')], [true, say('Earlier', 'السابق')]]) { const x = button('', label + ' (' + (is ? past : open).length + ')', () => { chosen = null; earlier = is; all = false; said = ''; chosen = (is ? past : open)[0].id; draw(); root.querySelectorAll('.ap-pick button')[Number(is)].focus(); }); x.setAttribute('aria-pressed', String(is === earlier)); pick.append(x); } side.append(pick); }
@@ -165,7 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   root.dataset.noTranslate = '';
   try {
-    const kids = window.RafiqSetup.readChildren(), asked = A.read().find(b => b.id === chosen), wanted = asked?.childId || params.get('child') || window.RafiqFamily.selected(); child = kids.find(c => c.id === wanted) || kids[0]; if (!child) { location.replace('onboarding.html'); return; }
+    const kids = window.RafiqSetup.readChildren(), asked = A.read().find(b => b.id === chosen), wanted = asked?.childId || params.get('child') || window.RafiqFamily.selected(); child = kids.find(c => c.id === wanted) || kids[0]; if (!child) { location.replace('Onboarding'); return; }
     if (window.RafiqFamily.selected() !== child.id) window.RafiqFamily.select(child.id);
     draw(); K.onLang(draw);
     // The video room button appears by itself when its time comes.

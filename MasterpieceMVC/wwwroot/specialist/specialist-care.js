@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const get=id=>document.getElementById(id),main=document.querySelector('main');if(!main)return;
  const read=key=>{const value=JSON.parse(RafiqData.getItem(key)||'[]');if(!Array.isArray(value))throw Error('Saved care information could not be read.');return value;};
  const link=(text,href)=>{const a=make('a',text);a.href=href;a.className='care-link';return a;};
- const conversation=thread=>'messages.html?thread='+encodeURIComponent(thread.id);
+ const conversation=thread=>'Messages?thread='+encodeURIComponent(thread.id);
  function connections(){
   const rows=[];
   for(const thread of dm.list(viewer)){
@@ -65,10 +65,10 @@ document.addEventListener('DOMContentLoaded',()=>{
    const unfinished=read('rafiqBookings').filter(b=>b.specialistId===viewer.id&&b.status==='completed'&&!reports.some(r=>r.bookingId===b.id));
    const pending=rows.filter(r=>r.state.status==='pending').length;
    const unread=validThreads.reduce((sum,thread)=>sum+dm.unread(thread,viewer),0);
-   for(const [count,text,href] of [[unfinished.length,'Completed sessions awaiting a report','report-form.html'],[pending,'New follow-up requests','follow-up.html?tab=pending'],[unread,'Unread messages','messages.html']]){
+   for(const [count,text,href] of [[unfinished.length,'Completed sessions awaiting a report','ReportForm'],[pending,'New follow-up requests','FollowUp?tab=pending'],[unread,'Unread messages','Messages']]){
     if(!count)continue;
     const row=make('div');row.className='attention-row';const action=link(text,href);
-    if(href==='report-form.html')action.addEventListener('click',()=>sessionStorage.setItem('rafiqSelectedSpecialistBooking',unfinished[0].id));
+    if(href==='ReportForm')action.addEventListener('click',()=>sessionStorage.setItem('rafiqSelectedSpecialistBooking',unfinished[0].id));
     row.append(make('strong',String(count)),action);mount.append(row);
    }
    if(!mount.childElementCount){const line=make('p','All caught up');line.className='attention-clear';mount.append(line);}
@@ -83,10 +83,10 @@ document.addEventListener('DOMContentLoaded',()=>{
    const note=make('p',booking.reason||'No booking note was shared.');note.setAttribute('data-user-content','');contextCard.append(note);
    const sessionActions=make('section');window.RafiqAppointmentUI?.render(sessionActions,booking,'specialist');contextCard.append(sessionActions);
    const row=connections().find(r=>r.thread.childId===booking.childId&&r.thread.parentId===booking.parentId);
-   if(row?.state.status==='active'){contextCard.append(link('Review this child’s shared journal','follow-up.html?tab=active&case='+encodeURIComponent(row.thread.id)));}
+   if(row?.state.status==='active'){contextCard.append(link('Review this child’s shared journal','FollowUp?tab=active&case='+encodeURIComponent(row.thread.id)));}
    else contextCard.append(make('p','This appointment does not grant access to the child’s journal.'));
    if(row)contextCard.append(link('Open family conversation',conversation(row.thread)));
-   if(page==='report-form.html'){
+   if(page==='ReportForm'){
     const submitted=read('rafiqSpecialistReports').some(r=>r.bookingId===booking.id&&r.specialistId===viewer.id&&r.status==='submitted');
     contextCard.append(make('p',submitted?'The submitted report is available to the parent. They can record their own follow-up or send you a question.':'A draft is private. Submit the report when it is ready to become available to the parent.'));
    }
@@ -94,10 +94,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  profile();
  let refresh=()=>{};
- if(page==='follow-up.html'){document.querySelectorAll('[data-care-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.careFilter;selected=null;followUps();}));refresh=followUps;}
- else if(page==='specialist-dashboard.html'){refresh=dashboard;}
- else if(['booking-details.html','consultation.html','report-form.html'].includes(page)){main.append(contextCard);refresh=sessionContext;}
- else if(page==='clients.html'){const heading=main.querySelector('h1');if(heading)heading.textContent='Consultation history';const note=make('p','These children have consultation records. Ongoing follow-up is managed separately.');note.className='care-history-note';note.append(link('Open ongoing follow-up','follow-up.html?tab=active'));if(heading)heading.after(note);}
- if(page==='report-form.html'&&get('reportStatus')&&typeof MutationObserver!=='undefined')new MutationObserver(()=>sessionContext()).observe(get('reportStatus'),{attributes:true,childList:true,subtree:true});
+ if(page==='FollowUp'){document.querySelectorAll('[data-care-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.careFilter;selected=null;followUps();}));refresh=followUps;}
+ else if(page==='SpecialistDashboard'){refresh=dashboard;}
+ else if(['BookingDetails','Consultation','ReportForm'].includes(page)){main.append(contextCard);refresh=sessionContext;}
+ else if(page==='Clients'){const heading=main.querySelector('h1');if(heading)heading.textContent='Consultation history';const note=make('p','These children have consultation records. Ongoing follow-up is managed separately.');note.className='care-history-note';note.append(link('Open ongoing follow-up','FollowUp?tab=active'));if(heading)heading.after(note);}
+ if(page==='ReportForm'&&get('reportStatus')&&typeof MutationObserver!=='undefined')new MutationObserver(()=>sessionContext()).observe(get('reportStatus'),{attributes:true,childList:true,subtree:true});
  refresh();window.addEventListener('focus',()=>{if(!window.rafiqCareReviewDirty)refresh();});window.addEventListener('storage',event=>{if(event.key===null||event.key?.startsWith('rafiq')){if(window.rafiqCareReviewDirty){if(get('careStatus'))get('careStatus').textContent='New information is available. Your review draft is kept; reload after saving or copying it.';}else refresh();}});
 });

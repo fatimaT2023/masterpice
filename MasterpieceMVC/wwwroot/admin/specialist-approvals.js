@@ -16,7 +16,7 @@ document.addEventListener(
     ) {
 
       window.location.href =
-        "../public/login.html";
+        "../Account/Login";
 
       return;
     }

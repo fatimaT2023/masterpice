@@ -12,7 +12,7 @@ using System.Text;
 namespace MasterpieceMVC.Controllers;
 
 // Sign-up, sign-in and sign-out with ASP.NET Core Identity.
-// The page URLs stay the same as the original site (/public/login.html, /public/register.html).
+// The pages open at /Account/Login, /Account/Register and /Account/ForgotPassword.
 public class AccountController(
     UserManager<ApplicationUser> userManager,
     SignInManager<ApplicationUser> signInManager,
@@ -25,7 +25,7 @@ public class AccountController(
 
     // ---------- Login ----------
 
-    [HttpGet("/public/login.html")]
+    [HttpGet]
     [AllowAnonymous]
     public async Task<IActionResult> Login(string? returnUrl = null)
     {
@@ -40,7 +40,7 @@ public class AccountController(
         return View(LoginView, new LoginViewModel { ReturnUrl = returnUrl });
     }
 
-    [HttpPost("/public/login.html")]
+    [HttpPost]
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel model)
@@ -79,7 +79,7 @@ public class AccountController(
 
     // ---------- Register ----------
 
-    [HttpGet("/public/register.html")]
+    [HttpGet]
     [AllowAnonymous]
     public IActionResult Register(string? role = null, string? invite = null)
     {
@@ -91,7 +91,7 @@ public class AccountController(
         return View(RegisterView, model);
     }
 
-    [HttpPost("/public/register.html")]
+    [HttpPost]
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(RegisterViewModel model)
@@ -133,7 +133,7 @@ public class AccountController(
         logger.LogInformation("New {Role} account {Email} created.", identityRole, email);
 
         if (identityRole == AppRoles.Parent && !string.IsNullOrWhiteSpace(model.Invite))
-            return Redirect("/public/caregiver-invitation.html?invite=" + Uri.EscapeDataString(model.Invite));
+            return Redirect("/Public/CaregiverInvitation?invite=" + Uri.EscapeDataString(model.Invite));
 
         return identityRole == AppRoles.Specialist
             ? RedirectToAction("SpecialistOnboarding", "Specialist")
@@ -142,12 +142,12 @@ public class AccountController(
 
     // ---------- Forgotten password ----------
 
-    [HttpGet("/public/forgot-password.html")]
+    [HttpGet]
     [AllowAnonymous]
     public IActionResult ForgotPassword() => View("~/Views/Public/ForgotPassword.cshtml");
 
     // The answer is the same whether the account exists or not.
-    [HttpPost("/public/forgot-password.html")]
+    [HttpPost, ActionName("ForgotPassword")]
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SendResetLink([FromForm] string? address)
@@ -167,12 +167,12 @@ public class AccountController(
             email.Queue(user.Email, "إعادة تعيين كلمة السر · Reset your RAFIQ password",
                 "وصلنا طلب لتغيير كلمة سر حسابكم في رفيق. الرابط بيشتغل مرة وحدة ولمدة ساعة. إذا ما طلبتوا هاد، تجاهلوا الرسالة وكلمة السر بتضل زي ما هي.",
                 "We received a request to change your RAFIQ password. The link works once, for one hour. If you did not ask for it, ignore this message and your password stays the same.",
-                "تغيير كلمة السر", "Reset password", $"/public/forgot-password.html?uid={Uri.EscapeDataString(user.Id)}&token={token}");
+                "تغيير كلمة السر", "Reset password", $"/Account/ForgotPassword?uid={Uri.EscapeDataString(user.Id)}&token={token}");
         }
         return Ok();
     }
 
-    [HttpPost("/public/reset-password")]
+    [HttpPost]
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ResetPassword([FromForm] string? uid, [FromForm] string? token, [FromForm] string? password)
@@ -202,7 +202,7 @@ public class AccountController(
 
     // ---------- Logout ----------
 
-    [HttpPost("/account/logout")]
+    [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
@@ -212,7 +212,7 @@ public class AccountController(
 
     // ---------- Access denied ----------
 
-    [HttpGet("/account/access-denied")]
+    [HttpGet]
     [AllowAnonymous]
     public async Task<IActionResult> AccessDenied()
     {

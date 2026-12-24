@@ -1,0 +1,105 @@
+/* "Messages". The shared look is in child-records.css, the face in specialist-hub.css, the pills and windows in appointments-hub.css, the check boxes in report-hub.css. */
+#messagesHub{display:grid!important;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start;padding-bottom:20px!important}
+#messagesHub>#parentServiceContext{display:none!important}
+body:has(#messagesHub) .rafiq-step-toast{display:none!important}
+.ms-icon{flex:none;display:grid;color:var(--cp)}
+
+/* the list and the conversation fill one screen; only the messages scroll */
+.child-records .ms-frame{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);height:calc(100dvh - 228px);min-height:470px;padding:0;overflow:hidden}
+.ms-side{display:flex;flex-direction:column;gap:12px;min-height:0;padding:16px 14px;border-inline-end:1px solid rgba(var(--cp-rgb),.14)}
+.ms-rows{display:grid;align-content:start;gap:6px;flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
+.ms-search{box-sizing:border-box;width:100%;min-height:46px;padding:0 18px;border:1px solid rgba(var(--cp-rgb),.18);border-radius:99px;background:rgba(255,255,255,.82);color:var(--cp-ink);font:inherit;font-size:15px}
+.ms-row{display:flex;align-items:flex-start;gap:12px;width:100%;box-sizing:border-box;padding:12px;border:0;border-radius:20px;background:none;color:var(--cp-ink);font:inherit;text-align:start;cursor:pointer}
+.ms-row:hover{background:rgba(255,255,255,.55)}.ms-row[aria-pressed=true]{background:#fff;box-shadow:0 12px 26px -20px rgba(var(--cp-rgb),.9)}
+.ms-row .sp-face{width:48px;height:48px;font-size:16px}
+.ms-words{flex:1;display:grid;gap:2px;min-width:0}
+.ms-line{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.ms-line strong{min-width:0;overflow:hidden;font-size:15.5px;text-overflow:ellipsis;white-space:nowrap}
+.ms-line time{flex:none;font-size:12.5px;color:var(--cp-muted)}
+.ms-line small{min-width:0;overflow:hidden;font-size:14px;line-height:1.5;color:var(--cp-muted);text-overflow:ellipsis;white-space:nowrap}
+.ms-new{flex:none;display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:99px;background:var(--cp);color:#fff;font-size:12.5px}
+.ms-row:has(.ms-new) small{color:var(--cp-ink);font-weight:700}
+.ms-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}
+.ms-child{padding:2px 10px;border-radius:99px;background:rgba(var(--cp-rgb),.12);color:var(--cp-ink);font-size:12.5px;font-weight:600}
+.ms-tags .ap-pill{padding:2px 10px;font-size:12.5px}
+.child-records .ms-none{padding:10px 12px}
+.ms-past summary{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--cp);font-size:14.5px;font-weight:700;cursor:pointer}
+
+.ms-chat{display:flex;flex-direction:column;min-width:0;min-height:0;background:rgba(255,255,255,.5)}
+.ms-head{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid rgba(var(--cp-rgb),.12)}
+.ms-head .sp-face{width:52px;height:52px;font-size:17px}
+.ms-who{flex:1;min-width:0}
+.child-records .ms-who h2{font-size:21px;outline:0;overflow-wrap:anywhere}.ms-who a{color:inherit;text-decoration:none}.ms-who a:hover{color:var(--cp);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.5px}
+.child-records .ms-manage{display:inline-flex;align-items:center;gap:8px;width:auto;min-height:44px;margin:0;padding:0 18px;white-space:nowrap}
+.ms-back{display:none;flex:none;place-items:center;width:44px;height:44px;margin-inline-start:-8px;padding:0;border:0;border-radius:50%;background:none;color:var(--cp);cursor:pointer}[dir=rtl] .ms-back svg{transform:scaleX(-1)}
+.ms-strip{display:flex;align-items:center;gap:0 10px;margin:12px 22px 0;padding:2px 16px;border-radius:16px;background:rgba(var(--cp-rgb),.1);font-size:14.5px;font-weight:600}
+.ms-strip>span:nth-child(2){flex:1;min-width:0}
+.ms-log{flex:1;display:flex;flex-direction:column;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;outline-offset:-3px!important}
+.ms-flow{display:flex;flex-direction:column;gap:10px;margin-top:auto;padding:18px 22px}
+.child-records .ms-day{align-self:center;margin:6px 0;padding:4px 14px;border-radius:99px;background:rgba(255,255,255,.85);font-size:13px;font-weight:600}
+.ms-bubble{align-self:flex-start;box-sizing:border-box;max-width:min(78%,560px);padding:11px 16px;border-radius:8px 22px 22px 22px;background:#fff;box-shadow:0 10px 24px -20px rgba(var(--cp-rgb),.9)}
+[dir=rtl] .ms-bubble{border-radius:22px 8px 22px 22px}
+.child-records .ms-bubble p{color:var(--cp-ink);font-size:16px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.ms-bubble time{display:block;margin-top:2px;font-size:12.5px;color:var(--cp-muted);text-align:end}
+.ms-bubble small{display:block;font-size:13.5px;line-height:1.6;color:var(--cp-muted)}
+.ms-bubble.is-mine{align-self:flex-end;border-radius:22px 8px 22px 22px;background:var(--cp)}[dir=rtl] .ms-bubble.is-mine{border-radius:8px 22px 22px 22px}
+.child-records .ms-bubble.is-mine :is(p,time,small,strong){color:#fff}
+.ms-shared{display:block;margin-bottom:4px;font-size:14px;color:var(--cp)}
+.ms-review{border:1.5px solid rgba(var(--cp-rgb),.28)}
+.ms-review blockquote{max-height:96px;margin:4px 0 8px;padding:6px 14px;overflow:auto;border-inline-start:4px solid rgba(var(--cp-rgb),.4);border-radius:8px;background:rgba(var(--cp-rgb),.07);font-size:14.5px;line-height:1.6;overflow-wrap:anywhere}
+.ms-bubble .ms-decision{margin-top:6px;color:var(--cp-ink);font-weight:700}
+.ms-hello{display:grid;justify-items:center;gap:8px;padding:26px 0;text-align:center}
+.ms-foot{padding:0 22px 18px}
+.ms-starters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.ms-chip{min-height:42px;padding:6px 16px;border:1.5px solid rgba(var(--cp-rgb),.28);border-radius:99px;background:rgba(255,255,255,.85);color:var(--cp-ink);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}.ms-chip:hover{border-color:var(--cp)}
+.ms-compose{display:flex;align-items:flex-end;gap:6px;padding:5px;border:1.5px solid rgba(var(--cp-rgb),.26);border-radius:28px;background:#fff}.ms-compose:focus-within{border-color:var(--cp);box-shadow:0 0 0 4px rgba(var(--cp-rgb),.12)}
+.child-records .ms-compose textarea{flex:1;min-width:0;min-height:44px;margin:0;padding:10px 6px;border:0;outline:0!important;background:none;box-shadow:none;color:var(--cp-ink);font:inherit;font-size:16px;line-height:24px;resize:none}
+.ms-tool,.ms-send{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;cursor:pointer}
+.ms-tool{background:none}.ms-tool:hover{background:rgba(var(--cp-rgb),.1)}
+.ms-send{background:var(--cp);color:#fff}.ms-send:hover{background:var(--child-theme-accent-hover)}.ms-send:disabled{background:rgba(var(--cp-rgb),.16);color:var(--cp);cursor:default}
+.ms-left:not(:empty){display:block;margin-top:6px;font-size:13px;color:var(--cp-muted);text-align:end}
+.child-records .ms-foot .bk-error{margin-bottom:10px}
+.ms-closed{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 18px;margin:0 22px 18px;padding:14px 18px;border-radius:20px;background:rgba(var(--cp-rgb),.1);text-align:center}
+.child-records .ms-closed p{color:var(--cp-ink);font-size:15px;font-weight:600}.child-records .ms-closed a{width:auto;min-height:44px;margin:0;padding:0 18px}
+#messagesHub #aboutConversationLink{align-self:flex-start;display:inline-flex;align-items:center;min-height:42px;margin:0 0 10px;padding:0 16px;border:1.5px solid rgba(var(--cp-rgb),.28);border-radius:99px;background:rgba(255,255,255,.85);color:var(--cp-ink);font-size:14.5px;font-weight:600;text-decoration:none}
+
+/* nothing yet */
+.ms-empty{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:30px;min-height:min(520px,calc(100dvh - 240px));padding:38px 44px}
+.ms-start{display:grid;gap:16px}
+.child-records .ms-start h2{font-size:clamp(25px,2.4vw,32px)}.child-records .ms-start>p{max-width:46ch;font-size:16.5px;line-height:1.7}
+.ms-known{display:flex;align-items:center;gap:14px;justify-self:start;padding:10px 24px 10px 10px;border-radius:99px;background:rgba(255,255,255,.8)}[dir=rtl] .ms-known{padding:10px 10px 10px 24px}
+.ms-known .sp-face{width:52px;height:52px;font-size:17px}.ms-known span:last-child{display:grid}.ms-known strong{font-size:16px}.ms-known small{font-size:14px;color:var(--cp-muted)}
+.child-records .ms-start .ap-actions :is(a,button){padding-inline:26px}
+.ms-art{display:grid;gap:16px;max-width:360px;width:100%;margin-inline:auto}
+.ms-say{display:grid;gap:10px;width:62%;box-sizing:border-box;padding:20px 22px;border-radius:10px 28px 28px 28px;background:#fff;box-shadow:0 24px 44px -30px rgba(var(--cp-rgb),.9)}
+.ms-say i{height:9px;border-radius:9px;background:rgba(var(--cp-rgb),.2)}.ms-say i:last-child{width:60%}
+.ms-say.is-two{justify-self:end;width:72%;border-radius:28px 10px 28px 28px;background:var(--cp)}.ms-say.is-two i{background:rgba(255,255,255,.55)}
+.ms-say.is-last{width:auto;justify-self:start;padding:16px 22px;color:#ff8a6b}
+[dir=rtl] .ms-say{border-radius:28px 10px 28px 28px}[dir=rtl] .ms-say.is-two{border-radius:10px 28px 28px 28px}
+@media(prefers-reduced-motion:no-preference){.is-empty .ms-say{animation:ms-in .5s both}.is-empty .ms-say.is-two{animation-delay:.25s}.is-empty .ms-say.is-last{animation-delay:.5s}@keyframes ms-in{from{opacity:0;transform:translateY(14px)}}}
+
+/* windows */
+html body dialog.cr-dialog:has(.ms-window){width:min(620px,calc(100vw - 28px))}
+.ms-window{display:grid;gap:14px}.ms-window .ap-actions{align-items:center;margin-top:4px}.ms-window [hidden]{display:none!important}
+.ms-window .bk-error{margin:0;padding:10px 14px;border-radius:14px;background:#fdecea;color:#8c2318;font-weight:600}
+.ms-window .fu-check{margin:0;font-weight:400}.ms-window .fu-check input{width:22px;min-height:22px;height:22px;padding:0}
+.ms-window .fu-check strong{overflow-wrap:anywhere}
+.ms-window .screen-flow-primary{width:auto;padding-inline:28px}.ms-window .screen-flow-secondary{width:auto;padding-inline:22px}
+.ms-notes{display:grid;gap:8px;max-height:46dvh;overflow:auto}.ms-notes strong{font-size:15px;font-weight:500;line-height:1.6}
+
+/* the help bubble sits in the corner, so the send button must not be under it */
+@media(min-width:821px) and (max-width:1420px){.child-records .ms-frame{height:calc(100dvh - 268px);min-height:430px}}
+@media(max-width:820px){
+ .child-records .ms-frame{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}
+ .ms-side{border:0;padding:12px 10px}.ms-rows{overflow:visible}
+ #messagesHub:not(.is-chat) .ms-chat,#messagesHub.is-chat :is(.ms-side,.ap-head){display:none}
+ #messagesHub.is-chat .ms-frame{height:calc(100dvh - 132px);min-height:380px}
+ body:has(#messagesHub.is-chat) #rafiqHelp{display:none!important}
+ .ms-back{display:grid}.ms-head{gap:10px;padding:10px 14px}.ms-head .sp-face{width:44px;height:44px;font-size:15px}.child-records .ms-who h2{font-size:18px}
+ .child-records .ms-manage{width:44px;padding:0;justify-content:center}.ms-manage>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .ms-strip{flex-wrap:wrap;margin:10px 14px 0;padding:6px 14px}.ms-strip .sp-link{min-height:36px;margin-inline-start:30px}.ms-strip>span:nth-child(2){flex:1 1 70%}
+ .ms-flow{padding:14px}.ms-bubble{max-width:88%}.ms-foot{padding:0 12px 12px}.ms-closed{margin:0 12px 12px;padding:14px}
+ .ms-starters{flex-wrap:nowrap;margin-inline:-12px;padding-inline:12px;overflow-x:auto;scrollbar-width:none}.ms-chip{flex:none}
+ .ms-empty{grid-template-columns:minmax(0,1fr);min-height:0;gap:22px;padding:24px 20px}.ms-art{order:-1;max-width:250px;gap:10px}.ms-say{padding:14px 16px;gap:8px}.ms-say.is-last{display:none}
+}
+@media(max-width:640px){#messagesHub .ap-head .screen-flow-secondary{width:auto}}

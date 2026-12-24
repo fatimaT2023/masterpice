@@ -46,7 +46,7 @@
    const row=el('div','sa-row');const complete=button(t(copy.complete),'primary',()=>{row.replaceChildren(el('p','sa-ask',t(copy.completeAsk)),button(t(copy.yes),'primary',()=>act('complete',{},msg)),button(t(copy.no),'ghost',render));});complete.id='saComplete';
    row.append(complete,el('small','sa-help',t(copy.demoComplete)));panel.append(row,proposeForm(b,false));
   }
-  if(state==='completed'){const report=A().reportFor(b);const a=el('a','practice-btn '+(report?'ghost':'primary'),t(report?copy.view:copy.write));a.href='report-form.html';a.id='saReport';a.addEventListener('click',()=>sessionStorage.setItem('rafiqSelectedSpecialistBooking',b.id));if(report)panel.append(el('p','sa-state',t(copy.sent)));panel.append(a);}
+  if(state==='completed'){const report=A().reportFor(b);const a=el('a','practice-btn '+(report?'ghost':'primary'),t(report?copy.view:copy.write));a.href='ReportForm';a.id='saReport';a.addEventListener('click',()=>sessionStorage.setItem('rafiqSelectedSpecialistBooking',b.id));if(report)panel.append(el('p','sa-state',t(copy.sent)));panel.append(a);}
   panel.append(msg);
  }
  document.addEventListener('DOMContentLoaded',()=>{if(!document.getElementById('detailsView'))return;render();new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});});

@@ -278,7 +278,7 @@ public partial class ParentDataController(
                 email.Queue(invited, "دعوة من رفيق · RAFIQ invitation",
                     $"وصلتكم دعوة من {me.FullName} لمتابعة ملف {childName} على رفيق. ادخلوا أو سجّلوا بهاد الإيميل نفسه. الدعوة صالحة 7 أيام.",
                     $"{me.FullName} invited you to follow {childName}'s record on RAFIQ. Sign in or register with this same email address. The invitation is valid for 7 days.",
-                    "فتح الدعوة", "Open invitation", "/public/caregiver-invitation.html?invite=" + token);
+                    "فتح الدعوة", "Open invitation", "/Public/CaregiverInvitation?invite=" + token);
             }
             return Ok();
         }
@@ -536,6 +536,17 @@ public partial class ParentDataController(
         if (me == null) return Unauthorized();
         if (Parse(json) is not JsonObject input) return BadRequest("The message could not be read.");
         return Reply(await messaging.SendAsync(me, null, threadId, input));
+    }
+
+    // The family's conversations as they are now. The open messages page asks every few seconds, so new messages show without a reload.
+    [HttpGet("messages")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> Messages(string? version)
+    {
+        var me = await userManager.GetUserAsync(User);
+        if (me == null) return Unauthorized();
+        var (values, now) = await messaging.CurrentAsync(messaging.ForParent(me.Id));
+        return version == now ? NoContent() : Json(new { version = now, values });
     }
 
     [HttpPost("thread-read")]

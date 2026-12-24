@@ -1,0 +1,29 @@
+/* Dark mode by hand: page colours, the switch, and corrections to the automatic colours (Services/DarkCss.cs).
+   Never black: deep green by default, deep blue for boys, plum for girls. This file is sent as it is written. */
+.mode-toggle{display:inline-grid;place-items:center;flex:none;width:42px;height:42px;min-height:0;margin:0;padding:0;border:1px solid rgba(24,61,59,.16);border-radius:50%;background:rgba(255,255,255,.6);color:#17423c;cursor:pointer;transition:background .2s,transform .2s}
+.mode-toggle:hover{background:#fff;transform:rotate(-12deg)}
+.mode-toggle:focus-visible{outline:3px solid rgba(11,122,117,.45);outline-offset:2px}
+.mode-toggle svg,.parent-account-mode svg{display:block;flex:none}
+.mode-toggle-floating{position:fixed;z-index:140;bottom:78px;right:20px}
+html body .parent-account-mode button{display:inline-flex;align-items:center;gap:6px}
+html body .parent-account-mode svg{width:17px;height:17px}
+
+html[data-mode=dark]{color-scheme:dark;--dk-surface:26,48,46;--dk-page:16,38,36;--dk-glow:#1d4541}
+html[data-mode=dark][data-child-appearance=boy]{--dk-surface:27,46,68;--dk-page:17,36,58;--dk-glow:#1f4a70}
+html[data-mode=dark][data-child-appearance=girl]{--dk-surface:62,33,50;--dk-page:51,26,41;--dk-glow:#6b3350}
+html[data-mode=dark] .mode-toggle{border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.1);color:#ffd9a0}
+html[data-mode=dark] .mode-toggle:hover{background:rgba(255,255,255,.18)}
+html[data-mode=dark] body{background-color:rgb(var(--dk-page))}
+/* Parent pages: the photo wallpaper gives way to a soft glow in the child's colour. */
+html[data-mode=dark] body.parent-cycle-video{background:rgb(var(--dk-page))!important}
+html[data-mode=dark] body.parent-cycle-video>.parent-static-background{background:radial-gradient(60% 70% at 50% 28%,var(--dk-glow),transparent 75%),rgb(var(--dk-page))!important}
+.mode-toggle-end{margin-inline:auto 10px}
+html[data-mode=dark] :is(.bar-track,.progress-track){background:rgba(255,255,255,.12)}
+html[data-mode=dark] .breakdown-dot.online{background:#6fa6cf}
+html[data-mode=dark] .breakdown-dot.inperson{background:#a893e0}
+/* Logo */
+html[data-mode=dark]{--logo-parent:#e3f1ed}
+:is(#rq,html)[data-mode=dark] body .rafiq-unified-brand .rafiq-unified-mark,html[data-mode=dark] .family-brand:not(.rafiq-unified-brand)::before{background-image:url(rafiq-mark-dark.svg)!important}
+html[data-mode=dark] .rq-child{fill:#ff9f84}
+@media(max-width:480px){.mode-toggle{width:36px;height:36px}.lg-page .topbar{gap:8px;padding-inline:12px}.lg-page .topbar .back-link{padding-inline:12px}}
+html[data-mode=dark] .menu-button span{background:#e3f1ed!important}

@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const exit=document.querySelector('[data-setup-exit]');
  if(exit){exit.textContent='Log out';exit.addEventListener('click',event=>{event.preventDefault();window.RafiqLogout();});}
  const page=location.pathname.split('/').pop();
- if(['onboarding.html','getting-started.html'].includes(page))return;
+ if(['Onboarding','GettingStarted'].includes(page))return;
  try{
   const id=sessionStorage.getItem('rafiqSetupCompletedChildId'),child=readChildren().find(c=>c.id===id);
   if(!child||(window.RafiqFamily ? window.RafiqFamily.selected() : RafiqData.getItem('rafiqCurrentChildId'))!==child.id)return;
@@ -87,8 +87,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   const notice=document.createElement('section');notice.className='setup-complete-notice';notice.setAttribute('role','status');
   const title=document.createElement('strong');title.textContent='Setup complete for '+child.name;
   const copy=document.createElement('p');copy.textContent='Your child’s profile and starting point are saved. You can return to Today anytime or choose a different starting point.';
-  const home=document.createElement('a');home.href='parent-dashboard.html';home.textContent='Go to Today';
-  const change=document.createElement('a');change.href='getting-started.html?child='+encodeURIComponent(child.id);change.textContent='Change starting point';
+  const home=document.createElement('a');home.href='ParentDashboard';home.textContent='Go to Today';
+  const change=document.createElement('a');change.href='GettingStarted?child='+encodeURIComponent(child.id);change.textContent='Change starting point';
   notice.append(title,copy,home,document.createTextNode(' · '),change);main.prepend(notice);
   sessionStorage.removeItem('rafiqSetupCompletedChildId');
  }catch{/* The page controller supplies storage errors. */}

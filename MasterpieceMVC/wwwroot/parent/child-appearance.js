@@ -6,11 +6,11 @@
  function sync(){
   const form=document.getElementById('childForm');
   if(form){apply(form.querySelector('input[name="gender"]:checked')?.value);return;}
-  if(location.pathname.endsWith('/onboarding.html')){apply('');return;}
+  if(location.pathname.endsWith('/Onboarding')){apply('');return;}
   try{
    const children=window.RafiqSetup?.readChildren?.()||JSON.parse(RafiqData.getItem('rafiqChildren')||'[]');
    const params=new URLSearchParams(location.search);
-   const id=(/\/(child-profile|parent-dashboard)\.html$/.test(location.pathname)?params.get('child'):null)||(window.RafiqFamily ? window.RafiqFamily.selected() : RafiqData.getItem('rafiqCurrentChildId'));
+   const id=(/\/(ChildProfile|ParentDashboard)$/.test(location.pathname)?params.get('child'):null)||(window.RafiqFamily ? window.RafiqFamily.selected() : RafiqData.getItem('rafiqCurrentChildId'));
    const profiles=Array.isArray(children)?children:[];
    apply((profiles.find(child=>child.id===id)||profiles[0])?.gender);
   }catch{apply('');}

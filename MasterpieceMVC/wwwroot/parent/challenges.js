@@ -196,7 +196,7 @@ document.addEventListener(
     if (children.length === 0) {
 
       window.location.href =
-        "onboarding.html";
+        "Onboarding";
 
       return;
     }
@@ -1203,7 +1203,7 @@ document.addEventListener(
 
 
         window.location.href =
-          "ai-assistant.html";
+          "AiAssistant";
       }
     );
 

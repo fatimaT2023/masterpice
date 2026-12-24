@@ -72,9 +72,9 @@
  function list(){
   state=null;const P=window.RafiqPlayKit;root.replaceChildren();
   const head=el('header','sp-head');head.append(K.icon('puzzle','ps-icon'),(()=>{const d=el('div');d.append(el('h1',undefined,t(copy.title)),el('p','pk-lead',t(copy.lead)),el('p','pk-help',t(copy.rules)));return d;})());
-  root.append(K.link(t(copy.back),'activities.html','pk-back'),head);
+  root.append(K.link(t(copy.back),'Activities','pk-back'),head);
   if(!child){root.append(el('p','pk-error',t(copy.noChild)));return;}
-  if(!(months>=24)){const box=el('div','ps-panel');box.append(P.scene('people'),el('p','pk-lead',t(copy.from2)),K.link(t(p('Open today’s activity','افتحوا نشاط اليوم')),'daily-activity.html','pk-primary'));root.append(box);return;}
+  if(!(months>=24)){const box=el('div','ps-panel');box.append(P.scene('people'),el('p','pk-lead',t(copy.from2)),K.link(t(p('Open today’s activity','افتحوا نشاط اليوم')),'DailyActivity','pk-primary'));root.append(box);return;}
   const grid=el('div','sp-games');
   for(const g of Object.values(games)){
    const card=el('article','sp-game');card.dataset.game=g.id;const ok=suitable(g);if(!ok)card.classList.add('is-unavailable');
@@ -82,7 +82,7 @@
    if(ok)card.append(btn(t(copy.play),'pk-primary',()=>intro(g.id),'heart'));else{const n=el('p','pk-help');const [a,b='']=fill(t(copy.notYet),range(g)).split('{1}');n.append(a,K.name(child),b);card.append(n);}
    grid.append(card);
   }
-  root.append(grid,(()=>{const n=el('p','pk-help sp-together');n.append(K.link(t(copy.together),'daily-activity.html'));return n;})());
+  root.append(grid,(()=>{const n=el('p','pk-help sp-together');n.append(K.link(t(copy.together),'DailyActivity'));return n;})());
   const url=new URL(location.href);url.searchParams.delete('game');history.replaceState(null,'',url);
  }
  function intro(id){
@@ -131,13 +131,13 @@
    const latest=window.RafiqSetup.readChildren().find(c=>c.id===child.id);if(!latest)throw Error('Child missing');
    const ctx=window.RafiqSetup.childContext(latest),now=new Date(),day=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
    const note=state.note.trim(),labels={tried:'We played together',later:'We stopped early'};
-   const record=window.RafiqFamily.stamp({id:'screen_'+child.id+'_'+g.id+'_'+now.getTime(),type:'screen-play',mode:'screen',childId:child.id,day,activityId:'screen-'+g.id,activityTitle:g.title.en,outcome:state.outcome,note,noticed:[...state.noticed],roundsPlayed:state.played,roundsOffered:state.rounds.length,text:g.title.en+' — '+labels[state.outcome]+(note?'\n'+note:''),sourcePage:'play-on-screen.html',createdAt:now.toISOString(),updatedAt:now.toISOString(),chronologicalAgeMonths:ctx.chronological?.totalMonths??null,ageDays:ctx.chronological?.days??null});
-   notes.push(record);RafiqData.setItem(key,JSON.stringify(notes));window.RafiqFamily.notify(child.id,'Activity response saved','activities.html?tab=history');window.dispatchEvent(new Event('rafiq:screen-play-saved'));return true;
+   const record=window.RafiqFamily.stamp({id:'screen_'+child.id+'_'+g.id+'_'+now.getTime(),type:'screen-play',mode:'screen',childId:child.id,day,activityId:'screen-'+g.id,activityTitle:g.title.en,outcome:state.outcome,note,noticed:[...state.noticed],roundsPlayed:state.played,roundsOffered:state.rounds.length,text:g.title.en+' — '+labels[state.outcome]+(note?'\n'+note:''),sourcePage:'PlayOnScreen',createdAt:now.toISOString(),updatedAt:now.toISOString(),chronologicalAgeMonths:ctx.chronological?.totalMonths??null,ageDays:ctx.chronological?.days??null});
+   notes.push(record);RafiqData.setItem(key,JSON.stringify(notes));window.RafiqFamily.notify(child.id,'Activity response saved','Activities?tab=history');window.dispatchEvent(new Event('rafiq:screen-play-saved'));return true;
   }catch{return false;}
  }
  function done(){
   const P=window.RafiqPlayKit,{g}=state;root.replaceChildren();const box=el('section','sp-stage');
-  const again=btn(t(copy.again),'pk-secondary',()=>intro(g.id),'heart'),others=btn(t(copy.others),'pk-secondary',list),hist=K.link(t(P.copy.history),'activities.html?tab=history','pk-primary');hist.id='spHistory';
+  const again=btn(t(copy.again),'pk-secondary',()=>intro(g.id),'heart'),others=btn(t(copy.others),'pk-secondary',list),hist=K.link(t(P.copy.history),'Activities?tab=history','pk-primary');hist.id='spHistory';
   const nav=el('div','pk-nav');nav.append(others,again,hist);
   box.append(P.completion({title:t(copy.doneTitle),message:fill(t(copy.doneText),num(state.played)),child,noticedKeys:[...state.noticed]}),nav);
   root.append(box);P.sound.play('done');focusHeading();

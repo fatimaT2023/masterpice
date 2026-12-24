@@ -3,11 +3,11 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MasterpieceMVC.Controllers;
 
-// Existing .html URLs are MVC routes, not static HTML files.
+// The pages open at /Controller/Action (the default route in Program.cs).
 [Authorize]
 public class MeetingController : Controller
 {
-    [HttpGet("/meetingZoom/index.html")]
+    [HttpGet]
     public IActionResult Index() => View();
 
 }

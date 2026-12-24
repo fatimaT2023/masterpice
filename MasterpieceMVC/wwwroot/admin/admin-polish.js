@@ -7,7 +7,7 @@
   'use strict';
   const ar = () => (document.documentElement.lang || 'ar') !== 'en';
   const x = (en, a) => (ar() ? a : en);
-  const page = location.pathname.split('/').pop() || 'admin-dashboard.html';
+  const page = location.pathname.split('/').pop() || 'AdminDashboard';
   const here = document.currentScript?.src || location.href;
   for (const [tag, file] of [['script', 'admin-lang.js'], ['script', '../parent/next-step-toast.js'], ['link', '../parent/next-step-toast.css'], ['link', 'admin-polish.css']]) {
     if (document.querySelector((tag === 'script' ? 'script[src*="' : 'link[href*="') + file.split('/').pop() + '"]')) continue;
@@ -15,9 +15,9 @@
   }
   const read = k => { try { return JSON.parse(RafiqData.getItem(k) || '[]'); } catch { return []; } };
   const GROUPS = [
-    { key: 'people', en: 'People', ar: 'الناس', home: 'users-management.html', pages: [['users-management.html', 'Users', 'المستخدمون'], ['specialists-management.html', 'Specialists', 'الأخصائيون'], ['specialist-approvals.html', 'Approvals', 'اعتماد الأخصائيين']] },
-    { key: 'ops', en: 'Operations', ar: 'العمليات', home: 'bookings-management.html', pages: [['bookings-management.html', 'Bookings', 'الحجوزات'], ['billing-management.html', 'Finance', 'المالية'], ['support-requests.html', 'Support', 'طلبات الدعم']] },
-    { key: 'platform', en: 'Platform', ar: 'المنصة', home: 'content-management.html', pages: [['content-management.html', 'Content', 'المحتوى'], ['ai-governance.html', 'Assistant rules', 'حوكمة المساعد'], ['appearance.html', 'Appearance', 'المظهر'], ['admin-settings.html', 'Settings', 'الإعدادات']] }
+    { key: 'people', en: 'People', ar: 'الناس', home: 'UsersManagement', pages: [['UsersManagement', 'Users', 'المستخدمون'], ['SpecialistsManagement', 'Specialists', 'الأخصائيون'], ['SpecialistApprovals', 'Approvals', 'اعتماد الأخصائيين']] },
+    { key: 'ops', en: 'Operations', ar: 'العمليات', home: 'BookingsManagement', pages: [['BookingsManagement', 'Bookings', 'الحجوزات'], ['BillingManagement', 'Finance', 'المالية'], ['SupportRequests', 'Support', 'طلبات الدعم']] },
+    { key: 'platform', en: 'Platform', ar: 'المنصة', home: 'ContentManagement', pages: [['ContentManagement', 'Content', 'المحتوى'], ['AiGovernance', 'Assistant rules', 'حوكمة المساعد'], ['Appearance', 'Appearance', 'المظهر'], ['AdminSettings', 'Settings', 'الإعدادات']] }
   ];
   const counts = () => ({ people: read('rafiqSpecialists').filter(s => s && s.status === 'pending').length, ops: read('rafiqSupportTickets').filter(t => t && t.status === 'new').length });
 
@@ -40,10 +40,10 @@
       if (n) { if (!badge) { badge = document.createElement('span'); badge.className = 'ap-badge'; lead.append(badge); } badge.textContent = n; } else badge?.remove();
       if (lead.parentElement === nav) nav.append(lead);
     });
-    const reports = find('reports-analytics.html'); const people = find('users-management.html');
-    const dash = find('admin-dashboard.html');
+    const reports = find('ReportsAnalytics'); const people = find('UsersManagement');
+    const dash = find('AdminDashboard');
     // Order: Dashboard, People, Operations, Reports, Platform
-    [dash, people, find('bookings-management.html'), reports, find('content-management.html')].forEach(a => { if (a && a.parentElement !== nav) nav.append(a); else if (a) nav.append(a); });
+    [dash, people, find('BookingsManagement'), reports, find('ContentManagement')].forEach(a => { if (a && a.parentElement !== nav) nav.append(a); else if (a) nav.append(a); });
   }
 
   function tabs() {
@@ -56,16 +56,16 @@
   }
 
   function nextStep() {
-    if (page !== 'admin-dashboard.html') return;
+    if (page !== 'AdminDashboard') return;
     const top = document.querySelector('main header.topbar'); if (!top) return;
     const pending = read('rafiqSpecialists').filter(s => s && s.status === 'pending');
     const fresh = read('rafiqSupportTickets').filter(t => t && t.status === 'new');
     const due = read('rafiqBookings').filter(b => b && b.status === 'completed' && b.sessionPayment?.status === 'paid' && b.sessionPayment?.payoutStatus !== 'transferred');
     let s;
-    if (pending.length) s = { k: x('Approval waiting', 'اعتماد بانتظارك'), t: x(pending[0].fullName.split('—')[0].trim() + ' applied to join', pending[0].fullName.split('—')[0].trim() + ' تنتظر الاعتماد'), p: x('Check the licence and qualifications. Once approved, families can find and book them.', 'تحقّق من الرخصة والمؤهلات. بعد الاعتماد تستطيع العائلات إيجادها والحجز معها.'), b: x('Review the application', 'راجع الطلب'), go: () => { try { RafiqData.setItem('rafiqAdminSelectedSpecialistId', pending[0].id); } catch {} location.href = 'specialist-approvals.html'; } };
-    else if (fresh.length) s = { k: x('Support request', 'طلب دعم جديد'), t: x(fresh[0].name + ': ' + fresh[0].subject, fresh[0].name + ': ' + fresh[0].subject), p: x('A quick reply keeps families on track.', 'الرد السريع يُبقي العائلات على المسار.'), b: x('Reply', 'رُد'), go: () => { location.href = 'support-requests.html'; } };
-    else if (due.length) s = { k: x('Transfers', 'تحويلات'), t: x(due.length + ' completed sessions awaiting transfer', due.length + ' جلسات مكتملة بانتظار التحويل'), p: x('Record the transfer to each specialist.', 'سجّل التحويل لكل أخصائي.'), b: x('Open finance', 'افتح المالية'), go: () => { location.href = 'billing-management.html'; } };
-    else s = { k: x('All clear', 'كل شيء على ما يرام'), t: x('No actions waiting', 'لا إجراءات معلّقة'), p: x('Open the reports to see how the platform is doing.', 'افتح التقارير لمتابعة أداء المنصة.'), b: x('Reports', 'التقارير'), go: () => { location.href = 'reports-analytics.html'; } };
+    if (pending.length) s = { k: x('Approval waiting', 'اعتماد بانتظارك'), t: x(pending[0].fullName.split('—')[0].trim() + ' applied to join', pending[0].fullName.split('—')[0].trim() + ' تنتظر الاعتماد'), p: x('Check the licence and qualifications. Once approved, families can find and book them.', 'تحقّق من الرخصة والمؤهلات. بعد الاعتماد تستطيع العائلات إيجادها والحجز معها.'), b: x('Review the application', 'راجع الطلب'), go: () => { try { RafiqData.setItem('rafiqAdminSelectedSpecialistId', pending[0].id); } catch {} location.href = 'SpecialistApprovals'; } };
+    else if (fresh.length) s = { k: x('Support request', 'طلب دعم جديد'), t: x(fresh[0].name + ': ' + fresh[0].subject, fresh[0].name + ': ' + fresh[0].subject), p: x('A quick reply keeps families on track.', 'الرد السريع يُبقي العائلات على المسار.'), b: x('Reply', 'رُد'), go: () => { location.href = 'SupportRequests'; } };
+    else if (due.length) s = { k: x('Transfers', 'تحويلات'), t: x(due.length + ' completed sessions awaiting transfer', due.length + ' جلسات مكتملة بانتظار التحويل'), p: x('Record the transfer to each specialist.', 'سجّل التحويل لكل أخصائي.'), b: x('Open finance', 'افتح المالية'), go: () => { location.href = 'BillingManagement'; } };
+    else s = { k: x('All clear', 'كل شيء على ما يرام'), t: x('No actions waiting', 'لا إجراءات معلّقة'), p: x('Open the reports to see how the platform is doing.', 'افتح التقارير لمتابعة أداء المنصة.'), b: x('Reports', 'التقارير'), go: () => { location.href = 'ReportsAnalytics'; } };
     let card = document.getElementById('adminNext');
     if (!card) { card = document.createElement('section'); card.id = 'adminNext'; card.className = 'ap-next'; card.dataset.noTranslate = ''; top.after(card); }
     card.replaceChildren();

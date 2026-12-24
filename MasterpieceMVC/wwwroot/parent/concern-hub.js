@@ -1,4 +1,4 @@
-/* screening.html ("I have a concern"): the parent tells Rafiq in their own words, Rafiq asks a few short questions,
+/* Screening ("I have a concern"): the parent tells Rafiq in their own words, Rafiq asks a few short questions,
    then suggests a small plan for the week whose buttons do the step (add to our days, write a note, open an activity, book).
    After a week it asks how things are and adapts. The AI (ConcernCoachService) writes the words and picks from those steps;
    assess() decides how soon to see a specialist with fixed rules, and tips/builtIn() replace the AI when it does not answer.
@@ -148,14 +148,14 @@ document.addEventListener('DOMContentLoaded', () => {
   // ---------- 2. Saving, and the rules that decide how soon to ask a specialist ----------
   function journal(entry) {
     const key = 'rafiqAgeObservations_' + child.id, notes = JSON.parse(RafiqData.getItem(key) || '[]'); if (!Array.isArray(notes)) throw Error('Invalid notes');
-    const old = notes.findIndex(n => n?.id === entry.id), row = { childId: child.id, sourcePage: 'screening.html', createdAt: old >= 0 ? notes[old].createdAt : new Date().toISOString(), ageBandId: context.band?.id || null, ageBasis: context.basis, chronologicalAgeMonths: context.chronological.totalMonths, ageDays: context.chronological.days, ...entry };
+    const old = notes.findIndex(n => n?.id === entry.id), row = { childId: child.id, sourcePage: 'Screening', createdAt: old >= 0 ? notes[old].createdAt : new Date().toISOString(), ageBandId: context.band?.id || null, ageBasis: context.basis, chronologicalAgeMonths: context.chronological.totalMonths, ageDays: context.chronological.days, ...entry };
     Object.assign(row, window.RafiqFamily.stamp(row, old >= 0 ? notes[old] : null)); if (old >= 0) notes[old] = row; else notes.push(row); RafiqData.setItem(key, JSON.stringify(notes));
   }
   const extraLine = () => state.extra?.answer ? state.extra.question + ' ' + state.extra.answer : '';
   function finish() {
     const summary = model.summary(child, state.topic, state.answers);
     journal({ id: state.id, type: 'concern', topic: state.topic, text: [pick(areas[area].name), ...summary.answers.map(a => words(a.id) + ' ' + words(a.answer)), extraLine()].filter(Boolean).join('\n') });
-    window.RafiqFamily.notify(child.id, 'Child concern saved', 'milestones.html');
+    window.RafiqFamily.notify(child.id, 'Child concern saved', 'Milestones');
     state = { ...state, status: 'complete', summary, completedAt: state.completedAt || new Date().toISOString() }; persist();
   }
   // Plain rules on the family's own answers and their latest skills list. The AI never decides this.
@@ -203,7 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const p = state.plan; state.history = [...(state.history || []), { at: p.createdAt, outcome, days: p.days?.length || 0, steps: p.steps.filter(s => s.added).map(s => s.title), notes: (p.notes || []).map(n => n.text) }].slice(-6); state.followup = outcome; delete state.plan;
   }
   async function toSpecialists() {
-    try { window.RafiqConcernBooking.write(child.id, bookingNote()); await RafiqData.saved?.(); location.assign('specialists.html?specialty=' + encodeURIComponent(specialty())); } catch { message = notSaved(); draw(); }
+    try { window.RafiqConcernBooking.write(child.id, bookingNote()); await RafiqData.saved?.(); location.assign('Specialists?specialty=' + encodeURIComponent(specialty())); } catch { message = notSaved(); draw(); }
   }
   function followUp(outcome) {
     if (outcome === 'better') { try { P.better(child, state); } catch { message = notSaved(); } draw(true); return; }
@@ -217,7 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
     copy.append(el('h2', '', title), el('p', '', text)); const cls = main ? 'screen-flow-primary' : 'screen-flow-secondary', done = x => acts.append(el('span', 'cn-done', x));
     const store = change => { const before = structuredClone(state); try { change(); persist(); message = ''; } catch { state = before; message = notSaved(); } draw(); };
     if (step.action === 'routine') { if (!step.added) acts.append(button(cls, say('Add it to our days', 'ضيفوه لأيامنا'), () => store(() => { step.added = true; }))); else { done(say('On your home page ✓', 'صار بصفحتكم الرئيسية ✓')); if (!plan.days.includes(P.day())) acts.append(button('cn-link', say('We did it today', 'عملناها اليوم'), () => store(() => P.tick(state)))); else done(say('Done today ✓', 'عملناها اليوم ✓')); } }
-    if (step.action === 'activity') { const a = link(cls, say('Open today’s activity', 'افتحوا نشاط اليوم'), 'daily-activity.html'); acts.append(a); }
+    if (step.action === 'activity') { const a = link(cls, say('Open today’s activity', 'افتحوا نشاط اليوم'), 'DailyActivity'); acts.append(a); }
     if (step.action === 'specialist') acts.append(button(cls, say('Choose and book', 'اختاروا واحجزوا'), toSpecialists));
     if (step.action === 'note') {
       if (plan.notes.length) done(say(plan.notes.length + (plan.notes.length === 1 ? ' note saved ✓' : ' notes saved ✓'), plan.notes.length === 1 ? 'انحفظت ملاحظة ✓' : 'انحفظوا ' + plan.notes.length + ' ملاحظات ✓'));
@@ -251,7 +251,7 @@ document.addEventListener('DOMContentLoaded', () => {
     end.append(el('p', 'cn-small', plan.source === 'ai' ? say('Suggestions by an AI helper. Your answers are in the growth journal. Not a diagnosis.', 'اقتراحات من مساعد ذكي. وإجاباتكم محفوظة بسجل النمو. مش تشخيص.') : say('Your answers are in the growth journal. This is not a diagnosis.', 'إجاباتكم محفوظة بسجل النمو. هاد مش تشخيص.'))); if (context.supported) end.append(again()); card.append(mine, end); show(card, focus);
   }
   function drawTooOld() {
-    const card = el('section', 'cr-card cn-plan'), foot = el('div', 'cn-foot'); foot.append(link('screen-flow-primary', say('Find a specialist', 'لاقوا مختص'), 'specialists.html'), link('screen-flow-secondary', say('Check the child’s details', 'راجعوا بيانات الطفل'), 'child-profile.html'));
+    const card = el('section', 'cr-card cn-plan'), foot = el('div', 'cn-foot'); foot.append(link('screen-flow-primary', say('Find a specialist', 'لاقوا مختص'), 'Specialists'), link('screen-flow-secondary', say('Check the child’s details', 'راجعوا بيانات الطفل'), 'ChildProfile'));
     card.append(el('h1', '', say('Rafiq’s questions are for ages 0 to 6', 'أسئلة رفيق لعمر 0 لـ 6 سنين')), el('p', 'cn-lead', say('You can still talk to a specialist about anything that worries you.', 'بتقدروا تحكوا مع مختص عن أي إشي مقلقكم.')), foot); show(card);
   }
   function draw(focus = false) {
@@ -262,7 +262,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   root.dataset.noTranslate = '';
   try {
-    const children = setup.readChildren(), wanted = params.get('child') || window.RafiqFamily.selected(); child = children.find(c => c.id === wanted) || children[0]; if (!child) { location.replace('onboarding.html'); return; }
+    const children = setup.readChildren(), wanted = params.get('child') || window.RafiqFamily.selected(); child = children.find(c => c.id === wanted) || children[0]; if (!child) { location.replace('Onboarding'); return; }
     window.RafiqFamily.select(child.id); context = setup.childContext(child);
     const raw = JSON.parse(RafiqData.getItem('rafiqConcernJourney_' + child.id) || 'null'), saved = raw?.childId === child.id && raw.version === 1 && Object.hasOwn(model.topics, raw.topic) && raw.answers && typeof raw.answers === 'object' ? raw : null, savedArea = RafiqData.getItem('rafiqConcernArea_' + child.id);
     const complete = saved?.status === 'complete' && ['example', 'onset', 'context', 'change'].every(id => typeof saved.answers[id] === 'string'), asked = params.get('area'), follow = params.get('followup'); begin();

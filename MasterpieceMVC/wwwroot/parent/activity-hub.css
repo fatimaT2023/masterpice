@@ -70,7 +70,7 @@ html[dir=rtl] .pl-open{padding:14px 16px 14px 54px}
 @media(max-width:640px){
  .pl-today{flex-direction:column;align-items:flex-start;gap:16px;padding:18px}
  .pl-art{width:84px;height:84px}.pl-art svg{width:42px;height:42px}
- .pl-filters{flex-wrap:wrap}.pl-filters input{flex:1 0 100%}.pl-filters select{flex:1}
+ .pl-filters{flex-wrap:wrap}.pl-filters input{flex:1 0 100%}.pl-filters select{flex:1 1 40%}.pl-filters>button{flex:1 0 100%;text-align:start}
  .pl-grid{grid-template-columns:1fr}
  .pl-tabs{gap:4px 16px}.pl-tabs button{font-size:15px}
 }
@@ -86,3 +86,4 @@ html[dir=rtl] .pl-open{padding:14px 16px 14px 54px}
 .pl-fit-pick button[aria-pressed=true]{background:var(--cp);color:#fff}
 .pl-fit .pl-fit-row label{margin:0}.pl-fit .pl-fit-row select{width:auto;max-width:60%}
 @media(max-width:480px){.pl-fit-row{flex-wrap:wrap;gap:6px}}
+@media(max-width:360px){.pl-filters select{flex:1 0 100%}}
