@@ -1,147 +1,201 @@
-# رفيق (RAFIQ): الباك اند
+<p align="center">
+  <img src="docs/images/banner.jpg" alt="Rafiq: a companion for the first six years" width="100%">
+</p>
 
-منصة لمتابعة نمو الأطفال من الولادة لعمر 6 سنين. فيها ثلاثة أدوار:
-- **أهل:** ملف الطفل، السجل الصحي، الأنشطة، الحجوزات، الرسائل، المساعد الذكي.
-- **أخصائي:** المواعيد، التقارير، المتابعة مع الأهالي.
-- **أدمن:** الموافقات، الحسابات، الدعم الفني، إعدادات المساعد، المحتوى.
+<p align="center">
+  <img src="https://img.shields.io/badge/.NET-10-0f5b52" alt=".NET 10">
+  <img src="https://img.shields.io/badge/ASP.NET%20Core-MVC-0f5b52" alt="ASP.NET Core MVC">
+  <img src="https://img.shields.io/badge/SQL%20Server-EF%20Core%2010-0b7a75" alt="SQL Server with EF Core 10">
+  <img src="https://img.shields.io/badge/languages-Arabic%20%7C%20English-ff9f84" alt="Arabic and English">
+</p>
 
-## التقنيات
+<p align="center">
+  <a href="docs/RAFIQ_Presentation.pdf"><b>Presentation</b></a> ·
+  <a href="docs/RAFIQ_Project_Documentation.pdf"><b>Documentation</b></a> ·
+  <a href="#getting-started"><b>Getting started</b></a> ·
+  <a href="docs/TECHNICAL-NOTES-AR.md"><b>ملاحظات تقنية بالعربي</b></a>
+</p>
 
-- ASP.NET Core MVC على .NET 10 (Controllers وRazor Views وViewModels، بدون Web API).
-- EF Core 10، بأسلوب Code First، مع SQL Server وMigrations.
-- ASP.NET Identity بثلاثة أدوار: Parent وSpecialist وAdmin. كل طلب POST محمي بـ Anti-Forgery Token.
-- الذكاء الاصطناعي: Groq أولًا إذا وُجد مفتاح، وإلا Ollama على الجهاز (`qwen3.5:4b` ثم `gemma3:4b`).
-- الدفع عن طريق كليك (CliQ) على بيئة JoPACC التجريبية (Sandbox)، فلا تتحرك أموال حقيقية.
+**Rafiq** (رفيق, Arabic for “companion”) is a web platform for families in Jordan with children from birth to six years. Parents keep one record for each child, play activities that suit the child’s age, and turn a worry into a small, calm plan. When they need more help, they book an approved specialist.
 
-## هيكل المشروع
+Rafiq does not diagnose. It is a graduation project from Orange Coding Academy.
 
-| المجلد | المحتوى |
+## Project documents
+
+| Document | What is inside | Open |
+|---|---|---|
+| Presentation | 10 slides: the problem, the solution, the technology and the Business Model Canvas | [PDF](docs/RAFIQ_Presentation.pdf) |
+| Project documentation | Requirements, diagrams, database design, testing and results | [PDF](docs/RAFIQ_Project_Documentation.pdf) · [Word](docs/RAFIQ_Project_Documentation.docx) |
+| Technical notes (Arabic) | Detailed notes on AI, payments, e-mails and checks | [Markdown](docs/TECHNICAL-NOTES-AR.md) |
+
+## Contents
+
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [How it is built](#how-it-is-built)
+- [Getting started](#getting-started)
+- [Optional services](#optional-services)
+- [Automated checks](#automated-checks)
+- [Security](#security)
+- [Current limits](#current-limits)
+
+## Features
+
+| Parents | Specialists | Administrators |
+|---|---|---|
+| Child profile, growth, vaccinations and memories | Requests, calendar and working hours | Specialist approvals |
+| 49 activities and 95 milestones | Video sessions | Accounts and content |
+| “I have a concern”: a short plan for the week | Reports, with an AI draft to review | Payments, refunds and transfers |
+| Booking, payment, reports and home practice | Messages and follow-up with families | Support requests and AI settings |
+
+Each role also has its own assistant. The site works in Arabic and English, on phones and computers.
+
+## Screenshots
+
+The people in these pictures are demo data.
+
+| Home | Parent dashboard |
 |---|---|
-| `Controllers/` | صفحات كل دور (`ParentController` وغيره)، وأكشنات الحفظ (`ParentDataController` و`SpecialistDataController` و`AdminDataController`)، و`SupportController` |
-| `Services/` | قواعد العمل كلها، مثل `BookingService` و`MessagingService` و`NotificationService` و`AiAssistantService` و`SupportService` و`AdminContentService` |
-| `Models/Entities/` | جداول قاعدة البيانات |
-| `Data/` | `ApplicationDbContext` والـ Migrations وبيانات البداية (`SeedData/`) |
-| `Views/` | صفحات Razor |
-| `Views/Shared/_SessionBridge.cshtml` | يضع بيانات المستخدم من قاعدة البيانات داخل الصفحة عند رسمها |
-| `wwwroot/shared/rafiq-data.js` | تقرأ منه سكربتات الصفحات بيانات السيرفر، ويرسل التعديلات لأكشنات MVC مع الـ Token |
-| `tests/rafiq-check.js` | فحص شامل للمشروع (انظر تحت) |
+| ![Home page](docs/images/home.jpg) | ![Parent dashboard with the next step and the journey](docs/images/parent-dashboard.jpg) |
+| **A plan from a concern** | **Activities** |
+| ![This week’s plan with three small steps](docs/images/concern-plan.jpg) | ![Activities for the child](docs/images/activities.jpg) |
+| **Appointments** | **Specialist’s report** |
+| ![Appointments and their steps](docs/images/appointments.jpg) | ![Report with ideas to try at home](docs/images/report.jpg) |
+| **Specialist dashboard** | **Admin dashboard** |
+| ![Specialist dashboard](docs/images/specialist-dashboard.jpg) | ![Admin dashboard](docs/images/admin-dashboard.jpg) |
 
-## التشغيل لأول مرة
+<details>
+<summary><b>Arabic, on a phone</b></summary>
+<br>
+<img src="docs/images/arabic-phone.jpg" alt="Three Arabic pages on a phone" width="700">
+</details>
 
-1. ثبّت SQL Server، أو استخدم SQL Server Express أو LocalDB. سلسلة الاتصال موجودة في `appsettings.json`، وقيمتها `Server=.;Database=RafiqDB`.
-2. انسخ `MasterpieceMVC/appsettings.Development.example.json` باسم `appsettings.Development.json`، وضع فيه إيميلات وكلمات سر حسابات البداية (أدمن، أهل، أخصائي).
-   هذا الملف لا يُرفع على GitHub.
-3. افتح `MasterpieceMVC.sln` في Visual Studio، واختر الـ profile `http`، ثم اضغط Ctrl+F5.
-   - قاعدة البيانات والجداول تُنشأ تلقائيًا (Migrations).
-   - البيانات الأساسية تُضاف تلقائيًا: التخصصات، المراحل، المطاعيم، الأنشطة، الباقات، حسابات البداية.
-4. يفتح الموقع على `http://localhost:5291`.
+## How it is built
 
-من سطر الأوامر:
+```mermaid
+flowchart LR
+    B["Browser<br>HTML, CSS, JavaScript"] <--> M["ASP.NET Core MVC<br>Controllers and Razor views"]
+    M <--> S["Services<br>Business rules"]
+    S <--> D[("SQL Server<br>EF Core, Code First")]
+    S <--> A["AI<br>Groq, then Ollama"]
+    S <--> P["CliQ payments<br>JoPACC sandbox"]
+    S --> E["E-mail<br>Gmail SMTP"]
+    B <--> V["Video sessions<br>Jitsi"]
+```
+
+| Part | Technology |
+|---|---|
+| Backend | C#, ASP.NET Core MVC, .NET 10 |
+| Database | SQL Server, Entity Framework Core 10, migrations |
+| Accounts | ASP.NET Core Identity with three roles |
+| Frontend | Razor views, HTML, CSS and JavaScript |
+| AI | Groq first, with Ollama on the same computer as the backup |
+| Checks | Node.js scripts |
+
+<details>
+<summary><b>Folder structure</b></summary>
+
+```text
+MasterpieceMVC.sln
+├── MasterpieceMVC/
+│   ├── Controllers/       Pages and form actions for each role
+│   ├── Services/          Business rules, AI, payments and e-mails
+│   ├── Models/            Database entities and view models
+│   ├── Data/              DbContext, migrations and starting data
+│   ├── Views/             Razor pages
+│   └── wwwroot/           Styles, scripts and pictures
+├── tests/                 Automated checks
+└── docs/                  Presentation, documentation and pictures
+```
+
+</details>
+
+## Getting started
+
+**You need:** the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and SQL Server on Windows. Visual Studio is optional.
+
+**1. Get the code**
 
 ```powershell
-dotnet run --project MasterpieceMVC/MasterpieceMVC.csproj --launch-profile http
+git clone -b backend https://github.com/fatimaT2023/masterpice.git
+cd masterpice
 ```
 
-## المساعد الذكي (Groq ثم Ollama)
-
-`AiModelClient` يسأل Groq أولًا، وإذا انقطع الإنترنت أو انتهى الحد المجاني يكمل على Ollama تلقائيًا.
-
-**مفتاح Groq:** من `console.groq.com`. في Visual Studio: كبسة يمين على المشروع ← **Manage User Secrets**، ثم:
-
-```json
-{ "Ai": { "Groq": { "ApiKey": "ضع المفتاح هنا" } } }
-```
-
-لا يوضع المفتاح في `appsettings.json` ولا في أي ملف داخل المستودع. لاستخدام Ollama فقط: `"Provider": "ollama"` في قسم `Ai`.
-
-**الخصوصية:** مع Groq يخرج محتوى الطلب من الجهاز (السؤال أو الملاحظات أو نص التقرير، مع اسم الطفل الأول وعمره). مع Ollama يبقى كل شيء على الجهاز.
-
-**أسئلة السجل:** عمر الطفل وموعده القادم ومطعومه القادم يجيب عنها السيرفر من قاعدة البيانات فورًا، دون نموذج ودون أن تُحسب من الحد اليومي.
-
-**تجهيز Ollama:**
+**2. Create your local settings**
 
 ```powershell
-ollama pull qwen3.5:4b
+Copy-Item MasterpieceMVC/appsettings.Development.example.json MasterpieceMVC/appsettings.Development.json
 ```
+
+Open the new file and choose the e-mails and passwords of the first three accounts: administrator, parent and specialist. Git ignores this file, so your passwords stay on your computer.
+
+**3. Check the database address**
+
+The default in `MasterpieceMVC/appsettings.json` is `Server=.`, the main SQL Server on your computer. For SQL Server Express, change it to `Server=.\\SQLEXPRESS`.
+
+**4. Run the site**
 
 ```powershell
-ollama pull gemma3:4b
+dotnet run --project MasterpieceMVC --launch-profile http
 ```
 
-- يجب أن يكون Ollama شغالًا على `http://localhost:11434`. الإعدادات في `appsettings.json`، في قسم `Ai`.
-- إذا لم يرد أي نموذج، يعرض المساعد إجابات جاهزة.
-- قواعد الأمان (الطوارئ وقواعد الأدمن) ترد فورًا دون أن يُسأل النموذج.
+Then open <http://localhost:5291>. The first start creates the `RafiqDB` database, its tables and the starting data.
 
-### أدوات الذكاء الاصطناعي حول الجلسة
+In Visual Studio, open `MasterpieceMVC.sln` and press <kbd>Ctrl</kbd> + <kbd>F5</kbd>.
 
-ثلاث أدوات على نفس النماذج، ينفذها `AiToolsService` و`AiToolsController`:
+## Optional services
 
-1. **قبل الجلسة (للأهل، صفحة الحجوزات):** يقترح المساعد أسئلة للأخصائي اعتمادًا على سبب الحجز وعمر الطفل والتخصص والمهارات المسجّلة "لم يحققها بعد". يعدّل الأهل الأسئلة ويحفظونها، فيراها الأخصائي في صفحة الموعد وفي نموذج التقرير.
-2. **بعد الجلسة (للأخصائي، نموذج التقرير):** يرتّب المساعد ملاحظات الأخصائي السريعة في أقسام التقرير الأربعة. لا يُحفظ شيء تلقائيًا: يراجع الأخصائي المسودة ويعدّلها قبل الإرسال، وزر "تراجع" يعيد ما كان مكتوبًا.
-3. **عند استلام التقرير (للأهل، صفحة التقرير):** يشرح المساعد التقرير بكلام بسيط، ويقترح خطوات للبيت وأسئلة عن النقاط غير الواضحة. يُحفظ الشرح مع التقرير مرة واحدة لكل لغة.
+The site runs without these settings. Keep keys in **user secrets**, never in a file inside the project.
 
-**الضوابط:**
-- يتأكد السيرفر من الصلاحية على الموعد أو التقرير قبل أن يسأل النموذج.
-- يستخدم المساعد الطلب المنظَّم (JSON schema).
-- يُطلب من النموذج ألا يضيف معلومات غير موجودة في النص الأصلي.
-- لكل شخص 20 استخدامًا في اليوم.
-- على Ollama قد يأخذ الرد دقيقة أو أكثر على جهاز بدون كرت شاشة مناسب.
+| Service | What it adds | Setup |
+|---|---|---|
+| Groq | Fast AI answers | `Ai:Groq:ApiKey` |
+| Ollama | AI on your own computer | `ollama pull qwen3.5:4b` and `ollama pull gemma3:4b` |
+| Gmail | Password reset, invitations and appointment e-mails | `Email:Address` and `Email:AppPassword` (a Google App Password) |
+| CliQ sandbox | Trial payments | No key; it needs the internet |
 
-## الدفع (CliQ عبر JoPACC)
+For example:
 
-- يتصل `JoPaccService` ببيئة JoPACC التجريبية باستخدام `HttpClient`، وقسم `JoPacc` في `appsettings.json` فيه العنوان والمسار. البيئة التجريبية لا تحتاج مفاتيح.
-- `CheckoutService` و`CheckoutController` (مسار `parent/checkout`) ينفذان الدفع على خطوتين:
-  1. **start:** يأخذ السيرفر المبلغ من قاعدة البيانات (سعر باقة Plus أو سعر الجلسة)، ويرسل طلب الدفع إلى JoPACC.
-  2. **confirm:** يسأل السيرفر JoPACC عن حالة الطلب. إذا كانت `Accepted` بنفس المبلغ والمرجع، يُسجَّل الدفع في `Payments` بطريقة `cliq` ورقم JoPACC المرجعي، ثم تُفعَّل الباقة أو تُثبَّت الجلسة.
-- كل محاولة دفع تُحفظ في جدول `PaymentAttempts`. تأكيد نفس الدفعة مرتين لا يسجّلها مرتين.
-- المتصفح لا يرسل المبلغ أبدًا ولا يتصل بـ JoPACC، ولا يمكن تفعيل Plus أو تثبيت جلسة دون دفع مؤكَّد.
-- **الدفع يحتاج إنترنت.** إذا لم تردّ JoPACC، تظهر رسالة "لم يُخصم أي مبلغ" ولا يُسجَّل شيء.
-
-## الإيميلات (Gmail SMTP)
-
-الموقع بيبعت إيميل بثلاث حالات: نسيت كلمة السر، دعوة مقدّم رعاية، وتأكيد موعد. الكود في `Services/EmailService.cs`، والإرسال بالخلفية فالصفحة ما بتستنى.
-
-الإعداد في **Manage User Secrets** (App Password من حساب Google، وليس كلمة سر الإيميل):
-
-```json
-"Email": { "Address": "...@gmail.com", "AppPassword": "..." }
+```powershell
+dotnet user-secrets set "Ai:Groq:ApiKey" "your-key" --project MasterpieceMVC
 ```
 
-- بدون هالإعداد الموقع بيشتغل عادي، بس بدون إيميلات.
-- رابط كلمة السر بيشتغل مرة وحدة ولمدة ساعة. طلب واحد بالدقيقة لكل إيميل.
-- عنوان الموقع بالروابط بيتحدد لحاله. عند النشر حطوا `Email:SiteUrl` في `appsettings.json`.
-- الحسابات التجريبية (`@rafiq.test`) ما بينبعتلها إيميلات.
-- الفحص على سيرفر بريد وهمي: `node tests/email-check.js` (طريقة التشغيل بأول الملف).
+With Groq, the text of a request leaves the computer, including the child’s first name and age. With Ollama, it stays on the computer.
 
-## الفحص الشامل
+## Automated checks
 
-شغّل الموقع أولًا، ثم نفّذ من مجلد الـ Solution:
+The scripts need Node.js 18 or later, `sqlcmd` and the local `RafiqDB`. They create temporary accounts and delete them at the end.
+
+Start the site, then run from the main folder:
 
 ```powershell
 node tests/rafiq-check.js http://localhost:5291
+node tests/assistant-check.js http://localhost:5291
 ```
 
-**ما يفحصه:**
-- كل الصفحات لكل دور، ومنع كل دور من صفحات غيره.
-- الدعم الفني.
-- قاعدة معرفة المساعد وقواعد الأمان.
-- المحتوى.
-- تعيين المسؤول الأساسي عن الطفل.
-- الدفع عبر JoPACC للاشتراك وللجلسة (يحتاج إنترنت).
-- أدوات الذكاء الاصطناعي الثلاث: الصلاحيات دائمًا، والإجابات إذا كان Ollama شغالًا.
+| Script | What it covers | Last result (24 December 2026) |
+|---|---|---|
+| `rafiq-check.js` | Pages, permissions, booking, payments and AI tools | 103 of 103 passed |
+| `assistant-check.js` | Specialist and administrator assistants | 37 of 37 passed |
+| `email-check.js` | E-mails, against a fake mail server | 19 of 19 passed |
 
-**ما يحتاجه:** Node 18 أو أحدث، و`sqlcmd`، وقاعدة `RafiqDB` على نفس الجهاز.
+`email-check.js` needs the site to start with test settings, written at the top of the file.
 
-ينشئ حسابات تجريبية `d7b_*@rafiq.test`، ويحذف كل ما أنشأه في النهاية.
+## Security
 
-## ما هو حقيقي وما هو محاكاة
+- Passwords are hashed, and each role opens only its own pages.
+- Every form is protected with an anti-forgery token.
+- Prices, dates and permissions are checked on the server. The browser never sends the amount to pay.
+- The AI chooses only from actions the site allows, and people confirm changes before they are saved.
 
-- **حقيقي ومحفوظ في قاعدة البيانات:** الحسابات، العائلات والدعوات، ملفات الأطفال والسجلات الصحية، الحجوزات والتقارير، الرسائل والمتابعة، الإشعارات، المساعد، الدعم الفني، وكل قرارات الأدمن.
-- **بيئة تجريبية:** الدفع عن طريق CliQ يمرّ فعليًا على JoPACC Sandbox ويرجع منها رقم مرجعي حقيقي، لكن لا تتحرك أموال.
-- **الرسائل الجديدة:** تظهر عند فتح الصفحة أو تحديثها، وليس لحظيًا.
+## Current limits
 
-## وثائق إضافية
+- Rafiq runs on a local computer and is not hosted yet.
+- Payments use the JoPACC sandbox, so no real money moves.
+- New messages appear when the page is opened or refreshed.
 
-- `MasterpieceMVC/Migration/PAGE-MAPPING.md`: خريطة الصفحات إلى الـ Controllers والـ Views.
-- `MasterpieceMVC/Migration/REPORT-AR.md`: تقرير تحويل الواجهات إلى MVC.
-- `MasterpieceMVC/wwwroot/shared/SUPPORT-INTEGRATION.md`: تفاصيل الدعم الفني.
+## Author and coaches
+
+Built by **Fatima Ehab Tawalbeh** ([@fatimaT2023](https://github.com/fatimaT2023)) as a graduation project at Orange Coding Academy, Irbid, December 2026.
+
+**Coaches:** Mohammed Frehat, Batool Walid and Anfal Dehart.
