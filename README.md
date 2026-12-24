@@ -16,9 +16,24 @@
   <a href="docs/TECHNICAL-NOTES-AR.md"><b>ملاحظات تقنية بالعربي</b></a>
 </p>
 
-**Rafiq** (رفيق, Arabic for “companion”) is a web platform for families in Jordan with children from birth to six years. Parents keep one record for each child, play games and activities that suit the child’s age, and turn a worry into a small, calm plan. When they need more help, they book an approved specialist.
+**Rafiq** (رفيق, Arabic for “companion”) is a web platform for families in Jordan with children from birth to six years, with **a dedicated space for families of autistic children**. Parents keep one record for each child, play games and activities that suit the child’s age, and turn a worry into a small, calm plan. When they need more help, they book an approved specialist.
 
-Rafiq does not diagnose. It is a graduation project from Orange Coding Academy.
+It is a graduation project from Orange Coding Academy.
+
+## Support for autistic children
+
+Every autistic child is different, so the family chooses the tools that fit. When parents record an autism diagnosis made by a professional, Rafiq opens a support space for their child:
+
+| Tool | How it helps |
+|---|---|
+| **First steps after a diagnosis** | Small steps for the first weeks, who can help, and questions to ask |
+| **First-then boards** | Two pictures or words, or a whole day in up to six steps, to make changes easier to follow |
+| **“Get to know my child” card** | What the child loves, how they communicate, their senses and what calms them, to print or share |
+| **Hard and happy moments** | Private notes in the family’s own words |
+| **Before and after a visit** | Questions for the specialist and what was agreed |
+| **Finding a specialist** | A filter for specialists who mention autism in their profile |
+
+Rafiq is learning support. It does not diagnose or replace specialists.
 
 ## Project documents
 
@@ -30,6 +45,7 @@ Rafiq does not diagnose. It is a graduation project from Orange Coding Academy.
 
 ## Contents
 
+- [Support for autistic children](#support-for-autistic-children)
 - [Features](#features)
 - [Games](#games)
 - [Screenshots](#screenshots)
