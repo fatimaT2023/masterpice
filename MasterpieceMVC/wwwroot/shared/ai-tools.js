@@ -5,10 +5,11 @@
   'use strict';
   const lang = () => (document.documentElement.lang === 'ar' ? 'ar' : 'en');
   const t = (en, ar) => (lang() === 'ar' ? ar : en);
-  async function post(path, fields) {
+  async function post(path, fields, signal) {
     const server = window.RafiqServerData || {};
     const response = await fetch(path, {
       method: 'POST',
+      signal,
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ __RequestVerificationToken: server.token || '', lang: lang(), ...fields })

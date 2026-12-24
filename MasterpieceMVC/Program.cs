@@ -64,6 +64,7 @@ builder.Services.AddScoped<MasterpieceMVC.Services.SupportService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.AdminContentService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.CheckoutService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.AiToolsService>();
+builder.Services.AddScoped<MasterpieceMVC.Services.ConcernCoachService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.StaffAssistantService>();
 builder.Services.AddMemoryCache();
 // Payments go to the JoPACC (CliQ) sandbox: no real money moves. Address and paths are in JoPacc in appsettings.json.

@@ -139,7 +139,8 @@ public partial class BookingService(ApplicationDbContext db, FamilyService famil
         data["rafiqBookings"] = new JsonArray(list.Select(b => (JsonNode)ToClient(b)).ToArray()).ToJsonString();
 
         var rooms = new JsonArray();
-        foreach (var b in list.Where(b => b.ConsultationType == "online" && b.Status != Cancelled))
+        // The room name is given only once the session is paid.
+        foreach (var b in list.Where(b => b.ConsultationType == "online" && (b.Status is Confirmed or Completed) && PaymentOf(b) is { Status: "paid" }))
         {
             var room = SpecialistDirectory.ParseObject(b.DataJson)["roomName"]?.GetValue<string>();
             if (room != null) rooms.Add(new JsonObject { ["bookingId"] = b.ClientId, ["roomName"] = room, ["createdAt"] = b.CreatedAt.ToString("o") });
@@ -215,6 +216,7 @@ public partial class BookingService(ApplicationDbContext db, FamilyService famil
         db.Payments.Add(payment);
         b.Payments.Add(payment);
         var data = SpecialistDirectory.ParseObject(b.DataJson);
+        data["roomName"] ??= "Rafiq-" + Guid.NewGuid();   // the family and the specialist enter the same room
         Log(data, "parent", "pay", new JsonObject { ["method"] = method, ["reference"] = reference });
         b.DataJson = data.ToJsonString();
         b.UpdatedAt = DateTime.UtcNow;
@@ -391,7 +393,10 @@ public partial class BookingService(ApplicationDbContext db, FamilyService famil
             return Result.Bad("This date or time is not valid.");
         var reason = (Str(input, "reason") ?? "").Trim();
         if (reason.Length > 500) return Result.Bad("Keep the note under 500 characters.");
-        if (await db.Bookings.AnyAsync(b => b.ChildId == child.ChildId && b.SpecialistId == s.SpecialistId && b.Status == Requested))
+        // A request whose time passed without an answer no longer blocks a new one.
+        var (today, clock) = (DateOnly.FromDateTime(DateTime.Now), TimeOnly.FromDateTime(DateTime.Now));
+        if (await db.Bookings.AnyAsync(b => b.ChildId == child.ChildId && b.SpecialistId == s.SpecialistId && b.Status == Requested
+                                            && (b.SessionDate > today || (b.SessionDate == today && b.SessionTime > clock))))
             return Result.Bad("You already have a pending request with this specialist for this child. Wait for a reply or cancel it first.");
         var error = await CheckSlotAsync(s.SpecialistId, date, time, null);
         if (error != null) return Result.Bad(error);
@@ -422,6 +427,7 @@ public partial class BookingService(ApplicationDbContext db, FamilyService famil
 
         if (b.Status == Requested && status == Confirmed)
         {
+            if (b.SessionDate.ToDateTime(b.SessionTime) <= DateTime.Now) return Result.Bad("The time of this request has passed. Suggest another time instead.");
             b.Status = Confirmed;
             data["acceptedAt"] = now;
             Log(data, "specialist", "accept");

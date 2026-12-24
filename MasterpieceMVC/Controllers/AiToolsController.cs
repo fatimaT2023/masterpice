@@ -11,7 +11,7 @@ namespace MasterpieceMVC.Controllers;
 
 // The AI tools around a session (AiToolsService). Normal MVC actions that the pages call with the
 // anti-forgery token (shared/ai-tools.js); each action checks the role and who may open the record.
-public class AiToolsController(ApplicationDbContext db, AiToolsService tools, UserManager<ApplicationUser> userManager) : Controller
+public class AiToolsController(ApplicationDbContext db, AiToolsService tools, ConcernCoachService coach, UserManager<ApplicationUser> userManager) : Controller
 {
     // Parent: suggested questions for an upcoming appointment.
     [Authorize(Roles = AppRoles.Parent)]
@@ -41,6 +41,26 @@ public class AiToolsController(ApplicationDbContext db, AiToolsService tools, Us
     {
         var me = await userManager.GetUserAsync(User);
         return me == null ? Unauthorized() : Reply(await tools.ExplainReportAsync(me, reportId, lang, ct));
+    }
+
+    // Parent, "I have a concern": understand the parent's words and ask one question. Nothing is saved here.
+    [Authorize(Roles = AppRoles.Parent)]
+    [HttpPost("/parent/ai/concern-listen")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ConcernListen([FromForm] string? childId, [FromForm] string? text, [FromForm] string? lang, CancellationToken ct)
+    {
+        var me = await userManager.GetUserAsync(User);
+        return me == null ? Unauthorized() : Reply(await coach.ListenAsync(me, childId, text, lang, ct));
+    }
+
+    // Parent, "I have a concern": the plan for this week. Nothing is saved here.
+    [Authorize(Roles = AppRoles.Parent)]
+    [HttpPost("/parent/ai/concern-plan")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ConcernPlan([FromForm] string? childId, [FromForm] string? details, [FromForm] string? lang, CancellationToken ct)
+    {
+        var me = await userManager.GetUserAsync(User);
+        return me == null ? Unauthorized() : Reply(await coach.PlanAsync(me, childId, details, lang, ct));
     }
 
     // Specialist: quick notes to a draft report. Nothing is saved here.

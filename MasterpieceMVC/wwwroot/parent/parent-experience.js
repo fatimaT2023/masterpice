@@ -141,7 +141,7 @@
   else if(model.next.reportBookingId&&model.dueFollowup?.report){set(N.followup,names,null,translate(model.next.label));step.report=model.dueFollowup.report;}
   else if(!model.ageContext.supported){set(N.unsupported,names,'health.html',t(p('Open health records','افتحوا السجل الصحي')));}
   else if(model.next.support){Object.assign(step,{title:translate(model.next.title),what:translate(model.next.description),where:translate(model.next.title)});set(N.supportTool,names,model.next.url,translate(model.next.title));}
-  else if(model.concernJourney&&journey!=='diagnosed'){Object.assign(step,{title:translate(model.next.title),what:t(N.concern[2])});set(N.concern,names,'screening.html',translate(model.next.label));}
+  else if(model.concernJourney&&!model.concernJourney.plan&&journey!=='diagnosed'){Object.assign(step,{title:translate(model.next.title),what:t(N.concern[2])});set(N.concern,names,'screening.html',translate(model.next.label));}
   else if(journey==='none'){set(N.discover,names,discoveryURL+'&edit=1',t(p('Start the questions','ابدؤوا الأسئلة')));}
   else if(journey==='concerns'&&!D.allTopics(d).length&&!d.areas.length){set(N.topics,names,discoveryURL+'&edit=1',t(p('Choose topics','اختاروا المواضيع')));}
   else{
@@ -167,6 +167,9 @@
   const reasons=n('ul',undefined,'hm-reasons');for(const [key,label] of [['why',C.why],['what',C.what],['where',C.where]]){const li=n('li');li.dataset.reason=key;li.append(icon(key,'hm-reason-icon'),n('strong',t(label)),n('span',step[key]));reasons.append(li);}next.append(reasons);
   const cta=step.report?reportLink(step.label,step.report,'hm-primary'):link(step.label,step.href,'hm-primary');cta.append(icon('arrow','hm-mini hm-flip'));next.append(cta);
 
+  // 2b. The plan from "I have a concern", while it is open (concern-plan.js).
+  const plan=window.RafiqConcernPlan?.card(child);if(plan)root.append(plan);
+
   // 3. Today together (the original activity player, moved intact) and Coming up.
   const row=n('div',undefined,'hm-row');root.append(row);
   const today=n('section',undefined,'hm-section hm-today');today.id='todayPlan';const todayHead=n('h2',t(C.todayTitle));todayHead.dataset.noTranslate='';today.append(todayHead);
@@ -180,7 +183,7 @@
   const care=n('section',undefined,'hm-section hm-care');care.id='careUpdates';care.dataset.noTranslate='';care.append(n('h2',t(C.careTitle)));
   if(model.upcoming){const b=model.upcoming.booking,date=model.upcoming.date,item=n('article',undefined,'hm-card hm-care-item'),chip=n('span',undefined,'hm-date');chip.append(n('b',new Intl.DateTimeFormat(lang(),{day:'numeric'}).format(date)),n('small',new Intl.DateTimeFormat(lang(),{month:'short'}).format(date)));const body=n('div');body.append(n('small',t(C.appointment),'hm-kind'),n('strong',b.specialistName||t(C.yourSpecialist)),n('span',b.time||'','hm-soft'),link(t(window.RafiqAppointments?.paymentDue(b)?p('Pay to confirm','ادفعوا لتأكيد الموعد'):C.viewAppointment),appointmentURL(b)));item.dataset.care='appointment';item.append(chip,body);care.append(item);}
   // Phase 5: an open request (waiting for a reply, a new time to answer, or a demo payment due).
-  const RA=window.RafiqAppointments,open=RA?RA.read().filter(b=>b.childId===child.id&&(['pending','reschedule_proposed'].includes(RA.stateOf(b))||RA.paymentDue(b))).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))):[];
+  const RA=window.RafiqAppointments,open=RA?RA.read().filter(b=>b.childId===child.id&&(['pending','reschedule_proposed'].includes(RA.stateOf(b))||RA.paymentDue(b))&&!RA.over(b)).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))):[];
   // The next appointment is shown once: its own card says when something is still needed for it.
   const others=open.filter(b=>b.id!==model.upcoming?.booking.id);
   const when=x=>new Intl.DateTimeFormat(lang(),{weekday:'long',day:'numeric',month:'long'}).format(new Date(x.date+'T12:00:00'))+' · '+x.time;

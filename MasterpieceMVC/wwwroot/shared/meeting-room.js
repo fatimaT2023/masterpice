@@ -10,7 +10,7 @@
    const child=read('rafiqChildren').find(c=>c.id===booking.childId&&(window.RafiqFamily?window.RafiqFamily.canAccess(c,parent):c.parentId===parent));
    if(!parent||!child)throw Error('This appointment is not available to your account.');
   }else if(role==='specialist'){
-   const specialist=sessionStorage.getItem('rafiqSpecialistId'),profile=read('rafiqSpecialists').find(s=>s.id===specialist&&s.status==='approved'&&s.verificationStatus!=='rejected');
+   const own=()=>{try{return JSON.parse(RafiqData.getItem('rafiqSpecialistProfile')||'null')?.id;}catch{return null;}};const specialist=sessionStorage.getItem('rafiqSpecialistId')||own(),profile=read('rafiqSpecialists').find(s=>s.id===specialist&&s.status==='approved'&&s.verificationStatus!=='rejected');
    if(!profile||booking.specialistId!==specialist)throw Error('This appointment is not available to your account.');
   }else throw Error('Sign in to open your appointment.');
   return {booking,role};
@@ -18,6 +18,7 @@
  function availability(booking,now=new Date()){
   if(booking.consultationType!=='online')return {allowed:false,message:'This is an in-person appointment. No video room is needed.'};
   if(['cancelled','canceled'].includes(booking.status))return {allowed:false,message:'This appointment was cancelled. The room is closed.'};
+  if(booking.sessionPayment&&booking.sessionPayment.status!=='paid')return {allowed:false,message:'The room opens after the session is paid.'};
   if(booking.status==='completed')return {allowed:false,message:'This session is completed. Return to your appointment to read or prepare the report.'};
   if(!/^\d{4}-\d{2}-\d{2}$/.test(booking.date||''))return {allowed:false,message:'Check the appointment date before joining.'};
   const [y,m,d]=booking.date.split('-').map(Number),start=new Date(y,m-1,d);
@@ -35,7 +36,8 @@
   const current=appointment(id),access=availability(current.booking,now);if(!access.allowed)throw Error(access.message);
   const rooms=read('rafiqMeetingRooms');let record=rooms.find(r=>r.bookingId===id);
   if(record&&!/^Rafiq-[a-f0-9-]{36}$/i.test(record.roomName))throw Error('The saved meeting room could not be read.');
-  if(!record){record={bookingId:id,roomName:'Rafiq-'+crypto.randomUUID(),createdAt:new Date().toISOString()};rooms.push(record);RafiqData.setItem('rafiqMeetingRooms',JSON.stringify(rooms));}
+  // The server gives both sides the same room name once the session is paid; a page never makes one up.
+  if(!record)throw Error('The room is not ready yet. Reload the page in a moment.');
   return {...current,roomName:record.roomName};
  }
  const url=id=>'../meetingZoom/index.html?booking='+encodeURIComponent(id);

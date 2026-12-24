@@ -1,0 +1,43 @@
+/* "Find a specialist". The shared look is in child-records.css. */
+#specialistHub{display:grid!important;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start}
+#specialistHub>.parent-records-tabs{margin:0!important;justify-self:start}
+#specialistHub>#parentServiceContext{display:none!important}
+.sp-head{display:grid;gap:14px}
+.sp-filters{display:flex;gap:10px}
+.sp-filters :is(input,select){min-width:0;min-height:48px;box-sizing:border-box;padding:0 18px;border:1px solid rgba(var(--cp-rgb),.18);border-radius:99px;background:rgba(255,255,255,.82);color:var(--cp-ink);font:inherit;font-size:15px}
+.sp-filters input{flex:1}
+.sp-link{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--cp);font:inherit;font-size:14.5px;font-weight:700;text-decoration:none;cursor:pointer}
+.sp-link:hover{text-decoration:underline;text-underline-offset:4px}
+.sp-note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;padding:4px 18px;border-radius:16px;background:rgba(var(--cp-rgb),.1);font-size:14.5px;font-weight:600}
+.child-records p.sp-note{padding:12px 18px;color:var(--cp-ink)}
+.sp-autism{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px}
+.sp-autism label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
+.sp-autism input{width:20px;height:20px;accent-color:var(--cp)}
+.sp-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;margin:-6px 6px -8px}
+.child-records .sp-status{color:var(--cp-ink);font-weight:700}
+
+.sp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:16px}
+.sp-card{display:flex;flex-direction:column;gap:14px;box-sizing:border-box;min-width:0;padding:22px 24px;border:1px solid rgba(255,255,255,.88);border-radius:28px;background:linear-gradient(150deg,rgba(255,255,255,.86),rgba(255,255,255,.62));box-shadow:0 30px 60px -44px rgba(var(--cp-rgb),.55)}
+.sp-top{display:flex;align-items:center;gap:16px}
+.sp-face{flex:none;display:grid;place-items:center;width:66px;height:66px;overflow:hidden;border-radius:50%;background:rgba(var(--cp-rgb),.14);color:var(--cp);font-size:21px;font-weight:700}
+.sp-face img{width:100%;height:100%;object-fit:cover}
+.sp-who{flex:1;min-width:0}
+.child-records .sp-who h2{overflow-wrap:anywhere}
+.child-records .sp-job{font-size:15px}
+.sp-stars{align-self:flex-start;padding:4px 12px;border-radius:99px;background:#fff0d8;color:#76520f;font-size:14px;font-weight:700}
+.child-records .sp-suggested{padding:9px 16px;border-radius:14px;background:rgba(var(--cp-rgb),.1);color:var(--cp-ink);font-size:14px}
+.sp-facts{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0;padding:0;list-style:none;font-size:14.5px;color:var(--cp-muted)}
+.sp-facts li{display:flex;align-items:center;gap:7px}
+.sp-facts svg{flex:none;color:var(--cp)}
+.sp-line{display:flex;justify-content:space-between;gap:16px;margin:auto 0 0;padding-top:14px;border-top:1px solid rgba(var(--cp-rgb),.14)}
+.sp-line div:last-child{text-align:end}
+.sp-line dt{font-size:13.5px;color:var(--cp-muted)}
+.sp-line dd{margin:0;font-size:16.5px;font-weight:700}
+.sp-actions{display:flex;gap:10px}
+.child-records .sp-actions :is(a,button){flex:1;box-sizing:border-box;width:auto;min-height:48px;padding:0 14px}
+.child-records .sp-help{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 6px}
+
+@media(max-width:760px){
+ .sp-filters{flex-wrap:wrap}.sp-filters input{flex:1 0 100%}.sp-filters select{flex:1;padding:0 12px}
+ .sp-card{padding:18px;border-radius:24px}
+}

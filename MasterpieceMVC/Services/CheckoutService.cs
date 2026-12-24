@@ -170,6 +170,7 @@ public class CheckoutService(
         if (booking.Status != BookingService.Confirmed)
             return Outcome.Bad("You can pay once the specialist accepts the appointment.");
         if (booking.Payments.Any(p => p.Status != "failed")) return Outcome.Bad("This session is already paid.");
+        if (booking.SessionDate.ToDateTime(booking.SessionTime) <= DateTime.Now) return Outcome.Bad("The time of this session has passed. Request another time.");
         return null;
     }
 

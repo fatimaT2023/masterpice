@@ -1,0 +1,43 @@
+/* follow-up-request.html?specialist=&child=: ask a specialist to keep following the child, and choose what they may see.
+   Nothing is shared before the specialist accepts (shared/direct-messages.js, shared/care-connections.js). */
+document.addEventListener('DOMContentLoaded', () => {
+  'use strict';
+  const K = window.RafiqServicesKit, S = window.RafiqSpecialists, D = window.RafiqDirectMessages, { el, svg } = K, { say, link, button } = S;
+  const root = document.getElementById('followupHub'), params = new URLSearchParams(location.search), form = { intro: '', observations: true, activities: true, earlier: false, guidance: false, before: false, since: '' };
+  let child, s, viewer, problem = '', sending = false, sent = null, open = false;
+  const name = () => child.name || say('your child', 'طفلكم'), threadOf = () => D.list(viewer).find(t => t.childId === child.id && t.specialistId === s.id), chat = t => 'messages.html?thread=' + encodeURIComponent(t.id);
+  const today = () => new Date().toLocaleDateString('en-CA'), born = () => String(child.dateOfBirth || '').slice(0, 10);
+  function message(title, text, ...actions) { const box = el('section', 'cr-card pf-missing'), a = el('div', 'bk-actions'), h = el('h1', '', title); h.tabIndex = -1; a.append(...actions); box.append(h, el('p', '', text), a); return box; }
+  function check(key, title, text) { const l = el('label', 'fu-check'), i = el('input'), w = el('span'); i.type = 'checkbox'; i.checked = form[key]; i.name = key; i.onchange = () => { form[key] = i.checked; if (key === 'before') draw('[name=before]'); }; w.append(el('strong', '', title), el('small', '', text)); l.append(i, w); return l; }
+  const step = (title, ...content) => { const f = el('fieldset', 'fu-step'); f.append(el('legend', '', title), ...content); return f; };
+  const errors = [[/previous follow-up date/, 'اختاروا تاريخ بين ميلاد الطفل واليوم.'], [/unavailable|not currently available/, 'هالمختص مش متاح هلأ.'], [/another tab/, 'هالطلب تغيّر بشاشة ثانية. حدّثوا الصفحة.']];
+  async function send() {
+    if (sending) return; if (form.before && !form.since) { problem = say('Choose since when, or untick it.', 'اختاروا من إمتى، أو شيلوا العلامة.'); return draw('[type=date]'); }
+    sending = true; problem = ''; draw(); const keys = ['rafiqDirectConversations', 'rafiqCareConnections', 'rafiqNotifications'], old = keys.map(k => RafiqData.getItem(k));
+    try {
+      const thread = threadOf(), result = D.requestFollowUp(viewer, s.id, child.id, ['observations', 'activities'].filter(k => form[k]), { includeEarlierRecords: form.earlier, allowActivityGuidance: form.guidance, previousRelationshipSince: form.before ? form.since : null, expectedConnection: JSON.stringify(thread ? D.connection(thread) : null) }, form.intro);
+      if (await RafiqData.saved() === false) { document.getElementById('rafiqSaveError')?.remove(); throw Error('save'); } if (result.existing) { location.assign(chat(result.thread)); return; } sent = result.thread;
+    } catch (error) { if (error.message === 'save') keys.forEach((k, i) => { try { old[i] === null ? RafiqData.removeItem(k) : RafiqData.setItem(k, old[i]); } catch { /* Reloading shows what is saved. */ } }); problem = error.message === 'save' ? say('The request was not sent. Check your connection and try again.', 'ما انبعت الطلب. تأكدوا من الإنترنت وجرّبوا مرة ثانية.') : S.ar() ? errors.find(([r]) => r.test(error.message))?.[1] || 'ما انبعت الطلب. جرّبوا مرة ثانية.' : error.message; }
+    sending = false; draw(sent ? 'h1' : '.bk-error');
+  }
+  function ask() {
+    const box = el('section', 'cr-card fu-main'), top = el('div', 'sp-top'), who = el('div', 'sp-who'), h = el('h1'), by = el('p', 'sp-job'); h.append(say('Ask for ongoing follow-up', 'اطلبوا متابعة مستمرة')); by.append(el('bdi', '', S.nameOf(s)), document.createTextNode(say(', for ', '، لـ')), el('bdi', '', name())); who.append(h, by); top.append(S.face(s), who); box.append(top, el('p', '', say('The specialist follows ' + name() + ' between sessions, and you can write to each other. Nothing is shared until the request is accepted, and you can stop at any time.', 'المختص بيتابع ' + name() + ' بين الجلسات، وبتقدروا تراسلوا بعض. ما بنشارك إشي قبل ما ينقبل الطلب، وبتقدروا توقّفوا بأي وقت.')));
+    const checks = el('div', 'fu-checks'); checks.append(check('observations', say('Growth notes', 'ملاحظات النمو'), say('What you wrote about growth and worries', 'اللي كتبتوه عن النمو والأشياء اللي بتقلقكم')), check('activities', say('Activities', 'الأنشطة'), say('What you played and how it went', 'شو لعبتوا وكيف مشي'))); box.append(step(say('What can the specialist see?', 'شو بيقدر المختص يشوف؟'), checks));
+    const area = el('textarea'); area.id = 'followupIntro'; area.rows = 3; area.maxLength = 500; area.dir = 'auto'; area.value = form.intro; area.placeholder = say('For example: we want help with talking.', 'مثلًا: بدنا مساعدة بالحكي.'); area.setAttribute('aria-label', say('What would you like help with?', 'بشو بدكم مساعدة؟')); area.oninput = () => { form.intro = area.value; }; box.append(step(say('What would you like help with? (optional)', 'بشو بدكم مساعدة؟ (اختياري)'), area));
+    const more = el('details', 'fu-more'), extra = el('div', 'fu-checks'); more.open = open; more.ontoggle = () => { open = more.open; }; const before = check('before', say('We already follow with this specialist', 'إحنا بنتابع معه من قبل'), say('For example at the clinic', 'مثلًا بالعيادة')); extra.append(check('earlier', say('Older notes too', 'والملاحظات القديمة كمان'), say('Not only what you write from now on', 'مش بس اللي بتكتبوه من اليوم')), check('guidance', say('Suggest activities for us', 'يقترح علينا أنشطة'), say('Their advice changes the games Rafiq offers', 'نصيحته بتغيّر الألعاب اللي بيعرضها رفيق')), before); more.append(el('summary', '', say('More choices', 'خيارات أكثر')), extra);
+    if (form.before) { const d = el('input'); d.type = 'date'; d.value = form.since; d.max = today(); if (born()) d.min = born(); d.setAttribute('aria-label', say('Since when?', 'من إمتى؟')); d.onchange = () => { form.since = d.value; }; more.append(d); } box.append(more);
+    const error = el('p', 'bk-error', problem), go = button('screen-flow-primary', sending ? say('Sending…', 'عم ينبعت…') : say('Send the request', 'ابعتوا الطلب'), send), acts = el('div', 'ap-actions'); error.setAttribute('role', 'alert'); error.tabIndex = -1; error.hidden = !problem; go.id = 'sendFollowup'; go.disabled = sending; acts.append(go); box.append(error, acts, el('p', 'rp-small', say('Photos, health records and reports are never shared from here.', 'الصور والسجلات الصحية والتقارير ما بتنشارك من هون أبدًا.'))); return box;
+  }
+  function draw(focus) {
+    document.title = say('Ask for follow-up | RAFIQ', 'طلب متابعة | رفيق'); const tabs = root.querySelector(':scope>.parent-records-tabs'); let view;
+    if (!s) view = message(say('Choose a specialist first', 'اختاروا المختص أول'), say('Open an appointment and ask for follow-up from there.', 'افتحوا موعد واطلبوا المتابعة من هناك.'), link('screen-flow-primary', say('See the appointments', 'شوفوا المواعيد'), 'bookings.html'));
+    else if (sent) { view = message(say('Your request was sent', 'وصل طلبكم'), say(S.nameOf(s) + ' will answer it, and you will get a notification. Then you can write to each other.', 'بيوصلكم إشعار أول ما يرد ' + S.nameOf(s) + '، وبعدها بتقدروا تراسلوا بعض.'), link('screen-flow-primary', say('Open messages', 'افتحوا الرسائل'), chat(sent)), link('screen-flow-secondary', say('Back to the appointments', 'ارجعوا للمواعيد'), 'bookings.html')); const mark = el('span', 'bk-mark'); mark.innerHTML = svg('check', 34); view.prepend(mark); }
+    else view = ask();
+    root.replaceChildren(...(tabs ? [tabs] : []), view); if (focus) root.querySelector(focus)?.focus();
+  }
+  root.dataset.noTranslate = '';
+  try {
+    viewer = D.identity('parent'); const kids = window.RafiqSetup.readChildren(), who = params.get('child') || window.RafiqFamily.selected(); child = kids.find(c => c.id === who) || kids[0]; if (!child) { location.replace('onboarding.html'); return; } if (window.RafiqFamily.selected() !== child.id) window.RafiqFamily.select(child.id);
+    s = D.specialists().find(x => x.id === params.get('specialist') && x.status === 'approved' && x.verificationStatus !== 'rejected') || null; const thread = s && threadOf(); if (thread && ['pending', 'active'].includes(D.connection(thread)?.status)) { location.replace(chat(thread)); return; } draw(); K.onLang(() => draw());
+  } catch { root.replaceChildren(el('p', 'cr-card', say('The page could not load. Please reload it; your records are safe.', 'ما قدرنا نفتح الصفحة. حدّثوها، وسجلاتكم محفوظة.'))); }
+});

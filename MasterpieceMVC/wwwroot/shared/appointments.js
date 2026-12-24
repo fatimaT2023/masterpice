@@ -38,6 +38,10 @@
   if(s==='cancelled'||s==='canceled')return b.cancelledBy==='specialist'&&b.declinedAt?'rejected':'cancelled';
   return 'accepted';
  }
+ // The start time is behind us (a request without an answer, or a session nobody paid for, can no longer happen).
+ const passed=(b,now=new Date())=>{const at=startOf(b?.date,b?.time);return !!at&&at<=now;};
+ // Nothing more can happen at the chosen time: no answer came, nobody paid, or the session itself has ended.
+ const over=(b,now=new Date())=>{const s=stateOf(b);if(s==='pending')return passed(b,now);if(s==='reschedule_proposed')return passed(b.proposal,now);if(s!=='accepted')return true;if(!isPaid(b))return passed(b,now);const at=startOf(b.date,b.time);return !!at&&now.getTime()>at.getTime()+((Number(b.durationMinutes)||60)+60)*60000;};
  const isPaid=b=>b?.sessionPayment?.status==='paid';
  const paymentDue=b=>stateOf(b)==='accepted'&&!!b.sessionPayment&&!['paid','refund_pending','refunded','not_charged'].includes(b.sessionPayment.status);
  // Accepts "14:30", "2:30 PM", "02:30 pm".
@@ -75,7 +79,7 @@
    const text=String(note||'').trim();if(text.length>500)throw err('Keep the note under 500 characters.','خلّوا الملاحظة أقل من ٥٠٠ حرف.','note');
    const rows=read(storage);
    if(rows.some(b=>b.childId===child.id&&b.specialistId===specialist.id&&b.date===date&&b.time===time&&['pending','accepted','reschedule_proposed'].includes(stateOf(b))))throw err('This child already has a request for this time.','هالطفل عنده طلب لهالوقت.','duplicate');
-   if(rows.some(b=>b.childId===child.id&&b.specialistId===specialist.id&&stateOf(b)==='pending'))throw err('You already have a pending request with this specialist for this child. Wait for a reply or cancel it first.','عندكم طلب بانتظار الرد مع هالمختص لهالطفل. استنّوا الرد أو الغوه أول.','duplicate');
+   if(rows.some(b=>b.childId===child.id&&b.specialistId===specialist.id&&stateOf(b)==='pending'&&!passed(b)))throw err('You already have a pending request with this specialist for this child. Wait for a reply or cancel it first.','عندكم طلب بانتظار الرد مع هالمختص لهالطفل. استنّوا الرد أو الغوه أول.','duplicate');
    const price=Number(specialist.price);const at=nowIso();
    const b={id:'RFQ-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase(),status:'requested',childId:child.id,childName:child.name,parentId:parentId||child.parentId||null,createdBy:createdBy||parentId||null,
     specialistId:specialist.id,specialistName:specialist.fullName||specialist.name,specialty:specialist.specialty||'',consultationType,date,dateLabel:date,time,durationMinutes:60,reason:text,
@@ -155,5 +159,5 @@
   if(list.length){const months=window.RafiqSetup?.childContext?.(child)?.chronological?.totalMonths;if(Number.isFinite(months)&&months<24&&!out.has('pediatrician'))list.push({specialty:'pediatrician',score:0,reasons:[p('Under 2 years, a child health check-in can be a useful first step.','تحت عمر السنتين، مراجعة صحة الطفل ممكن تكون خطوة أولى مفيدة.')]});}
   return list.slice(0,3).map(r=>({...r,title:specialtyNames[r.specialty]}));
  }
- window.RafiqAppointments={STATES,labels,help,stateOf,read,write,request,act,validateSlot,startOf,minutes,isPaid,paymentDue,reportFor,recommend,specialtyNames,ensureConsultation,todayKey:()=>ymd(new Date()),t,p};
+ window.RafiqAppointments={STATES,labels,help,stateOf,read,write,request,act,validateSlot,startOf,passed,over,minutes,isPaid,paymentDue,reportFor,recommend,specialtyNames,ensureConsultation,todayKey:()=>ymd(new Date()),t,p};
 })();

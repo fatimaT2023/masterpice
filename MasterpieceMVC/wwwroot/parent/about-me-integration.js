@@ -13,8 +13,8 @@
   if(document.getElementById('aboutNoteOffer'))return;
   const box=el('section');box.id='aboutNoteOffer';box.className='about-integration';const label=el('label'),include=el('input');include.type='checkbox';label.append(include,document.createTextNode(text('include',child)));box.append(label);
   const panel=el('div');panel.hidden=true;let selection=M.defaults(),added='';const preview=el('pre');preview.setAttribute('data-user-content','');
-  for(const s of C.sections){const l=el('label'),check=el('input');check.type='checkbox';check.checked=true;l.append(check,document.createTextNode(tr(s.title).replaceAll('{name}',child.name)));panel.append(l);check.onchange=()=>{selection.sections=check.checked?[...selection.sections,s.id]:selection.sections.filter(id=>id!==s.id);refresh();};}
-  for(const key of ['phones','allergies']){const l=el('label'),check=el('input');check.type='checkbox';l.append(check,document.createTextNode(text(key,child)));panel.append(l);check.onchange=()=>{selection[key]=check.checked;refresh();};}
+  const filled=new Set(M.rows(child,{...M.defaults(),phones:true,allergies:true},tr).map(r=>r.id));for(const s of C.sections){if(!filled.has(s.id))continue;const l=el('label'),check=el('input');check.type='checkbox';check.checked=true;l.append(check,document.createTextNode(tr(s.title).replaceAll('{name}',child.name)));panel.append(l);check.onchange=()=>{selection.sections=check.checked?[...selection.sections,s.id]:selection.sections.filter(id=>id!==s.id);refresh();};}
+  for(const key of ['phones','allergies']){if(M.snapshot(child,{...M.defaults(),[key]:true},tr)===M.snapshot(child,M.defaults(),tr))continue;const l=el('label'),check=el('input');check.type='checkbox';l.append(check,document.createTextNode(text(key,child)));panel.append(l);check.onchange=()=>{selection[key]=check.checked;refresh();};}
   panel.append(el('h3',text('preview',child)),preview);const apply=el('button',text('apply',child)),status=el('p');apply.type='button';status.role='status';
   function refresh(){preview.textContent=M.snapshot(child,selection,tr);}
   include.onchange=()=>{panel.hidden=!include.checked;if(!include.checked&&added&&note.value.endsWith(added)){note.value=note.value.slice(0,-added.length);added='';note.dispatchEvent(new Event('input',{bubbles:true}));}};
@@ -33,7 +33,7 @@
   }catch{/* Existing page remains available if optional passport data cannot be read. */}
  }
  document.addEventListener('DOMContentLoaded',()=>{mount();if(location.pathname.endsWith('/screening.html')){const observer=new MutationObserver(mount);observer.observe(document.getElementById('concernSummaryAnswers')||document.body,{childList:true,subtree:true});}});
- window.addEventListener('rafiq-support-change',mount);
+ window.addEventListener('rafiq-support-change',mount);window.addEventListener('rafiq-booking-note',mount);
  window.addEventListener('rafiq:conversation',event=>conversation(event.detail));
  function conversation(detail){
   document.getElementById('aboutConversationLink')?.remove();

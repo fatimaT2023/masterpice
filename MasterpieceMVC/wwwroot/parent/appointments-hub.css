@@ -1,0 +1,48 @@
+/* "Appointments and reports". The shared look is in child-records.css, the face in specialist-hub.css, the summary rows in booking-hub.css. */
+#appointmentsHub{display:grid!important;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start}
+#appointmentsHub>.parent-records-tabs{margin:0!important;justify-self:start}
+#appointmentsHub>#parentServiceContext{display:none!important}
+.ap-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px}
+.child-records .ap-head a{box-sizing:border-box;min-height:46px;margin:0;padding-block:0}
+.child-records .ap-said{padding:12px 18px;border-radius:18px;background:rgba(var(--cp-rgb),.1);color:var(--cp-ink);font-size:15px;font-weight:600;outline:0}
+.ap-top{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:16px;align-items:start}
+.ap-top.is-single{grid-template-columns:minmax(0,1fr)}.is-single .ap-side{display:none}
+.ap-one{display:grid;gap:16px}
+.ap-one h2{outline:0}
+.ap-pill{flex:none;padding:6px 14px;border-radius:99px;font-size:13.5px;font-weight:700;line-height:1.4;white-space:nowrap}
+.ap-pill.is-good{background:#d9f0e4;color:#125a3b}.ap-pill.is-todo{background:#ffe4d8;color:#8a3a17}.ap-pill.is-calm{background:rgba(var(--cp-rgb),.13);color:var(--cp-ink)}.ap-pill.is-off{background:#e9ecec;color:#4a5653}
+.ap-when{display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:22px;background:rgba(var(--cp-rgb),.09)}
+.ap-icon{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:16px;background:#fff;color:var(--cp)}
+.ap-when div{display:grid;gap:2px;min-width:0}.ap-when strong{font-size:20px;line-height:1.4}.ap-when div span{font-size:16px;color:var(--cp-muted)}
+.ap-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none}
+.ap-steps li{padding-top:10px;border-top:5px solid rgba(var(--cp-rgb),.16);border-radius:3px;font-size:13.5px;color:var(--cp-muted)}
+.ap-steps .is-done{border-color:var(--cp)}.ap-steps .is-now{border-color:#ff9f84;color:var(--cp-ink);font-weight:700}
+.child-records .ap-advice{font-size:16px;color:var(--cp-ink)}
+.ap-quote{margin:0;padding:12px 18px;border-inline-start:4px solid var(--cp);border-radius:12px;background:rgba(255,255,255,.7);font-size:15px;line-height:1.7;overflow-wrap:anywhere}
+.ap-actions{display:flex;flex-wrap:wrap;gap:10px}
+.ap-actions :is(a,button){box-sizing:border-box;min-height:48px;margin:0!important}
+.ap-one .bk-rows dd{max-width:75%;white-space:pre-line}
+.ap-one .bk-rows div:last-child{border:0;padding:0}
+.ap-more{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:-6px}
+.sp-link.ap-cancel{color:#a03a2a}
+.ap-side{display:grid;gap:12px;padding:18px}
+.ap-pick{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:99px;background:rgba(var(--cp-rgb),.1)}
+.ap-pick button{min-height:44px;border:0;border-radius:99px;background:none;color:var(--cp-ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.ap-pick [aria-pressed=true]{background:#fff;color:var(--cp);box-shadow:0 6px 16px -10px rgba(var(--cp-rgb),.8)}
+.ap-list{display:grid;gap:8px}
+.ap-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 12px;width:100%;padding:10px 12px;border:1.5px solid transparent;border-radius:20px;background:rgba(255,255,255,.6);color:var(--cp-ink);font:inherit;text-align:start;cursor:pointer}
+.ap-row:hover{border-color:rgba(var(--cp-rgb),.35)}.ap-row[aria-pressed=true]{border-color:var(--cp);background:#fff}
+.ap-row .sp-face{grid-row:span 2;width:46px;height:46px;font-size:15px}
+.ap-words{display:grid;min-width:0}.ap-words strong{font-size:15.5px;overflow-wrap:anywhere;text-align:start}.ap-words small{font-size:13.5px;color:var(--cp-muted)}
+.ap-row .ap-pill{justify-self:start;padding:3px 11px;font-size:12.5px}
+/* windows: pay, cancel, questions, rating */
+html body dialog.ap-dialog{width:min(520px,calc(100vw - 28px))}
+.ap-dialog .ap-actions{margin-top:18px}
+.ap-dialog .ap-line{min-height:22px;margin-top:12px;font-weight:600;color:var(--cp-ink)}
+.ap-dialog textarea{margin-top:12px}
+.ap-dialog .ap-danger{background:#a03a2a!important}
+.ap-pay{display:grid;gap:12px}.ap-pay .bk-mark{justify-self:center}.ap-sum{font-size:38px;line-height:1.2;color:var(--cp)}
+.ap-pay .ap-strong{font-size:17px;font-weight:700;color:var(--cp-ink);text-align:center}.ap-pay .ap-strong+p{text-align:center}.ap-pay .ap-strong~.ap-actions{justify-content:center}
+.ap-stars{display:flex;justify-content:center;gap:6px}.ap-star{width:52px;height:52px;padding:0;border:0;background:none;color:#c9d0ce;font-size:38px;line-height:1;cursor:pointer}.ap-star.is-on{color:#e79a2b}
+@media(max-width:1000px){.ap-top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.ap-one .sp-top{flex-wrap:wrap}.ap-one .sp-who{flex-basis:60%}.ap-one .sp-top{gap:12px 14px}.ap-one .sp-top .sp-face{width:54px;height:54px;font-size:17px}.ap-when{padding:14px}.ap-when strong{font-size:17px}.ap-steps li{font-size:12px}.ap-actions :is(a,button),.ap-dialog a{width:100%}.ap-dialog .ap-actions :is(a,button){width:100%}.ap-one .bk-rows dd{max-width:68%}}

@@ -1,0 +1,42 @@
+/* One specialist's profile. The shared look is in child-records.css, the face and facts in specialist-hub.css. */
+#specialistPage{display:grid!important;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start}
+#specialistPage>.parent-records-tabs{margin:0!important;justify-self:start}
+#specialistPage>#parentServiceContext{display:none!important}
+.pf-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,360px);gap:16px}
+.pf-main{display:flex;flex-direction:column;gap:18px;padding:28px 30px}
+.pf-main .sp-top{gap:22px}
+.pf-main .sp-face{width:104px;height:104px;font-size:32px}
+.child-records .pf-main h1{overflow-wrap:anywhere}
+.child-records .pf-main .sp-job{font-size:17px}
+.child-records .pf-bio{font-size:16.5px;line-height:1.75;color:var(--cp-ink);white-space:pre-line}
+.pf-list{display:flex;flex-wrap:wrap;gap:12px 40px;margin:auto 0 0;padding-top:18px;border-top:1px solid rgba(var(--cp-rgb),.14)}
+.pf-list dt{font-size:13.5px;color:var(--cp-muted)}
+.pf-list dd{margin:0;font-size:15.5px;font-weight:700;text-align:start}
+.pf-words{display:grid;gap:6px}
+.child-records .pf-words h2{font-size:19px}
+.child-records .pf-words p{font-size:15.5px;line-height:1.7;white-space:pre-line}
+.pf-steps{display:grid;gap:8px;margin:4px 0 0;padding:0;list-style:none;counter-reset:n;font-size:15.5px}
+.pf-steps li{counter-increment:n;display:flex;align-items:center;gap:12px}
+.pf-steps li:before{content:counter(n);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(var(--cp-rgb),.13);color:var(--cp);font-size:14px;font-weight:700}
+.pf-side{display:flex;flex-direction:column;gap:14px}
+.pf-times{display:grid;gap:8px}
+.pf-time{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:0 18px;border:1px solid rgba(var(--cp-rgb),.2);border-radius:16px;background:rgba(255,255,255,.8);color:var(--cp-ink);font:inherit;font-size:15px;text-align:start;cursor:pointer}
+.pf-time strong{color:var(--cp);white-space:nowrap}
+.pf-time:hover{border-color:var(--cp);background:#fff}
+.pf-side .sp-line{margin-top:0}.pf-side .sp-line div:only-child{display:flex;flex:1;align-items:baseline;justify-content:space-between}
+.pf-actions{display:grid;gap:8px}
+.child-records .pf-actions :is(a,button){box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:0 14px}
+.child-records .pf-small{font-size:13.5px}
+.pf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.pf-card{display:grid;align-content:start;gap:8px}
+.child-records .pf-card p:not(.pf-small){font-size:15.5px;line-height:1.7;white-space:pre-line}
+.pf-video{width:100%;max-height:320px;border-radius:18px;background:#000}
+.pf-certs{margin:0;padding:0;list-style:none}
+.pf-certs a{overflow-wrap:anywhere}
+.pf-missing{display:grid;justify-items:start;gap:12px;padding:34px 30px}
+@media(max-width:980px){.pf-top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+ .pf-words:has(.pf-steps){display:none}
+ .pf-main{padding:20px 18px;gap:14px}.pf-main .sp-top{gap:14px;flex-wrap:wrap}.pf-main .sp-face{width:72px;height:72px;font-size:23px}
+ .child-records .pf-main h1{font-size:25px}.pf-list{gap:10px 28px}
+}

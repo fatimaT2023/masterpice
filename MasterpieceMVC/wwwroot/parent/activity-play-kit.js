@@ -22,7 +22,10 @@
   ['led','star',p('Led the play','قاد اللعب')],
   ['stop','skip',p('Wanted to stop','حب يوقف')]
  ];
- const noticedLabel=key=>{const row=noticed.find(n=>n[0]===key);return row?t(row[2]):'';};
+ // The Arabic wording follows the selected child: a girl's row uses the feminine form.
+ const girlWords={smiled:'ابتسمت أو ضحكت',watched:'تابعت باهتمام',joined:'شاركت معنا',sounds:'طلّعت أصوات أو كلمات',led:'قادت اللعب',stop:'حبت توقف'};
+ const isGirl=()=>{try{const id=window.RafiqFamily.selected();return window.RafiqSetup.readChildren().find(c=>c.id===id)?.gender==='female';}catch{return false;}};
+ const noticedLabel=key=>{const row=noticed.find(n=>n[0]===key);return !row?'':K.lang()==='ar'&&isGirl()?girlWords[key]:t(row[2]);};
  // Gentle, optional tones made in the browser; nothing loads from the network.
  const sound={
   key:'rafiqActivitySound',
@@ -46,7 +49,7 @@
  function noticedPicker(selected){
   const box=el('fieldset','pk-noticed');box.append(el('legend',undefined,t(copy.noticedTitle)),el('p','pk-help',t(copy.noticedHelp)));
   const grid=el('div','pk-chip-grid');
-  for(const [key,icon,label] of noticed){const b=el('button','pk-chip');b.type='button';b.dataset.noticed=key;b.setAttribute('aria-pressed',String(selected.has(key)));b.innerHTML=svg(icon,18);b.append(el('span',undefined,t(label)));b.addEventListener('click',()=>{selected.has(key)?selected.delete(key):selected.add(key);b.setAttribute('aria-pressed',String(selected.has(key)));});grid.append(b);}
+  for(const [key,icon] of noticed){const b=el('button','pk-chip');b.type='button';b.dataset.noticed=key;b.setAttribute('aria-pressed',String(selected.has(key)));b.innerHTML=svg(icon,18);b.append(el('span',undefined,noticedLabel(key)));b.addEventListener('click',()=>{selected.has(key)?selected.delete(key):selected.add(key);b.setAttribute('aria-pressed',String(selected.has(key)));});grid.append(b);}
   box.append(grid);return box;
  }
  function noteField(id,value=''){const wrap=el('div','pk-note');const label=el('label',undefined,t(copy.noteLabel));label.htmlFor=id;const area=el('textarea');area.id=id;area.rows=2;area.maxLength=1000;area.placeholder=t(copy.notePlaceholder);area.value=value;wrap.append(label,area);return wrap;}

@@ -16,8 +16,8 @@ public partial class AiModelClient(IHttpClientFactory http, IConfiguration confi
     private string? GroqKey => string.Equals(config["Ai:Provider"], "ollama", StringComparison.OrdinalIgnoreCase) ? null
         : string.IsNullOrWhiteSpace(config["Ai:Groq:ApiKey"]) ? null : config["Ai:Groq:ApiKey"]!.Trim();
 
-    // With a schema, the returned text is always a readable JSON object.
-    public async Task<(string? Text, string? Model)> AskAsync(JsonArray messages, JsonObject? schema, int maxTokens, double temperature, CancellationToken cancel)
+    // With a schema, the returned text is always a readable JSON object. useLocal = false skips Ollama.
+    public async Task<(string? Text, string? Model)> AskAsync(JsonArray messages, JsonObject? schema, int maxTokens, double temperature, CancellationToken cancel, bool useLocal = true)
     {
         if (GroqKey is { } key)
             foreach (var model in Models("Ai:Groq:Models"))
@@ -28,6 +28,7 @@ public partial class AiModelClient(IHttpClientFactory http, IConfiguration confi
                 if (!tryNext) break;
             }
 
+        if (!useLocal) return (null, null);
         foreach (var model in Models("Ai:Models"))
         {
             if (cancel.IsCancellationRequested) break;

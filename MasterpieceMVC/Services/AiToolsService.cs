@@ -213,11 +213,12 @@ public class AiToolsService(
     // ================= helpers =================
 
     // Counts uses per person per day (kept in memory; the limit only protects the local model from overuse).
-    private bool Use(string userId)
+    // The concern page counts its own uses (ConcernCoachService).
+    internal bool Use(string userId, string tool = "ai-tools", int max = DailyUses)
     {
-        var key = "ai-tools:" + userId + ":" + DateTime.UtcNow.ToString("yyyyMMdd");
+        var key = tool + ":" + userId + ":" + DateTime.UtcNow.ToString("yyyyMMdd");
         var used = cache.GetOrCreate(key, e => { e.AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(1); return 0; });
-        if (used >= DailyUses) return false;
+        if (used >= max) return false;
         cache.Set(key, used + 1, TimeSpan.FromDays(1));
         return true;
     }
@@ -233,7 +234,7 @@ public class AiToolsService(
     }
 
     // The age written out, so the model copies it instead of doing arithmetic.
-    private static string Age(Child child, bool arabic)
+    internal static string Age(Child child, bool arabic)
     {
         var m = AiAssistantService.AgeMonths(child);
         var (y, r) = (m / 12, m % 12);
@@ -241,7 +242,7 @@ public class AiToolsService(
         return arabic ? $"{m} months old (if you mention the age, write exactly: {ar})" : $"{m} months old ({y} years {r} months)";
     }
 
-    private static string Knowledge(string facts) =>
+    internal static string Knowledge(string facts) =>
         facts.Length == 0 ? "" : "Guidance written by the RAFIQ team (follow it):\n" + facts;
 
     // A JSON schema for Ollama: each field is a string, or a list of strings (with a maximum count).
@@ -259,17 +260,17 @@ public class AiToolsService(
         };
     }
 
-    private static string Text(JsonNode? node) =>
+    internal static string Text(JsonNode? node) =>
         node is JsonValue v && v.TryGetValue<string>(out var s) ? s.Replace("**", "").Trim() : "";
 
-    private static List<string> List(JsonNode? node, int max, int maxLength) =>
+    internal static List<string> List(JsonNode? node, int max, int maxLength) =>
         node is JsonArray a
             ? a.Select(Text).Where(s => s.Length > 0).Select(s => Clip(s.TrimStart('-', '•', '*', ' '), maxLength)).Take(max).ToList()
             : [];
 
-    private static JsonArray Array(IEnumerable<string> items) => new(items.Select(i => (JsonNode)i).ToArray());
+    internal static JsonArray Array(IEnumerable<string> items) => new(items.Select(i => (JsonNode)i).ToArray());
 
-    private static string Clip(string? text, int max)
+    internal static string Clip(string? text, int max)
     {
         text = (text ?? "").Trim();
         return text.Length > max ? text[..max] : text;

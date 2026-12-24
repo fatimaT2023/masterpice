@@ -1,0 +1,90 @@
+/* "I have a concern": the conversation with Rafiq, then the plan. The shared look is in child-records.css. */
+#concernHub{display:grid!important;grid-template-columns:minmax(0,1fr);gap:18px;align-content:start}
+#concernHub>.parent-records-tabs{margin:0!important;justify-self:start}
+#concernHub>#parentServiceContext,body:has(#concernHub) :is(.rafiq-step-toast,#rafiqHelp){display:none!important}
+#concernHub>.cr-card{box-sizing:border-box;justify-self:center;width:min(820px,100%)}
+#concernHub h1{outline:0}
+.child-records .cn-lead{font-size:16px}
+.child-records .cn-small{font-size:13.5px}
+.child-records .cn-urgent{color:#a33222;font-size:14.5px;font-weight:600}
+.child-records .cn-error{color:#a33222;font-weight:600}
+.cn-error:empty{display:none}
+.cn-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:var(--cp);font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+.cn-link:hover{text-decoration:underline;text-underline-offset:4px}
+.cn-back{margin-inline-start:auto}
+.cn-back::before{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 0 2.5px 2.5px;transform:rotate(45deg)}
+html[dir=rtl] .cn-back::before{transform:rotate(-135deg)}
+.child-records .cn-text{box-sizing:border-box;min-width:0;padding:12px 18px;border:1.5px solid rgba(var(--cp-rgb),.25);border-radius:20px;background:#fff;color:var(--cp-ink);font:inherit;font-size:16px;line-height:1.6;resize:none}
+.child-records .cn-text:focus{outline:3px solid rgba(var(--cp-rgb),.4);outline-offset:1px}
+
+/* conversation */
+.cn-chat{display:grid;gap:12px;padding:20px 28px 12px}
+.cn-chat-head{display:flex;align-items:center;gap:14px}
+.child-records .cn-chat-head h1{font-size:22px;line-height:1.3}
+.child-records .cn-chat-head p{font-size:13.5px}
+.cn-face{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--cp);color:#fff}
+.cn-log{display:flex;flex-direction:column;gap:10px;max-height:max(240px,calc(100vh - 520px));overflow:auto;padding:4px;overscroll-behavior:contain}
+.cn-bubble{max-width:min(560px,86%);padding:11px 18px;border-radius:22px;font-size:16px;line-height:1.65;overflow-wrap:anywhere}
+.cn-bubble.is-rafiq{align-self:flex-start;border-end-start-radius:6px;background:#fff;color:var(--cp-ink)}
+.child-records .cn-bubble p{color:inherit;font-size:16px}
+.cn-bubble p+p{margin-top:4px}
+.cn-question{font-weight:700}
+.cn-bubble.is-parent{align-self:flex-end;border-end-end-radius:6px;background:var(--cp);color:#fff;white-space:pre-line}
+.cn-bubble.is-urgent{align-self:flex-start;background:#ffe3d8;color:#8c2d1c;font-weight:700}
+.is-typing{color:var(--cp-muted);animation:cn-breathe 1.4s ease-in-out infinite}
+@keyframes cn-breathe{50%{opacity:.5}}
+.cn-choices,.cn-examples{display:flex;flex-wrap:wrap;gap:8px;outline:0}
+.cn-choice,.cn-example{min-height:46px;padding:6px 20px;border:1.5px solid rgba(var(--cp-rgb),.28);border-radius:99px;background:rgba(255,255,255,.85);color:var(--cp-ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.cn-example{min-height:42px;padding:4px 16px;font-size:14.5px}
+:is(.cn-choice,.cn-example):hover{border-color:var(--cp);background:#fff}
+.cn-compose{display:flex;align-items:flex-end;gap:10px}
+.cn-compose .cn-text{flex:1}
+.child-records :is(.cn-compose,.cn-note) button{flex:none;width:auto;min-height:50px;padding:0 26px}
+
+/* topics, for those who prefer them, and the family's answers */
+.cn-topics,.cn-answers{border-top:1px solid rgba(var(--cp-rgb),.16)}
+:is(.cn-topics,.cn-answers) summary{display:flex;align-items:center;min-height:44px;color:var(--cp);font-size:14.5px;font-weight:700;cursor:pointer}
+:is(.cn-topics,.cn-answers) summary::before{content:"+";width:20px;font-size:18px}
+:is(.cn-topics,.cn-answers)[open] summary::before{content:"–"}
+.cn-areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}
+.cn-area{display:flex;align-items:center;gap:10px;min-width:0;min-height:54px;padding:6px 10px;border:1.5px solid transparent;border-radius:18px;background:rgba(255,255,255,.74);color:var(--cp-ink);font:inherit;font-size:14.5px;line-height:1.35;text-align:start;cursor:pointer}
+.cn-area:hover{background:#fff}
+.cn-area[aria-pressed=true]{border-color:var(--cp)}
+.cn-icon{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(var(--cp-rgb),.12);color:var(--cp)}
+.cn-answers dl{margin:0 0 6px}
+.cn-answers dt{font-size:13.5px;color:var(--cp-muted)}
+.cn-answers dd{margin:0 0 10px;font-size:15.5px;overflow-wrap:anywhere}
+
+/* plan */
+.cn-plan{display:grid;gap:12px;padding:24px 30px 12px}
+.cn-steps{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.cn-step{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 16px;padding:14px 18px;border-radius:22px;background:rgba(255,255,255,.8)}
+.cn-number{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(var(--cp-rgb),.13);color:var(--cp);font-size:17px;font-weight:700}
+.child-records .cn-step h2{font-size:18px;line-height:1.4}
+.child-records .cn-step-copy>p{font-size:15px;line-height:1.6}
+.cn-step-acts{display:grid;justify-items:stretch;min-width:172px}
+.child-records .cn-step-acts :is(.screen-flow-primary,.screen-flow-secondary){width:auto;min-height:46px;padding:0 18px}
+.cn-step-acts .cn-link{justify-content:center}
+.cn-done{padding:4px 0;color:var(--cp);font-size:14px;font-weight:700;text-align:center}
+.cn-note{display:flex;align-items:flex-end;gap:10px;margin-top:10px}
+.cn-note .cn-text{flex:1}
+.child-records .cn-why,.child-records .cn-later{padding:9px 16px;border-radius:14px;background:rgba(var(--cp-rgb),.1);color:var(--cp-ink);font-size:14.5px}
+.cn-review{display:grid;gap:12px;padding:18px 20px;border-radius:22px;background:#fff}
+.cn-foot{display:flex;flex-wrap:wrap;gap:10px}
+.child-records .cn-foot :is(a,button){width:auto;min-height:48px;padding:0 26px}
+.cn-end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px}
+.cn-wait{display:grid;justify-items:center;gap:10px;padding:46px 10px;text-align:center}
+.cn-wait .cn-face{width:72px;height:72px}
+.cn-wait[role=status] .cn-face{animation:cn-breathe 1.4s ease-in-out infinite}
+
+@media(max-width:760px){
+ .cn-chat,.cn-plan{padding:16px 16px 8px}
+ .cn-log{max-height:max(220px,calc(100vh - 560px))}
+ .cn-bubble{max-width:92%;padding:10px 15px}
+ .cn-choice{flex:1 1 auto}.cn-example{flex:1 1 40%;padding:4px 10px;font-size:14px}
+ .cn-areas{grid-template-columns:1fr 1fr}.cn-area{gap:8px;font-size:13.5px}
+ .child-records .cn-compose button{padding:0 20px}
+ .cn-step{grid-template-columns:auto minmax(0,1fr);align-items:start;padding:14px}.cn-step-acts{grid-column:1/-1;min-width:0}
+ .child-records .cn-foot :is(a,button){flex:1 0 100%;box-sizing:border-box}
+}
+@media(prefers-reduced-motion:reduce){.is-typing,.cn-wait .cn-face{animation:none!important}}

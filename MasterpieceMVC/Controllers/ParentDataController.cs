@@ -177,10 +177,10 @@ public partial class ParentDataController(
         }
         check.Topic = Trim(Str(state, "topic"), 100) ?? "not-chosen";
         check.ResultLevel = Trim(StrDeep(state, "result", "level") ?? Str(state, "level") ?? Str(state, "status"), 20) ?? "in-progress";
-        check.WhatNoticed = StrDeep(state, "answers", "noticed") ?? StrDeep(state, "answers", "what");
+        check.WhatNoticed = StrDeep(state, "answers", "noticed") ?? StrDeep(state, "answers", "what") ?? StrDeep(state, "answers", "example");
         check.Onset = Trim(StrDeep(state, "answers", "onset") ?? StrDeep(state, "answers", "when"), 50);
         check.Context = Trim(StrDeep(state, "answers", "context"), 500);
-        check.ReportedLoss = StrDeep(state, "answers", "loss") is "yes" or "true";
+        check.ReportedLoss = StrDeep(state, "answers", "loss") is "yes" or "true" || StrDeep(state, "answers", "change") == "Yes";
         check.AnswersJson = json;
         check.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();

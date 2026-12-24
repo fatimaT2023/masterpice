@@ -322,6 +322,15 @@ async function login(c, email) {
   check('parent cannot use the specialist draft', r.status === 302 || r.status === 403, r.status);
   r = await p1.form('/parent/ai/session-questions', { bookingId: 'bk2_t7b' }, bk1.token);
   check('no questions for a finished session', r.status === 400, r.status);
+  // "I have a concern": Rafiq listens and suggests a plan (the words come from the AI; access and limits are checked here).
+  r = await guest.req('/parent/ai/concern-listen', { method: 'POST' });
+  check('guest cannot talk to Rafiq about a concern', r.status === 302 || r.status === 401 || r.status === 400, r.status);
+  r = await sp.form('/parent/ai/concern-plan', { childId: 'child_t7b', details: '{"example":"x"}' }, sf.token);
+  check('specialist cannot ask for a family plan', r.status === 302 || r.status === 403, r.status);
+  r = await p1.form('/parent/ai/concern-listen', { childId: 'child_of_someone_else', text: 'He wakes at night', lang: 'en' }, bk1.token);
+  check('no concern for an unknown child', r.status === 404, r.status);
+  r = await p1.form('/parent/ai/concern-plan', { childId: 'child_t7b', details: '{}', lang: 'en' }, bk1.token);
+  check('a plan needs the family’s own words', r.status === 400, r.status);
   r = await p1.form('/parent/ai/save-questions', { bookingId: 'bk3_t7b', text: 'x'.repeat(1600) }, bk1.token);
   check('too long questions rejected', r.status === 400, r.status);
   r = await p1.form('/parent/ai/save-questions', { bookingId: 'bk3_t7b', text: '1. How many words should he say now?' }, bk1.token);

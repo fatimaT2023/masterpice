@@ -1,5 +1,6 @@
 /* Arabic counterparts of existing play copy; no new activities or clinical advice. */
 Object.assign(window.RafiqHomeArabic=window.RafiqHomeArabic||{}, {
+ 'Listening to voices':'الاستماع للأصوات','Looking at pictures':'النظر للصور','Handling large toys':'الإمساك بألعاب كبيرة','Pretend play':'اللعب التخيّلي','Sharing stories':'مشاركة القصص',
  'Return to activities':'الرجوع للأنشطة',
  'This activity is unavailable under the current age, readiness or plan. Return to activities to choose an available option.':'هالنشاط مش متاح حسب العمر أو الجاهزية أو الخطة الحالية. ارجعوا للأنشطة واختاروا خيار متاح.',
  'A sound, then a pause':'صوت وبعده وقفة',

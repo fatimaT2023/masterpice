@@ -91,9 +91,9 @@ paintLang();new MutationObserver(paintLang).observe(document.documentElement,{at
 accountPanel.insertBefore(langRow,accountPanel.querySelector('#logoutButton'));
 // The children menu, shared with Home: picture, name, age, and a tick on the child being viewed.
 // Picking a child keeps the parent on the same page, except pages opened for one appointment, report or conversation.
-const perChildPages=['parent-dashboard.html','child-profile.html','health.html','album.html','activities.html','daily-activity.html','milestones.html','support-areas.html','specialists.html','bookings.html','messages.html','screening.html','ai-assistant.html'];
+const perChildPages=['parent-dashboard.html','child-profile.html','health.html','album.html','activities.html','daily-activity.html','milestones.html','support-areas.html','specialists.html','specialist-profile.html','booking.html','bookings.html','specialist-report.html','support-practice.html','follow-up-request.html','messages.html','screening.html','ai-assistant.html'];
 window.RafiqChildMenu=(children,currentId)=>{
- const list=document.getElementById('childDropdownList');
+ const list=document.getElementById('childDropdownList'),kept=['specialist-profile.html','booking.html','follow-up-request.html'].includes(page)&&new URLSearchParams(location.search).get('specialist');
  const isDrawn=c=>!c.photo&&!c.avatar&&['male','female'].includes(c.gender);
  const draw=()=>{const now=children.find(c=>c.id===currentId),chip=header.querySelector('.parent-child-avatar');if(now&&chip){chip.classList.toggle('is-boy',isDrawn(now)&&now.gender==='male');chip.classList.toggle('is-girl',isDrawn(now)&&now.gender==='female');}
   const ar=document.documentElement.lang==='ar';list.replaceChildren(...children.map(item=>{
@@ -104,7 +104,7 @@ window.RafiqChildMenu=(children,currentId)=>{
   const a=window.RafiqSetup.childContext(item).chronological;age.textContent=a?window.RafiqChildAge(a,ar):'';
   copy.append(name,age);button.append(face,copy);
   if(item.id===currentId){button.classList.add('active');button.setAttribute('aria-current','true');}
-  button.addEventListener('click',()=>{if(item.id===currentId){document.getElementById('childDropdown').hidden=true;return;}if(window.RafiqFamily)window.RafiqFamily.select(item.id);else RafiqData.setItem('rafiqCurrentChildId',item.id);location.assign((perChildPages.includes(page)?page:'parent-dashboard.html')+'?child='+encodeURIComponent(item.id));});
+  button.addEventListener('click',()=>{if(item.id===currentId){document.getElementById('childDropdown').hidden=true;return;}if(window.RafiqFamily)window.RafiqFamily.select(item.id);else RafiqData.setItem('rafiqCurrentChildId',item.id);location.assign((perChildPages.includes(page)?page:'parent-dashboard.html')+'?child='+encodeURIComponent(item.id)+(kept?'&specialist='+encodeURIComponent(kept):''));});
   return button;}));};
  draw();new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});document.addEventListener('rafiq-child-change',()=>{const fresh=window.RafiqSetup.readChildren();children=children.map(c=>fresh.find(x=>x.id===c.id)||c);draw();});
 };

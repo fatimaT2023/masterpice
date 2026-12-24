@@ -96,7 +96,7 @@ public class ParentController : Controller
     public IActionResult SupportAreas() => View();
 
     [HttpGet("/parent/support-detail.html")]
-    public IActionResult SupportDetail() => View();
+    public IActionResult SupportDetail() => LocalRedirect("/parent/support-areas.html" + Request.QueryString); // old links: the topic opens in a window there
 
     [HttpGet("/parent/support-discovery.html")]
     public IActionResult SupportDiscovery() => View();
