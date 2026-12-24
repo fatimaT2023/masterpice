@@ -164,7 +164,7 @@ MasterpieceMVC.sln
 **1. Get the code**
 
 ```powershell
-git clone -b backend https://github.com/fatimaT2023/masterpice.git
+git clone https://github.com/fatimaT2023/masterpice.git
 cd masterpice
 ```
 
