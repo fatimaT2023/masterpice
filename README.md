@@ -16,7 +16,7 @@
   <a href="docs/TECHNICAL-NOTES-AR.md"><b>ملاحظات تقنية بالعربي</b></a>
 </p>
 
-**Rafiq** (رفيق, Arabic for “companion”) is a web platform for families in Jordan with children from birth to six years. Parents keep one record for each child, play activities that suit the child’s age, and turn a worry into a small, calm plan. When they need more help, they book an approved specialist.
+**Rafiq** (رفيق, Arabic for “companion”) is a web platform for families in Jordan with children from birth to six years. Parents keep one record for each child, play games and activities that suit the child’s age, and turn a worry into a small, calm plan. When they need more help, they book an approved specialist.
 
 Rafiq does not diagnose. It is a graduation project from Orange Coding Academy.
 
@@ -31,6 +31,7 @@ Rafiq does not diagnose. It is a graduation project from Orange Coding Academy.
 ## Contents
 
 - [Features](#features)
+- [Games](#games)
 - [Screenshots](#screenshots)
 - [How it is built](#how-it-is-built)
 - [Getting started](#getting-started)
@@ -44,11 +45,31 @@ Rafiq does not diagnose. It is a graduation project from Orange Coding Academy.
 | Parents | Specialists | Administrators |
 |---|---|---|
 | Child profile, growth, vaccinations and memories | Requests, calendar and working hours | Specialist approvals |
-| 49 activities and 95 milestones | Video sessions | Accounts and content |
+| Three screen games, 49 activities and 95 milestones | Video sessions | Accounts and content |
 | “I have a concern”: a short plan for the week | Reports, with an AI draft to review | Payments, refunds and transfers |
 | Booking, payment, reports and home practice | Messages and follow-up with families | Support requests and AI settings |
 
 Each role also has its own assistant. The site works in Arabic and English, on phones and computers, in light and dark mode.
+
+## Games
+
+Rafiq has three short games that a parent and child play side by side. The child taps, and the parent reads the words and talks about them.
+
+<p align="center">
+  <img src="docs/images/games.jpg" alt="Three games on phones: Shape match, Feelings faces, and Big and small" width="100%">
+</p>
+
+| Game | How it is played | Ages |
+|---|---|---|
+| Shape match | Find the shape that fits the dotted outline | 2 to under 7 |
+| Feelings faces | Find the face that matches the feeling, then talk about it | 3 to under 7 |
+| Big and small | Tap the big star, then the small one | 2 to under 5 |
+
+- Each game has four rounds and takes about three minutes.
+- There is no timer and no score. A wrong tap gets a gentle “let’s try another one”.
+- Rafiq saves that the family played, not which answers were right.
+
+For time away from the screen, there are 49 activities to try at home.
 
 ## Screenshots
 
@@ -62,12 +83,6 @@ A bottom bar keeps the main pages close. The colours follow the child, and one b
   <img src="docs/images/phone-light-dark.jpg" alt="Rafiq on four phones: Adam’s activities and Yara’s home page, each in light and dark mode" width="100%">
 </p>
 
-### Light and dark mode
-
-| Light | Dark |
-|---|---|
-| ![Parent dashboard in light mode](docs/images/dashboard-light.jpg) | ![Parent dashboard in dark mode](docs/images/dashboard-dark.jpg) |
-
 ### On a computer
 
 | Parent dashboard | A plan from a concern |
@@ -75,10 +90,10 @@ A bottom bar keeps the main pages close. The colours follow the child, and one b
 | ![Parent dashboard with the next step and the journey](docs/images/parent-dashboard.jpg) | ![This week’s plan with three small steps](docs/images/concern-plan.jpg) |
 | **Activities** | **Appointments** |
 | ![Activities for the child](docs/images/activities.jpg) | ![Appointments and their steps](docs/images/appointments.jpg) |
-| **Specialist’s report** | **Admin dashboard** |
-| ![Report with ideas to try at home](docs/images/report.jpg) | ![Admin dashboard](docs/images/admin-dashboard.jpg) |
-| **Specialist dashboard** | **Specialist dashboard, dark mode** |
-| ![Specialist dashboard](docs/images/specialist-dashboard.jpg) | ![Specialist dashboard in dark mode](docs/images/specialist-dark.jpg) |
+| **Games to play on screen** | **Specialist’s report** |
+| ![The three games and their ages](docs/images/play-on-screen.jpg) | ![Report with ideas to try at home](docs/images/report.jpg) |
+| **Specialist dashboard** | **Admin dashboard** |
+| ![Specialist dashboard](docs/images/specialist-dashboard.jpg) | ![Admin dashboard](docs/images/admin-dashboard.jpg) |
 
 <details>
 <summary><b>Arabic, on a phone</b></summary>
