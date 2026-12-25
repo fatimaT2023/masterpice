@@ -126,6 +126,7 @@ public partial class SpecialistDataController(
         foreach (var key in SpecialistDirectory.ServerOwnedFields) input.Remove(key);
         foreach (var key in new[] { "fullName", "phone" }) input.Remove(key);
         input["_proofs"] = stored;
+        input[SpecialistDirectory.NoticesField] = SpecialistDirectory.ParseObject(specialist.ProfileJson)[SpecialistDirectory.NoticesField]?.DeepClone();
         specialist.ProfileJson = input.ToJsonString();
 
         db.SpecialistLanguages.RemoveRange(specialist.SpecialistLanguages.Where(l => !languages.Contains(l.Language)));

@@ -1,0 +1,13 @@
+@using MasterpieceMVC.Services
+@model List<DeskEntry>
+@* Decisions already made, newest first. *@
+<ul class="sd-journal ad-log">
+  @foreach (var e in Model)
+  {
+    <li>
+      <p><strong>@e.What</strong>@if (e.About != null) {<text> · <span data-user-content>@e.About</span></text>}</p>
+      @if (e.Reason != null) { <p class="sd-reason" data-user-content>@e.Reason</p> }
+      <small>@Words.Day(DateOnly.FromDateTime(e.At)), @Words.Time(TimeOnly.FromDateTime(e.At)) · <span data-user-content>@e.By</span></small>
+    </li>
+  }
+</ul>

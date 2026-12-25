@@ -1,0 +1,49 @@
+@using MasterpieceMVC.Services
+@model ApplicationModel
+@* Who the specialist is, and the documents. Used by an application (_Application) and by a member of the team (SpecialistRecord). *@
+@{
+    var a = Model.Card;
+    var state = AdminDeskService.Decision(a.Status);
+    var none = new Words("Not given", "غير مذكور");
+}
+<section class="sd-card ad-who" aria-labelledby="adWho">
+  <header class="ad-person">
+    <span class="sd-face" aria-hidden="true">@a.Initials</span>
+    <div class="sd-who"><h2 id="adWho" data-user-content>@a.Name</h2><p>@a.Specialty · @(new Words("applied", "قُدّم")) @Words.Date(DateOnly.FromDateTime(a.At), "d MMMM yyyy")</p></div>
+    <b data-tone="@state.Tone">@state.Text</b>
+  </header>
+  <div class="ad-cols">
+    <dl class="sd-facts">
+      <div><dt>@(new Words("Qualification", "المؤهل"))</dt><dd data-user-content>@if (string.IsNullOrWhiteSpace(Model.Qualification)) { @none } else { @Model.Qualification }</dd></div>
+      <div><dt>@(new Words("License number", "رقم الترخيص"))</dt><dd data-user-content>@if (string.IsNullOrWhiteSpace(Model.License)) { @none } else { @Model.License }</dd></div>
+      <div><dt>@(new Words("Experience", "الخبرة"))</dt><dd>@Words.Years(Model.Years)</dd></div>
+      <div><dt>@(new Words("Languages", "اللغات"))</dt><dd>@if (Model.Languages.Count == 0) { @none } else { @(new Words(string.Join(", ", Model.Languages.Select(l => l.English)), string.Join("، ", Model.Languages.Select(l => l.Arabic)))) }</dd></div>
+    </dl>
+    <dl class="sd-facts">
+      <div><dt>@(new Words("Email", "البريد"))</dt><dd><a href="mailto:@Model.Email" dir="ltr">@Model.Email</a></dd></div>
+      @if (Model.NoticeEmail != null && Model.NoticeEmail != Model.Email) { <div><dt>@(new Words("Work email", "بريد العمل"))</dt><dd><a href="mailto:@Model.NoticeEmail" dir="ltr">@Model.NoticeEmail</a></dd></div> }
+      <div><dt>@(new Words("Phone", "الهاتف"))</dt><dd>@if (string.IsNullOrWhiteSpace(Model.Phone)) { @none } else { <a href="tel:@Model.Phone" dir="ltr">@Model.Phone</a> }</dd></div>
+      <div><dt>@(new Words("Sessions", "الجلسات"))</dt><dd>@(Model.Kind ?? none)</dd></div>
+      <div><dt>@(new Words("Session fee", "ثمن الجلسة"))</dt><dd>@if (Model.Fee <= 0) { @none } else { @(new Words($"{Model.Fee:0.##} {Model.Currency}", $"{Model.Fee:0.##} {(Model.Currency == "JOD" ? "د.أ" : Model.Currency)}")) }</dd></div>
+    </dl>
+  </div>
+  @if (!string.IsNullOrWhiteSpace(Model.Bio)) { <h3>@(new Words("About", "نبذة"))</h3><p class="sd-words" data-user-content>@Model.Bio</p> }
+</section>
+
+<section class="sd-card" aria-labelledby="adFiles">
+  <h2 id="adFiles">@(new Words("Documents", "الوثائق"))</h2>
+  @if (Model.Files.Count == 0)
+  {
+    <p class="sd-late">@(a.Status is "approved" or "suspended" ? new Words("No document was uploaded.", "لم تُرفع أي وثيقة.") : new Words("No document was uploaded. Ask for one before you decide.", "لم تُرفع أي وثيقة. اطلبها قبل أن تقرر."))</p>
+  }
+  <div class="ad-files">
+    @foreach (var f in Model.Files)
+    {
+      <a href="@f.Url" target="_blank" rel="noopener">
+        @if (f.IsImage) { <img src="@f.Url" alt="" loading="lazy"> } else { <span class="ad-pdf" aria-hidden="true">PDF</span> }
+        <span><strong>@f.Title</strong><small data-user-content>@f.Name</small></span>
+        <em>@(new Words("Open", "افتح"))</em>
+      </a>
+    }
+  </div>
+</section>

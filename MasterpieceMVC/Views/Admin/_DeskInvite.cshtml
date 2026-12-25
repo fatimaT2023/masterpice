@@ -1,0 +1,20 @@
+@using MasterpieceMVC.Services
+@inject EmailService Mail
+@* "Invite a parent": the site sends the email (AdminPeopleService.InviteAsync). Opened by popovertarget="invite". *@
+<div class="sd-pop" id="invite" popover>
+  <form method="post" action="@Url.Action("InviteParent")">@Html.AntiForgeryToken()
+    <h2>@(new Words("Invite a parent", "دعوة وليّ أمر"))</h2>
+    @if (Mail.Ready)
+    {
+      <p>@(new Words("They get an email with a link and choose their own password.", "تصله رسالة فيها رابط، ويختار كلمة السر بنفسه."))</p>
+      <div class="sd-field"><label for="adName">@(new Words("Name", "الاسم"))</label><input id="adName" name="name" required maxlength="100" autocomplete="off" dir="auto"></div>
+      <div class="sd-field"><label for="adMail">@(new Words("Email", "البريد الإلكتروني"))</label><input id="adMail" name="email" type="email" required maxlength="254" autocomplete="off" dir="ltr"></div>
+      <div class="ad-two"><button type="button" class="practice-btn ghost" popovertarget="invite" popovertargetaction="hide">@(new Words("Cancel", "إلغاء"))</button><button class="practice-btn primary">@(new Words("Send the invitation", "أرسل الدعوة"))</button></div>
+    }
+    else
+    {
+      <p>@(new Words("The site's email is not set up, so it cannot send invitations. Parents can sign up from the home page.", "بريد الموقع غير مُعدّ، فلا يمكنه إرسال الدعوات. يستطيع الأهل التسجيل من الصفحة الرئيسية."))</p>
+      <div class="ad-two"><button type="button" class="practice-btn ghost" popovertarget="invite" popovertargetaction="hide">@(new Words("Close", "إغلاق"))</button></div>
+    }
+  </form>
+</div>

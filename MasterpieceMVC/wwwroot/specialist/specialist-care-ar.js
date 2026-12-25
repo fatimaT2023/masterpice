@@ -122,7 +122,7 @@ Object.assign(window.RafiqHomeArabic,{
   "Requests":"الطلبات","Awaiting your response":"بانتظار ردّك","No pending requests":"لا توجد طلبات معلّقة",
   "New booking requests from families will appear here for your decision.":"طلبات الحجز الجديدة من العائلات بتظهر هون لتقرّر بشأنها.",
   "Respond to this request":"الرد على هذا الطلب",
-  "The family asked for this time. Accept to confirm the appointment, or decline with an optional note. Simulated: no email or payment is processed.":"طلبت العائلة هذا الموعد. اقبل لتأكيده، أو ارفض مع ملاحظة اختيارية. محاكاة: لا يتم إرسال بريد أو معالجة دفع.",
+  "The family asked for this time. Accept to confirm the appointment, or decline with an optional note.":"طلبت العائلة هذا الموعد. اقبل لتأكيده، أو ارفض مع ملاحظة اختيارية.",
   "You declined this request":"لقد رفضت هذا الطلب","Cancelled by the family":"ألغته العائلة",
   "No note was added. The family can book another time or specialist.":"لم تُضف ملاحظة. تستطيع العائلة حجز موعد آخر أو مختص آخر.",
   "New booking request":"طلب حجز جديد","New booking received":"تم استلام حجز جديد","Booking cancelled":"تم إلغاء الحجز",

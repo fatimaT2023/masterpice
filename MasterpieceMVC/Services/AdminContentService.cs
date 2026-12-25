@@ -1,190 +1,279 @@
+using System.Net.Mail;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using MasterpieceMVC.Data;
 using MasterpieceMVC.Models.Entities;
 using Microsoft.EntityFrameworkCore;
+using Result = MasterpieceMVC.Services.AdminPeopleService.Result;
 
 namespace MasterpieceMVC.Services;
 
-// What the administrator manages on the AI governance and content pages.
-//  - rafiqAIKnowledgeBase -> AiKnowledgeEntries, rafiqAISafetyRules -> AiSafetyRules. The assistant
-//    (AiAssistantService) reads the active rows: knowledge goes into its instructions, safety rules answer first.
-//  - The content lists (age groups, milestones, screening, challenges, educational content) are kept as one
-//    JSON document each in AppSettings ("content:<key>").
-// The pages save a whole list at a time, so an entry removed on the page is removed here too.
-public class AdminContentService(ApplicationDbContext db)
+/// <param name="Changed">The words are not the original ones any more.</param>
+public record SkillRow(string Key, int Months, string Area, string English, string Arabic, bool Changed);
+public record PlayRow(string Key, Words Title, int From, int Before, bool Paused, int Saved);
+public record VaccineRow(Words Name, int Months, int Recorded);
+
+/// <summary>The Content page. View: skills, play or vaccines.</summary>
+/// <param name="Age">The open age: months for skills, the first month of the group for play ideas.</param>
+public record ContentModel(string View, string? Search, int Age, int[] Ages, int SkillCount, int PlayCount, int PausedCount, int VaccineCount,
+    List<SkillRow> Skills, List<PlayRow> Play, List<VaccineRow> Vaccines)
 {
-    public const string KnowledgeKey = "rafiqAIKnowledgeBase", SafetyKey = "rafiqAISafetyRules";
-    public static readonly string[] ContentKeys =
-        ["rafiqContentAgeGroups", "rafiqContentMilestones", "rafiqContentScreening", "rafiqContentChallenges", "rafiqEducationalContent"];
-    public const int MaxEntries = 300, MaxContentLength = 400_000;
-    private static readonly string[] KnowledgeColumns = ["id", "title", "category", "ageGroup", "content", "sourceLabel", "status", "createdAt", "updatedAt"];
-    private static readonly string[] SafetyColumns = ["id", "title", "severity", "triggerTerms", "action", "response", "status", "createdAt", "updatedAt"];
+    public static readonly (string Key, Words Name)[] Areas =
+    [
+        ("social", new("Social and emotional", "اجتماعي وعاطفي")), ("language", new("Language and communication", "اللغة والتواصل")),
+        ("cognitive", new("Learning and thinking", "التعلّم والتفكير")), ("movement", new("Movement and body", "الحركة والجسم"))
+    ];
 
-    public record Result(int Status, string? Message)
+    /// <summary>"6 months", "2 years", "2½ years" / "6 أشهر"، "سنتان".</summary>
+    public static Words AgeName(int months)
     {
-        public static readonly Result Ok = new(200, null);
-        public static Result Bad(string m) => new(400, m);
+        if (months == 0) return new("Birth", "الولادة");
+        if (months == 30) return new("2½ years", "سنتان ونصف");
+        if (months >= 12 && months % 12 == 0) return Words.Years(months / 12);
+        return new(months + (months == 1 ? " month" : " months"), months switch { 1 => "شهر", 2 => "شهران", <= 10 => months + " أشهر", _ => months + " شهرًا" });
+    }
+}
+
+public record Topic(int Id, string Title, string Content, string Audience, bool On, DateTime Changed)
+{
+    public Words For => Audience switch
+    {
+        "specialists" => new("For specialists", "للأخصائيين"), "admins" => new("For admins", "للإدارة"),
+        "all" or "" => new("For everyone", "للجميع"), _ => new("For parents", "للأهل")
+    };
+}
+
+public record UrgentRule(int Id, string Title, string[] Words, string Response, string Action, bool On)
+{
+    public (Words Text, string Tone) Level => Action switch
+    {
+        "emergency" => (new("Emergency", "طوارئ"), "off"), "urgent_support" => (new("Urgent help", "مساعدة عاجلة"), "wait"),
+        _ => (new("Suggest a specialist", "اقتراح أخصائي"), "ok")
+    };
+}
+
+/// <summary>What the assistant would do with a sentence that is tried on the page.</summary>
+/// <param name="Rule">The administrator's rule that answers, or empty when a built-in word answers or none does.</param>
+public record Trial(string Sentence, bool Stopped, string? Rule, string? Answer);
+
+/// <summary>The Assistant rules page. View: topics or rules. Edit: a number, "new", or empty.</summary>
+public record AssistantModel(string View, string? Edit, List<Topic> Topics, List<UrgentRule> Rules, Topic? Topic, UrgentRule? Rule, int ParentLetters, Trial? Trial)
+{
+    public const int ReadLetters = 4000;
+}
+
+/// <summary>
+/// The administrator's work on the platform itself: the words and ideas families see, what the assistant knows and what it answers first,
+/// the colours of the site and its contact address.
+///  - Milestones, Activities, Vaccines: the library of the parents' pages.
+///  - AiKnowledgeEntries goes into the instructions of the assistants, AiSafetyRules answers before any model (AiAssistantService).
+/// </summary>
+public class AdminContentService(ApplicationDbContext db, IWebHostEnvironment site)
+{
+    public const string ContactSetting = "contactEmail", DefaultContact = "support@rafiq.com";
+    private const int MaxRows = 300;
+
+    private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+
+    private void Log(ApplicationUser admin, string action, string reason) =>
+        db.AdminActions.Add(new AdminAction { ActionType = action, Reason = reason.Length > 500 ? reason[..500] : reason, UserId = admin.Id });
+
+    // ================= what families see =================
+
+    // Play ideas by age: under 1, 1 to 2, 2 to 4, 4 to 7 years.
+    private static readonly int[] PlayAges = [0, 12, 24, 48];
+    private static int PlayGroup(int from) => PlayAges.Last(a => a <= from);
+
+    public async Task<ContentModel> LibraryAsync(string? view, int? age, string? search)
+    {
+        view = view is "play" or "vaccines" ? view : "skills";
+        search = Clean(search);
+        bool Fits(params string[] texts) => search == null || texts.Any(t => t.Contains(search, StringComparison.CurrentCultureIgnoreCase));
+
+        var original = Originals();
+        var skills = (await db.Milestones.AsNoTracking().OrderBy(m => m.AgeMonths).ThenBy(m => m.MilestoneId).ToListAsync())
+            .Select(m => new SkillRow(m.MilestoneKey, m.AgeMonths, m.Area, m.TextEn, m.TextAr, original.TryGetValue(m.MilestoneKey, out var o) && (o.English != m.TextEn || o.Arabic != m.TextAr))).ToList();
+        var play = (await db.Activities.AsNoTracking().OrderBy(a => a.MinAgeMonths).ThenBy(a => a.ActivityId).Select(a => new { a, Saved = a.ChildActivities.Count }).ToListAsync())
+            .Select(x => new PlayRow(x.a.ActivityKey, new(x.a.TitleEn, x.a.TitleAr), x.a.MinAgeMonths, x.a.MaxAgeMonths, x.a.IsPaused, x.Saved)).ToList();
+        var vaccines = (await db.Vaccines.AsNoTracking().OrderBy(v => v.DueAgeMonths).ThenBy(v => v.VaccineId).Select(v => new { v, Recorded = v.ChildVaccinations.Count(c => c.DeletedAt == null) }).ToListAsync())
+            .Select(x => new VaccineRow(new(x.v.NameEn, x.v.NameAr), x.v.DueAgeMonths, x.Recorded)).ToList();
+
+        var ages = view switch { "skills" => skills.Select(s => s.Months).Distinct().ToArray(), "play" => PlayAges, _ => [] };
+        var open = age is { } a1 && ages.Contains(a1) ? a1 : ages.FirstOrDefault();
+        return new(view, search, open, ages, skills.Count, play.Count, play.Count(p => p.Paused), vaccines.Count,
+            view != "skills" ? [] : skills.Where(s => search == null ? s.Months == open : Fits(s.English, s.Arabic)).ToList(),
+            view != "play" ? [] : play.Where(p => search == null ? PlayGroup(p.From) == open : Fits(p.Title.English, p.Title.Arabic)).ToList(),
+            view != "vaccines" ? [] : vaccines.Where(v => Fits(v.Name.English, v.Name.Arabic)).ToList());
     }
 
-    private static string? Str(JsonObject o, string key) => o[key] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
-    private static string Stamp(DateTime d) => DateTime.SpecifyKind(d, DateTimeKind.Utc).ToString("o");
-    private static DateTime When(JsonObject o, string key, DateTime fallback) =>
-        DateTime.TryParse(Str(o, key), null, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var d) ? d : fallback;
-    private static string? Clip(string? s, int max) => s == null ? null : (s = s.Trim()).Length > max ? s[..max] : s;
-    private static JsonObject Rest(JsonObject o, string[] columns)
+    private static Dictionary<string, Words>? originals;
+
+    /// <summary>The words the skills came with (Data/SeedData/milestones.json).</summary>
+    private Dictionary<string, Words> Originals() => originals ??=
+        (JsonNode.Parse(File.ReadAllText(Path.Combine(site.ContentRootPath, "Data", "SeedData", "milestones.json"))) as JsonArray ?? [])
+        .ToDictionary(m => (string)m!["key"]!, m => new Words((string)m!["en"]!, (string)m["ar"]!));
+
+    public async Task<Result> SaveSkillAsync(ApplicationUser admin, string? key, string? english, string? arabic, bool original)
     {
-        var rest = (JsonObject)o.DeepClone();
-        foreach (var c in columns) rest.Remove(c);
-        return rest;
-    }
-
-    // ---------------- serving ----------------
-
-    // A list that was never saved is served as null, so the page writes its starting entries (which are then saved).
-    public async Task FillAsync(Dictionary<string, string?> data)
-    {
-        var knowledge = await db.AiKnowledgeEntries.AsNoTracking().OrderBy(k => k.EntryId).ToListAsync();
-        var safety = await db.AiSafetyRules.AsNoTracking().OrderBy(r => r.RuleId).ToListAsync();
-        var saved = await db.AppSettings.AsNoTracking().Where(s => s.SettingKey.StartsWith("content:") || s.SettingKey.StartsWith("ai:saved:")).ToListAsync();
-
-        data[KnowledgeKey] = knowledge.Count == 0 && !saved.Any(s => s.SettingKey == "ai:saved:" + KnowledgeKey) ? null : new JsonArray(knowledge.Select(k =>
+        if (await db.Milestones.FirstOrDefaultAsync(m => m.MilestoneKey == key) is not { } skill)
+            return Result.Missing("This skill no longer exists.", "هذه المهارة لم تعد موجودة.");
+        if (original && Originals().TryGetValue(skill.MilestoneKey, out var first)) (english, arabic) = (first.English, first.Arabic);
+        (english, arabic) = (Clean(english), Clean(arabic));
+        if (english is not { Length: >= 3 and <= 200 } || arabic is not { Length: >= 3 and <= 200 })
+            return Result.Bad("Write the skill in both languages (3 to 200 letters).", "اكتب المهارة باللغتين (من 3 إلى 200 حرف).");
+        if (skill.TextEn != english || skill.TextAr != arabic)
         {
-            var o = SpecialistDirectory.ParseObject(k.DataJson);
-            o["id"] = k.ClientId ?? "knowledge_" + k.EntryId; o["title"] = k.Title; o["category"] = k.Category; o["ageGroup"] = k.AgeGroup ?? "all";
-            o["content"] = k.Content; o["sourceLabel"] = k.SourceLabel; o["status"] = k.IsActive ? "active" : "inactive";
-            o["createdAt"] = Stamp(k.CreatedAt); o["updatedAt"] = Stamp(k.UpdatedAt);
-            return (JsonNode)o;
-        }).ToArray()).ToJsonString();
-
-        data[SafetyKey] = safety.Count == 0 && !saved.Any(s => s.SettingKey == "ai:saved:" + SafetyKey) ? null : new JsonArray(safety.Select(r =>
-        {
-            var o = SpecialistDirectory.ParseObject(r.DataJson);
-            o["id"] = r.ClientId ?? "safety_" + r.RuleId; o["title"] = r.Title ?? r.TriggerText; o["severity"] = r.Severity;
-            o["triggerTerms"] = new JsonArray(Terms(r.TriggerText).Select(t => (JsonNode)t).ToArray());
-            o["action"] = r.Action; o["response"] = r.Response; o["status"] = r.IsActive ? "active" : "inactive";
-            o["createdAt"] = Stamp(r.CreatedAt); o["updatedAt"] = Stamp(r.UpdatedAt);
-            return (JsonNode)o;
-        }).ToArray()).ToJsonString();
-
-        foreach (var key in ContentKeys) data[key] = saved.FirstOrDefault(s => s.SettingKey == "content:" + key)?.Value;
+            (skill.TextEn, skill.TextAr) = (english, arabic);
+            Log(admin, "content-updated", "skill " + skill.MilestoneKey);
+            await db.SaveChangesAsync();
+        }
+        return Result.Done("Saved. Families see these words in the growth journal now.", "حُفظت. تظهر هذه الكلمات للعائلات في سجل النمو الآن.");
     }
 
+    public async Task<Result> SetPlayAsync(ApplicationUser admin, string? key, bool pause)
+    {
+        if (await db.Activities.FirstOrDefaultAsync(a => a.ActivityKey == key) is not { } idea)
+            return Result.Missing("This idea no longer exists.", "هذه الفكرة لم تعد موجودة.");
+        if (idea.IsPaused != pause)
+        {
+            idea.IsPaused = pause;
+            Log(admin, "content-updated", (pause ? "paused " : "shown ") + idea.ActivityKey);
+            await db.SaveChangesAsync();
+        }
+        return pause ? Result.Done($"“{idea.TitleEn}” is paused. Families are not offered it.", $"أُوقفت «{idea.TitleAr}». لن تُقترح على العائلات.")
+            : Result.Done($"“{idea.TitleEn}” is offered to families again.", $"عادت «{idea.TitleAr}» إلى اقتراحات العائلات.");
+    }
+
+    /// <summary>The skills in the shape the growth journal reads: { "18": { "social": [ { en, ar } ] } }.</summary>
+    public async Task<string> SkillsJsonAsync()
+    {
+        var rows = await db.Milestones.AsNoTracking().OrderBy(m => m.AgeMonths).ThenBy(m => m.MilestoneId).ToListAsync();
+        return JsonSerializer.Serialize(rows.GroupBy(m => m.AgeMonths.ToString()).ToDictionary(g => g.Key,
+            g => g.GroupBy(m => m.Area).ToDictionary(a => a.Key, a => a.OrderBy(m => m.MilestoneKey, StringComparer.Ordinal).Select(m => new { en = m.TextEn, ar = m.TextAr }))));
+    }
+
+    public async Task<string> PausedPlayJsonAsync() =>
+        JsonSerializer.Serialize(await db.Activities.Where(a => a.IsPaused).Select(a => a.ActivityKey).ToListAsync());
+
+    // ================= the assistant =================
+
+    /// <summary>The words of a rule: one on each line.</summary>
     public static string[] Terms(string? triggerText) =>
         (triggerText ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
-    private static JsonArray? ParseList(string? json)
+    public async Task<AssistantModel> AssistantAsync(string? view, string? edit, string? say, AiAssistantService assistant)
     {
-        if (string.IsNullOrWhiteSpace(json) || json.Length > MaxContentLength) return null;
-        try { return JsonNode.Parse(json) as JsonArray; } catch { return null; }
-    }
+        view = view == "rules" ? "rules" : "topics";
+        var topics = (await db.AiKnowledgeEntries.AsNoTracking().OrderBy(k => k.EntryId).ToListAsync())
+            .Select(k => new Topic(k.EntryId, k.Title, k.Content, k.Audience, k.IsActive, k.UpdatedAt)).ToList();
+        var rules = (await db.AiSafetyRules.AsNoTracking().OrderBy(r => r.RuleId).ToListAsync())
+            .Select(r => new UrgentRule(r.RuleId, r.Title ?? Terms(r.TriggerText).FirstOrDefault() ?? "", Terms(r.TriggerText), r.Response, r.Action ?? "professional", r.IsActive)).ToList();
+        var topic = view == "topics" ? topics.FirstOrDefault(t => t.Id.ToString() == edit) : null;
+        var rule = view == "rules" ? rules.FirstOrDefault(r => r.Id.ToString() == edit) : null;
+        if (topic == null && rule == null && edit != "new") edit = null;
 
-    // Returns false the first time (the page saving its starting entries), so that is not logged as an admin change.
-    private async Task<bool> MarkAiSavedAsync(string list, string adminId)
-    {
-        if (await db.AppSettings.FindAsync("ai:saved:" + list) != null) return true;
-        db.AppSettings.Add(new AppSetting { SettingKey = "ai:saved:" + list, Value = "true", UpdatedByUserId = adminId });
-        return false;
-    }
-
-    private void Log(string adminId, string action, string reason) =>
-        db.AdminActions.Add(new AdminAction { ActionType = action, Reason = Clip(reason, 500), UserId = adminId });
-
-    // ---------------- knowledge base ----------------
-
-    public async Task<Result> SaveKnowledgeAsync(ApplicationUser admin, string? json)
-    {
-        if (ParseList(json) is not { } list) return Result.Bad("The knowledge list could not be read.");
-        if (list.Count > MaxEntries) return Result.Bad($"Keep the knowledge base under {MaxEntries} entries.");
-        var rows = await db.AiKnowledgeEntries.ToListAsync();
-        var keep = new HashSet<string>();
-        var now = DateTime.UtcNow;
-        foreach (var item in list.OfType<JsonObject>())
+        Trial? trial = null;
+        if (view == "rules" && Clean(say) is { } sentence)
         {
-            var id = Str(item, "id");
-            var title = Clip(Str(item, "title"), 200);
-            var content = Clip(Str(item, "content"), 4000);
-            if (id is not { Length: > 0 and <= 64 } || string.IsNullOrEmpty(title) || string.IsNullOrEmpty(content))
-                return Result.Bad("Each knowledge entry needs a title and content (up to 4000 characters).");
-            if (!keep.Add(id)) continue;
-            var row = rows.FirstOrDefault(r => r.ClientId == id);
-            if (row == null) db.AiKnowledgeEntries.Add(row = new AiKnowledgeEntry { ClientId = id, UserId = admin.Id, CreatedAt = When(item, "createdAt", now) });
-            var changed = row.Title != title || row.Content != content || row.IsActive != (Str(item, "status") != "inactive");
-            row.Title = title; row.Content = content; row.Audience = "parents";
-            row.Category = Clip(Str(item, "category"), 60); row.AgeGroup = Clip(Str(item, "ageGroup"), 20); row.SourceLabel = Clip(Str(item, "sourceLabel"), 200);
-            row.IsActive = Str(item, "status") != "inactive";
-            row.DataJson = Clip(Rest(item, KnowledgeColumns).ToJsonString(), 4000);
-            if (changed) { row.UpdatedAt = now; row.UserId = admin.Id; }
+            sentence = sentence.Length > 300 ? sentence[..300] : sentence;
+            var hit = await assistant.TryAsync(sentence);
+            trial = new(sentence, hit != null, hit?.RuleId is { } id ? rules.FirstOrDefault(r => r.Id == id)?.Title : null, hit?.Text);
         }
-        var removed = rows.Where(r => r.ClientId == null || !keep.Contains(r.ClientId)).ToList();
-        db.AiKnowledgeEntries.RemoveRange(removed);
-        if (await MarkAiSavedAsync(KnowledgeKey, admin.Id)) Log(admin.Id, "ai-knowledge-updated", $"{keep.Count} entries, {removed.Count} removed");
-        await db.SaveChangesAsync();
-        return Result.Ok;
+        return new(view, edit, topics, rules, topic, rule, topics.Where(t => t.On && t.Audience is "" or "all" or "parent" or "parents").Sum(t => t.Title.Length + t.Content.Length + 5), trial);
     }
 
-    // ---------------- safety rules ----------------
-
-    private static readonly string[] Severities = ["warning", "critical"];
-    private static readonly string[] Actions = ["professional", "urgent_support", "emergency"];
-
-    public async Task<Result> SaveSafetyAsync(ApplicationUser admin, string? json)
+    public async Task<Result> SaveTopicAsync(ApplicationUser admin, int? id, string? title, string? content, string? audience, bool on)
     {
-        if (ParseList(json) is not { } list) return Result.Bad("The safety rules could not be read.");
-        if (list.Count > MaxEntries) return Result.Bad($"Keep the safety rules under {MaxEntries} entries.");
-        var rows = await db.AiSafetyRules.ToListAsync();
-        var keep = new HashSet<string>();
-        var now = DateTime.UtcNow;
-        foreach (var item in list.OfType<JsonObject>())
+        (title, content) = (Clean(title), Clean(content?.Replace("\r\n", "\n")));
+        if (title is not { Length: <= 120 }) return Result.Bad("Give the topic a title (up to 120 letters).", "اكتب عنوانًا للموضوع (حتى 120 حرفًا).");
+        if (content is not { Length: >= 10 and <= 1500 }) return Result.Bad("Write what Rafiq should say (10 to 1500 letters).", "اكتب ما يقوله رفيق (من 10 إلى 1500 حرف).");
+        if (audience is not ("parents" or "specialists" or "admins" or "all")) audience = "parents";
+        var row = id == null ? null : await db.AiKnowledgeEntries.FindAsync(id.Value);
+        if (id != null && row == null) return Result.Missing("This topic no longer exists.", "هذا الموضوع لم يعد موجودًا.");
+        if (row == null)
         {
-            var id = Str(item, "id");
-            var terms = (item["triggerTerms"] as JsonArray ?? [])
-                .Select(t => t is JsonValue v && v.TryGetValue<string>(out var s) ? s.Trim() : "")
-                .Where(t => t.Length >= 3 && t.Length <= 100 && !t.Contains('\n')).Distinct(StringComparer.OrdinalIgnoreCase).Take(30).ToList();
-            var response = Clip(Str(item, "response"), 2000);
-            if (id is not { Length: > 0 and <= 64 } || terms.Count == 0 || string.IsNullOrEmpty(response))
-                return Result.Bad("Each safety rule needs at least one trigger phrase (3–100 characters) and a response.");
-            if (!keep.Add(id)) continue;
-            var row = rows.FirstOrDefault(r => r.ClientId == id);
-            if (row == null) db.AiSafetyRules.Add(row = new AiSafetyRule { ClientId = id, UserId = admin.Id, CreatedAt = When(item, "createdAt", now) });
-            var trigger = string.Join("\n", terms);
-            var severity = Str(item, "severity") is { } sv && Severities.Contains(sv) ? sv : "warning";
-            var action = Str(item, "action") is { } av && Actions.Contains(av) ? av : "professional";
-            var active = Str(item, "status") != "inactive";
-            var changed = row.TriggerText != trigger || row.Response != response || row.Severity != severity || row.Action != action || row.IsActive != active;
-            row.TriggerText = trigger; row.Response = response; row.Severity = severity; row.Action = action; row.IsActive = active;
-            row.Title = Clip(Str(item, "title"), 200);
-            row.DataJson = Clip(Rest(item, SafetyColumns).ToJsonString(), 4000);
-            if (changed) { row.UpdatedAt = now; row.UserId = admin.Id; }
+            if (await db.AiKnowledgeEntries.CountAsync() >= MaxRows) return Result.Bad("There are too many topics. Delete some first.", "المواضيع كثيرة. احذف بعضها أولًا.");
+            db.AiKnowledgeEntries.Add(row = new AiKnowledgeEntry { ClientId = "knowledge_" + Guid.NewGuid().ToString("N") });
         }
-        var removed = rows.Where(r => r.ClientId == null || !keep.Contains(r.ClientId)).ToList();
-        db.AiSafetyRules.RemoveRange(removed);
-        if (await MarkAiSavedAsync(SafetyKey, admin.Id)) Log(admin.Id, "ai-safety-updated", $"{keep.Count} rules, {removed.Count} removed");
+        (row.Title, row.Content, row.Audience, row.IsActive, row.UpdatedAt, row.UserId) = (title, content, audience, on, DateTime.UtcNow, admin.Id);
+        Log(admin, "ai-knowledge-updated", title);
         await db.SaveChangesAsync();
-        return Result.Ok;
+        return on ? Result.Done("Saved. Rafiq uses it from the next question.", "حُفظ. يستخدمه رفيق من السؤال القادم.")
+            : Result.Done("Saved, and turned off. Rafiq does not use it.", "حُفظ وهو متوقف. لا يستخدمه رفيق.");
     }
 
-    // ---------------- content lists ----------------
-
-    public async Task<Result> SaveContentAsync(ApplicationUser admin, string? key, string? json)
+    public async Task<Result> SaveRuleAsync(ApplicationUser admin, int? id, string? title, string? words, string? response, string? action, bool on)
     {
-        if (key == null || !ContentKeys.Contains(key)) return Result.Bad("Unknown content list.");
-        if (string.IsNullOrWhiteSpace(json)) json = null;
-        if (json != null)
+        (title, response) = (Clean(title), Clean(response?.Replace("\r\n", "\n")));
+        var terms = (words ?? "").Split(['\n', '\r', ',', '،'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (title is not { Length: <= 120 }) return Result.Bad("Give the rule a name (up to 120 letters).", "اكتب اسمًا للقاعدة (حتى 120 حرفًا).");
+        if (terms.Count is 0 or > 30 || terms.Any(t => t.Length is < 3 or > 60)) return Result.Bad("Write 1 to 30 words or phrases, each 3 to 60 letters.", "اكتب من كلمة إلى 30 كلمة أو عبارة، كل منها من 3 إلى 60 حرفًا.");
+        if (response is not { Length: >= 10 and <= 1000 }) return Result.Bad("Write the answer families get (10 to 1000 letters).", "اكتب الرد الذي يصل للعائلة (من 10 إلى 1000 حرف).");
+        if (action is not ("emergency" or "urgent_support" or "professional")) action = "professional";
+        var row = id == null ? null : await db.AiSafetyRules.FindAsync(id.Value);
+        if (id != null && row == null) return Result.Missing("This rule no longer exists.", "هذه القاعدة لم تعد موجودة.");
+        if (row == null)
         {
-            if (json.Length > MaxContentLength) return Result.Bad("This content list is too large.");
-            try { if (JsonNode.Parse(json) is not (JsonArray or JsonObject)) return Result.Bad("The content could not be read."); }
-            catch { return Result.Bad("The content could not be read."); }
+            if (await db.AiSafetyRules.CountAsync() >= MaxRows) return Result.Bad("There are too many rules. Delete some first.", "القواعد كثيرة. احذف بعضها أولًا.");
+            db.AiSafetyRules.Add(row = new AiSafetyRule { ClientId = "safety_" + Guid.NewGuid().ToString("N") });
         }
-        var settingKey = "content:" + key;
-        var setting = await db.AppSettings.FindAsync(settingKey);
-        if (setting == null) db.AppSettings.Add(setting = new AppSetting { SettingKey = settingKey });
-        if (setting.Value == json) return Result.Ok;
-        var first = setting.Value == null;
-        setting.Value = json;
-        setting.UpdatedAt = DateTime.UtcNow;
-        setting.UpdatedByUserId = admin.Id;
-        if (!first) Log(admin.Id, "content-updated", key);
+        (row.Title, row.TriggerText, row.Response, row.Action, row.IsActive) = (title, string.Join("\n", terms), response, action, on);
+        row.Severity = action == "professional" ? "warning" : "critical";
+        (row.UpdatedAt, row.UserId) = (DateTime.UtcNow, admin.Id);
+        Log(admin, "ai-safety-updated", title);
         await db.SaveChangesAsync();
-        return Result.Ok;
+        return on ? Result.Done("Saved. The rule works from the next question.", "حُفظت. تعمل القاعدة من السؤال القادم.")
+            : Result.Done("Saved, and turned off.", "حُفظت وهي متوقفة.");
+    }
+
+    public async Task<Result> DeleteTopicAsync(ApplicationUser admin, int id)
+    {
+        if (await db.AiKnowledgeEntries.FindAsync(id) is not { } row) return Result.Missing("This topic no longer exists.", "هذا الموضوع لم يعد موجودًا.");
+        db.AiKnowledgeEntries.Remove(row);
+        Log(admin, "ai-knowledge-updated", "deleted: " + row.Title);
+        await db.SaveChangesAsync();
+        return Result.Done("The topic is deleted.", "حُذف الموضوع.");
+    }
+
+    public async Task<Result> DeleteRuleAsync(ApplicationUser admin, int id)
+    {
+        if (await db.AiSafetyRules.FindAsync(id) is not { } row) return Result.Missing("This rule no longer exists.", "هذه القاعدة لم تعد موجودة.");
+        db.AiSafetyRules.Remove(row);
+        Log(admin, "ai-safety-updated", "deleted: " + row.Title);
+        await db.SaveChangesAsync();
+        return Result.Done("The rule is deleted.", "حُذفت القاعدة.");
+    }
+
+    // ================= the site =================
+
+    private async Task SetAsync(ApplicationUser admin, string key, string value)
+    {
+        var setting = await db.AppSettings.FindAsync(key);
+        if (setting == null) db.AppSettings.Add(setting = new AppSetting { SettingKey = key });
+        if (setting.Value == value) return;
+        (setting.Value, setting.UpdatedAt, setting.UpdatedByUserId) = (value, DateTime.UtcNow, admin.Id);
+        Log(admin, "site-changed", key + ": " + value);
+        await db.SaveChangesAsync();
+    }
+
+    public async Task<Result> SetColoursAsync(ApplicationUser admin, string? key)
+    {
+        if (SiteColours.Find(key) is not { } colour) return Result.Bad("Choose one of the colours.", "اختر أحد الألوان.");
+        await SetAsync(admin, SiteColours.Setting, colour.Key);
+        SiteColours.Use(colour);
+        return Result.Done($"The site is in {colour.Name.English} now, for everyone.", $"صار الموقع بلون «{colour.Name.Arabic}» للجميع.");
+    }
+
+    /// <summary>The address in the footer of the public pages.</summary>
+    public async Task<string> ContactAsync() =>
+        (await db.AppSettings.AsNoTracking().FirstOrDefaultAsync(s => s.SettingKey == ContactSetting))?.Value ?? DefaultContact;
+
+    public async Task<Result> SetContactAsync(ApplicationUser admin, string? email)
+    {
+        email = Clean(email);
+        if (email is not { Length: <= 100 } || !MailAddress.TryCreate(email, out var address) || address.Address != email || !address.Host.Contains('.'))
+            return Result.Bad("Enter an email address, for example help@rafiq.com.", "أدخل بريدًا إلكترونيًا، مثل help@rafiq.com.");
+        await SetAsync(admin, ContactSetting, email);
+        return Result.Done("Saved. The new address is in the footer of the public pages.", "حُفظ. العنوان الجديد ظاهر أسفل الصفحات العامة.");
     }
 }

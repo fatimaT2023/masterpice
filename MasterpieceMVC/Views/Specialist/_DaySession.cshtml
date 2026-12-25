@@ -1,0 +1,31 @@
+@using MasterpieceMVC.Services
+@model DaySession
+@* One session in a list: the time, the child, the status, and the one thing to do next. *@
+@{ var now = DateTime.Now; var over = Model.State == SessionState.ToClose && Model.End <= now; }
+<article class="sd-session @(Model.IsOff ? "is-off" : null) @(Model.State == SessionState.ToClose && !over ? "is-now" : null)">
+  <p class="sd-time">@Words.Time(Model.Time)<small>@Model.Minutes @(new Words("min", "دقيقة"))</small></p>
+  <div class="sd-what">
+    <h3><a href="@Url.Action("BookingDetails", new { booking = Model.Id })" data-user-content>@Model.Child</a></h3>
+    @if (Model.Reason != null) { <p class="sd-reason" data-user-content>@Model.Reason</p> }
+    @if (Model.ProposedStart is { } other) { <p class="sd-when">@(new Words("You suggested", "اقترحت")) @Words.Date(DateOnly.FromDateTime(other)) · @Words.Time(TimeOnly.FromDateTime(other))</p> }
+  </div>
+  <p class="sd-tags"><span>@Model.Place</span><b data-tone="@Model.Tone">@Model.Status</b></p>
+  <div class="sd-do">
+    @if (Model.CanJoin && !over)
+    {
+      <a class="practice-btn primary" href="@Url.Action("Index", "Meeting", new { booking = Model.Id })">@(new Words("Join", "ادخل الجلسة"))</a>
+    }
+    else if (over)
+    {
+      <form method="post" action="@Url.Action("CompleteSession")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@Model.Id"><button class="practice-btn primary">@(new Words("Yes, write report", "نعم، اكتب التقرير"))</button></form>
+    }
+    else if (Model.State == SessionState.ReportDue)
+    {
+      <a class="practice-btn primary" href="@Url.Action("ReportForm", new { booking = Model.Id })">@(new Words("Write report", "اكتب التقرير"))</a>
+    }
+    else
+    {
+      <a class="practice-btn ghost" href="@Url.Action("BookingDetails", new { booking = Model.Id })">@(new Words("Open", "افتح"))</a>
+    }
+  </div>
+</article>

@@ -1,0 +1,94 @@
+@using MasterpieceMVC.Services
+@model FamilyModel
+@{
+    Layout = "_Layout";
+    ViewData["HtmlAttributes"] = @" lang=""en""";
+    ViewData["BodyAttributes"] = @" class=""admin-video""";
+    Words Reason = new("Reason (only the team sees it)", "السبب (لا يراه إلا الفريق)");
+}
+@section Head {
+<partial name="_DeskHead" />
+<title>Family | RAFIQ Admin</title>
+}
+<div class="admin-static-background" aria-hidden="true"></div>
+@await Component.InvokeAsync("StaffNav")
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left" data-no-translate>
+      <h1>@Model.Name</h1>
+      <p>@(new Words("Who looks after the children, and who pays.", "من يرعى الأطفال، ومن يدير الدفعات."))</p>
+    </div>
+    <a class="sd-up" asp-action="UsersManagement" asp-route-view="families" data-no-translate>@(new Words("All families", "كل العائلات"))</a>
+  </header>
+
+  <div class="page-body sd" data-no-translate>
+    <partial name="_DayNote" />
+    @foreach (var n in Model.Needs) { <p class="sd-note is-problem">@n</p> }
+    <div class="sd-pair">
+      <div class="sd-side">
+        <section class="sd-card" aria-labelledby="adKids">
+          <h2 id="adKids">@(new Words("Children", "الأطفال"))</h2>
+          @if (Model.Children.Count == 0) { <p class="sd-clear">@(new Words("No child profile yet.", "لا ملف طفل بعد.")) </p> }
+          @foreach (var c in Model.Children)
+          {
+            <article class="ad-child">
+              <div class="sd-who"><h3 data-user-content>@c.Name</h3>
+                <p>@(c.Hold ? new Words("Needs a new main caregiver. Before:", "يحتاج مقدّم رعاية جديدًا. السابق:") : new Words("Main caregiver:", "مقدّم الرعاية الرئيسي:")) <span data-user-content>@c.Manager</span></p></div>
+              @if (c.Others.Count > 0)
+              {
+                <details class="sd-extra" open="@c.Hold">
+                  <summary>@(new Words("Choose another caregiver", "اختر مقدّم رعاية آخر"))</summary>
+                  <form class="sd-write" method="post" action="@Url.Action("SetCaregiver")">@Html.AntiForgeryToken()
+                    <input type="hidden" name="family" value="@Model.Id"><input type="hidden" name="child" value="@c.Id">
+                    <fieldset><legend class="sd-hear">@(new Words("Caregiver", "مقدّم الرعاية"))</legend>@foreach (var o in c.Others) { <label class="sd-chip"><input type="radio" name="to" value="@o.Id" required><span data-user-content>@o.Name</span></label> }</fieldset>
+                    <div class="sd-field"><label for="why-@c.Id">@Reason</label><textarea id="why-@c.Id" name="reason" rows="2" required minlength="5" maxlength="500" dir="auto"></textarea></div>
+                    <div><button class="practice-btn primary">@(new Words("Save the caregiver", "احفظ مقدّم الرعاية"))</button></div>
+                  </form>
+                </details>
+              }
+              else if (c.Hold) { <p class="ad-hint">@(new Words("No active person is linked to this child. Reactivate the account, or ask the family to invite someone.", "لا يوجد شخص فعّال مرتبط بهذا الطفل. أعد تفعيل الحساب، أو اطلب من العائلة دعوة شخص."))</p> }
+            </article>
+          }
+        </section>
+
+        <section class="sd-card" aria-labelledby="adPeople">
+          <h2 id="adPeople">@(new Words("Accounts", "الحسابات"))</h2>
+          <div class="sd-people ad-flat">
+            @foreach (var m in Model.People)
+            {
+              <a href="@Url.Action("UserAccount", new { id = m.Id })"><span class="sd-face" aria-hidden="true">@MasterpieceMVC.ViewComponents.StaffNavViewComponent.Initials(m.Name)</span>
+                <span class="sd-who"><strong data-user-content>@m.Name</strong><small>@m.Relation · <span dir="ltr">@m.Email</span></small></span>
+                <span class="ad-marks">@if (m.Pays) { <b data-tone="wait">@(new Words("Pays", "يدفع"))</b> }@if (!m.Active) { <b data-tone="off">@(new Words("Deactivated", "موقوف"))</b> }</span></a>
+            }
+          </div>
+        </section>
+      </div>
+      <aside class="sd-side">
+        <section class="sd-card" aria-labelledby="adPlan">
+          <h2 id="adPlan">@(new Words("Plan and payments", "الخطة والدفعات"))</h2>
+          <dl class="sd-facts">
+            <div><dt>@(new Words("Plan", "الخطة"))</dt><dd>@(Model.Plus ? new Words("Plus", "Plus") : new Words("Free", "مجانية"))</dd></div>
+            @if (Model.PlanEnds is { } end) { <div><dt>@(Model.Renews ? new Words("Renews on", "تتجدد في") : new Words("Ends on", "تنتهي في"))</dt><dd>@Words.Date(end, "d MMMM yyyy")</dd></div> }
+            <div><dt>@(new Words("Paid in total", "مجموع ما دُفع"))</dt><dd>@(new Words($"{Model.Paid:0.##} JOD", $"{Model.Paid:0.##} د.أ"))</dd></div>
+            <div><dt>@(new Words("Sessions held", "جلسات تمّت"))</dt><dd>@Model.Sessions</dd></div>
+            <div><dt>@(new Words("Sessions ahead", "جلسات قادمة"))</dt><dd>@Model.Upcoming</dd></div>
+          </dl>
+          @if (Model.AskedPayer != null) { <p class="sd-small"><span data-user-content>@Model.AskedPayer</span> @(new Words("was asked to manage the payments and has not answered yet.", "وصله طلب لإدارة الدفعات ولم يردّ بعد."))</p> }
+          @if (Model.Payers.Count > 0)
+          {
+            <details class="sd-extra" open="@Model.Paused">
+              <summary>@(new Words("Ask someone to manage payments", "اطلب من شخص إدارة الدفعات"))</summary>
+              <form class="sd-write" method="post" action="@Url.Action("AskPayer")">@Html.AntiForgeryToken()<input type="hidden" name="family" value="@Model.Id">
+                <fieldset><legend class="sd-hear">@(new Words("Person", "الشخص"))</legend>@foreach (var o in Model.Payers) { <label class="sd-chip"><input type="radio" name="to" value="@o.Id" required><span data-user-content>@o.Name</span></label> }</fieldset>
+                <div class="sd-field"><label for="adPayWhy">@Reason</label><textarea id="adPayWhy" name="reason" rows="2" required minlength="5" maxlength="500" dir="auto"></textarea></div>
+                <div><button class="practice-btn primary">@(new Words("Send the request", "أرسل الطلب"))</button></div>
+              </form>
+            </details>
+          }
+        </section>
+        @if (Model.Log.Count > 0) { <section class="sd-card" aria-labelledby="adLog"><h2 id="adLog">@(new Words("Decisions", "القرارات"))</h2><partial name="_DeskLog" model="Model.Log" /></section> }
+      </aside>
+    </div>
+  </div>
+</main>
+<partial name="_DeskScripts" />

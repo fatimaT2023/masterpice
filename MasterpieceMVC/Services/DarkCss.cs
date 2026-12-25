@@ -9,7 +9,7 @@ namespace MasterpieceMVC.Services;
 /// Dark mode. The site has one set of style files, written for light mode. When the visitor chose dark mode
 /// (cookie "rafiqMode"), each style file is sent with a second half: the same rules, for html[data-mode=dark],
 /// with every colour changed for its use (surface, text, border or shadow). Light mode gets the files as they are,
-/// and a change in a style file reaches dark mode by itself. Corrections by hand are in wwwroot/shared/dark.css.
+/// and a change in a style file reaches dark mode by itself. The colours of the site (SiteColours) are applied here too. Corrections by hand are in wwwroot/shared/dark.css.
 /// </summary>
 public static partial class DarkCss
 {
@@ -26,25 +26,28 @@ public static partial class DarkCss
     {
         var request = context.Request;
         var path = request.Path.Value ?? "";
+        var colour = SiteColours.Current;
+        // dark.css is written for dark mode already; it only follows the colours of the site.
+        var dark = (IsDark(request) || request.Query["m"] == "dark") && !path.EndsWith("/dark.css", StringComparison.OrdinalIgnoreCase);
         if (!HttpMethods.IsGet(request.Method) || !path.EndsWith(".css", StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith("/lib/", StringComparison.OrdinalIgnoreCase) || path.EndsWith("/dark.css", StringComparison.OrdinalIgnoreCase)
-            || !(IsDark(request) || request.Query["m"] == "dark")
+            || path.StartsWith("/lib/", StringComparison.OrdinalIgnoreCase) || !(dark || colour.Hue != null)
             || app.Environment.WebRootFileProvider.GetFileInfo(path) is not { Exists: true } file)
         {
             await next();
             return;
         }
-        var tag = $"\"{file.LastModified.UtcTicks:x}-dark-{Build}\"";
+        var tag = $"\"{file.LastModified.UtcTicks:x}-{(dark ? "dark" : "light")}-{colour.Key}-{Build}\"";
         context.Response.Headers.CacheControl = "no-cache";
         context.Response.Headers.Vary = "Cookie";
         context.Response.Headers.ETag = tag;
         if (request.Headers.IfNoneMatch.ToString().Contains(tag)) { context.Response.StatusCode = StatusCodes.Status304NotModified; return; }
-        if (!Made.TryGetValue(path, out var made) || made.Changed != file.LastModified)
+        var key = $"{path}|{dark}|{colour.Key}";
+        if (!Made.TryGetValue(key, out var made) || made.Changed != file.LastModified)
         {
             using var reader = new StreamReader(file.CreateReadStream(), Encoding.UTF8);
-            var light = await reader.ReadToEndAsync();
-            made = (file.LastModified, LocalImport().Replace(light, "$1$2?m=dark$3") + "\n@media screen{\n" + Rules(Comment().Replace(light, " ")) + "\n}\n");
-            Made[path] = made;
+            var light = SiteColours.Paint(await reader.ReadToEndAsync(), colour);
+            made = (file.LastModified, !dark ? light : LocalImport().Replace(light, "$1$2?m=dark$3") + "\n@media screen{\n" + Rules(Comment().Replace(light, " ")) + "\n}\n");
+            Made[key] = made;
         }
         context.Response.ContentType = "text/css; charset=utf-8";
         await context.Response.WriteAsync(made.Css);
@@ -263,7 +266,7 @@ public static partial class DarkCss
     private static double Number(string s) => double.TryParse(LeadingNumber().Match(s).Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var n) ? n : 0;
     private static double Part(string s, double full) => s.TrimEnd().EndsWith('%') ? Number(s) / 100 : Number(s) / full;
 
-    private static (double H, double S, double L) Hsl(double r, double g, double b)
+    internal static (double H, double S, double L) Hsl(double r, double g, double b)
     {
         double max = Math.Max(r, Math.Max(g, b)), min = Math.Min(r, Math.Min(g, b)), l = (max + min) / 2, d = max - min;
         if (d < 1e-6) return (0, 0, l);
@@ -272,7 +275,7 @@ public static partial class DarkCss
         return (h / 6, s, l);
     }
 
-    private static (double, double, double) Rgb(double h, double s, double l)
+    internal static (double, double, double) Rgb(double h, double s, double l)
     {
         double q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
         double Channel(double t)

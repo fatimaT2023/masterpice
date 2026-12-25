@@ -241,6 +241,15 @@ public class MessagingService(ApplicationDbContext db, FamilyService families, N
         return Result.Ok;
     }
 
+    /// <summary>How many of the family's messages the specialist has not opened (the read marker written by MarkRead).</summary>
+    public static int UnreadBySpecialist(Conversation t, Specialist me)
+    {
+        var key = "specialist:" + me.ClientId;
+        var data = SpecialistDirectory.ParseObject(t.DataJson);
+        var seen = data["readCounts"]?[key] is JsonValue v && v.TryGetValue<int>(out var n) ? n : 0;
+        return t.Messages.OrderBy(m => m.SentAt).ThenBy(m => m.MessageId).Skip(seen).Count(m => m.UserId != me.UserId);
+    }
+
     private static void MarkRead(Conversation t, Specialist? asSpecialist, ApplicationUser me, int count, DateTime when)
     {
         var data = SpecialistDirectory.ParseObject(t.DataJson);

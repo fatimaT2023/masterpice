@@ -1,0 +1,6 @@
+@model MasterpieceMVC.Services.MessagesModel
+@* The parts of the messages page that change while it is open (specialist-messages.js puts them in place). *@
+<div data-part="note"><partial name="_DayNote" /></div>
+<div data-part="inbox"><partial name="_MessagesInbox" /></div>
+<div data-part="log"><partial name="_MessagesLog" /></div>
+<div data-part="care">@Model.Open?.Care</div>

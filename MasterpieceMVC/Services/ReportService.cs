@@ -6,8 +6,8 @@ using Microsoft.EntityFrameworkCore;
 namespace MasterpieceMVC.Services;
 
 // Specialist follow-up reports after a completed session.
-// Drafts stay on the specialist's own device; the server receives the report when it is submitted, and from then
-// on it is the family's record: it cannot be changed. Families of the child read it; other specialists never do.
+// A draft is kept for its specialist only. Once the report is submitted it is the family's record: it cannot be
+// changed. Families of the child read it; other specialists never do.
 public class ReportService(ApplicationDbContext db, NotificationService notices)
 {
     public record Result(int Status, string? Message)
@@ -76,22 +76,31 @@ public class ReportService(ApplicationDbContext db, NotificationService notices)
         data["rafiqSpecialistReports"] = new JsonArray(list.Select(r => (JsonNode)ToClient(r, full)).ToArray()).ToJsonString();
     }
 
-    public async Task<Result> SubmitAsync(Specialist me, JsonObject input)
+    // The specialist's own unfinished report: nobody else sees it, and no part of it is required yet.
+    public async Task<Result> SaveDraftAsync(Specialist me, JsonObject input)
+    {
+        input["status"] = "draft";
+        return await SaveAsync(me, input, send: false);
+    }
+
+    public Task<Result> SubmitAsync(Specialist me, JsonObject input) => SaveAsync(me, input, send: true);
+
+    private async Task<Result> SaveAsync(Specialist me, JsonObject input, bool send)
     {
         var booking = await db.Bookings.Include(b => b.Report).Include(b => b.Child).FirstOrDefaultAsync(b => b.ClientId == Str(input, "bookingId"));
         if (booking == null || booking.SpecialistId != me.SpecialistId) return new Result(403, "Not allowed.");
         if (booking.Status != BookingService.Completed) return Result.Bad("A report can be written after the session is marked completed.");
         if (booking.Report is { Status: "submitted" }) return Result.Bad("This report was already sent to the family and cannot be changed.");
-        if (Str(input, "status") != "submitted") return Result.Bad("Drafts are kept on your device until you submit.");
+        if (send && Str(input, "status") != "submitted") return Result.Bad("The report could not be read.");
 
         var summary = Str(input, "summary")?.Trim() ?? "";
-        if (summary.Length is 0 or > 3000) return Result.Bad("Write a summary (up to 3000 characters).");
+        if (summary.Length > 3000 || (send && summary.Length == 0)) return Result.Bad("Write a summary (up to 3000 characters).");
         var observations = Lines(input["observations"]);
         var recommendations = Lines(input["recommendations"]);
         if (observations == null || recommendations == null) return Result.Bad("The report could not be read.");
         if (observations.Count > 30 || recommendations.Count > 30 || observations.Concat(recommendations).Any(l => l.Length > 1000))
             return Result.Bad("Keep observations and recommendations to 30 lines of up to 1000 characters.");
-        if (recommendations.Count == 0) return Result.Bad("Add at least one recommendation for the family.");
+        if (send && recommendations.Count == 0) return Result.Bad("Add at least one recommendation for the family.");
         var followUp = Str(input, "followUp")?.Trim() ?? "";
         if (followUp.Length > 2000) return Result.Bad("The follow-up plan is too long.");
 
@@ -106,12 +115,13 @@ public class ReportService(ApplicationDbContext db, NotificationService notices)
         report.Observations = string.Join('\n', observations);
         report.FollowUpPlan = followUp.Length == 0 ? null : followUp;
         report.DataJson = extra.ToJsonString();
-        report.Status = "submitted";
-        report.SubmittedAt = DateTime.UtcNow;
+        report.Status = send ? "submitted" : "draft";
+        report.SubmittedAt = send ? DateTime.UtcNow : null;
         db.ReportRecommendations.RemoveRange(db.ReportRecommendations.Where(r => r.ReportId == report.ReportId && report.ReportId != 0));
         for (var i = 0; i < recommendations.Count; i++)
             report.ReportRecommendations.Add(new ReportRecommendation { OrderNo = i + 1, Text = recommendations[i] });
         await db.SaveChangesAsync();
+        if (!send) return Result.Ok;
         await notices.ForChildAsync(booking.Child, "report", "Your specialist’s report is ready",
             "Read the summary and recommendations, then mark what you tried at home.", "Bookings", me.UserId);
         return Result.Ok;

@@ -22,7 +22,7 @@ public partial class AiAssistantService(ApplicationDbContext db, FamilyService f
     public const int MaxStored = 4000;
     private const int HistoryTurns = 6;
 
-    private static readonly string[] EmergencyWords =
+    internal static readonly string[] EmergencyWords =
     [
         "not breathing", "can't breathe", "cannot breathe", "unconscious", "seizure", "convulsion", "choking", "poison",
         "overdose", "collapsed", "suicide", "لا يتنفس", "ما بيتنفس", "مش قادر يتنفس", "فاقد الوعي", "تشنج", "اختناق", "تسمم", "ابتلع"
@@ -158,15 +158,19 @@ public partial class AiAssistantService(ApplicationDbContext db, FamilyService f
             UserId = me.Id, ChildId = child.ChildId, CreatedAt = DateTime.UtcNow
         });
 
-    private async Task<(string Text, bool Emergency)?> SafetyAnswerAsync(string question)
+    // RuleId: the administrator's rule that answers; empty for the built-in words.
+    private async Task<(string Text, bool Emergency, int? RuleId)?> SafetyAnswerAsync(string question)
     {
         var lower = question.ToLowerInvariant();
-        if (EmergencyWords.Any(w => lower.Contains(w))) return (EmergencyAnswer, true);
+        if (EmergencyWords.Any(w => lower.Contains(w))) return (EmergencyAnswer, true, null);
         var rules = await db.AiSafetyRules.AsNoTracking().Where(r => r.IsActive).ToListAsync();
         // Each rule holds one trigger phrase per line (admin AI governance page).
         var hit = rules.FirstOrDefault(r => AdminContentService.Terms(r.TriggerText).Any(t => lower.Contains(t.ToLowerInvariant())));
-        return hit == null ? null : (hit.Response, hit.Severity is "critical" or "high" || hit.Action is "emergency" or "urgent_support");
+        return hit == null ? null : (hit.Response, hit.Severity is "critical" or "high" || hit.Action is "emergency" or "urgent_support", hit.RuleId);
     }
+
+    // The administrator tries a sentence on the Assistant rules page.
+    internal async Task<(string Text, int? RuleId)?> TryAsync(string sentence) => await SafetyAnswerAsync(sentence) is { } hit ? (hit.Text, hit.RuleId) : null;
 
     // For the other tools that read a family's words: true when the answer must be "get help now".
     internal async Task<bool> IsEmergencyAsync(string text) => (await SafetyAnswerAsync(text))?.Emergency == true;

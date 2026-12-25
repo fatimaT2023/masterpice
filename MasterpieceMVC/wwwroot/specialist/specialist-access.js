@@ -13,6 +13,8 @@
  const approved=profile?.status==='approved'&&profile.verificationStatus!=='rejected';
  window.RafiqSpecialistAccess={user,profile,approved};
  if(profile){RafiqData.setItem('rafiqSpecialistProfile',JSON.stringify(profile));RafiqData.setItem('rafiqCurrentSpecialistId',profile.id);sessionStorage.setItem('rafiqSpecialistId',profile.id);}
+ // A link can name its appointment: BookingDetails?booking=RFQ-1 (also Consultation and ReportForm).
+ const asked=new URLSearchParams(location.search).get('booking');if(asked)sessionStorage.setItem('rafiqSelectedSpecialistBooking',asked);
  const onboarding=location.pathname.endsWith('/SpecialistOnboarding');
  if(!onboarding&&!approved){document.documentElement.classList.add('specialist-access-redirect');location.replace('SpecialistOnboarding');}
  if(onboarding&&approved)location.replace('SpecialistDashboard');

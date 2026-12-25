@@ -60,7 +60,7 @@ public partial class StaffAssistantService(ApplicationDbContext db, BookingServi
     private static readonly (string Key, string En, string Ar)[] SpecialistPages =
     [
         ("specialist-dashboard", "Dashboard", "الرئيسية"), ("specialist-bookings", "Appointments", "المواعيد"), ("schedule", "Schedule", "الجدول"),
-        ("availability", "Working hours", "أوقات العمل"), ("clients", "Clients", "العائلات"), ("messages", "Messages", "الرسائل"),
+        ("availability", "Working hours", "أوقات العمل"), ("clients", "Past sessions", "الجلسات السابقة"), ("messages", "Messages", "الرسائل"),
         ("earnings", "Earnings", "الأرباح"), ("profile", "Profile", "الملف المهني"), ("specialist-settings", "Settings", "الإعدادات")
     ];
     private static readonly (string Key, string En, string Ar)[] AdminPages =

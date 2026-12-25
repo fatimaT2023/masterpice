@@ -1420,8 +1420,12 @@ document.addEventListener(
         notification.destination
       ) {
 
+        // The appointment pages open the one named in the address.
         window.location.href =
-          notification.destination;
+          notification.destination +
+          (notification.bookingId && /^(BookingDetails|Consultation|ReportForm)$/.test(notification.destination)
+            ? "?booking=" + encodeURIComponent(notification.bookingId)
+            : "");
       }
 
     }

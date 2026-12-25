@@ -1,0 +1,5 @@
+@* What happened after a button (the Say method of the controller). *@
+@if (TempData["NoteEnglish"] is string english && TempData["NoteArabic"] is string arabic)
+{
+  <p class="sd-note @(TempData["NoteProblem"] is true ? "is-problem" : null)" role="status">@(new MasterpieceMVC.Services.Words(english, arabic))</p>
+}

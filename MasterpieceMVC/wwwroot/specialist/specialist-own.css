@@ -1,0 +1,113 @@
+/* The specialist's own practice: public profile, working hours, earnings and settings.
+   Used with specialist-day.css and specialist-family.css. */
+.sd :is(.sd-field,.sd-workday) input:not([type=file],[type=checkbox]){width:100%;min-height:48px;padding:0 16px;border:1px solid #b9cec8;border-radius:14px;background:#fbfdfc;color:inherit;font:inherit;font-size:16px}
+.sd .sd-field input:focus{border-color:#0f5b52}
+html[lang=ar] .sd .sd-field input[dir=ltr]{text-align:right}
+.sd-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:end}
+.sd-duo:has(fieldset){align-items:start}
+.sd-duo fieldset>legend,.sd-legend{font-size:16.5px;font-weight:700}
+.sd-unit{position:relative;display:block}
+.sd-unit>span{position:absolute;inset-inline-end:16px;top:50%;translate:0 -50%;color:var(--soft);pointer-events:none}
+.sd .sd-unit>input{padding-inline-end:70px!important}
+.sd-own .sd-side{align-content:start}
+.sd-own>aside{position:sticky;top:20px}
+.sd .sd-bar{margin:0;padding:14px 24px;border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 30px rgba(18,63,56,.1)}
+.sd-field input[type=file]{width:100%;padding:10px;border:1px dashed #8fb5aa;border-radius:16px;color:var(--soft);font:inherit;font-size:15px}
+.sd-field input[type=file]::file-selector-button{min-height:40px;margin-inline-end:14px;padding:0 18px;border:1px solid #b9cec8;border-radius:12px;background:#fff;color:#0f5b52;font:inherit;font-weight:600;cursor:pointer}
+.sd .sd-tick{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:500;cursor:pointer}
+.sd-tick input{width:20px;height:20px;accent-color:#0f5b52}
+.sd-extra .sd-duo{margin-top:14px}
+.sd-extra>p{color:var(--soft)}
+
+.sd-seen{text-align:center}
+.sd-seen img,.sd-seen .sd-face{width:96px;height:96px;margin:14px auto 0;border-radius:50%;object-fit:cover;font-size:30px}
+.sd-card.sd-seen>:is(h3,p)[data-user-content]{text-align:center!important}
+.sd-seen>h3{margin-top:12px;font-size:20px}
+.sd-seen .sd-words{margin:12px 0 10px;max-height:16em;overflow:auto}
+.sd-seen dl+h3{margin-top:18px;font-size:16.5px}
+.sd-stars b{color:#a04a26}
+.sd .sd-lack{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+.sd-lack li{padding:5px 13px;border-radius:99px;background:#ffe9e1;color:#6d2711;font-size:14px}
+.sd-facts dd[data-user-content]{min-width:0}
+:is(.sd-settings,.sd-own) h2+.sd-facts{margin-top:10px}
+
+/* working hours */
+.sd-hours-list{padding:0}
+.sd-workday{display:flex;align-items:center;justify-content:space-between;gap:10px 20px;min-height:72px;padding:10px 0}
+.sd-workday+.sd-workday{border-top:1px solid var(--line)}
+.sd-switch{position:relative;display:inline-flex;align-items:center;gap:14px;min-height:44px;cursor:pointer}
+.sd-switch strong{font-size:16px;color:var(--ink)}
+.sd-switch small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.sd-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.sd-switch input+span{flex:none;width:48px;height:28px;padding:3px;border-radius:99px;background:#9fb3ae;transition:background .15s}
+.sd-switch input+span::before{content:"";display:block;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(18,63,56,.3);transition:margin .15s}
+.sd-switch input:checked+span{background:#0f7a6d}
+.sd-switch input:checked+span::before{margin-inline-start:20px}
+.sd-switch input:focus-visible+span{outline:3px solid #ff9f84;outline-offset:2px}
+.sd-from{display:flex;align-items:center;gap:10px;color:var(--soft)}
+.sd .sd-workday input[type=time]{width:158px;padding:0 12px;color:var(--ink)}
+.sd-dayoff{color:var(--soft)}
+.sd-workday:has([type=checkbox]:checked) .sd-dayoff,.sd-workday:not(:has([type=checkbox]:checked)) .sd-from{display:none}
+.sd-workday:not(:has([type=checkbox]:checked)) strong{color:var(--soft)}
+.sd-free li{padding:12px 0}
+.sd-free li+li{border-top:1px solid var(--line)}
+.sd-free p{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
+.sd-free p>span{padding:4px 12px;border-radius:10px;background:#eaf4f1;color:#0f4a42;font-size:14px}
+
+/* earnings */
+.sd-money{display:grid;grid-template-columns:auto minmax(260px,1fr) minmax(300px,1fr);align-items:center;gap:24px 48px;margin-bottom:24px;padding:28px 34px;border-radius:28px;background:#123f38;color:#cfe5de}
+.sd-money strong{display:block;margin:2px 0;font-family:'Bricolage Grotesque','El Messiri',sans-serif;font-size:clamp(30px,3vw,42px);line-height:1.25;color:#fff;white-space:nowrap}
+.sd-money dl>div{display:flex;justify-content:space-between;gap:16px;padding:9px 0}
+.sd-money dl>div+div{border-top:1px solid rgba(255,255,255,.16)}
+.sd-money dd{font-weight:700;color:#fff;white-space:nowrap}
+.sd-months{display:grid;grid-template-columns:repeat(6,1fr);align-items:end;gap:8px}
+.sd-months li{display:grid;justify-items:center;gap:5px;font-size:13.5px}
+html[lang=ar] .sd-months li>span{min-height:3.4em;text-align:center}
+.sd-months b{color:#fff;font-weight:600}
+.sd-months i{width:28px;border-radius:9px;background:#ffb59e}
+.sd-months i.is-empty{background:#3c665e}
+.sd-ledger{padding:8px 24px}
+.sd-ledger table{width:100%;border-collapse:collapse;font-size:15px}
+.sd-ledger :is(th,td){padding:14px 12px;text-align:start;vertical-align:middle}
+.sd-ledger :is(th,td):first-child{padding-inline-start:0}
+.sd-ledger thead th{font-size:14px;font-weight:600;color:var(--soft)}
+.sd-ledger tbody tr{border-top:1px solid var(--line)}
+.sd-ledger tbody th a{font-size:16px;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:#9cc4b9;text-underline-offset:4px}
+.sd-ledger small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.sd-ledger td{white-space:nowrap}
+.sd-ledger b[data-tone]{display:inline-block;padding:4px 12px;border-radius:99px;font-size:13.5px;font-weight:600}
+.sd .sd-small{margin-top:16px;color:var(--soft);font-size:14.5px}
+
+/* settings */
+.sd-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start;max-width:1120px}
+.sd-settings form{display:grid;gap:18px;margin-top:14px}
+.sd-settings form>button{justify-self:start}
+.sd-notices li+li{border-top:1px solid var(--line)}
+.sd-notices .sd-switch{display:flex;flex-direction:row-reverse;justify-content:space-between;padding:10px 0}
+.sd-settings .sn-languages{max-width:300px;margin:14px 0 0}
+
+@media(max-width:1180px){
+ .sd-own>aside{position:static}
+ .sd-money{grid-template-columns:auto minmax(0,1fr)}
+ .sd-months{grid-column:1/-1}
+}
+@media(max-width:760px){
+ .sd-settings,.sd-money{grid-template-columns:minmax(0,1fr)}
+ .sd-money{padding:24px 22px}
+ .sd-ledger{padding:4px 18px}
+ .sd-ledger thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .sd-ledger tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:14px 0}
+ .sd-ledger :is(tbody th,td){padding:0}
+ .sd-ledger td{text-align:end}
+ .sd-ledger td:is(:nth-child(2),:nth-child(3)){display:none}
+ .sd-ledger td:nth-child(5){grid-column:2}
+ .sd-ledger tbody tr:first-child{border-top:0}
+ .sd-ledger tbody th{grid-row:1/3}
+}
+@media(max-width:640px){
+ .sd .sd-bar{padding:12px 18px;padding-inline-end:76px}
+ .sd-duo{grid-template-columns:minmax(0,1fr)}
+ .sd-workday{flex-wrap:wrap}
+ .sd-from{width:100%}
+ .sd .sd-workday input[type=time]{flex:1;width:0;padding:0 10px}
+}

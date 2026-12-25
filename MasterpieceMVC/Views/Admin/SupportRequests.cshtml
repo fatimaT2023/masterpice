@@ -1,448 +1,97 @@
+@using MasterpieceMVC.Services
+@model SupportModel
 @{
     Layout = "_Layout";
     ViewData["HtmlAttributes"] = @" lang=""en""";
     ViewData["BodyAttributes"] = @" class=""admin-video""";
+    var open = Model.Open;
+    var chosen = Context.Request.Query.ContainsKey("ticket");
+    DateOnly? day = null;
 }
 @section Head {
-<script src="../public/rafiq-theme.js"></script>
-
-
-  <meta charset="UTF-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
-
-  <title>Support Requests | RAFIQ Admin</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-
-  <link
-    rel="preconnect"
-    href="https://fonts.gstatic.com"
-    crossorigin
-  >
-
-  <link
-    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@@500;600;700&family=Figtree:wght@@400;500;600;700&display=swap"
-    rel="stylesheet"
-  >
-
-  <link
-    rel="stylesheet"
-    href="bookings-management.css"
-  >
-
-  <link rel="stylesheet" href="../public/rafiq-typography.css">
-  <link rel="stylesheet" href="admin-glass.css">
-  <link rel="stylesheet" href="admin-sidebar.css">
-  <link rel="stylesheet" href="../public/rafiq-theme.css">
-  <link rel="stylesheet" href="users-management.css">
-  <link rel="stylesheet" href="../shared/support-portal.css">
-  <link rel="stylesheet" href="support-requests-refined.css">
-  <link rel="stylesheet" href="../shared/site-language.css">
-
+<partial name="_DeskHead" />
+<title>Support | RAFIQ Admin</title>
 }
+<div class="admin-static-background" aria-hidden="true"></div>
+@await Component.InvokeAsync("StaffNav")
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left" data-no-translate>
+      <h1>@(new Words("Support", "الدعم"))</h1>
+      <p>@(new Words("Questions from parents and specialists.", "أسئلة الأهل والأخصائيين."))</p>
+    </div>
+  </header>
+  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
-  <div class="admin-static-background" aria-hidden="true"></div>
-
-<div class="admin-shell">
-
-  <!-- =====================================
-       SIDEBAR
-  ====================================== -->
-
-  <aside
-    class="sidebar"
-    id="sidebar"
-  >
-
-    <div class="sidebar-top">
-
-      <a
-        asp-controller="Public" asp-action="Index"
-        class="brand"
-      >
-
-        <span class="brand-mark">
-          R
-        </span>
-
-        <div>
-          <strong>RAFIQ</strong>
-          <small>Administration</small>
-        </div>
-
-      </a>
-
-
-      <button
-        type="button"
-        class="sidebar-close"
-        id="sidebarClose"
-      >
-        ✕
-      </button>
-
+  <div class="page-body sd" data-no-translate>
+    <partial name="_DayNote" />
+    <div class="sd-tools">
+      <nav class="sd-filter" aria-label="Requests / الطلبات">
+        <a href="@Url.Action("SupportRequests", new { filter = "open", q = Model.Search })" aria-current="@(Model.Filter == "open" ? "true" : null)">@(new Words("Open", "المفتوحة")) <b>@Model.OpenCount</b></a>
+        <a href="@Url.Action("SupportRequests", new { filter = "resolved", q = Model.Search })" aria-current="@(Model.Filter == "resolved" ? "true" : null)">@(new Words("Solved", "المحلولة")) <b>@Model.SolvedCount</b></a>
+      </nav>
+      <form class="sd-search" method="get" action="@Url.Action("SupportRequests")" role="search">
+        <input type="hidden" name="filter" value="@Model.Filter">
+        <label for="adFind">@(new Words("Name or subject", "الاسم أو الموضوع"))</label>
+        <input type="search" id="adFind" name="q" value="@Model.Search" maxlength="60" autocomplete="off">
+        <button class="practice-btn ghost">@(new Words("Search", "بحث"))</button>
+      </form>
     </div>
 
-
-    <section class="admin-card">
-
-      <div class="admin-avatar">
-        A
-      </div>
-
-      <div>
-
-        <span>
-          PLATFORM ADMIN
-        </span>
-
-        <strong id="adminSidebarName">
-          RAFIQ Admin
-        </strong>
-
-        <small>
-          Control Center
-        </small>
-
-      </div>
-
-    </section>
-
-
-    <nav class="sidebar-nav">
-
-      <span class="nav-label">
-        OVERVIEW
-      </span>
-
-
-      <a
-        asp-controller="Admin" asp-action="AdminDashboard"
-        class="nav-link"
-      >
-        <span class="nav-icon">⌂</span>
-        <span>Dashboard</span>
-      </a>
-
-
-      <a
-        asp-controller="Admin" asp-action="ReportsAnalytics"
-        class="nav-link"
-      >
-        <span class="nav-icon">⌁</span>
-        <span>Reports & Analytics</span>
-      </a>
-
-
-      <span class="nav-label section-gap">
-        SPECIALISTS
-      </span>
-
-
-      <a
-        asp-controller="Admin" asp-action="SpecialistApprovals"
-        class="nav-link"
-      >
-
-        <span class="nav-icon">✓</span>
-
-        <span>
-          Specialist Approvals
-        </span>
-
-        <span
-          class="nav-count"
-          id="approvalNavCount"
-          hidden
-        >
-          0
-        </span>
-
-      </a>
-
-
-      <a
-        asp-controller="Admin" asp-action="SpecialistsManagement"
-        class="nav-link"
-      >
-        <span class="nav-icon">◎</span>
-        <span>Specialists</span>
-      </a>
-
-
-      <span class="nav-label section-gap">
-        PLATFORM
-      </span>
-
-
-      <a
-        asp-controller="Admin" asp-action="ContentManagement"
-        class="nav-link"
-      >
-        <span class="nav-icon">▤</span>
-        <span>Content Management</span>
-      </a>
-
-
-      <a
-        asp-controller="Admin" asp-action="AiGovernance"
-        class="nav-link"
-      >
-        <span class="nav-icon">✦</span>
-        <span>AI Governance</span>
-      </a>
-
-
-      <a
-        asp-controller="Admin" asp-action="BookingsManagement"
-        class="nav-link"
-      >
-        <span class="nav-icon">▦</span>
-        <span>Bookings</span>
-      </a>
-
-
-      <a
-        asp-controller="Admin" asp-action="BillingManagement"
-        class="nav-link"
-      >
-        <span class="nav-icon">◇</span>
-        <span>Billing & Subscriptions</span>
-      </a>
-
-      <a
-        asp-controller="Admin" asp-action="SupportRequests"
-        class="nav-link active"
-      >
-        <span class="nav-icon">🎧</span>
-        <span>Support Requests</span>
-      </a>
-
-    </nav>
-
-
-    <div class="sidebar-bottom">
-      <a asp-controller="Admin" asp-action="Appearance" class="nav-link"><span class="nav-icon" aria-hidden="true"></span><span>Appearance</span></a>
-
-      <a
-        asp-controller="Admin" asp-action="AdminSettings"
-        class="nav-link"
-      >
-        <span class="nav-icon">⚙</span>
-        <span>Admin Settings</span>
-      </a>
-
-
-      <button
-        type="button"
-        class="logout-button"
-        id="logoutButton"
-      >
-        <span>↪</span>
-        <span>Log Out</span>
-      </button>
-
-    </div>
-
-  </aside>
-
-
-  <div
-    class="sidebar-overlay"
-    id="sidebarOverlay"
-  ></div>
-
-
-  <!-- =====================================
-       MAIN
-  ====================================== -->
-
-  <main class="main-content">
-
-    <header class="topbar">
-      <div class="topbar-left">
-        <button type="button" id="menuButton" class="menu-button" aria-label="Open navigation">&#9776;</button>
-        <span class="support-heading-icon" aria-hidden="true">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M8 24a16 16 0 1 1 32 0v8a4 4 0 0 1-4 4h-4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h6a14 14 0 1 0-28 0h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-4a4 4 0 0 1-4-4v-8z"/>
-          </svg>
-        </span>
-        <div class="support-heading-copy">
-          <span class="page-kicker">USER SUPPORT</span>
-          <h1>Support Requests</h1>
-        </div>
-      </div>
-
-      <div class="operations-pill">
-        <span></span>
-        Platform Inquiries
-      </div>
-    </header>
-
-    <div class="page-body">
-
-      <!-- =====================================
-           HERO
-      ====================================== -->
-      <section class="support-hero">
-        <div class="support-hero-copy">
-          <span class="hero-kicker">TICKET RESOLUTION</span>
-          <h2>
-            Manage inquiries & assistance
-            <span>across the platform.</span>
-          </h2>
-          <p>
-            Review requests from parents and specialists, reply directly to resolve inquiries, and manage resolution statuses.
-          </p>
-        </div>
-        <div class="support-hero-stat">
-          <span>PENDING RESOLUTION</span>
-          <strong id="heroOpenCount">0</strong>
-          <small id="heroOpenText">Tickets requiring attention</small>
-        </div>
+    @if (Model.List.Count == 0 && open == null)
+    {
+      <section class="sd-card sd-empty">
+        <h2>@(Model.Search != null ? new Words("Nothing matches your search", "لا نتائج لبحثك") : Model.Filter == "open" ? new Words("No open questions", "لا أسئلة مفتوحة") : new Words("Nothing solved yet", "لا طلبات محلولة بعد"))</h2>
+        <p>@(Model.Search != null ? new Words("Try another name, or look in the other list.", "جرّب اسمًا آخر، أو ابحث في القائمة الأخرى.") : Model.Filter == "open" ? new Words("Questions sent from the help center appear here.", "تظهر هنا الأسئلة المرسلة من مركز المساعدة.") : new Words("Requests move here when you mark them as solved.", "تنتقل الطلبات إلى هنا عندما تعلّمها محلولة."))</p>
+        @if (Model.Search != null) { <a class="practice-btn ghost" href="@Url.Action("SupportRequests", new { filter = Model.Filter })">@(new Words("Clear the search", "امسح البحث"))</a> }
       </section>
-
-      <!-- =====================================
-           METRICS
-      ====================================== -->
-      <section class="metrics-grid">
-        <article class="metric-card">
-          <div class="metric-icon mint">✉</div>
-          <div>
-            <span>Total Requests</span>
-            <strong id="metricTotal">0</strong>
-            <small>All logged inquiries</small>
-          </div>
-        </article>
-        <article class="metric-card">
-          <div class="metric-icon peach">⚡</div>
-          <div>
-            <span>New Requests</span>
-            <strong id="metricNew">0</strong>
-            <small>Awaiting response</small>
-          </div>
-        </article>
-        <article class="metric-card">
-          <div class="metric-icon sky">⏳</div>
-          <div>
-            <span>In Progress</span>
-            <strong id="metricInProgress">0</strong>
-            <small>Being investigated</small>
-          </div>
-        </article>
-        <article class="metric-card">
-          <div class="metric-icon sun">✓</div>
-          <div>
-            <span>Resolved</span>
-            <strong id="metricResolved">0</strong>
-            <small>Closed inquiries</small>
-          </div>
-        </article>
-      </section>
-
-      <!-- =====================================
-           SUPPORT INBOX PANEL
-      ====================================== -->
-      <section id="supportPortal" data-admin="true" class="support-panel">
-        <p id="supportNotice" class="support-notice"></p>
-        <p id="supportFeedback" class="support-feedback" role="status" aria-live="polite"></p>
-
-        <div class="panel-heading">
-          <div>
-            <span class="section-kicker">INBOX MANAGEMENT</span>
-            <h2>All Requests</h2>
-            <p>Filter, search, inspect conversations, and update statuses.</p>
-          </div>
-          <p id="supportCount" class="support-count-badge" role="status"></p>
-        </div>
-
-        <div class="support-toolbar-modern">
-          <div class="support-search-wrapper">
-            <span class="search-icon" aria-hidden="true">🔍</span>
-            <input type="search" id="supportSearch" aria-label="Search requests" placeholder="Search by subject, requester, email, or ticket ID...">
-          </div>
-          <div class="support-filter-group">
-            <select id="supportFilter" aria-label="Filter by status">
-              <option value="">All statuses</option>
-              <option value="new">New</option>
-              <option value="in_progress">In progress</option>
-              <option value="resolved">Resolved</option>
-            </select>
-            <button type="button" id="supportRefresh" class="support-refresh-btn">
-              <span class="refresh-icon" aria-hidden="true">↻</span>
-              <span>Refresh</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="support-layout">
-          <div id="supportList"></div>
-
-          <div class="ticket-detail-wrapper">
-            <div id="supportDetailEmpty" class="support-detail-empty" hidden>
-              <div class="empty-icon" aria-hidden="true">💬</div>
-              <h3>Select a Support Request</h3>
-              <p>Choose an inquiry from the list on the left to review the requester information, full message history, and send a reply.</p>
-            </div>
-
-            <section id="supportDetail" class="ticket-detail-panel" hidden aria-labelledby="ticketTitle">
-              <div class="ticket-detail-header">
-                <div class="ticket-header-title-row">
-                  <h3 id="ticketTitle"></h3>
-                  <span id="ticketReference"></span>
-                </div>
-                <div id="ticketMeta"></div>
-              </div>
-
-              <div class="ticket-status-bar">
-                <div class="ticket-status-controls">
-                  <label for="ticketStatus">Request status</label>
-                  <select id="ticketStatus">
-                    <option value="new">New</option>
-                    <option value="in_progress">In progress</option>
-                    <option value="resolved">Resolved</option>
-                  </select>
-                </div>
-                <button type="button" id="saveTicketStatus">Update status</button>
-              </div>
-
-              <div id="supportMessages"></div>
-
-              <form id="supportReply" class="support-form">
-                <label for="replyBody">
-                  <span>Reply to Requester</span>
-                  <textarea id="replyBody" rows="4" maxlength="4000" placeholder="Type your response to the user here..." required></textarea>
-                </label>
-                <div class="support-reply-actions">
-                  <button type="submit" class="support-reply-btn">
-                    <span>Send reply</span>
-                    <span aria-hidden="true">↗</span>
-                  </button>
-                </div>
+    }
+    else
+    {
+      <div class="sd-card sd-talks @(chosen ? "is-open" : null)">
+        <nav class="sd-people sd-inbox" aria-label="Requests / الطلبات">
+          @foreach (var t in Model.List)
+          {
+            <a href="@Url.Action("SupportRequests", new { filter = Model.Filter, q = Model.Search, ticket = t.Id })" aria-current="@(t.Id == open?.Id ? "true" : null)">
+              <span class="sd-face" aria-hidden="true">@MasterpieceMVC.ViewComponents.StaffNavViewComponent.Initials(t.Name)</span>
+              <span class="sd-who"><strong><span data-user-content>@t.Name</span><time>@Words.Date(DateOnly.FromDateTime(t.At), "d MMM")</time></strong><small class="sd-said" data-user-content>@t.Subject</small><b data-tone="@t.State.Tone">@t.State.Text</b></span>
+            </a>
+          }
+        </nav>
+        @if (open == null) { <section class="sd-talk sd-empty"><p>@(new Words("This request was not found.", "لم نجد هذا الطلب."))</p><a class="practice-btn ghost" asp-action="SupportRequests">@(new Words("All requests", "كل الطلبات"))</a></section> }
+        else
+        {
+          <section class="sd-talk" aria-labelledby="adSubject">
+            <header>
+              <a class="sd-list-back" href="@Url.Action("SupportRequests", new { filter = Model.Filter })">@(new Words("All requests", "كل الطلبات"))</a>
+              <div class="ad-subject"><h2 id="adSubject" data-user-content>@open.Subject</h2>
+                <p><span data-user-content>@open.Name</span> · @open.From · @open.About · <a href="mailto:@open.Email" dir="ltr">@open.Email</a></p></div>
+              <form method="post" action="@Url.Action("SetTicket")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@open.Id">
+                @if (open.Status == "resolved") { <button class="practice-btn ghost" name="status" value="in_progress">@(new Words("Open again", "افتحه من جديد"))</button> }
+                else { <button class="practice-btn ghost" name="status" value="resolved">@(new Words("Mark as solved", "علّمه محلولًا"))</button> }
               </form>
-            </section>
-          </div>
-        </div>
-      </section>
-
-    </div>
-  </main>
-
-</div>
-
-<script src="admin-sidebar.js"></script>
-<script src="../shared/support-api.js"></script>
-<script src="../shared/support-portal.js"></script>
-<script src="../home/home-ar.js" defer></script>
-<script src="../shared/site-ar.js" defer></script>
-<script src="../shared/site-identity.js" defer></script>
-<script src="../shared/site-language.js" defer></script>
-<script src="admin-polish.js" defer></script>
-@section DocumentEnd {
-
-
-}
+            </header>
+            <div class="sd-log ad-talk" role="log" tabindex="0" aria-label="Messages / الرسائل">
+              @foreach (var m in Model.Lines)
+              {
+                var date = DateOnly.FromDateTime(m.At);
+                if (date != day) { day = date; <h3>@Words.Day(date)</h3> }
+                <div class="sd-msg @(m.Ours ? "is-mine" : null)"><p data-user-content>@m.Body</p><small>@if (m.Ours) {<text><span data-user-content>@m.By</span> · </text>}@Words.Time(TimeOnly.FromDateTime(m.At))</small></div>
+              }
+            </div>
+            @if (open.Status == "resolved") { <div class="sd-closed"><p>@(new Words("This request is solved. Open it again to write.", "هذا الطلب محلول. افتحه من جديد لتكتب."))</p></div> }
+            else
+            {
+              <form method="post" action="@Url.Action("ReplyTicket")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@open.Id">
+                <label class="sd-hear" for="adText">@(new Words("Your reply", "ردّك"))</label>
+                <textarea id="adText" name="text" rows="2" required maxlength="4000" dir="auto">@TempData["Reply"]</textarea>
+                <button class="practice-btn primary">@(new Words("Send", "إرسال"))</button>
+              </form>
+            }
+          </section>
+        }
+      </div>
+    }
+  </div>
+</main>
+<partial name="_DeskScripts" />

@@ -1,0 +1,19 @@
+@using MasterpieceMVC.Services
+@model ShareChart
+@* Parts of a whole, as bars with their numbers. *@
+@{ var all = Model.Parts.Sum(p => p.Count); }
+<section class="sd-card" aria-labelledby="@Model.Id">
+  <header><h2 id="@Model.Id">@Model.Title</h2>@if (Model.More != null) { <a href="@Url.Action(Model.More)">@(new Words("Open", "افتح"))</a> }</header>
+  <p class="ad-hint">@Model.About</p>
+  @if (all == 0) { <p class="sd-clear">@(new Words("Nothing in these dates.", "لا شيء في هذه الفترة."))</p> }
+  else
+  {
+    <dl class="ad-shares">
+      @foreach (var p in Model.Parts)
+      {
+        var part = p.Count * 100.0 / all;
+        <div title="@p.Count / @all"><dt>@p.Name</dt><dd>@p.Count <small>@part.ToString("0", System.Globalization.CultureInfo.InvariantCulture)%</small></dd><i aria-hidden="true"><i style="width:@part.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)%"></i></i></div>
+      }
+    </dl>
+  }
+</section>

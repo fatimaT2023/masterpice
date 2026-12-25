@@ -1,0 +1,19 @@
+@using MasterpieceMVC.Services
+@model MonthChart
+@* One number for each of the last six months. *@
+@{ var top = Math.Max(1, Model.Months.Max(m => m.Value)); }
+<section class="sd-card" aria-labelledby="@Model.Id">
+  <h2 id="@Model.Id">@Model.Title</h2>
+  @if (Model.Months.All(m => m.Value == 0)) { <p class="sd-clear">@(new Words("Nothing in the last six months.", "لا شيء في آخر ستة أشهر."))</p> }
+  else
+  {
+    <ol class="ad-months">
+      @foreach (var m in Model.Months)
+      {
+        var text = m.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        <li title="@m.Month.ToString("MM/yyyy", System.Globalization.CultureInfo.InvariantCulture): @text@(Model.Money ? " JOD" : "")"><b>@text</b><i class="@(m.Value == 0 ? "is-empty" : null)" style="height:@(m.Value == 0 ? 2 : 4 + (int)(m.Value / top * 130))px"></i><span>@Words.Date(m.Month, "MMM")</span></li>
+      }
+    </ol>
+    @if (Model.Money) { <p class="ad-hint">@(new Words("In JOD: Plus plans and the commission from sessions.", "بالدينار: اشتراكات Plus وعمولة الجلسات."))</p> }
+  }
+</section>

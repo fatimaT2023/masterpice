@@ -1,0 +1,11 @@
+@model MasterpieceMVC.ViewComponents.StaffNavModel
+@* The pages of the open area, under the page title. *@
+@if (Model.Current is { Pages.Length: > 1 } area)
+{
+  <nav class="sn-tabs" data-no-translate aria-label="@area.English / @area.Arabic">
+    @foreach (var p in area.Pages)
+    {
+      <a href="@Url.Action(p.Action, Model.Controller)" aria-current="@(p.Holds(Model.Page) ? "page" : null)"><span class="sn-en">@p.English</span><span class="sn-ar">@p.Arabic</span><b class="sn-count" data-count="@p.Action" data-n="@Model.Count(p)" hidden="@(Model.Count(p) == 0)">@MasterpieceMVC.ViewComponents.StaffNavModel.Short(Model.Count(p))</b></a>
+    }
+  </nav>
+}

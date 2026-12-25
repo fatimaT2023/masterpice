@@ -1,0 +1,28 @@
+@using MasterpieceMVC.Services
+@model DaySession
+@* A booking request with its two answers. *@
+@{ var box = "decline-" + Model.Id; var late = Model.State == SessionState.RequestLate; var back = ViewContext.RouteData.Values["action"]?.ToString(); }
+<article class="sd-request">
+  <span class="sd-face" aria-hidden="true" data-user-content>@Model.Initial</span>
+  <div class="sd-what">
+    <h3><a href="@Url.Action("BookingDetails", new { booking = Model.Id })" data-user-content>@Model.Child</a></h3>
+    <p class="sd-when">@Words.Day(Model.Date) · @Words.Time(Model.Time) · @Model.Place</p>
+    @if (Model.Reason != null) { <p class="sd-reason" data-user-content>@Model.Reason</p> }
+    @if (late) { <p class="sd-late">@(new Words("This time has passed. Suggest another one.", "مضى هذا الوقت. اقترح وقتًا آخر."))</p> }
+  </div>
+  <div class="sd-answers">
+    @if (late)
+    {
+      <a class="practice-btn primary" href="@Url.Action("BookingDetails", new { booking = Model.Id })">@(new Words("Suggest a time", "اقترح وقتًا"))</a>
+    }
+    else
+    {
+      <form method="post" action="@Url.Action("AnswerRequest")">@Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id"><input type="hidden" name="accept" value="true"><input type="hidden" name="back" value="@back">
+        <button class="practice-btn primary">@(new Words("Accept", "قبول"))</button>
+      </form>
+    }
+    <button type="button" class="practice-btn ghost" popovertarget="@box">@(new Words("Decline", "اعتذار"))</button>
+  </div>
+  <partial name="_DayDecline" model="Model" />
+</article>

@@ -280,6 +280,26 @@ public partial class BookingService(ApplicationDbContext db, FamilyService famil
         return null;
     }
 
+    /// <summary>The free times of the next two weeks, by the same rules as CheckSlotAsync.</summary>
+    public async Task<List<(DateOnly Day, List<TimeOnly> Times)>> FreeTimesAsync(int specialistId, int ignoreBookingId, int days = 14)
+    {
+        var hours = await db.SpecialistAvailabilities.AsNoTracking().Where(a => a.SpecialistId == specialistId && a.SlotMinutes > 0).ToListAsync();
+        var first = DateOnly.FromDateTime(DateTime.Now);
+        // The time of this appointment itself is not another time, so it counts as taken too.
+        var taken = (await db.Bookings.AsNoTracking().Where(b => b.SpecialistId == specialistId && b.SessionDate >= first && b.SessionDate <= first.AddDays(days) &&
+            (b.Status != Cancelled || b.BookingId == ignoreBookingId)).Select(b => new { b.SessionDate, b.SessionTime }).ToListAsync()).Select(b => b.SessionDate.ToDateTime(b.SessionTime)).ToHashSet();
+        var list = new List<(DateOnly, List<TimeOnly>)>();
+        for (var d = first; d <= first.AddDays(days); d = d.AddDays(1))
+        {
+            var times = new SortedSet<TimeOnly>();
+            foreach (var a in hours.Where(h => h.DayOfWeek == d.DayOfWeek))
+                for (var t = a.StartTime.ToTimeSpan(); t + TimeSpan.FromMinutes(a.SlotMinutes) <= a.EndTime.ToTimeSpan(); t += TimeSpan.FromMinutes(a.SlotMinutes))
+                    if (d.ToDateTime(TimeOnly.FromTimeSpan(t)) is var at && at > DateTime.Now && !taken.Contains(at)) times.Add(TimeOnly.FromTimeSpan(t));
+            if (times.Count > 0) list.Add((d, times.ToList()));
+        }
+        return list;
+    }
+
     private static string? Str(JsonObject? o, string key) =>
         o?[key] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
 
@@ -535,33 +555,36 @@ public partial class BookingService(ApplicationDbContext db, FamilyService famil
 
     public async Task<Result> AdminSaveAsync(ApplicationUser admin, JsonObject input)
     {
-        var b = await Query().Include(x => x.Specialist).FirstOrDefaultAsync(x => x.ClientId == Str(input, "id"));
-        if (b == null) return Result.NotFound;
-        var p = PaymentOf(b);
+        if (!await db.Bookings.AnyAsync(b => b.ClientId == Str(input, "id"))) return Result.NotFound;
         var sent = input["sessionPayment"] as JsonObject;
-        if (p == null || sent == null) return Result.Ok;
-        string? action = null;
-        if (Str(sent, "payoutStatus") == "transferred" && p.PayoutStatus == "pending" && p.Status == "paid" && b.Status == Completed)
-        {
-            p.PayoutStatus = "transferred";
-            p.TransferredAt = DateTime.UtcNow;
-            action = "payout-transferred";
-        }
-        else if (Str(sent, "status") == "refunded" && p.Status == "refund_pending")
-        {
-            p.Status = "refunded";
-            p.PayoutStatus = "void";
-            p.RefundedAt = DateTime.UtcNow;
-            action = "payment-refunded";
-        }
-        if (action == null) return Result.Ok;
-        db.AdminActions.Add(new AdminAction
-        {
-            UserId = admin.Id, TargetUserId = action == "payout-transferred" ? b.Specialist.UserId : p.UserId,
-            ActionType = action, Reason = b.ClientId, CreatedAt = DateTime.UtcNow,
-            DetailsJson = new JsonObject { ["bookingId"] = b.ClientId, ["amount"] = action == "payout-transferred" ? p.SpecialistNet : p.Amount }.ToJsonString()
-        });
-        await db.SaveChangesAsync();
+        if (Str(sent ?? [], "payoutStatus") == "transferred") await SettleAsync(admin, [Str(input, "id")!], refund: false);
+        else if (Str(sent ?? [], "status") == "refunded") await SettleAsync(admin, [Str(input, "id")!], refund: true);
         return Result.Ok;
+    }
+
+    /// <summary>
+    /// Records money an administrator already sent: the specialist's part of finished sessions, or the full price of a cancelled one.
+    /// Sessions that are not waiting for it are left as they are. Returns how many were recorded, and their sum.
+    /// </summary>
+    public async Task<(int Count, decimal Sum)> SettleAsync(ApplicationUser admin, IReadOnlyCollection<string> clientIds, bool refund)
+    {
+        var (count, sum, now) = (0, 0m, DateTime.UtcNow);
+        foreach (var b in await Query().Where(x => clientIds.Contains(x.ClientId)).ToListAsync())
+        {
+            if (PaymentOf(b) is not { } p) continue;
+            if (refund ? p.Status != "refund_pending" : p.PayoutStatus != "pending" || p.Status != "paid" || b.Status != Completed) continue;
+            if (refund) { p.Status = "refunded"; p.PayoutStatus = "void"; p.RefundedAt = now; }
+            else { p.PayoutStatus = "transferred"; p.TransferredAt = now; }
+            var amount = refund ? p.Amount : p.SpecialistNet;
+            db.AdminActions.Add(new AdminAction
+            {
+                UserId = admin.Id, TargetUserId = refund ? p.UserId : b.Specialist.UserId, ActionType = refund ? "payment-refunded" : "payout-transferred", Reason = b.ClientId, CreatedAt = now,
+                DetailsJson = new JsonObject { ["bookingId"] = b.ClientId, ["amount"] = amount }.ToJsonString()
+            });
+            count++;
+            sum += amount;
+        }
+        if (count > 0) await db.SaveChangesAsync();
+        return (count, sum);
     }
 }

@@ -1,35 +1,15 @@
-/* Specialist workspace polish, loaded by the sidebar on every specialist page:
-   - tabs inside the two grouped places (Bookings: bookings / schedule / history;
-     My practice: public profile / availability / earnings), matching the parent side;
+/* Specialist workspace polish, loaded with the side bar (StaffNav) on every specialist page:
    - the last English words in the Arabic view (week days, "1 case", session type) and
      internal booking codes hidden from view;
    - the shared next-step toast and header style. */
 (() => {
   'use strict';
   const ar = () => (document.documentElement.lang || 'ar') !== 'en';
-  const x = (en, a) => (ar() ? a : en);
-  const page = location.pathname.split('/').pop() || '';
   const here = document.currentScript?.src || location.href;
   // Shared toast + header look from the parent cycle
   for (const [tag, file] of [['script', '../parent/next-step-toast.js'], ['link', '../parent/next-step-toast.css'], ['link', 'specialist-unified.css']]) {
     if (document.querySelector((tag === 'script' ? 'script[src*="' : 'link[href*="') + file.split('/').pop() + '"]')) continue;
     const e = document.createElement(tag); if (tag === 'script') e.src = new URL(file, here).href; else { e.rel = 'stylesheet'; e.href = new URL(file, here).href; } document.head.append(e);
-  }
-  const GROUPS = [
-    [['SpecialistBookings', 'Bookings', 'الحجوزات'], ['Schedule', 'Schedule', 'الجدول'], ['Clients', 'Consultation history', 'سجل الاستشارات']],
-    [['Profile', 'Public profile', 'الملف العام'], ['Availability', 'Availability', 'التوافر'], ['Earnings', 'Earnings', 'الأرباح']]
-  ];
-  function tabs() {
-    const group = GROUPS.find(g => g.some(([href]) => href === page)); if (!group) return;
-    const main = document.querySelector('main.main-content, main'); if (!main) return;
-    let nav = document.getElementById('specialistTabs');
-    if (!nav) { nav = document.createElement('nav'); nav.id = 'specialistTabs'; nav.className = 'sp-tabs'; nav.dataset.noTranslate = ''; main.prepend(nav); }
-    nav.setAttribute('aria-label', x('In this section', 'في هذا القسم'));
-    nav.replaceChildren(...group.map(([href, en, a]) => { const l = document.createElement('a'); l.href = href; l.textContent = x(en, a); if (href === page) l.setAttribute('aria-current', 'page'); return l; }));
-  }
-  function menuLabel() {
-    const l = document.querySelector('#sidebar a[href="Profile"].nav-link .nav-label, #sidebar nav a[href="Profile"] span:not(.nav-icon)');
-    if (l) { l.dataset.noTranslate = ''; l.textContent = x('My practice', 'عيادتي'); }
   }
   const WORDS = { Sunday: 'الأحد', Monday: 'الاثنين', Tuesday: 'الثلاثاء', Wednesday: 'الأربعاء', Thursday: 'الخميس', Friday: 'الجمعة', Saturday: 'السبت', Available: 'متاح', Unavailable: 'غير متاح', Scheduled: 'مجدول', 'In-person': 'حضوري', Online: 'عن بُعد', online: 'عن بُعد' };
   const orig = new WeakMap();
@@ -57,7 +37,7 @@
     ex.hidden = real;
   }
   let busy = false;
-  const run = () => { if (busy) return; busy = true; try { tabs(); menuLabel(); words(); example(); } catch {} finally { setTimeout(() => { busy = false; }, 0); } };
+  const run = () => { if (busy) return; busy = true; try { words(); example(); } catch {} finally { setTimeout(() => { busy = false; }, 0); } };
   let timer = 0; const later = ms => { clearTimeout(timer); timer = setTimeout(run, ms); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => later(60)); else later(60);
   addEventListener('load', () => { later(150); setTimeout(run, 900); });

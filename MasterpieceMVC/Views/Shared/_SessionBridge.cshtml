@@ -7,7 +7,6 @@
 @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 @inject ParentPageData ParentData
 @inject SpecialistPageData SpecialistData
-@inject AdminPageData AdminData
 @inject EmailService Email
 @inject MasterpieceMVC.Data.ApplicationDbContext Db
 @*
@@ -51,12 +50,7 @@
                 prefixes.AddRange(SpecialistPageData.Prefixes);
                 values = await SpecialistData.BuildAsync(user);
             }
-            else
-            {
-                keys.AddRange(AdminPageData.Keys);
-                prefixes.AddRange(SpecialistPageData.DirectoryPrefixes);
-                values = await AdminData.BuildAsync();
-            }
+            // The admin pages are drawn on the server: nothing of the database is put into them for scripts.
         }
     }
 

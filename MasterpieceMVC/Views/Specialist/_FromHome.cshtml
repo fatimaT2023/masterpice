@@ -1,0 +1,23 @@
+@using MasterpieceMVC.Services
+@model SessionPage
+@* What the family did after a report, and what it shares from the journal. *@
+@if (Model.Home.Count + Model.Shared.Count > 0)
+{
+  <section class="sd-card" aria-labelledby="sdHome">
+    <h2 id="sdHome">@(new Words("From home", "من البيت"))</h2>
+    @foreach (var h in Model.Home)
+    {
+      <div class="sd-home-answers">
+        <p>@(new Words("After the report of", "بعد تقرير")) @Words.Date(h.Visit, "d MMMM")</p>
+        <ul>@foreach (var line in h.Lines) { <li><span data-user-content>@line.Text</span><b data-tone="@(line.Status switch { "tried" => "ok", "question" => "act", _ => "off" })">@HomeAnswers.StatusName(line.Status)</b></li> }</ul>
+        @if (h.Note != null) { <blockquote data-user-content>@h.Note</blockquote> }
+      </div>
+    }
+    @if (Model.Shared.Count > 0)
+    {
+      <h3>@(new Words("Latest in the journal", "آخر ما في السجل"))</h3>
+      <ul class="sd-journal">@foreach (var e in Model.Shared) { <li><span data-user-content>@e.Text</span><small>@Words.Date(DateOnly.FromDateTime(e.At), "d MMMM")</small></li> }</ul>
+      <a class="sd-more" href="@Url.Action("FollowUp", new Dictionary<string, string?> { ["case"] = Model.Thread })">@(new Words("Read and answer", "اقرأ وردّ"))</a>
+    }
+  </section>
+}

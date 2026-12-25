@@ -27,3 +27,44 @@ html[data-mode=dark]{--logo-parent:#e3f1ed}
 html[data-mode=dark] .rq-child{fill:#ff9f84}
 @media(max-width:480px){.mode-toggle{width:36px;height:36px}.lg-page .topbar{gap:8px;padding-inline:12px}.lg-page .topbar .back-link{padding-inline:12px}}
 html[data-mode=dark] .menu-button span{background:#e3f1ed!important}
+
+/* Side bar of the specialist and admin pages */
+html[data-mode=dark] .sn .sn-face{background:#ffb59e!important;color:#4a1b0c!important}
+html[data-mode=dark] .sn .sn-count,html[data-mode=dark] .sn-tabs .sn-count{background:#ff9f84!important;color:#4a1b0c!important}
+@media(min-width:951px){html[data-mode=dark] .sn li.is-current>.sn-icon{background:#bfe6d8!important;color:#123f38!important}}
+@media(max-width:950px){html[data-mode=dark] .sn li.is-current>.sn-icon>svg{background:#bfe6d8!important;color:#123f38!important}}
+html[data-mode=dark] .sn-tabs a[aria-current]{background:#28675f!important;color:#fff!important}
+html[data-mode=dark] .sn-link[aria-current]{background:#23564d!important;color:#fff!important}
+html[data-mode=dark] .sn-link[aria-current] small{color:#c4dcd5!important}
+
+/* The specialist's day (specialist-day.css) */
+html[data-mode=dark] .sd-next .sd-soon{background:#ffb59e!important;color:#4a1b0c!important}
+html[data-mode=dark] .sd a.sd-light{background:#e6f2ee!important;color:#123f38!important}
+html[data-mode=dark] .sd-bars i.is-empty{background:#3d5753!important}
+html[data-mode=dark] .sd-col.is-today h3 b,html[data-mode=dark] .sd-filter a[aria-current]{background:#bfe6d8!important;color:#123f38!important}
+html[data-mode=dark] .sd :is(b,span,a)[data-tone=ok]{background:#1d5a50!important;color:#e3f5ef!important}
+html[data-mode=dark] .sd .sd-key>span{background:none!important}
+
+/* One family at a time (specialist-family.css) */
+html[data-mode=dark] .sd-visit .sd-face{background:#ffb59e!important;color:#4a1b0c!important}
+html[data-mode=dark] .sd-people a[aria-current]{background:#23564d!important}
+html[data-mode=dark] .sd-unread{background:#ff9f84!important;color:#4a1b0c!important}
+html[data-mode=dark] .sd-path a[aria-current]{border-color:#ffb59e!important}
+
+/* The specialist's own practice (specialist-own.css) */
+html[data-mode=dark] .sd-switch input+span{background:#4d6661!important}
+html[data-mode=dark] .sd-switch input:checked+span{background:#2f9c8b!important}
+html[data-mode=dark] .sd-switch input+span::before{background:#fff!important}
+html[data-mode=dark] .sd-months i{background:#ffb59e!important}
+html[data-mode=dark] .sd-months i.is-empty{background:#3c665e!important}
+html[data-mode=dark] .sd-stars b{color:#ffb59e!important}
+html[data-mode=dark] .sd input[type=time]{color-scheme:dark}
+
+/* The administrator's day (admin-desk.css) */
+html[data-mode=dark] .ad-counts a>b{background:#ff9f84!important;color:#4a1b0c!important}
+html[data-mode=dark] .sd .sd-filter a.ad-alert:not([aria-current]){background:#5a3326!important;color:#ffd9cc!important;border-color:#a8654e!important}
+html[data-mode=dark] :is(.ad-months i,.ad-shares i i){background:#3fae9f!important}
+html[data-mode=dark] .ad-months i.is-empty{background:#4d6661!important}
+html[data-mode=dark] .ad-shares div>i{background:#2c4743!important}
+html[data-mode=dark] .ad-stars i{color:#ffb59e!important}
+html[data-mode=dark] .sd input[type=date]{color-scheme:dark}

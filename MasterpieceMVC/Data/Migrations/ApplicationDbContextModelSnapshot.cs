@@ -39,6 +39,9 @@ namespace MasterpieceMVC.Data.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<bool>("IsPaused")
+                        .HasColumnType("bit");
+
                     b.Property<int>("MaxAgeMonths")
                         .HasColumnType("int");
 

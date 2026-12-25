@@ -29,7 +29,6 @@
   if('IntersectionObserver' in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();},{threshold:.15}).observe(section);
   else {visible=true;choice=false;}
   document.addEventListener('visibilitychange',sync);
-  document.addEventListener('rafiq-theme-change',sync);
   reduced.addEventListener('change',()=>{choice=null;section.classList.remove('is-playing');sync();});
   mobile.addEventListener('change',sync);
   new MutationObserver(text).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});

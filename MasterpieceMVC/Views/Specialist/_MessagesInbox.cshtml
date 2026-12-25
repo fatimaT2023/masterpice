@@ -1,0 +1,16 @@
+@using MasterpieceMVC.Services
+@model MessagesModel
+@{ var ended = false; }
+@foreach (var t in Model.Threads)
+{
+  if (!t.IsOpen && !ended) { ended = true; <h2>@(new Words("Ended", "محادثات منتهية"))</h2> }
+  <a href="@Url.Action("Messages", new { thread = t.Id })" aria-current="@(t.Id == Model.Open?.Id ? "true" : null)">
+    <span class="sd-face" aria-hidden="true" data-user-content>@t.Child[..1]</span>
+    <span class="sd-who">
+      <strong><span data-user-content>@t.Parent</span><time>@(t.At.Date == DateTime.Today ? Words.Time(TimeOnly.FromDateTime(t.At)) : Words.Date(DateOnly.FromDateTime(t.At), "d MMM"))</time></strong>
+      <small>@(new Words("About", "عن")) <span data-user-content>@t.Child</span></small>
+      <span class="sd-said">@if (t.Last == null) {@(t.Care == "pending" ? new Words("Asks for ongoing follow-up", "يطلب متابعة مستمرة") : new Words("No messages yet", "لا رسائل بعد"))} else {@if (t.LastMine) {@(new Words("You: ", "أنت: "))}<span data-user-content>@t.Last</span>}</span>
+    </span>
+    @if (t.Unread > 0) { <b class="sd-unread" aria-label="@t.Unread new / جديدة">@t.Unread</b> }
+  </a>
+}

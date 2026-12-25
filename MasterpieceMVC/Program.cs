@@ -56,7 +56,13 @@ builder.Services.AddScoped<MasterpieceMVC.Services.BookingService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.ReportService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.ChildRecordService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.SpecialistPageData>();
-builder.Services.AddScoped<MasterpieceMVC.Services.AdminPageData>();
+builder.Services.AddScoped<MasterpieceMVC.Services.SpecialistDayService>();
+builder.Services.AddScoped<MasterpieceMVC.Services.SpecialistFamilyService>();
+builder.Services.AddScoped<MasterpieceMVC.Services.SpecialistPracticeService>();
+builder.Services.AddScoped<MasterpieceMVC.Services.OwnAccountService>();
+builder.Services.AddScoped<MasterpieceMVC.Services.AdminPeopleService>();
+builder.Services.AddScoped<MasterpieceMVC.Services.AdminDeskService>();
+builder.Services.AddScoped<MasterpieceMVC.Services.AdminPlatformService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.NotificationService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.MessagingService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.AiAssistantService>();
@@ -85,6 +91,8 @@ builder.Services.AddControllersWithViews(options =>
 var app = builder.Build();
 
 await DbSeeder.SeedAsync(app.Services);
+using (var scope = app.Services.CreateScope())
+    await MasterpieceMVC.Services.SiteColours.LoadAsync(scope.ServiceProvider.GetRequiredService<MasterpieceMVC.Data.ApplicationDbContext>());
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -99,24 +107,25 @@ else
 }
 
 app.UseHttpsRedirection();
-// In dark mode the style files are sent with their dark colours (Services/DarkCss.cs).
+// In dark mode the style files are sent with their dark colours, and always in the colours of the site (Services/DarkCss.cs).
 MasterpieceMVC.Services.DarkCss.UseDarkCss(app);
 // Without this header browsers guess how long to keep a script or style, and go on showing the old one after an update.
 // "no-cache" keeps the copy but asks each time (a 304 when nothing changed); addresses with ?v= change by themselves.
+// Style files always ask: the administrator can change the colours of the site (Services/SiteColours.cs).
 app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = c => c.Context.Response.Headers.CacheControl =
-        c.Context.Request.Query.ContainsKey("v") ? "public,max-age=31536000,immutable" : "no-cache"
+        c.Context.Request.Query.ContainsKey("v") && !c.File.Name.EndsWith(".css") ? "public,max-age=31536000,immutable" : "no-cache"
 });
 // Browsers that visited before the header above still hold old scripts and styles: the first page they open now
 // tells them, once, to drop those copies. Sign-in and saved data are not touched.
 app.Use(async (context, next) =>
 {
     if (HttpMethods.IsGet(context.Request.Method) && context.Request.Headers.Accept.ToString().Contains("text/html")
-        && !context.Request.Cookies.ContainsKey("rafiqFreshFiles"))
+        && !context.Request.Cookies.ContainsKey("rafiqFreshFiles2"))
     {
         context.Response.Headers["Clear-Site-Data"] = "\"cache\"";
-        context.Response.Cookies.Append("rafiqFreshFiles", "1", new CookieOptions
+        context.Response.Cookies.Append("rafiqFreshFiles2", "1", new CookieOptions
         { MaxAge = TimeSpan.FromDays(365), HttpOnly = true, Secure = context.Request.IsHttps, SameSite = SameSiteMode.Lax });
     }
     await next();
@@ -157,7 +166,7 @@ app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
+    pattern: "{controller=Home}/{action=Index}")   // an id goes after "?", so the address stays /Controller/Action
     .WithStaticAssets();
 
 app.MapRazorPages()

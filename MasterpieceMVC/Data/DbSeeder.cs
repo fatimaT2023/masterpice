@@ -93,7 +93,9 @@ public static class DbSeeder
         foreach (var m in Read(root, "milestones.json"))
         {
             if (!milestones.TryGetValue(Str(m, "key"), out var row)) db.Milestones.Add(row = new Milestone { MilestoneKey = Str(m, "key") });
-            row.AgeMonths = Int(m, "age"); row.Area = Str(m, "area"); row.TextEn = Str(m, "en"); row.TextAr = Str(m, "ar");
+            row.AgeMonths = Int(m, "age"); row.Area = Str(m, "area");
+            // The words belong to the administrator after the first start (Content page).
+            if (row.MilestoneId == 0) { row.TextEn = Str(m, "en"); row.TextAr = Str(m, "ar"); }
         }
         var vaccines = await db.Vaccines.ToDictionaryAsync(v => v.ScheduleKey);
         foreach (var v in Read(root, "vaccines.json"))

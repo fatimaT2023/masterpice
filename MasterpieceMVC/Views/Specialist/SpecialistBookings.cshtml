@@ -1,429 +1,83 @@
+@using MasterpieceMVC.Services
+@model BookingsModel
 @{
     Layout = "_Layout";
     ViewData["HtmlAttributes"] = @" lang=""en""";
-    ViewData["BodyAttributes"] = @" class=""parent-cycle-video specialist-video specialist-bookings-page""";
+    ViewData["BodyAttributes"] = @" class=""parent-cycle-video specialist-video""";
+    var filters = new (string Key, Words Name, int Count)[]
+    {
+        ("upcoming", new("Coming up", "القادمة"), Model.CurrentCount), ("requested", new("Requests", "الطلبات"), Model.RequestCount),
+        ("completed", new("Past", "السابقة"), Model.PastCount), ("cancelled", new("Cancelled", "الملغاة"), Model.OffCount)
+    };
+    var (emptyTitle, emptyText) = Model.Search != null
+        ? (new Words("Nothing matches your search", "لا نتائج لبحثك"), new Words("Try another name, or look in another list.", "جرّب اسمًا آخر أو قائمة أخرى."))
+        : Model.Filter switch
+        {
+            "requested" => (new Words("No requests now", "لا طلبات الآن"), new Words("When a family asks for a session, you answer it here.", "عندما تطلب عائلة جلسة، ترد عليها من هنا.")),
+            "completed" => (new Words("No past sessions yet", "لا جلسات سابقة بعد"), new Words("Sessions move here after you finish them.", "تنتقل الجلسات إلى هنا بعد أن تنهيها.")),
+            "cancelled" => (new Words("Nothing was cancelled", "لا مواعيد ملغاة"), new Words("Cancelled and declined bookings stay here.", "تبقى هنا المواعيد الملغاة والتي اعتذرت عنها.")),
+            _ => (new Words("Nothing coming up", "لا مواعيد قادمة"), new Words("New requests and confirmed sessions appear here.", "تظهر هنا الطلبات الجديدة والجلسات المؤكدة."))
+        };
 }
 @section Head {
-
-<script src="../shared/account-status.js"></script><script src="../shared/account-access.js" defer></script>
-<script src="specialist-access.js"></script>
-<script src="../public/rafiq-theme.js"></script>
-  <meta charset="UTF-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
-
-  <title>My Bookings | RAFIQ Specialist</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-
-  <link
-    rel="preconnect"
-    href="https://fonts.gstatic.com"
-    crossorigin
-  >
-
-  <link
-    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@@500;600;700&family=Figtree:wght@@400;500;600;700&display=swap"
-    rel="stylesheet"
-  >
-
-  <link
-    rel="stylesheet"
-    href="specialist-bookings.css"
-  >
-  <link
-  rel="stylesheet"
-  href="specialist-notifications.css"
->
-  <link rel="stylesheet" href="specialist-glass.css">
-  <link rel="stylesheet" href="specialist-sidebar.css">
-  <link rel="stylesheet" href="../public/rafiq-typography.css">
-<link rel="stylesheet" href="../public/rafiq-theme.css">
-<link rel="stylesheet" href="../shared/site-language.css">
-<link rel="stylesheet" href="specialist-care.css"><link rel="stylesheet" href="specialist-bookings-refined.css"><link rel="stylesheet" href="specialist-practice.css">
+<partial name="_DayHead" />
+<title>Bookings | RAFIQ Specialist</title>
 }
-
-  <div class="specialist-static-background" aria-hidden="true"></div>
-
-<div class="app-shell">
-
-  <!-- =========================
-       SIDEBAR
-  ========================== -->
-
-  <div id="specialistSidebarMount"></div><script src="specialist-sidebar.js"></script><script src="specialist-practice.js"></script>
-
-
-  <div
-    class="sidebar-overlay"
-    id="sidebarOverlay"
-  ></div>
-
-
-  <!-- =========================
-       MAIN
-  ========================== -->
-
-  <main class="main-content">
-
-    <header class="topbar">
-
-      <div class="topbar-left">
-
-        <button
-          type="button"
-          class="menu-button"
-          id="menuButton"
-        >
-          ☰
-        </button>
-
-        <span class="bookings-heading-icon" aria-hidden="true">
-          <svg viewBox="0 0 48 48" fill="none">
-            <rect x="7" y="10" width="34" height="32" rx="7" stroke="currentColor" stroke-width="2"/>
-            <path d="M7 20h34M16 6v9m16-9v9m-15 16 5 5 9-10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </span>
-        <div class="bookings-heading-copy">
-
-          <span class="page-kicker">
-            PRACTICE
-          </span>
-
-          <h1>
-            My Bookings
-          </h1>
-          <p class="bookings-heading-description">Review upcoming consultations, completed sessions and cancelled appointments from one place.</p>
-
-        </div>
-
-      </div>
-
-
-      <a
-        asp-controller="Specialist" asp-action="Availability"
-        class="availability-button"
-      >
-        Manage Availability
-      </a>
-
-    </header>
-
-
-    <div class="page-body">
-
-      <!-- =========================
-           LOCKED
-      ========================== -->
-
-      <section
-        class="locked-view"
-        id="lockedView"
-        hidden
-      >
-
-        <div class="locked-icon">
-          ◷
-        </div>
-
-        <span>
-          PROFILE APPROVAL REQUIRED
-        </span>
-
-        <h2>
-          Bookings are not available yet.
-        </h2>
-
-        <p>
-          Your specialist profile must be approved
-          before you can receive and manage parent
-          bookings.
-        </p>
-
-        <a asp-controller="Specialist" asp-action="SpecialistDashboard">
-          Back to Dashboard
-        </a>
-
-      </section>
-
-
-      <!-- =========================
-           BOOKINGS VIEW
-      ========================== -->
-
-      <section
-        id="bookingsView"
-        hidden
-      >
-
-        <!-- HERO -->
-
-        <section class="hero">
-
-          <div>
-
-            <span class="hero-kicker">
-              APPOINTMENTS
-            </span>
-
-            <h2>
-              Keep every family
-              <span>appointment organized.</span>
-            </h2>
-
-          </div>
-
-
-          <div class="hero-date">
-
-            <span>
-              TODAY
-            </span>
-
-            <strong id="todayDate">
-              —
-            </strong>
-
-          </div>
-
-        </section>
-
-
-        <!-- SUMMARY -->
-
-        <section class="summary-grid">
-
-          <article class="summary-card">
-
-            <div class="summary-icon sky">
-              ◷
-            </div>
-
-            <div>
-
-              <span>
-                Upcoming
-              </span>
-
-              <strong id="upcomingCount">
-                0
-              </strong>
-
-            </div>
-
-          </article>
-
-
-          <article class="summary-card">
-
-            <div class="summary-icon mint">
-              ✓
-            </div>
-
-            <div>
-
-              <span>
-                Completed
-              </span>
-
-              <strong id="completedCount">
-                0
-              </strong>
-
-            </div>
-
-          </article>
-
-
-          <article class="summary-card">
-
-            <div class="summary-icon peach">
-              ✕
-            </div>
-
-            <div>
-
-              <span>
-                Cancelled
-              </span>
-
-              <strong id="cancelledCount">
-                0
-              </strong>
-
-            </div>
-
-          </article>
-
-
-          <article class="summary-card">
-
-            <div class="summary-icon lavender">
-              ◫
-            </div>
-
-            <div>
-
-              <span>
-                Total
-              </span>
-
-              <strong id="totalCount">
-                0
-              </strong>
-
-            </div>
-
-          </article>
-
-        </section>
-
-
-        <!-- CONTROLS -->
-
-        <section class="controls-card">
-
-          <div
-            class="filter-tabs"
-            id="filterTabs"
-          >
-
-            <button
-              type="button"
-              class="filter-button active"
-              data-filter="all"
-            >
-              All
-            </button>
-
-            <button
-              type="button"
-              class="filter-button"
-              data-filter="requested"
-            >
-              Requests
-            </button>
-
-            <button
-              type="button"
-              class="filter-button"
-              data-filter="upcoming"
-            >
-              Upcoming
-            </button>
-
-            <button
-              type="button"
-              class="filter-button"
-              data-filter="completed"
-            >
-              Completed
-            </button>
-
-            <button
-              type="button"
-              class="filter-button"
-              data-filter="cancelled"
-            >
-              Cancelled
-            </button>
-
-          </div>
-
-
-          <div class="search-box">
-
-            <span>
-              ⌕
-            </span>
-
-            <input
-              type="search"
-              id="bookingSearch"
-              placeholder="Search child or booking reference..."
-            >
-
-          </div>
-
-        </section>
-
-
-        <!-- LIST -->
-
-        <section class="bookings-card">
-
-          <div class="section-heading">
-
-            <div>
-
-              <span class="section-kicker">
-                YOUR APPOINTMENTS
-              </span>
-
-              <h2 id="listTitle">
-                All bookings
-              </h2>
-
-            </div>
-
-
-            <span
-              class="result-count"
-              id="resultCount"
-            >
-              0 bookings
-            </span>
-
-          </div>
-
-
-          <div
-            class="bookings-list"
-            id="bookingsList"
-          ></div>
-
-
-          <!-- EMPTY -->
-
-          <div
-            class="empty-state"
-            id="emptyState"
-            hidden
-          >
-
-            <div class="empty-icon">
-              ◷
-            </div>
-
-            <strong id="emptyTitle">
-              No bookings yet
-            </strong>
-
-            <p id="emptyText">
-              New parent appointments will appear here.
-            </p>
-
-          </div>
-
-        </section>
-
-      </section>
-
+<div class="specialist-static-background" aria-hidden="true"></div>
+@await Component.InvokeAsync("StaffNav")
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left" data-no-translate>
+      <h1>@(new Words("Bookings", "المواعيد"))</h1>
+      <p>@(new Words("Answer requests and open your sessions.", "أجب عن الطلبات وافتح جلساتك."))</p>
+    </div>
+  </header>
+  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
+
+  <div class="page-body sd" data-no-translate>
+    <partial name="_DayNote" />
+    <div class="sd-tools">
+      <nav class="sd-filter" aria-label="Bookings / المواعيد">
+        @foreach (var f in filters)
+        {
+          <a href="@Url.Action("SpecialistBookings", new { filter = f.Key, q = Model.Search })" aria-current="@(f.Key == Model.Filter ? "true" : null)">@f.Name <b>@f.Count</b></a>
+        }
+      </nav>
+      <form class="sd-search" method="get" action="@Url.Action("SpecialistBookings")" role="search">
+        <input type="hidden" name="filter" value="@Model.Filter">
+        <label for="sdSearch">@(new Words("Child", "الطفل"))</label>
+        <input type="search" id="sdSearch" name="q" value="@Model.Search" maxlength="60" autocomplete="off">
+        <button class="practice-btn ghost">@(new Words("Search", "بحث"))</button>
+      </form>
     </div>
 
-  </main>
-
-</div>
-
-
-<script src="../shared/appointments.js"></script><script src="specialist-bookings.js"></script>
-<script src="specialist-notifications.js"></script>
-<script src="../home/home-ar.js" defer></script><script src="../shared/site-ar.js" defer></script><script src="../shared/site-identity.js" defer></script><script src="../shared/appointment-ar.js" defer></script><script src="specialist-care-ar.js" defer></script><script src="../shared/site-language.js" defer></script>
-
-@section DocumentEnd {
-
-
-}
+    @if (Model.Requests.Count > 0)
+    {
+      <section class="sd-card sd-asks" aria-labelledby="sdAsks">
+        <h2 id="sdAsks">@(new Words("Waiting for your answer", "تنتظر ردّك"))</h2>
+        @foreach (var r in Model.Requests) { <partial name="_DayRequest" model="r" /> }
+      </section>
+    }
+    @foreach (var group in Model.Sessions.GroupBy(s => s.Date))
+    {
+      var name = Words.Day(group.Key); var date = Words.Date(group.Key);
+      <section class="sd-day">
+        <h2>@name@if (name != date) {<small>@date</small>}</h2>
+        <div class="sd-card">@foreach (var s in group) { <partial name="_DaySession" model="s" /> }</div>
+      </section>
+    }
+    @if (Model.More)
+    {
+      <p class="sd-older"><a class="practice-btn ghost" href="@Url.Action("SpecialistBookings", new { filter = Model.Filter, q = Model.Search, all = true })">@(new Words("Show older ones", "اعرض الأقدم"))</a></p>
+    }
+    @if (Model.Requests.Count + Model.Sessions.Count == 0)
+    {
+      <section class="sd-card sd-empty">
+        <h2>@emptyTitle</h2><p>@emptyText</p>
+        @if (Model.Search != null) { <a class="practice-btn ghost" href="@Url.Action("SpecialistBookings", new { filter = Model.Filter })">@(new Words("Clear the search", "امسح البحث"))</a> }
+        else if (Model.Filter == "upcoming") { <a class="practice-btn ghost" asp-action="Availability">@(new Words("Check working hours", "راجع أوقات العمل"))</a> }
+      </section>
+    }
+  </div>
+</main>
+<partial name="_DayScripts" />

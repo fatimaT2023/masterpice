@@ -1,0 +1,8 @@
+@using MasterpieceMVC.Services
+@model DaySession
+<li>
+  <p><a href="@Url.Action("BookingDetails", new { booking = Model.Id })">@Words.Date(Model.Date, "d MMMM yyyy")</a><small>@Model.Place</small></p>
+  <p class="sd-reason" data-user-content>@Model.Reason</p>
+  @if (Model.State == SessionState.ReportDue) { <a class="practice-btn primary" href="@Url.Action("ReportForm", new { booking = Model.Id })">@(new Words("Write report", "اكتب التقرير"))</a> }
+  else { <a class="practice-btn ghost" href="@Url.Action("ReportForm", new { booking = Model.Id })">@(new Words("Read report", "اقرأ التقرير"))</a> }
+</li>

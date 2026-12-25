@@ -1,0 +1,22 @@
+@using MasterpieceMVC.Services
+@model PeriodPicker
+@* Which dates the page counts. *@
+@{
+    var p = Model.Period;
+    var keys = new (string Key, Words Name)[] { ("month", new("This month", "هذا الشهر")), ("30", new("Last 30 days", "آخر 30 يومًا")), ("year", new("This year", "هذه السنة")), ("all", new("All time", "كل الوقت")) };
+}
+<div class="ad-period">
+  <nav class="sd-filter" aria-label="Dates / الفترة">
+    @foreach (var k in keys) { <a href="@Url.Action(Model.Action, new { view = Model.View, q = Model.Search, period = k.Key })" aria-current="@(k.Key == p.Key ? "true" : null)">@k.Name</a> }
+    <button type="button" class="ad-dates" popovertarget="dates" aria-pressed="@(p.Key == "dates" ? "true" : "false")">@(new Words("Choose dates", "اختر تاريخًا"))</button>
+  </nav>
+  <div class="sd-pop" id="dates" popover>
+    <form method="get" action="@Url.Action(Model.Action)">
+      <h2>@(new Words("Choose dates", "اختر تاريخًا"))</h2>
+      <input type="hidden" name="period" value="dates">@if (Model.View != null) { <input type="hidden" name="view" value="@Model.View"> }@if (Model.Search != null) { <input type="hidden" name="q" value="@Model.Search"> }
+      <div class="sd-field"><label for="adFrom">@(new Words("From", "من"))</label><input type="date" id="adFrom" name="from" value="@p.From?.ToString("yyyy-MM-dd")"></div>
+      <div class="sd-field"><label for="adTo">@(new Words("To", "إلى"))</label><input type="date" id="adTo" name="to" value="@p.To?.ToString("yyyy-MM-dd")"></div>
+      <div class="ad-two"><button type="button" class="practice-btn ghost" popovertarget="dates" popovertargetaction="hide">@(new Words("Cancel", "إلغاء"))</button><button class="practice-btn primary">@(new Words("Show", "اعرض"))</button></div>
+    </form>
+  </div>
+</div>

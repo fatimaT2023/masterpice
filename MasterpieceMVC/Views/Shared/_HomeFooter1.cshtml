@@ -1,3 +1,5 @@
+@inject MasterpieceMVC.Services.AdminContentService Site
+@{ var contact = await Site.ContactAsync(); }
 <footer id="rafiq-footer" class="site-footer rq-foot" aria-label="RAFIQ footer">
   <div class="ft-inner">
     <div class="ft-cta">
@@ -35,8 +37,8 @@
       </nav>
       <div class="ft-col ft-contact">
         <h3>Get in touch</h3>
-        <a href="mailto:support@rafiq.com">support@rafiq.com</a>
-        <button type="button" class="ft-copy" data-copy-email="support@rafiq.com">Copy email</button>
+        <a href="mailto:@contact">@contact</a>
+        <button type="button" class="ft-copy" data-copy-email="@contact">Copy email</button>
         <span class="ft-place">Amman, Jordan</span>
       </div>
     </div>
@@ -52,5 +54,5 @@
     </div>
   </div>
   <span class="ft-word" aria-hidden="true">rafiq</span>
-  <dialog class="gf-info-dialog" aria-labelledby="gf-info-title"><button type="button" class="gf-close" aria-label="Close information">×</button><h2 id="gf-info-title"></h2><p id="gf-info-copy"></p><a href="mailto:support@rafiq.com">Contact support ↗</a></dialog>
+  <dialog class="gf-info-dialog" aria-labelledby="gf-info-title"><button type="button" class="gf-close" aria-label="Close information">×</button><h2 id="gf-info-title"></h2><p id="gf-info-copy"></p><a href="mailto:@contact">Contact support ↗</a></dialog>
 </footer>

@@ -25,5 +25,7 @@ public class Activity
     [MaxLength(500)]
     public string? Goal { get; set; }
 
+    /// <summary>Not offered to families now (Content page of the admin). Days already saved with it stay.</summary>
+    public bool IsPaused { get; set; }
     public ICollection<ChildActivity> ChildActivities { get; set; } = new List<ChildActivity>();
 }

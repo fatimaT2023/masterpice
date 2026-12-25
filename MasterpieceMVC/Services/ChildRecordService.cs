@@ -104,7 +104,7 @@ public partial class ChildRecordService(ApplicationDbContext db, IWebHostEnviron
             data["rafiqAgeObservations_" + c.ClientId] = List(observations.Where(x => x.ChildId == c.ChildId).Select(x =>
                 Record(x.DataJson, x.ClientId, c, null, x.UpdatedAt, x.DeletedAt, r =>
                 {
-                    r["type"] = x.ObservationType; r["text"] = x.Text; r["createdAt"] = x.CreatedAt.ToString("o");
+                    r["type"] = x.ObservationType; r["text"] = x.Text; r["createdAt"] = Stamp(x.CreatedAt);
                     if (answers.TryGetValue(x.ObservationId, out var answer)) r["rafiqReply"] = answer;
                 })));
 
@@ -117,7 +117,7 @@ public partial class ChildRecordService(ApplicationDbContext db, IWebHostEnviron
                 ["id"] = p.ClientId, ["childId"] = c.ClientId, ["url"] = "/files/album/" + p.ClientId,
                 ["filename"] = p.FileName, ["title"] = p.Title, ["date"] = p.TakenOn?.ToString("yyyy-MM-dd", Inv),
                 ["description"] = p.Caption ?? "", ["size"] = p.SizeBytes, ["type"] = p.ContentType,
-                ["createdAt"] = p.CreatedAt.ToString("o"), ["createdBy"] = p.UploadedByUserId, ["createdByName"] = p.UploadedByName
+                ["createdAt"] = Stamp(p.CreatedAt), ["createdBy"] = p.UploadedByUserId, ["createdByName"] = p.UploadedByName
             }));
         }
 
@@ -138,12 +138,15 @@ public partial class ChildRecordService(ApplicationDbContext db, IWebHostEnviron
                 }).ToArray()),
                 ["note"] = f.Note ?? "",
                 ["reminderDate"] = f.ReminderDate?.ToString("yyyy-MM-dd", Inv) ?? "",
-                ["updatedAt"] = f.UpdatedAt.ToString("o")
+                ["updatedAt"] = Stamp(f.UpdatedAt)
             }.ToJsonString();
         }
     }
 
     private static string List(IEnumerable<JsonNode> items) => new JsonArray(items.ToArray()).ToJsonString();
+
+    // Times are saved in UTC. The Z says so to the browser, which shows them in local time.
+    private static string Stamp(DateTime d) => DateTime.SpecifyKind(d, DateTimeKind.Utc).ToString("o");
 
     // The stored page record, with the server's own values on top.
     private static JsonNode Record(string? dataJson, string clientId, Child child, DateOnly? date, DateTime updatedAt, DateTime? deletedAt,
@@ -153,8 +156,8 @@ public partial class ChildRecordService(ApplicationDbContext db, IWebHostEnviron
         r["id"] = clientId;
         r["childId"] = child.ClientId;
         if (date != null) r["date"] = date.Value.ToString("yyyy-MM-dd", Inv);
-        r["updatedAt"] = updatedAt.ToString("o");
-        if (deletedAt != null) r["_deletedAt"] = deletedAt.Value.ToString("o"); else r.Remove("_deletedAt");
+        r["updatedAt"] = Stamp(updatedAt);
+        if (deletedAt != null) r["_deletedAt"] = Stamp(deletedAt.Value); else r.Remove("_deletedAt");
         columns(r);
         return r;
     }
@@ -411,7 +414,7 @@ public partial class ChildRecordService(ApplicationDbContext db, IWebHostEnviron
         {
             ["id"] = clientId, ["childId"] = child.ClientId, ["url"] = "/files/album/" + clientId, ["filename"] = name, ["title"] = title,
             ["date"] = taken.ToString("yyyy-MM-dd", Inv), ["description"] = description, ["size"] = bytes.Length, ["type"] = file.ContentType,
-            ["createdAt"] = photo.CreatedAt.ToString("o"), ["createdBy"] = me.Id, ["createdByName"] = me.FullName
+            ["createdAt"] = Stamp(photo.CreatedAt), ["createdBy"] = me.Id, ["createdByName"] = me.FullName
         }, Result.Ok);
     }
 

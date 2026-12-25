@@ -1,17 +1,70 @@
+@using MasterpieceMVC.Services
+@model MessagesModel
 @{
     Layout = "_Layout";
     ViewData["HtmlAttributes"] = @" lang=""en""";
-    ViewData["BodyAttributes"] = @" class=""parent-cycle-video specialist-video messages-page"" data-messaging-role=""specialist""";
+    ViewData["BodyAttributes"] = @" class=""parent-cycle-video specialist-video""";
+    var open = Model.Open;
+    // On a phone the list and the conversation are two screens.
+    var chosen = Context.Request.Query.ContainsKey("thread") || Context.Request.Query.ContainsKey("booking");
 }
 @section Head {
-
-<script src="../shared/family-access.js"></script><script src="../shared/account-status.js"></script><script src="../shared/account-access.js" defer></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Messages | RAFIQ Specialist</title><script src="specialist-access.js"></script><script src="../public/rafiq-theme.js"></script><link rel="stylesheet" href="schedule.css"><link rel="stylesheet" href="specialist-glass.css"><link rel="stylesheet" href="specialist-sidebar.css"><link rel="stylesheet" href="../public/rafiq-typography.css"><link rel="stylesheet" href="../public/rafiq-theme.css"><link rel="stylesheet" href="../shared/site-language.css"><link rel="stylesheet" href="../shared/messages.css"><link rel="stylesheet" href="specialist-messages.css"><link rel="stylesheet" href="specialist-notifications.css"><link rel="stylesheet" href="specialist-practice.css">
+<partial name="_DayHead" />
+<link rel="stylesheet" href="/specialist/specialist-family.css" asp-append-version="true">
+<title>Messages | RAFIQ Specialist</title>
 }
-<div class="specialist-static-background" aria-hidden="true"></div><div class="app-shell"><div id="specialistSidebarMount"></div><script src="specialist-sidebar.js"></script><script src="specialist-practice.js"></script><div id="sidebarOverlay" class="sidebar-overlay"></div><main class="main-content messages-main"><button type="button" class="menu-button" id="menuButton" aria-label="Open navigation">☰</button><header class="messages-heading"><span class="messages-heading-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M9 10h25a5 5 0 0 1 5 5v15a5 5 0 0 1-5 5H20l-9 7v-7H9a5 5 0 0 1-5-5V15a5 5 0 0 1 5-5Z" stroke="currentColor" stroke-width="2"/><path d="M14 20h15m-15 7h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="38" cy="10" r="7" fill="var(--sage-tint,#d4f3ea)" stroke="currentColor" stroke-width="2"/></svg></span><div><p class="messages-eyebrow">STAY CONNECTED</p><h1>Messages</h1><p>Read messages from families and reply in one place.</p></div></header>
-<p class="messages-preview">Conversations are saved to your RAFIQ account. New messages appear here by themselves.</p><p id="messagesStatus" role="alert"></p>
-<div id="messagesWorkspace"><form id="startConversation" class="messages-start"><label>Specialist<select id="messageSpecialist" required><option value="">Choose a specialist</option></select></label><label>Child<select id="messageChild" required><option value="">Choose a child</option></select></label><button type="submit">Start conversation</button></form>
-<div class="messages-layout"><aside class="messages-inbox" aria-label="Conversations"><h2>Conversations</h2><label class="visually-hidden" for="messagesSearch">Search conversations</label><input id="messagesSearch" type="search" placeholder="Search conversations"><p id="conversationEmpty" class="messages-empty">New conversations from parents will appear here.</p><div id="conversationList"></div></aside>
-<section class="messages-detail"><div id="conversationWelcome" class="messages-welcome"><div class="messages-welcome-art" aria-hidden="true"><span></span><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M9 10h25a5 5 0 0 1 5 5v15a5 5 0 0 1-5 5H20l-9 7v-7H9a5 5 0 0 1-5-5V15a5 5 0 0 1 5-5Z" stroke="currentColor" stroke-width="2"/><path d="M14 20h15m-15 7h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="38" cy="10" r="7" fill="var(--sage-tint,#d4f3ea)" stroke="currentColor" stroke-width="2"/></svg></div><h2>Your conversations, together.</h2><p>Select a conversation to read messages and reply.</p><a class="journey-link" asp-controller="Specialist" asp-action="SpecialistBookings">Open appointments</a></div><div id="conversationPanel" hidden><header class="conversation-heading"><h2 id="conversationName" data-user-content></h2><p id="conversationChild" data-user-content></p></header><p id="conversationUnavailable" hidden>This specialist is not currently available for messages.</p><section id="conversationBooking" class="conversation-booking" hidden></section><section id="careConnectionPanel" class="care-connection-panel" hidden></section><div id="conversationLog" class="conversation-log" aria-label="Message history"></div><form id="messageCompose"><label for="messageText">Your message</label><textarea id="messageText" rows="3" maxlength="2000" required placeholder="Write your message…"></textarea><div class="message-compose-footer"><small id="messageCount">0 / 2000</small><button id="messageSend" type="submit">Send message</button></div></form></div></section></div></div></main></div><script src="../shared/care-journey.js"></script><script src="../shared/direct-messages.js"></script><script src="../shared/care-connections.js"></script><script src="../parent/activity-matching.js"></script><script src="../shared/care-review-ui.js"></script><script src="../shared/care-connections-ui.js"></script><script src="../shared/messages-ui.js"></script><script src="../home/home-ar.js" defer></script><script src="../shared/site-ar.js" defer></script><script src="../shared/site-identity.js" defer></script><script src="../shared/care-connections-ar.js" defer></script><script src="specialist-care-ar.js" defer></script><script src="../shared/site-language.js" defer></script><script src="specialist-notifications.js"></script>
-@section DocumentEnd {
+<div class="specialist-static-background" aria-hidden="true"></div>
+@await Component.InvokeAsync("StaffNav")
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left" data-no-translate>
+      <h1>@(new Words("Messages", "الرسائل"))</h1>
+      <p>@(new Words("Families you follow write to you here.", "تكتب لك هنا العائلات التي تتابعها."))</p>
+    </div>
+  </header>
+  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
-}
+  <div class="page-body sd" data-no-translate>
+    <div data-part="note"><partial name="_DayNote" /></div>
+    @if (Model.Threads.Count == 0)
+    {
+      <section class="sd-card sd-empty"><h2>@(new Words("No conversations yet", "لا محادثات بعد"))</h2><p>@(new Words("You can write to a family after you accept its request for ongoing follow-up.", "يمكنك مراسلة العائلة بعد قبول طلب المتابعة المستمرة."))</p><a class="practice-btn ghost" asp-action="FollowUp">@(new Words("Open follow-up", "افتح المتابعة"))</a></section>
+    }
+    else
+    {
+      <div class="sd-card sd-talks @(chosen ? "is-open" : null)">
+        <nav class="sd-people sd-inbox" data-part="inbox" aria-label="Conversations / المحادثات"><partial name="_MessagesInbox" /></nav>
+        @if (open == null) { <section class="sd-talk sd-empty"><p>@(new Words("This conversation was not found.", "لم نجد هذه المحادثة."))</p><a class="practice-btn ghost" asp-action="Messages">@(new Words("All conversations", "كل المحادثات"))</a></section> }
+        else
+        {
+          <section class="sd-talk" id="sdTalk" data-thread="@open.Id" data-care="@open.Care" aria-labelledby="sdWith">
+            <header>
+              <a class="sd-list-back" asp-action="Messages">@(new Words("All conversations", "كل المحادثات"))</a>
+              <div><h2 id="sdWith" data-user-content>@open.Parent</h2><p>@(new Words("About", "عن")) <span data-user-content>@open.Child</span></p></div>
+              <p class="sd-talk-links">
+                @if (Model.Booking is { } b) { <a href="@Url.Action("BookingDetails", new { booking = b.Id })">@(b.End > DateTime.Now ? new Words("Next session", "الجلسة القادمة") : new Words("Last session", "آخر جلسة")), @Words.Date(b.Date, "d MMMM")</a> }
+                @if (open.Care == "active") { <a href="@Url.Action("FollowUp", new Dictionary<string, string?> { ["case"] = open.Id })">@(new Words("Shared notes", "الملاحظات المشتركة"))</a> }
+              </p>
+            </header>
+            <div class="sd-log" data-part="log" role="log" tabindex="0" aria-label="Messages / الرسائل"><partial name="_MessagesLog" /></div>
+            @if (open.Care == "active")
+            {
+              <form id="sdSend" method="post" action="@Url.Action("SendMessage")">@Html.AntiForgeryToken()<input type="hidden" name="thread" value="@open.Id"><input type="hidden" name="id" value="@Guid.NewGuid()">
+                <label class="sd-hear" for="sdText">@(new Words("Your message", "رسالتك"))</label>
+                <textarea id="sdText" name="text" rows="2" required maxlength="2000" dir="auto"></textarea>
+                <button class="practice-btn primary">@(new Words("Send", "إرسال"))</button>
+              </form>
+            }
+            else if (open.Care == "pending")
+            {
+              <div class="sd-closed"><p>@(new Words("The family asks for ongoing follow-up. You can write after you accept.", "تطلب العائلة متابعة مستمرة. يمكنك الكتابة بعد القبول."))</p><a class="practice-btn primary" href="@Url.Action("FollowUp", new Dictionary<string, string?> { ["case"] = open.Id })">@(new Words("Open the request", "افتح الطلب"))</a></div>
+            }
+            else { <div class="sd-closed"><p>@(new Words("The follow-up has ended, so this conversation is closed. The family can ask again.", "انتهت المتابعة، لذلك أُغلقت المحادثة. يمكن للعائلة أن تطلبها من جديد."))</p></div> }
+          </section>
+        }
+      </div>
+    }
+  </div>
+</main>
+<partial name="_DayScripts" />
+<script src="/specialist/specialist-messages.js" asp-append-version="true"></script>

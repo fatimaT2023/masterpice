@@ -1,0 +1,14 @@
+@using MasterpieceMVC.Services
+@model DaySession
+@* The question before a request is declined. Opened by a button with popovertarget="decline-ID". *@
+@{ var box = "decline-" + Model.Id; }
+<div class="sd-pop" id="@box" popover>
+  <form method="post" action="@Url.Action("AnswerRequest")">@Html.AntiForgeryToken()
+    <input type="hidden" name="id" value="@Model.Id"><input type="hidden" name="accept" value="false"><input type="hidden" name="back" value="@ViewContext.RouteData.Values["action"]">
+    <h2>@(new Words("Decline this request?", "الاعتذار عن هذا الطلب؟"))</h2>
+    <p><span data-user-content>@Model.Child</span> · @Words.Day(Model.Date) · @Words.Time(Model.Time)</p>
+    <label for="@box-why">@(new Words("A short reason for the family (optional)", "سبب قصير للعائلة (اختياري)"))</label>
+    <textarea id="@box-why" name="reason" rows="3" maxlength="500" dir="auto"></textarea>
+    <div><button type="button" class="practice-btn ghost" popovertarget="@box" popovertargetaction="hide">@(new Words("Keep it", "إبقاء الطلب"))</button><button class="practice-btn danger danger-button">@(new Words("Decline", "اعتذار"))</button></div>
+  </form>
+</div>

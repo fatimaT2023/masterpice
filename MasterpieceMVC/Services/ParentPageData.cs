@@ -11,11 +11,11 @@ namespace MasterpieceMVC.Services;
 // from browser storage any more.
 public class ParentPageData(ApplicationDbContext db, FamilyService families, SpecialistPageData specialists, BookingService bookings,
     ChildRecordService records, ReportService reports, MessagingService messaging, NotificationService notices, AiAssistantService assistant,
-    SupportService support)
+    SupportService support, AdminContentService library)
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    // Family keys, also served to administrators (AdminPageData).
+    // Family keys.
     public static readonly string[] FamilyKeys =
     [
         "rafiqChildren", "rafiqFamilies", "rafiqCaregiverInvitationsPreview",
@@ -25,7 +25,7 @@ public class ParentPageData(ApplicationDbContext db, FamilyService families, Spe
     // Keys the page scripts use, served from the database for parents (see wwwroot/shared/rafiq-data.js).
     public static readonly string[] Keys =
         ["rafiqUsers", .. FamilyKeys, .. SpecialistPageData.DirectoryKeys, "rafiqBookings", "rafiqMeetingRooms", "rafiqPayments", "rafiqSpecialistReports",
-         "rafiqDirectConversations", "rafiqCareConnections", "rafiqCareReviews", "rafiqNotifications", "rafiqAIUsage", "rafiqSupportTickets"];
+         "rafiqDirectConversations", "rafiqCareConnections", "rafiqCareReviews", "rafiqNotifications", "rafiqAIUsage", "rafiqSupportTickets", "rafiqPausedActivities"];
     public static readonly string[] Prefixes =
     [
         "rafiqParentProfile_", "rafiqConcernJourney_", "rafiqScreeningJourney_", "rafiqConcernArea_", .. SpecialistPageData.DirectoryPrefixes,
@@ -111,6 +111,7 @@ public class ParentPageData(ApplicationDbContext db, FamilyService families, Spe
         await messaging.FillAsync(data, messaging.ForParent(me.Id));
         await notices.FillAsync(data, me);
         await assistant.FillAsync(data, me, children);
+        data["rafiqPausedActivities"] = await library.PausedPlayJsonAsync();   // play ideas the administrator paused
         await support.FillAsync(data, me.Id);   // own help-center requests (read-only here; saved by SupportController)
         return data;
     }

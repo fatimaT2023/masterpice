@@ -1,0 +1,36 @@
+@using MasterpieceMVC.Services
+@model SessionPage
+@* The top of the three pages of one appointment: who, when, and the way through it. *@
+@{
+    var s = Model.Session;
+    var steps = new (string Key, string Page, Words Name, bool Open, bool Done)[]
+    {
+        ("details", "BookingDetails", new("Prepare", "التحضير"), true, Model.CanReport),
+        ("notes", "Consultation", new("Session notes", "ملاحظات الجلسة"), Model.CanTakeNotes, Model.CanReport),
+        ("report", "ReportForm", new("Report", "التقرير"), Model.CanReport, Model.SentAt != null || s.State == SessionState.Done)
+    };
+}
+<section class="sd-visit">
+  <span class="sd-face" aria-hidden="true" data-user-content>@s.Initial</span>
+  <div class="sd-visit-who">
+    <h2 data-user-content>@s.Child</h2>
+    <p>@Model.Age</p>
+  </div>
+  <div class="sd-visit-when">
+    <p>@Words.Day(s.Date)@if (Words.Day(s.Date) != Words.Date(s.Date)) {<span>, @Words.Date(s.Date, "d MMMM")</span>}</p>
+    <p>@Words.Time(s.Time) · @s.Minutes @(new Words("min", "دقيقة")) · @s.Place</p>
+  </div>
+  <b data-tone="@s.Tone">@s.Status</b>
+  @if (!s.IsOff)
+  {
+    <nav aria-label="Appointment / الموعد"><ol class="sd-path">
+      @foreach (var step in steps)
+      {
+        <li class="@(step.Done ? "is-done" : null)">
+          @if (step.Open) { <a href="@Url.Action(step.Page, new { booking = s.Id })" aria-current="@(step.Key == Model.Step ? "step" : null)">@step.Name</a> }
+          else { <span>@step.Name</span> }
+        </li>
+      }
+    </ol></nav>
+  }
+</section>

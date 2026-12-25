@@ -1,0 +1,11 @@
+@using MasterpieceMVC.Services
+@model MessagesModel
+@foreach (var group in Model.Lines.GroupBy(l => DateOnly.FromDateTime(l.At)))
+{
+  <h3>@Words.Day(group.Key)</h3>
+  foreach (var l in group) { <div class="sd-msg @(l.Mine ? "is-mine" : null)"><p data-user-content>@l.Text</p><small>@if (!l.Mine) {<span data-user-content>@l.Name</span><span> · </span>}@Words.Time(TimeOnly.FromDateTime(l.At))</small></div> }
+}
+@if (Model.Lines.Count == 0)
+{
+  <p class="sd-clear">@(Model.Open?.Care == "active" ? new Words("No messages yet. Say hello to the family.", "لا رسائل بعد. رحّب بالعائلة.") : new Words("No messages yet.", "لا رسائل بعد."))</p>
+}

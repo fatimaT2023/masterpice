@@ -2,7 +2,7 @@
  {
   "key": "moment-0-0",
   "en": "A familiar voice",
-  "ar": "وت مألوف",
+  "ar": "صوت مألوف",
   "min": 0,
   "max": 2,
   "goal": null
@@ -10,7 +10,7 @@
  {
   "key": "moment-0-1",
   "en": "A tiny reading moment",
-  "ar": "حظة قراءة صغيرة",
+  "ar": "لحظة قراءة صغيرة",
   "min": 0,
   "max": 2,
   "goal": null
@@ -26,7 +26,7 @@
  {
   "key": "moment-2-1",
   "en": "A picture together",
-  "ar": "ورة معًا",
+  "ar": "صورة نشوفها سوا",
   "min": 2,
   "max": 4,
   "goal": null
@@ -34,7 +34,7 @@
  {
   "key": "moment-4-0",
   "en": "Your little conversation",
-  "ar": "ديثكما الصغير",
+  "ar": "حواركم الصغير",
   "min": 4,
   "max": 6,
   "goal": null
@@ -42,7 +42,7 @@
  {
   "key": "moment-4-1",
   "en": "A familiar tune",
-  "ar": "حن مألوف",
+  "ar": "نغمة مألوفة",
   "min": 4,
   "max": 6,
   "goal": null
@@ -50,7 +50,7 @@
  {
   "key": "moment-6-0",
   "en": "Follow that look",
-  "ar": "تبع نظرته",
+  "ar": "نتابع نظراته",
   "min": 6,
   "max": 9,
   "goal": null
@@ -66,7 +66,7 @@
  {
   "key": "moment-9-0",
   "en": "Peek-a-boo together",
-  "ar": "عبة الاختباء معًا",
+  "ar": "نلعب بخ سوا",
   "min": 9,
   "max": 12,
   "goal": null
@@ -74,7 +74,7 @@
  {
   "key": "moment-9-1",
   "en": "A book and a few words",
-  "ar": "تاب وكلمات قليلة",
+  "ar": "كتاب وكم كلمة",
   "min": 9,
   "max": 12,
   "goal": null
@@ -82,7 +82,7 @@
  {
   "key": "moment-12-0",
   "en": "One page, their choice",
-  "ar": "فحة من اختياره",
+  "ar": "صفحة باختيار طفلكم",
   "min": 12,
   "max": 18,
   "goal": null
@@ -98,7 +98,7 @@
  {
   "key": "moment-18-0",
   "en": "A pretend meal",
-  "ar": "جبة تخيلية",
+  "ar": "وجبة من الخيال",
   "min": 18,
   "max": 24,
   "goal": null
@@ -106,7 +106,7 @@
  {
   "key": "moment-18-1",
   "en": "A toy’s little story",
-  "ar": "صة صغيرة للعبة",
+  "ar": "حكاية لعبة صغيرة",
   "min": 18,
   "max": 24,
   "goal": null
@@ -114,7 +114,7 @@
  {
   "key": "moment-24-0",
   "en": "A picture conversation",
-  "ar": "ديث حول صورة",
+  "ar": "حوار عن صورة",
   "min": 24,
   "max": 36,
   "goal": null
@@ -122,7 +122,7 @@
  {
   "key": "moment-24-1",
   "en": "A little helper",
-  "ar": "لمساعد الصغير",
+  "ar": "مساعد صغير",
   "min": 24,
   "max": 36,
   "goal": null
@@ -130,7 +130,7 @@
  {
   "key": "moment-36-0",
   "en": "What might happen next?",
-  "ar": "اذا قد يحدث بعد ذلك؟",
+  "ar": "شو ممكن يصير بعدين؟",
   "min": 36,
   "max": 48,
   "goal": null
@@ -146,7 +146,7 @@
  {
   "key": "moment-48-0",
   "en": "Make a story together",
-  "ar": "صنعا قصة معًا",
+  "ar": "نألف حكاية سوا",
   "min": 48,
   "max": 60,
   "goal": null
@@ -154,7 +154,7 @@
  {
   "key": "moment-48-1",
   "en": "Notice colors together",
-  "ar": "احظا الألوان معًا",
+  "ar": "نلاحظ الألوان سوا",
   "min": 48,
   "max": 60,
   "goal": null
@@ -162,7 +162,7 @@
  {
   "key": "moment-60-0",
   "en": "A rhyme for fun",
-  "ar": "افية للمرح",
+  "ar": "قافية للتسلية",
   "min": 60,
   "max": 72,
   "goal": null
@@ -170,7 +170,7 @@
  {
   "key": "moment-60-1",
   "en": "Your child’s picture story",
-  "ar": "صة طفلك المصورة",
+  "ar": "حكاية طفلكم بالصور",
   "min": 60,
   "max": 72,
   "goal": null
@@ -178,7 +178,7 @@
  {
   "key": "moment-72-0",
   "en": "Let them teach you",
-  "ar": "عه يعلّمك",
+  "ar": "خلّوا طفلكم يعلّمكم",
   "min": 72,
   "max": 84,
   "goal": null
@@ -186,7 +186,7 @@
  {
   "key": "moment-72-1",
   "en": "A small task, together",
-  "ar": "همة صغيرة معًا",
+  "ar": "مهمة صغيرة سوا",
   "min": 72,
   "max": 84,
   "goal": null

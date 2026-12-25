@@ -1,445 +1,74 @@
+@using MasterpieceMVC.Services
+@model HoursModel
 @{
     Layout = "_Layout";
     ViewData["HtmlAttributes"] = @" lang=""en""";
-    ViewData["BodyAttributes"] = @" class=""parent-cycle-video specialist-video availability-page""";
+    ViewData["BodyAttributes"] = @" class=""parent-cycle-video specialist-video""";
+    var f = Model.Form;
+    var sunday = new DateOnly(2026, 1, 4);
+    var lengths = SpecialistPracticeService.SessionLengths.Append(f.Minutes).Distinct().Order();
 }
 @section Head {
-
-<script src="../shared/account-status.js"></script><script src="../shared/account-access.js" defer></script>
-<script src="specialist-access.js"></script>
-<script src="../public/rafiq-theme.js"></script>
-  <meta charset="UTF-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
-
-  <title>Availability | RAFIQ</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-
-  <link
-    rel="preconnect"
-    href="https://fonts.gstatic.com"
-    crossorigin
-  >
-
-  <link
-    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@@500;600;700&family=Figtree:wght@@400;500;600;700&display=swap"
-    rel="stylesheet"
-  >
-
-  <link
-    rel="stylesheet"
-    href="availability.css"
-  >
-  <link
-  rel="stylesheet"
-  href="specialist-notifications.css"
->
-  <link rel="stylesheet" href="specialist-glass.css">
-  <link rel="stylesheet" href="specialist-sidebar.css">
-  <link rel="stylesheet" href="../public/rafiq-typography.css">
-<link rel="stylesheet" href="../public/rafiq-theme.css">
-<link rel="stylesheet" href="../shared/site-language.css"><link rel="stylesheet" href="availability-refined.css">
-<link rel="stylesheet" href="specialist-practice.css">
+<partial name="_DayHead" />
+<link rel="stylesheet" href="/specialist/specialist-family.css" asp-append-version="true">
+<link rel="stylesheet" href="/specialist/specialist-own.css" asp-append-version="true">
+<title>Availability | RAFIQ Specialist</title>
 }
-
-  <div class="specialist-static-background" aria-hidden="true"></div>
-
-<div class="app-shell">
-
-  <!-- SIDEBAR -->
-
-  <div id="specialistSidebarMount"></div><script src="specialist-sidebar.js"></script><script src="specialist-practice.js"></script>
-
-
-  <div
-    class="sidebar-overlay"
-    id="sidebarOverlay"
-  ></div>
-
-
-  <!-- MAIN -->
-
-  <main class="main-content">
-
-    <header class="topbar">
-
-      <div class="topbar-left">
-
-        <button
-          type="button"
-          class="menu-button"
-          id="menuButton"
-        >
-          ☰
-        </button>
-        <span class="availability-heading-icon" aria-hidden="true">
-          <svg viewBox="0 0 48 48" fill="none">
-            <rect x="6" y="9" width="31" height="30" rx="7" stroke="currentColor" stroke-width="2"/>
-            <path d="M6 19h31M15 5v9m13-9v9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            <circle cx="33" cy="33" r="10" fill="var(--sage-tint,#d4f3ea)" stroke="currentColor" stroke-width="2"/>
-            <path d="M33 27v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </span>
-        <div class="availability-heading-copy">
-
-          <span class="page-kicker">
-            PRACTICE
-          </span>
-
-          <h1>
-            Availability
-          </h1>
-          <p class="availability-heading-description">Set your weekly schedule and session duration. RAFIQ will use these settings to generate available appointment slots.</p>
-
-        </div>
-
-      </div>
-
-
-      <a
-        asp-controller="Specialist" asp-action="SpecialistDashboard"
-        class="back-button"
-      >
-        ← Dashboard
-      </a>
-
-    </header>
-
-
-    <div class="page-body">
-
-      <!-- LOCKED -->
-
-      <section
-        class="locked-view"
-        id="lockedView"
-        hidden
-      >
-
-        <div class="locked-icon">
-          ◷
-        </div>
-
-        <span>
-          PROFILE APPROVAL REQUIRED
-        </span>
-
-        <h2>
-          Availability is not active yet.
-        </h2>
-
-        <p>
-          RAFIQ practice tools become available once
-          your specialist profile has been approved.
-        </p>
-
-        <a asp-controller="Specialist" asp-action="SpecialistDashboard">
-          Back to Dashboard
-        </a>
-
-      </section>
-
-
-      <!-- ACTIVE VIEW -->
-
-      <section
-        id="availabilityView"
-        hidden
-      >
-
-        <!-- HERO -->
-
-        <section class="availability-hero">
-
-          <div>
-
-            <span class="hero-kicker">
-              YOUR WORKING HOURS
-            </span>
-
-            <h2>
-              Decide when families
-              <span>can book you.</span>
-            </h2>
-
-
-
-          </div>
-
-
-          <div class="hero-status">
-
-            <span>
-              AVAILABILITY
-            </span>
-
-            <strong id="availabilityStatus">
-              Not configured
-            </strong>
-
-          </div>
-
-        </section>
-
-
-        <div class="info-note">
-
-          <span>i</span>
-
-          <p>
-            This prototype uses recurring weekly
-            availability. In production, specialists
-            could also manage holidays, breaks,
-            blocked dates and calendar synchronization.
-          </p>
-
-        </div>
-
-
-        <!-- SETTINGS -->
-
-        <section class="settings-card">
-
-          <div class="card-heading">
-
-            <div>
-
-              <span class="section-kicker">
-                SESSION SETTINGS
-              </span>
-
-              <h2>
-                Appointment duration
-              </h2>
-
-              <p>
-                Choose how long each bookable
-                consultation slot should be.
-              </p>
-
-            </div>
-
-          </div>
-
-
-          <div class="duration-options">
-
-            <label class="duration-option">
-
-              <input
-                type="radio"
-                name="duration"
-                value="30"
-              >
-
-              <span>
-                <strong>30</strong>
-                minutes
-              </span>
-
-            </label>
-
-
-            <label class="duration-option">
-
-              <input
-                type="radio"
-                name="duration"
-                value="45"
-              >
-
-              <span>
-                <strong>45</strong>
-                minutes
-              </span>
-
-            </label>
-
-
-            <label class="duration-option">
-
-              <input
-                type="radio"
-                name="duration"
-                value="60"
-                checked
-              >
-
-              <span>
-                <strong>60</strong>
-                minutes
-              </span>
-
-            </label>
-
-          </div>
-
-        </section>
-
-
-        <!-- WEEK -->
-
-        <section class="schedule-card">
-
-          <div class="card-heading">
-
-            <div>
-
-              <span class="section-kicker">
-                WEEKLY SCHEDULE
-              </span>
-
-              <h2>
-                Working days
-              </h2>
-
-              <p>
-                Enable the days you accept appointments
-                and choose your available hours.
-              </p>
-
-            </div>
-
-          </div>
-
-
-          <div
-            class="week-list"
-            id="weekList"
-          ></div>
-
-        </section>
-
-
-        <!-- PREVIEW -->
-
-        <section class="preview-card">
-
-          <div class="card-heading">
-
-            <div>
-
-              <span class="section-kicker">
-                PREVIEW
-              </span>
-
-              <h2>
-                Next available slots
-              </h2>
-
-              <p>
-                A preview of what RAFIQ can make
-                available to parents.
-              </p>
-
-            </div>
-
-
-            <button
-              type="button"
-              class="refresh-button"
-              id="refreshPreview"
-            >
-              Refresh Preview
-            </button>
-
-          </div>
-
-
-          <div
-            class="slots-preview"
-            id="slotsPreview"
-          ></div>
-
-
-          <div
-            class="preview-empty"
-            id="previewEmpty"
-            hidden
-          >
-
-            <span>◷</span>
-
-            <strong>
-              No available slots yet
-            </strong>
-
-            <p>
-              Enable at least one day and choose valid
-              working hours.
-            </p>
-
-          </div>
-
-        </section>
-
-
-        <!-- SAVE -->
-
-        <section class="save-bar">
-
-          <div>
-
-            <strong>
-              Ready to update your schedule?
-            </strong>
-
-            <span id="lastUpdated">
-              Changes have not been saved yet.
-            </span>
-
-          </div>
-
-
-          <button
-            type="button"
-            class="save-button"
-            id="saveButton"
-          >
-            Save Availability
-          </button>
-
-        </section>
-
-      </section>
-
+<div class="specialist-static-background" aria-hidden="true"></div>
+@await Component.InvokeAsync("StaffNav")
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left" data-no-translate>
+      <h1>@(new Words("Availability", "أوقات العمل"))</h1>
+      <p>@(new Words("The hours families can book with you.", "الأوقات التي يمكن للعائلات الحجز فيها."))</p>
     </div>
+  </header>
+  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
-  </main>
-
-</div>
-
-
-<div
-  class="save-toast"
-  id="saveToast"
-  hidden
->
-  <span>✓</span>
-
-  <div>
-
-    <strong>
-      Availability saved
-    </strong>
-
-    <p>
-      Your weekly schedule has been updated.
-    </p>
-
+  <div class="page-body sd" data-no-translate>
+    <partial name="_DayNote" />
+    <div class="sd-pair">
+      <form class="sd-card sd-write" method="post" data-keep>@Html.AntiForgeryToken()
+        <fieldset><legend><span class="sd-legend">@(new Words("One session takes", "مدة الجلسة الواحدة"))</span></legend>
+          @foreach (var m in lengths) { <label class="sd-chip"><input type="radio" name="Minutes" value="@m" checked="@(m == f.Minutes)">@(new Words(m + " minutes", m + " دقيقة"))</label> }
+        </fieldset>
+        <div class="sd-hours-list" role="group" aria-labelledby="sdDays">
+          <h2 id="sdDays">@(new Words("Your week", "أسبوعك"))</h2>
+          @for (var i = 0; i < f.Days.Length; i++)
+          {
+            var d = f.Days[i]; var name = Words.Date(sunday.AddDays(i), "dddd");
+            <div class="sd-workday">
+              <label class="sd-switch"><input type="checkbox" name="Days[@i].On" value="true" checked="@d.On"><span aria-hidden="true"></span><strong>@name</strong></label>
+              <p class="sd-from"><input type="time" name="Days[@i].Start" value="@d.Start" aria-label="@name.English, from / @name.Arabic، من"><span>@(new Words("to", "إلى"))</span><input type="time" name="Days[@i].End" value="@d.End" aria-label="@name.English, to / @name.Arabic، إلى"></p>
+              <p class="sd-dayoff">@(new Words("Day off", "إجازة"))</p>
+            </div>
+          }
+        </div>
+        <div class="sd-save"><button class="practice-btn primary">@(new Words("Save my hours", "احفظ أوقاتي"))</button></div>
+      </form>
+      <div class="sd-side">
+        <section class="sd-card" aria-labelledby="sdFree">
+          <h2 id="sdFree">@(new Words("Next free times", "أقرب الأوقات المتاحة"))</h2>
+          @if (!Model.Saved) { <p>@(new Words("Families cannot book yet. Save your hours to open them.", "لا يمكن للعائلات الحجز بعد. احفظ أوقاتك لتفتحها."))</p> }
+          else if (Model.Free.Count == 0) { <p>@(new Words("No free time in the next two weeks.", "لا أوقات متاحة في الأسبوعين القادمين."))</p> }
+          else
+          {
+            <ul class="sd-free">
+              @foreach (var (d, times) in Model.Free)
+              {
+                <li><strong>@Words.Day(d)</strong><p>@foreach (var t in times.Take(6)) {<span>@Words.Time(t)</span>}@if (times.Count > 6) {<span dir="ltr">+@(times.Count - 6)</span>}</p></li>
+              }
+            </ul>
+          }
+        </section>
+        <section class="sd-card">
+          <h2>@(new Words("Good to know", "معلومة مفيدة"))</h2>
+          <p>@(new Words("Sessions already booked keep their time when you change your hours.", "الجلسات المحجوزة تبقى في وقتها عندما تغيّر أوقاتك."))</p>
+          <div class="sd-acts"><a class="practice-btn ghost" asp-action="Schedule">@(new Words("Open my schedule", "افتح تقويمي"))</a></div>
+        </section>
+      </div>
+    </div>
   </div>
-</div>
-
-
-<script src="availability.js"></script>
-<script src="specialist-notifications.js"></script>
-<script src="../home/home-ar.js" defer></script><script src="../shared/site-ar.js" defer></script><script src="../shared/site-identity.js" defer></script><script src="specialist-care-ar.js" defer></script><script src="../shared/site-language.js" defer></script>
-
-@section DocumentEnd {
-
-
-}
+</main>
+<partial name="_DayScripts" />
+<script src="/specialist/specialist-write.js" asp-append-version="true"></script>

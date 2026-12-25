@@ -13,13 +13,16 @@ public class SpecialistDirectory(ApplicationDbContext db, IWebHostEnvironment en
     public static readonly string[] ProofKeys = ["licenseProof", "qualificationProof"];
     public static readonly string[] Statuses = ["pending", "approved", "rejected", "needs_changes", "suspended"];
 
+    /// <summary>The specialist's bell choices inside ProfileJson (SpecialistPracticeService). Never part of the profile others read.</summary>
+    public const string NoticesField = "_notices";
+
     // Fields the browser may never write into the stored profile document.
     public static readonly string[] ServerOwnedFields =
     [
         "id", "email", "registrationUserId", "userId", "status", "verificationStatus", "approvedAt", "rejectedAt",
         "rejectionReason", "reviewHistory", "reviewChecklist", "reviewEvidence", "reviewedBy", "reviewedAt",
         "changesRequestedAt", "changesRequestReason", "suspendedAt", "suspensionReason", "reactivatedAt",
-        "credentialProofs", "accountStatus", "createdAt", "_proofs", "rating", "reviews"
+        "credentialProofs", "accountStatus", "createdAt", "_proofs", NoticesField, "rating", "reviews"
     ];
 
     // Review fields written by administrators (Specialist.ReviewJson).
@@ -44,6 +47,7 @@ public class SpecialistDirectory(ApplicationDbContext db, IWebHostEnvironment en
         var result = ParseObject(s.ProfileJson);
         var proofs = result["_proofs"] as JsonObject;
         result.Remove("_proofs");
+        result.Remove(NoticesField);
 
         result["id"] = s.ClientId;
         result["registrationUserId"] = s.UserId;

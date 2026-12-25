@@ -1,0 +1,14 @@
+@using MasterpieceMVC.Services
+@model DeskSettle
+@* "I sent the money": a button and the box that confirms it (AdminController.RecordTransfer / RecordRefund). *@
+<button type="button" class="practice-btn primary" popovertarget="@Model.Box">@(Model.Refund ? new Words("Record the refund", "سجّل الاسترجاع") : new Words("Record the transfer", "سجّل التحويل"))</button>
+<div class="sd-pop" id="@Model.Box" popover>
+  <form method="post" action="@Url.Action(Model.Refund ? "RecordRefund" : "RecordTransfer")">@Html.AntiForgeryToken()
+    @foreach (var s in Model.Sessions) { <input type="hidden" name="session" value="@s.Visit.Id"> }
+    @if (Model.Back != null) { <input type="hidden" name="back" value="@Model.Back"> }
+    <h2>@(Model.Refund ? new Words("Did you return the money?", "هل أعدت المبلغ؟") : new Words("Did you send the money?", "هل أرسلت المبلغ؟"))</h2>
+    <p class="ad-sum"><strong>@Words.Money(Model.Sum)</strong> @(new Words("to", "إلى")) <span data-user-content>@Model.To</span></p>
+    <p>@(new Words("RAFIQ does not move money. Send it from the bank first, then record it here. A record cannot be undone.", "رفيق لا يحوّل الأموال. أرسلها من البنك أولًا ثم سجّلها هنا. لا يمكن التراجع عن التسجيل."))</p>
+    <div><button type="button" class="practice-btn ghost" popovertarget="@Model.Box" popovertargetaction="hide">@(new Words("Not yet", "ليس بعد"))</button><button class="practice-btn primary">@(new Words("Yes, I sent it", "نعم، أرسلته"))</button></div>
+  </form>
+</div>

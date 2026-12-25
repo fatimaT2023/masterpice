@@ -13,7 +13,7 @@ using Microsoft.EntityFrameworkCore;
 namespace MasterpieceMVC.Controllers;
 
 // Saves made by the admin pages: specialist approvals, account activation, platform settings, the audit log,
-// the AI knowledge base and safety rules, the content lists and each child's primary caregiver.
+// billing requests and each child's primary caregiver. The staff assistant and the tests use them; the pages use AdminController.
 // Normal MVC POST actions (shared/rafiq-data.js, anti-forgery token). Every decision is recorded in AdminActions.
 [Authorize(Roles = AppRoles.Admin)]
 [Route("admin/data")]
@@ -21,7 +21,7 @@ public partial class AdminDataController(
     ApplicationDbContext db,
     FamilyService families,
     BookingService bookings,
-    AdminContentService content,
+    AdminPeopleService people, AdminPlatformService platform,
     UserManager<ApplicationUser> userManager,
     ILogger<AdminDataController> logger) : Controller
 {
@@ -37,77 +37,13 @@ public partial class AdminDataController(
         var admin = await userManager.GetUserAsync(User);
         if (admin == null) return Unauthorized();
         if (Parse(json) is not JsonObject input) return BadRequest("The decision could not be read.");
-        var specialist = await db.Specialists.Include(s => s.User).FirstOrDefaultAsync(s => s.ClientId == Str(input, "id"));
-        if (specialist == null) return NotFound("This specialist no longer exists.");
-
         var status = Str(input, "status");
-        var from = specialist.VerificationStatus;
-        if (status == from) return Ok();   // other fields of the record are not the admin's to change
-        var review = SpecialistDirectory.ParseObject(specialist.ReviewJson);
-        var now = DateTime.UtcNow;
-        string? reason;
-
-        switch (status)
-        {
-            case "approved" when from is "pending" or "needs_changes" or "rejected":
-                // Approval needs the four checks and a note of what was verified.
-                var checklist = input["reviewChecklist"] as JsonObject;
-                var evidence = Str(input, "reviewEvidence")?.Trim() ?? "";
-                if (checklist == null || checklist.Count < 4 || checklist.Any(c => c.Value?.GetValue<bool>() != true))
-                    return BadRequest("Complete all four verification items first.");
-                if (evidence.Length < 10) return BadRequest("Add verification notes (at least 10 characters).");
-                review["reviewChecklist"] = checklist.DeepClone();
-                review["reviewEvidence"] = Trim(evidence, 1000);
-                specialist.ApprovedAt = now;
-                reason = evidence;
-                break;
-            case "approved" when from == "suspended":
-                review["reactivatedAt"] = now.ToString("o");
-                review.Remove("suspendedAt");
-                review.Remove("suspensionReason");
-                reason = "Reactivated";
-                break;
-            case "rejected" when from is "pending" or "needs_changes":
-                reason = Str(input, "rejectionReason")?.Trim();
-                if (reason is not { Length: >= 5 and <= 500 }) return BadRequest("Enter a reason between 5 and 500 characters.");
-                review["rejectionReason"] = reason;
-                review["rejectedAt"] = now.ToString("o");
-                specialist.ApprovedAt = null;
-                break;
-            case "needs_changes" when from == "pending":
-                reason = Str(input, "changesRequestReason")?.Trim();
-                if (reason is not { Length: >= 5 and <= 500 }) return BadRequest("Enter a reason between 5 and 500 characters.");
-                review["changesRequestReason"] = reason;
-                review["changesRequestedAt"] = now.ToString("o");
-                break;
-            case "suspended" when from == "approved":
-                reason = Str(input, "suspensionReason")?.Trim();
-                if (reason is not { Length: >= 5 and <= 500 }) return BadRequest("Enter a reason between 5 and 500 characters.");
-                review["suspensionReason"] = reason;
-                review["suspendedAt"] = now.ToString("o");
-                break;
-            default:
-                return BadRequest("This status change is not allowed.");
-        }
-
-        var history = review["reviewHistory"] as JsonArray ?? new JsonArray();
-        history.Add(new JsonObject { ["status"] = status, ["reason"] = reason, ["at"] = now.ToString("o"), ["by"] = admin.Email });
-        review["reviewHistory"] = history.DeepClone();
-        review["reviewedAt"] = now.ToString("o");
-        review["reviewedBy"] = admin.Email;
-        specialist.ReviewJson = review.ToJsonString();
-        specialist.VerificationStatus = status!;
-        specialist.UpdatedAt = now;
-
-        db.AdminActions.Add(new AdminAction
-        {
-            ActionType = "specialist-" + status, Reason = Trim(reason, 500), UserId = admin.Id,
-            SpecialistId = specialist.SpecialistId, TargetUserId = specialist.UserId, CreatedAt = now
-        });
-        await db.SaveChangesAsync();
-        logger.LogInformation("Specialist {Id}: {From} -> {To} by {Admin}.", specialist.SpecialistId, from, status, admin.Id);
-        return Ok();
+        var reason = Str(input, status switch { "rejected" => "rejectionReason", "needs_changes" => "changesRequestReason", _ => "suspensionReason" });
+        return Reply(await people.DecideAsync(admin, Str(input, "id"), status, reason, input["reviewChecklist"] as JsonObject, Str(input, "reviewEvidence")));
     }
+
+    // The rules live in AdminPeopleService; the admin pages drawn in Razor use the same ones.
+    private IActionResult Reply(AdminPeopleService.Result r) => r.Ok ? Ok() : StatusCode(r.Status, r.English);
 
     // ---------------- Account activation ----------------
 
@@ -119,62 +55,7 @@ public partial class AdminDataController(
         if (admin == null) return Unauthorized();
         if (Parse(json) is not JsonObject input) return BadRequest("The request could not be read.");
 
-        var accountId = Str(input, "accountId");
-        var user = await userManager.FindByIdAsync(accountId ?? "")
-                   ?? (await db.Specialists.Include(s => s.User).FirstOrDefaultAsync(s => s.ClientId == accountId))?.User;
-        if (user == null) return NotFound("The account no longer exists.");
-        if (user.Id == admin.Id || await userManager.IsInRoleAsync(user, AppRoles.Admin))
-            return BadRequest("Administrator accounts cannot be changed here.");
-
-        var status = Str(input, "status");
-        if (status is not ("active" or "inactive")) return BadRequest("Unknown status.");
-        var reason = Str(input, "reason")?.Trim();
-        if (reason is not { Length: >= 5 and <= 500 }) return BadRequest("Enter a reason between 5 and 500 characters.");
-        if (user.Status == status) return Ok();
-
-        user.Status = status;
-        await userManager.UpdateAsync(user);
-        // A new security stamp ends the person's open sessions (checked every minute, see Program.cs).
-        await userManager.UpdateSecurityStampAsync(user);
-
-        var impact = new JsonObject();
-        if (status == "inactive")
-        {
-            // Families whose billing this person manages: pause billing, stop renewal, cancel pending hand-overs.
-            var managed = await db.Families.Where(f => f.BillingUserId == user.Id || (f.BillingUserId == null && f.UserId == user.Id)).ToListAsync();
-            var paused = new JsonArray();
-            foreach (var family in managed)
-            {
-                family.BillingPaused = true;
-                family.BillingNote = "Billing is paused because its manager is inactive. Paid benefits remain available.";
-                var active = await families.ActiveSubscriptionAsync(family.FamilyId);
-                if (active != null) active.CancelAtPeriodEnd = true;
-                foreach (var t in db.BillingTransfers.Where(t => t.FamilyId == family.FamilyId && t.Status == "pending")) t.Status = "cancelled";
-                paused.Add(FamilyService.FamilyClientId(family));
-            }
-            impact["families"] = paused;
-
-            // Children this person was responsible for wait for an administrator to assign someone else
-            // (the page may already have handed some of them to another caregiver just before this).
-            var held = new JsonArray();
-            foreach (var child in await db.Children.Include(c => c.Family)
-                         .Where(c => c.ArchivedAt == null && (c.PrimaryManagerId == user.Id || (c.PrimaryManagerId == null && c.Family.UserId == user.Id))).ToListAsync())
-            {
-                child.ResponsibilityHold = true;
-                held.Add(child.ClientId);
-            }
-            impact["children"] = held;
-        }
-
-        db.AdminActions.Add(new AdminAction
-        {
-            ActionType = status == "inactive" ? "account-deactivated" : "account-reactivated",
-            Reason = reason, UserId = admin.Id, TargetUserId = user.Id,
-            DetailsJson = new JsonObject { ["role"] = Str(input, "role"), ["email"] = user.Email, ["impact"] = impact }.ToJsonString()
-        });
-        await db.SaveChangesAsync();
-        logger.LogInformation("Account {User} set to {Status} by {Admin}.", user.Id, status, admin.Id);
-        return Ok();
+        return Reply(await people.SetAccountAsync(admin, Str(input, "accountId"), Str(input, "status"), Str(input, "reason")));
     }
 
     // Other administrative notes the pages record (billing requests, family actions ...).
@@ -210,30 +91,7 @@ public partial class AdminDataController(
     {
         var admin = await userManager.GetUserAsync(User);
         if (admin == null) return Unauthorized();
-        switch (key)
-        {
-            case "commissionRate":
-                if (!decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out var rate) || rate < 0 || rate > 100)
-                    return BadRequest("The commission must be between 0 and 100%.");
-                value = rate.ToString(CultureInfo.InvariantCulture);
-                break;
-            case "adminSettings":
-                if (value != null && (value.Length > 20000 || Parse(value) is not JsonObject)) return BadRequest("The settings could not be read.");
-                break;
-            default:
-                return BadRequest("Unknown setting.");
-        }
-
-        var setting = await db.AppSettings.FindAsync(key);
-        if (setting == null) db.AppSettings.Add(setting = new AppSetting { SettingKey = key });
-        var old = setting.Value;
-        setting.Value = value;
-        setting.UpdatedAt = DateTime.UtcNow;
-        setting.UpdatedByUserId = admin.Id;
-        if (key == "commissionRate")
-            db.AdminActions.Add(new AdminAction { ActionType = "commission-changed", Reason = $"{old ?? "10"}% -> {value}%", UserId = admin.Id });
-        await db.SaveChangesAsync();
-        return Ok();
+        return key == "commissionRate" ? Reply(await platform.SetCommissionAsync(admin, value)) : BadRequest("Unknown setting.");
     }
 
     // ---------------- Family billing (family directory page) ----------------
@@ -280,28 +138,6 @@ public partial class AdminDataController(
         });
         await db.SaveChangesAsync();
         return Ok();
-    }
-
-    // ---------------- AI governance and content ----------------
-
-    [HttpPost("ai-knowledge")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AiKnowledge([FromForm] string? json) => await WithAdmin(a => content.SaveKnowledgeAsync(a, json));
-
-    [HttpPost("ai-safety")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AiSafety([FromForm] string? json) => await WithAdmin(a => content.SaveSafetyAsync(a, json));
-
-    [HttpPost("content")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SaveContent([FromForm] string? key, [FromForm] string? json) => await WithAdmin(a => content.SaveContentAsync(a, key, json));
-
-    private async Task<IActionResult> WithAdmin(Func<ApplicationUser, Task<AdminContentService.Result>> save)
-    {
-        var admin = await userManager.GetUserAsync(User);
-        if (admin == null) return Unauthorized();
-        var r = await save(admin);
-        return r.Status == 200 ? Ok() : StatusCode(r.Status, r.Message);
     }
 
     // ---------------- Primary caregiver of a child (family directory page) ----------------

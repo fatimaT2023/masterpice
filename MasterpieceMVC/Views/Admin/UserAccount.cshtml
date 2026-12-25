@@ -1,0 +1,95 @@
+@using MasterpieceMVC.Services
+@model AccountModel
+@{
+    Layout = "_Layout";
+    ViewData["HtmlAttributes"] = @" lang=""en""";
+    ViewData["BodyAttributes"] = @" class=""admin-video""";
+    var p = Model.Person;
+    var none = new Words("Not given", "غير مذكور");
+    var why = Model.Log.FirstOrDefault(e => e.What.English is "Account deactivated" or "Account reactivated");
+}
+@section Head {
+<partial name="_DeskHead" />
+<title>Account | RAFIQ Admin</title>
+}
+<div class="admin-static-background" aria-hidden="true"></div>
+@await Component.InvokeAsync("StaffNav")
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left" data-no-translate>
+      <h1 data-user-content>@p.Name</h1>
+      <p>@(p.IsSpecialist ? new Words("Specialist", "أخصائي") : new Words("Parent", "وليّ أمر"))@if (p.IsSpecialist && p.Place != null) {<text> · @p.Place</text>}</p>
+    </div>
+    <a class="sd-up" asp-action="UsersManagement" data-no-translate>@(new Words("All users", "كل المستخدمين"))</a>
+  </header>
+
+  <div class="page-body sd" data-no-translate>
+    <partial name="_DayNote" />
+    <div class="sd-pair @(Model.Log.Count == 0 ? "is-one" : null)">
+      <div class="sd-side">
+        <section class="sd-card" aria-labelledby="adInfo">
+          <h2 id="adInfo">@(new Words("Account", "الحساب"))</h2>
+          <dl class="sd-facts">
+            <div><dt>@(new Words("Status", "الحالة"))</dt><dd>@(p.Active ? new Words("Active", "فعّال") : new Words("Deactivated", "موقوف"))</dd></div>
+            <div><dt>@(new Words("Email", "البريد"))</dt><dd><a href="mailto:@p.Email" dir="ltr">@p.Email</a></dd></div>
+            <div><dt>@(new Words("Phone", "الهاتف"))</dt><dd>@if (string.IsNullOrWhiteSpace(p.Phone)) { @none } else { <a href="tel:@p.Phone" dir="ltr">@p.Phone</a> }</dd></div>
+            <div><dt>@(new Words("Joined", "انضم في"))</dt><dd>@Words.Date(DateOnly.FromDateTime(p.Joined), "d MMMM yyyy")</dd></div>
+            @if (Model.SpecialistStatus != null) { <div><dt>@(new Words("Application", "طلب الاعتماد"))</dt><dd>@AdminDeskService.Decision(Model.SpecialistStatus).Text</dd></div> }
+          </dl>
+          <ul class="sd-tasks">
+            @foreach (var (id, name) in Model.Families) { <li><a href="@Url.Action("UserFamily", new { id })"><strong>@name</strong><small>@(new Words("People, children and plan", "الأفراد والأطفال والخطة"))</small></a></li> }
+            @if (Model.SpecialistStatus is "approved" or "suspended") { <li><a href="@Url.Action("SpecialistRecord", new { id = Model.SpecialistId })"><strong>@(new Words("Work as a specialist", "عمله كأخصائي"))</strong><small>@(new Words("Documents, sessions and platform access", "الوثائق والجلسات والعمل على المنصة"))</small></a></li> }
+            @if (Model.SpecialistStatus is "pending" or "needs_changes" or "rejected") { <li><a href="@Url.Action("SpecialistApprovals", new { application = Model.SpecialistId })"><strong>@(new Words("Open the application", "افتح طلب الاعتماد"))</strong></a></li> }
+          </ul>
+        </section>
+        @if (p.Active)
+        {
+          <section class="sd-card">
+            <details class="sd-extra ad-closing" open="@(TempData["Open"] is true)">
+            <summary>@(new Words("Deactivate this account", "إيقاف هذا الحساب"))</summary>
+            <p>@(new Words("The person is signed out within a minute and cannot sign in. Nothing is deleted, and you can reactivate at any time.", "يُسجَّل خروج الشخص خلال دقيقة ولا يستطيع الدخول. لا يُحذف شيء، ويمكنك إعادة التفعيل في أي وقت."))</p>
+            <form class="sd-write ad-stop" method="post" action="@Url.Action("SetAccount")">@Html.AntiForgeryToken()
+              <input type="hidden" name="id" value="@p.Id"><input type="hidden" name="status" value="inactive">
+              @if (Model.Upcoming > 0) { <p class="sd-late">@(new Words($"{Words.Sessions(Model.Upcoming).English} still ahead. They are not cancelled for you.", $"ما زالت أمامه {Words.Sessions(Model.Upcoming).Arabic}. لن تُلغى تلقائيًا."))</p> }
+              @foreach (var c in Model.Children)
+              {
+                <fieldset>
+                  <legend>@(new Words("Who becomes the main caregiver of", "من يصبح مقدّم الرعاية الرئيسي لـ")) <span data-user-content>@c.Name</span>@(new Words("?", "؟"))</legend>
+                  @foreach (var o in c.Others) { <label class="sd-chip"><input type="radio" name="caregivers[@c.Id]" value="@o.Id" required><span data-user-content>@o.Name</span></label> }
+                  <label class="sd-chip"><input type="radio" name="caregivers[@c.Id]" value="" required checked="@(c.Others.Count == 0)"><span>@(new Words("Decide later", "أقرر لاحقًا"))</span></label>
+                  @if (c.Others.Count == 0) { <p class="ad-hint">@(new Words("No one else is linked to this child. The family moves to “Need attention”.", "لا أحد غيره مرتبط بهذا الطفل. تنتقل العائلة إلى «تحتاج متابعة»."))</p> }
+                </fieldset>
+              }
+              @foreach (var f in Model.Pays)
+              {
+                <fieldset>
+                  <legend>@(new Words("Who should manage the payments of", "من يدير دفعات")) @f.Name@(new Words("?", "؟"))</legend>
+                  @foreach (var o in f.Others) { <label class="sd-chip"><input type="radio" name="payers[@f.Id]" value="@o.Id" required><span data-user-content>@o.Name</span></label> }
+                  <label class="sd-chip"><input type="radio" name="payers[@f.Id]" value="" required checked="@(f.Others.Count == 0)"><span>@(new Words("Nobody for now", "لا أحد الآن"))</span></label>
+                  <p class="ad-hint">@(f.Others.Count > 0 ? new Words("They get a request and take over when they accept.", "يصله طلب، ويتولّى الدفعات عندما يوافق.") : new Words("There is no other member.", "لا يوجد فرد آخر.")) @if (f.Plus) { @(new Words("Plus stays until its end date and does not renew.", "يبقى Plus حتى تاريخ انتهائه ولا يتجدد.")) }</p>
+                </fieldset>
+              }
+              <div class="sd-field"><label for="adWhy">@(new Words("Reason", "السبب"))</label><p>@(new Words("Only the team sees it.", "لا يراه إلا الفريق."))</p><textarea id="adWhy" name="reason" rows="3" required minlength="5" maxlength="500" dir="auto"></textarea></div>
+              <div class="sd-acts"><button class="practice-btn danger-button">@(new Words("Deactivate the account", "أوقف الحساب"))</button></div>
+            </form>
+            </details>
+          </section>
+        }
+        else
+        {
+          <section class="sd-card" aria-labelledby="adStart">
+            <h2 id="adStart">@(new Words("This account is deactivated", "هذا الحساب موقوف"))</h2>
+            @if (why?.Reason != null) { <blockquote data-user-content>@why.Reason</blockquote> }
+            <form class="sd-write ad-stop" method="post" action="@Url.Action("SetAccount")">@Html.AntiForgeryToken()
+              <input type="hidden" name="id" value="@p.Id"><input type="hidden" name="status" value="active">
+              <div class="sd-field"><label for="adWhy">@(new Words("Why reactivate it?", "لماذا تعيد تفعيله؟"))</label><p>@(new Words("Only the team sees it. Check the family's caregiver and payments afterwards.", "لا يراه إلا الفريق. راجع بعدها مقدّم الرعاية والدفعات في العائلة."))</p><textarea id="adWhy" name="reason" rows="3" required minlength="5" maxlength="500" dir="auto"></textarea></div>
+              <div class="sd-acts"><button class="practice-btn primary">@(new Words("Reactivate the account", "أعد تفعيل الحساب"))</button></div>
+            </form>
+          </section>
+        }
+      </div>
+      @if (Model.Log.Count > 0) { <aside class="sd-side"><section class="sd-card" aria-labelledby="adLog"><h2 id="adLog">@(new Words("Decisions", "القرارات"))</h2><partial name="_DeskLog" model="Model.Log" /></section></aside> }
+    </div>
+  </div>
+</main>
+<partial name="_DeskScripts" />

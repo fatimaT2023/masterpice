@@ -49,7 +49,7 @@ public partial class NoteAdviceService(ApplicationDbContext db, FamilyService fa
         var month = DateTime.UtcNow.AddDays(-30);
         var worries = await db.Observations.CountAsync(o => o.ChildId == note.ChildId && o.DeletedAt == null && o.ObservationType == "concern" && o.CreatedAt >= month, ct);
         var age = AiAssistantService.AgeMonths(note.Child);
-        var activities = await db.Activities.AsNoTracking().Where(a => a.MinAgeMonths <= age && a.MaxAgeMonths >= age).OrderBy(a => a.ActivityId).ToListAsync(ct);
+        var activities = await db.Activities.AsNoTracking().Where(a => !a.IsPaused && a.MinAgeMonths <= age && a.MaxAgeMonths >= age).OrderBy(a => a.ActivityId).ToListAsync(ct);
 
         var lost = LostSkill().IsMatch(Plain(words));
         var worry = lost || note.ObservationType == "concern";

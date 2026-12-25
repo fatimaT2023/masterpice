@@ -1,0 +1,73 @@
+@using MasterpieceMVC.Services
+@model VisitRecordModel
+@{
+    Layout = "_Layout";
+    ViewData["HtmlAttributes"] = @" lang=""en""";
+    ViewData["BodyAttributes"] = @" class=""admin-video""";
+    var v = Model.Visit;
+    var pay = Model.Pay;
+    Words On(DateTime at) => Words.Date(DateOnly.FromDateTime(at), "d MMMM yyyy");
+}
+@section Head {
+<partial name="_DeskHead" />
+<title>Session | RAFIQ Admin</title>
+}
+<div class="admin-static-background" aria-hidden="true"></div>
+@await Component.InvokeAsync("StaffNav")
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left" data-no-translate>
+      <h1>@Words.Date(DateOnly.FromDateTime(v.Start), "d MMMM yyyy")</h1>
+      <p>@Words.Time(TimeOnly.FromDateTime(v.Start)) · @v.Place</p>
+    </div>
+    <a class="sd-up" asp-action="BookingsManagement" data-no-translate>@(new Words("All bookings", "كل المواعيد"))</a>
+  </header>
+
+  <div class="page-body sd" data-no-translate>
+    <partial name="_DayNote" />
+    <div class="sd-pair">
+      <section class="sd-card" aria-labelledby="adVisit">
+        <header class="ad-person ad-two-parts"><h2 id="adVisit">@(new Words("Session", "الجلسة"))</h2><b data-tone="@v.State.Tone">@v.State.Text</b></header>
+        <dl class="sd-facts">
+          <div><dt>@(new Words("Specialist", "الأخصائي"))</dt><dd><a href="@Url.Action("SpecialistRecord", new { id = v.SpecialistId })" data-user-content>@v.Specialist</a><small>@v.Specialty</small></dd></div>
+          <div><dt>@(new Words("Parent", "وليّ الأمر"))</dt><dd><a href="@Url.Action("UserAccount", new { id = v.ParentId })" data-user-content>@v.Parent</a></dd></div>
+          <div><dt>@(new Words("Child", "الطفل"))</dt><dd><a href="@Url.Action("UserFamily", new { id = Model.FamilyId })" data-user-content>@v.Child</a></dd></div>
+          <div><dt>@(new Words("Length", "المدة"))</dt><dd>@(new Words(v.Minutes + " minutes", v.Minutes + " دقيقة"))</dd></div>
+          <div><dt>@(new Words("Booked on", "تاريخ الحجز"))</dt><dd>@On(Model.AskedAt)</dd></div>
+          @if (Model.EndedBy != null) { <div><dt>@(new Words("Cancelled by", "ألغاها"))</dt><dd>@Model.EndedBy@if (Model.EndedAt is { } gone) { <small>@On(gone)</small> }</dd></div> }
+          @if (v.Status == BookingService.Completed) { <div><dt>@(new Words("Report to the family", "تقرير للعائلة"))</dt><dd>@(Model.ReportSent ? new Words("Sent", "أُرسل") : new Words("Not sent yet", "لم يُرسل بعد"))</dd></div> }
+          @if (Model.Stars is { } stars) { <div><dt>@(new Words("The family's rating", "تقييم العائلة"))</dt><dd>@(new Words(stars + " of 5", stars + " من 5"))</dd></div> }
+          <div><dt>@(new Words("Booking number", "رقم الموعد"))</dt><dd dir="ltr">@v.Id</dd></div>
+        </dl>
+        <p class="sd-small">@(new Words("Notes and reports of a session are not shown to the team.", "ملاحظات الجلسات وتقاريرها لا تظهر للفريق."))</p>
+      </section>
+      <aside class="sd-side">
+        <section class="sd-card" aria-labelledby="adPay">
+          @if (pay == null)
+          {
+            <h2 id="adPay">@(new Words("Payment", "الدفع"))</h2>
+            <p>@(v.IsOpen ? new Words("Nothing is paid yet. The family pays after the specialist accepts.", "لم يُدفع شيء بعد. تدفع العائلة بعد موافقة الأخصائي.") : new Words("Nothing was paid for this session.", "لم يُدفع شيء عن هذه الجلسة."))</p>
+          }
+          else
+          {
+            <header class="ad-person ad-two-parts"><h2 id="adPay">@(new Words("Payment", "الدفع"))</h2><b data-tone="@pay.State.Tone">@pay.State.Text</b></header>
+            <dl class="sd-facts">
+              <div><dt>@(new Words("Family paid", "دفعت العائلة"))</dt><dd>@Words.Money(pay.Amount)</dd></div>
+              @if (!pay.GoesBack)
+              {
+                <div><dt>@(new Words($"RAFIQ's share ({pay.Rate:0.##}%)", $"حصة رفيق ({pay.Rate:0.##}%)"))</dt><dd>@Words.Money(pay.Commission)</dd></div>
+                <div><dt>@(new Words("Specialist earns", "ربح الأخصائي"))</dt><dd>@Words.Money(pay.Net)</dd></div>
+              }
+              @if (pay.PaidAt is { } at) { <div><dt>@(new Words("Paid on", "تاريخ الدفع"))</dt><dd>@On(at)</dd></div> }
+              @if (pay.SentAt is { } sent) { <div><dt>@(new Words("Transferred on", "تاريخ التحويل"))</dt><dd>@On(sent)</dd></div> }
+              @if (pay.ReturnedAt is { } back) { <div><dt>@(new Words("Refunded on", "تاريخ الاسترجاع"))</dt><dd>@On(back)</dd></div> }
+              @if (pay.Reference != null) { <div><dt>@(new Words("Reference", "المرجع"))</dt><dd dir="ltr">@pay.Reference</dd></div> }
+            </dl>
+            @if (pay.RefundDue || pay.TransferDue) { @await Html.PartialAsync("_DeskSettle", new DeskSettle("settle", pay.RefundDue, pay.RefundDue ? v.Parent : v.Specialist, pay.RefundDue ? pay.Amount : pay.Net, [pay], v.Id)) }
+          }
+        </section>
+      </aside>
+    </div>
+  </div>
+</main>
+<partial name="_DeskScripts" />

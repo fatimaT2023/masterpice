@@ -133,7 +133,7 @@
 
   function sync(key, oldText, newText) {
     if (cfg.role === 'specialist') return syncSpecialist(key, oldText, newText);
-    if (cfg.role === 'admin') return syncAdmin(key, oldText, newText);
+    if (cfg.role === 'admin') return;   // the admin pages are plain forms
     if (key === 'rafiqDirectConversations') return syncThreads(oldText, newText);
     if (key === 'rafiqCareConnections') return syncCare(oldText, newText);
     if (key === 'rafiqNotifications') {
@@ -223,45 +223,6 @@
     else if (key === 'rafiqDirectConversations') syncThreads(oldText, newText);
     else if (key === 'rafiqCareConnections') syncCare(oldText, newText);
     else if (key === 'rafiqCareReviews') changedRecords(oldText, newText, 'id').forEach(function (r) { post('care-review', { json: JSON.stringify(r) }); });
-  }
-
-  var contentKeys = ['rafiqContentAgeGroups', 'rafiqContentMilestones', 'rafiqContentScreening', 'rafiqContentChallenges', 'rafiqEducationalContent'];
-
-  // Admin pages: approval decisions, account activation, settings and the audit log.
-  // Also the AI knowledge base / safety rules and content lists (whole lists) and a child's primary caregiver.
-  // Everything else the admin pages read is display-only; the server ignores it.
-  function syncAdmin(key, oldText, newText) {
-    if (key === 'rafiqSpecialists') {
-      changedRecords(oldText, newText, 'id').forEach(function (r) { post('specialist-status', { json: JSON.stringify(r) }); });
-    } else if (key === 'rafiqAccountRestrictions') {
-      changedRecords(oldText, newText, 'accountId').forEach(function (r) { post('account-status', { json: JSON.stringify(r) }); });
-    } else if (key === 'rafiqAccountActionAudit') {
-      changedRecords(oldText, newText, 'id').forEach(function (r) { post('audit', { json: JSON.stringify(r) }); });
-    } else if (key === 'rafiqCommissionRate') {
-      post('setting', { key: 'commissionRate', value: newText });
-    } else if (key === 'rafiqAdminSettings') {
-      post('setting', { key: 'adminSettings', value: newText });
-    } else if (key === 'rafiqFamilies') {
-      changedRecords(oldText, newText, 'id').forEach(function (r) { post('family', { json: JSON.stringify(r) }); });
-    } else if (key === 'rafiqBookings') {
-      changedRecords(oldText, newText, 'id').forEach(function (r) { post('booking', { json: JSON.stringify(r) }); });
-    } else if (key === 'rafiqFamilyBillingTransfers') {
-      changedRecords(oldText, newText, 'id').forEach(function (r) { post('billing-transfer', { json: JSON.stringify(r) }); });
-    } else if (key === 'rafiqChildren') {
-      // Only the primary caregiver and the responsibility hold are the admin's to change.
-      var pick = function (r) { return { id: r.id, primaryManagerId: r.primaryManagerId || null, responsibilityHold: !!r.responsibilityHold }; };
-      var was = {};
-      (parse(oldText, []) || []).forEach(function (r) { if (r && r.id) was[r.id] = JSON.stringify(pick(r)); });
-      (parse(newText, []) || []).forEach(function (r) {
-        if (r && r.id && was[r.id] !== undefined && was[r.id] !== JSON.stringify(pick(r))) post('child-primary', { json: JSON.stringify(pick(r)) });
-      });
-    } else if (key === 'rafiqAIKnowledgeBase') {
-      post('ai-knowledge', { json: newText || '[]' });
-    } else if (key === 'rafiqAISafetyRules') {
-      post('ai-safety', { json: newText || '[]' });
-    } else if (contentKeys.indexOf(key) >= 0) {
-      post('content', { key: key, json: newText || '' });
-    }
   }
 
   // ---- the localStorage-shaped interface ----

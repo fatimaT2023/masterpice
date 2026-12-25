@@ -19,13 +19,14 @@
     scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
 
   const dialog = footer.querySelector('dialog');
+  const contact = copyBtn?.dataset.copyEmail || '';
   const copy = {
-    privacy: [['Privacy Policy', 'The RAFIQ privacy policy has not been published in this preview. For privacy questions, contact support@rafiq.com.'],
-              ['سياسة الخصوصية', 'لم تُنشر سياسة الخصوصية في هذه النسخة بعد. لأي سؤال عن الخصوصية راسلونا على support@rafiq.com.']],
+    privacy: [['Privacy Policy', `The RAFIQ privacy policy has not been published in this preview. For privacy questions, contact ${contact}.`],
+              ['سياسة الخصوصية', `لم تُنشر سياسة الخصوصية في هذه النسخة بعد. لأي سؤال عن الخصوصية راسلونا على ${contact}.`]],
     terms: [['Terms of Use', 'Terms of Use are not yet published in this preview. Contact the team before registering for live services.'],
             ['شروط الاستخدام', 'لم تُنشر شروط الاستخدام في هذه النسخة بعد. تواصلوا مع الفريق قبل التسجيل في الخدمات الفعلية.']],
-    accessibility: [['Accessibility', 'This site supports keyboard navigation, visible focus and reduced-motion settings. If something is hard to use, contact support@rafiq.com.'],
-                    ['إمكانية الوصول', 'الموقع يدعم التنقل بلوحة المفاتيح وإظهار التركيز وتقليل الحركة. إذا واجهتم صعوبة راسلونا على support@rafiq.com.']]
+    accessibility: [['Accessibility', `This site supports keyboard navigation, visible focus and reduced-motion settings. If something is hard to use, contact ${contact}.`],
+                    ['إمكانية الوصول', `الموقع يدعم التنقل بلوحة المفاتيح وإظهار التركيز وتقليل الحركة. إذا واجهتم صعوبة راسلونا على ${contact}.`]]
   };
   footer.querySelectorAll('[data-footer-info]').forEach(button => button.addEventListener('click', () => {
     const [title, body] = copy[button.dataset.footerInfo][ar() ? 1 : 0];

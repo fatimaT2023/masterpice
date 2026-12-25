@@ -11,91 +11,6 @@
   const $ = id => document.getElementById(id);
   const labels = { new: 'New', in_progress: 'In progress', resolved: 'Resolved' };
 
-  // Seed realistic demo tickets for preview if local storage is empty in admin mode
-  function seedDemoTickets() {
-    if (!api || api.remote) return;
-    try {
-      const existing = JSON.parse(RafiqData.getItem('rafiqSupportTickets') || '[]');
-      if (Array.isArray(existing) && existing.length > 0) return;
-      const now = Date.now();
-      const demo = [
-        {
-          id: 'req-8841-a1b2',
-          ownerId: 'parent:demo-user-1',
-          name: 'Lina Haddad',
-          email: 'lina.haddad@example.com',
-          requesterRole: 'parent',
-          category: 'booking',
-          subject: 'Inquiry regarding specialist consultation booking',
-          status: 'new',
-          createdAt: new Date(now - 1000 * 60 * 45).toISOString(),
-          updatedAt: new Date(now - 1000 * 60 * 45).toISOString(),
-          messages: [
-            {
-              id: 'msg-1',
-              authorRole: 'parent',
-              body: 'Hello Support Team, I am trying to book an assessment session with Dr. Sarah for speech therapy for my daughter (3 years old). Could you please confirm if the video consultation is available this Saturday?',
-              createdAt: new Date(now - 1000 * 60 * 45).toISOString()
-            }
-          ]
-        },
-        {
-          id: 'req-7729-c3d4',
-          ownerId: 'specialist:demo-user-2',
-          name: 'Dr. Sarah Ahmad',
-          email: 'dr.sarah@rafiq.com',
-          requesterRole: 'specialist',
-          category: 'account',
-          subject: 'Updating practice availability and clinic schedule',
-          status: 'in_progress',
-          createdAt: new Date(now - 1000 * 60 * 60 * 5).toISOString(),
-          updatedAt: new Date(now - 1000 * 60 * 60 * 2).toISOString(),
-          messages: [
-            {
-              id: 'msg-2',
-              authorRole: 'specialist',
-              body: 'Hello, I would like to extend my Saturday evening consultation slots from 4:00 PM to 7:00 PM. How do I enable this in the calendar settings?',
-              createdAt: new Date(now - 1000 * 60 * 60 * 5).toISOString()
-            },
-            {
-              id: 'msg-3',
-              authorRole: 'admin',
-              body: 'Hello Dr. Sarah, we are currently reviewing your schedule preferences. You can also adjust your recurring time blocks directly under Specialist Settings > Availability. We will verify this shortly.',
-              createdAt: new Date(now - 1000 * 60 * 60 * 2).toISOString()
-            }
-          ]
-        },
-        {
-          id: 'req-6610-e5f6',
-          ownerId: 'parent:demo-user-3',
-          name: 'Omar Khaled',
-          email: 'omar.k@example.com',
-          requesterRole: 'parent',
-          category: 'profile',
-          subject: 'Where to find child milestone tracking and growth notes',
-          status: 'resolved',
-          createdAt: new Date(now - 1000 * 60 * 60 * 28).toISOString(),
-          updatedAt: new Date(now - 1000 * 60 * 60 * 12).toISOString(),
-          messages: [
-            {
-              id: 'msg-4',
-              authorRole: 'parent',
-              body: 'Good morning, I was wondering where I can upload recent clinical growth records for my son so the specialist can review them prior to our call.',
-              createdAt: new Date(now - 1000 * 60 * 60 * 28).toISOString()
-            },
-            {
-              id: 'msg-5',
-              authorRole: 'admin',
-              body: 'Hi Omar! You can easily upload and attach records from the "Child Records > Health & Milestones" section. Any attached files will be securely accessible to your assigned specialist during consultation.',
-              createdAt: new Date(now - 1000 * 60 * 60 * 12).toISOString()
-            }
-          ]
-        }
-      ];
-      RafiqData.setItem('rafiqSupportTickets', JSON.stringify(demo));
-    } catch(e) {}
-  }
-
   const notice = $('supportNotice');
   if (notice) {
     notice.textContent = api && api.remote ? '' : 'Local preview: requests and replies stay in this browser. This is not connected to the support team yet.';
@@ -296,7 +211,6 @@
 
   async function load() {
     try {
-      if (admin) seedDemoTickets();
       tickets = await api.list(admin);
       updateMetrics();
       if (!selected && tickets.length > 0) {

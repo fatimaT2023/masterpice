@@ -1,0 +1,82 @@
+@using MasterpieceMVC.Services
+@model TeamMemberModel
+@{
+    Layout = "_Layout";
+    ViewData["HtmlAttributes"] = @" lang=""en""";
+    ViewData["BodyAttributes"] = @" class=""admin-video""";
+    var s = Model.Row;
+}
+@section Head {
+<partial name="_DeskHead" />
+<title>Specialist | RAFIQ Admin</title>
+}
+<div class="admin-static-background" aria-hidden="true"></div>
+@await Component.InvokeAsync("StaffNav")
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left" data-no-translate>
+      <h1 data-user-content>@s.Name</h1>
+      <p>@s.Specialty</p>
+    </div>
+    <a class="sd-up" asp-action="SpecialistsManagement" data-no-translate>@(new Words("All specialists", "كل الأخصائيين"))</a>
+  </header>
+
+  <div class="page-body sd" data-no-translate>
+    <partial name="_DayNote" />
+    <div class="sd-pair">
+      <div class="sd-side"><partial name="_SpecialistFile" model="Model.File" /></div>
+      <aside class="sd-side">
+        <section class="sd-card" aria-labelledby="adWork">
+          <h2 id="adWork">@(new Words("Work on RAFIQ", "العمل على رفيق"))</h2>
+          <dl class="sd-facts">
+            <div><dt>@(new Words("Sessions held", "جلسات تمّت"))</dt><dd>@s.Held</dd></div>
+            <div><dt>@(new Words("Sessions ahead", "جلسات قادمة"))</dt><dd>@s.Ahead</dd></div>
+            <div><dt>@(new Words("Rating", "التقييم"))</dt><dd>@if (s.Stars is { } stars) { @(new Words($"{stars:0.0} of 5 ({s.Reviews})", $"{stars:0.0} من 5 ({s.Reviews})")) } else { @(new Words("No reviews yet", "لا تقييمات بعد")) }</dd></div>
+          </dl>
+          <ul class="sd-tasks">
+            <li><a href="@Url.Action("BookingsManagement", new { view = s.Ahead > 0 ? "ahead" : "done", q = s.Name })"><strong>@(new Words("Their sessions", "جلساته"))</strong></a></li>
+            <li><a href="@Url.Action("BillingManagement", new { view = "sessions", period = "all", q = s.Name })"><strong>@(new Words("Payments and transfers", "الدفعات والتحويلات"))</strong></a></li>
+            <li><a href="@Url.Action("UserAccount", new { id = s.AccountId })"><strong>@(new Words("Account", "الحساب"))</strong><small>@(s.AccountActive ? new Words("Active", "فعّال") : new Words("Deactivated", "موقوف"))</small></a></li>
+          </ul>
+        </section>
+
+        <section class="sd-card">
+          @if (s.Working)
+          {
+            <details class="sd-extra ad-closing" open="@(TempData["Open"] is true)">
+              <summary>@(new Words("Suspend this specialist", "إيقاف هذا الأخصائي"))</summary>
+              <p>@(new Words("Families can no longer find or book them, and the work pages close for them. The account itself stays.", "لا تعود العائلات تجده أو تحجز معه، وتُغلق صفحات عمله. يبقى حسابه نفسه."))</p>
+              <form class="sd-write ad-stop" method="post" action="@Url.Action("SetSpecialist")">@Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@s.Id"><input type="hidden" name="status" value="suspended">
+                @if (s.Ahead > 0) { <p class="sd-late">@(new Words($"{Words.Sessions(s.Ahead).English} still ahead. They are not cancelled for you: tell the families.", $"ما زالت أمامه {Words.Sessions(s.Ahead).Arabic}. لن تُلغى تلقائيًا: أخبر العائلات."))</p> }
+                <div class="sd-field"><label for="adWhy">@(new Words("Reason", "السبب"))</label><p>@(new Words("The specialist sees it.", "يراه الأخصائي."))</p><textarea id="adWhy" name="reason" rows="3" required minlength="5" maxlength="500" dir="auto"></textarea></div>
+                <div class="sd-acts"><button class="practice-btn danger-button">@(new Words("Suspend", "أوقف"))</button></div>
+              </form>
+            </details>
+          }
+          else
+          {
+            <h2>@(new Words("This specialist is suspended", "هذا الأخصائي موقوف"))</h2>
+            @if (Model.WhySuspended != null) { <blockquote data-user-content>@Model.WhySuspended</blockquote> }
+            <p>@(new Words("Reactivating lets families find and book them again.", "إعادة التفعيل تسمح للعائلات بالعثور عليه والحجز معه من جديد."))</p>
+            <form class="ad-stop" method="post" action="@Url.Action("SetSpecialist")">@Html.AntiForgeryToken()
+              <input type="hidden" name="id" value="@s.Id"><input type="hidden" name="status" value="approved">
+              <button class="practice-btn primary">@(new Words("Reactivate", "أعد التفعيل"))</button>
+            </form>
+          }
+        </section>
+
+        @if (Model.File.Steps.Count > 0)
+        {
+          <section class="sd-card" aria-labelledby="adSteps">
+            <h2 id="adSteps">@(new Words("Earlier decisions", "قرارات سابقة"))</h2>
+            <ul class="sd-journal">
+              @foreach (var d in Model.File.Steps) { <li><p><strong>@d.Text</strong>@if (d.At is { } at) {<text> · @Words.Date(DateOnly.FromDateTime(at), "d MMMM yyyy")</text>}</p>@if (d.Reason is not (null or "Reactivated")) { <p data-user-content>@d.Reason</p> }@if (d.By != null) { <small dir="ltr">@d.By</small> }</li> }
+            </ul>
+          </section>
+        }
+      </aside>
+    </div>
+  </div>
+</main>
+<partial name="_DeskScripts" />

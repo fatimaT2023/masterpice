@@ -1,0 +1,58 @@
+@using MasterpieceMVC.Services
+@model ApplicationModel
+@* One application: who, the documents, and the decision (AdminController.Decide). *@
+@{
+    var a = Model.Card;
+    var state = AdminDeskService.Decision(a.Status);
+    var none = new Words("Not given", "غير مذكور");
+}
+<div class="sd-side">
+  <partial name="_SpecialistFile" model="Model" />
+
+  @if (Model.Steps.Count > 0)
+  {
+    <section class="sd-card" aria-labelledby="adSteps">
+      <h2 id="adSteps">@(new Words("Earlier decisions", "قرارات سابقة"))</h2>
+      <ul class="sd-journal">
+        @foreach (var s in Model.Steps) { <li><p><strong>@s.Text</strong>@if (s.At is { } at) {<text> · @Words.Date(DateOnly.FromDateTime(at), "d MMMM yyyy")</text>}</p>@if (s.Reason != null) { <p data-user-content>@s.Reason</p> }@if (s.By != null) { <small dir="ltr">@s.By</small> }</li> }
+      </ul>
+    </section>
+  }
+
+  <section class="sd-card" aria-labelledby="adDecide">
+    <h2 id="adDecide">@(new Words("Your decision", "قرارك"))</h2>
+    <form class="sd-write ad-decide" method="post" action="@Url.Action("Decide")">@Html.AntiForgeryToken()
+      <input type="hidden" name="id" value="@a.Id"><input type="hidden" name="decision" value="approved">
+      <fieldset>
+        <legend>@(new Words("To approve, confirm the four checks", "للاعتماد، أكّد البنود الأربعة"))</legend>
+        @foreach (var (key, text) in AdminPeopleService.Checks) { <label class="sd-tick"><input type="checkbox" name="check" value="@key" required><span>@text</span></label> }
+      </fieldset>
+      <div class="sd-field">
+        <label for="adEvidence">@(new Words("What did you check?", "ممَّ تحققت؟"))</label>
+        <p>@(new Words("For example: license number found in the ministry's register. Only the team sees this.", "مثلًا: رقم الترخيص موجود في سجل الوزارة. لا يرى هذا إلا الفريق."))</p>
+        <textarea id="adEvidence" name="evidence" rows="3" required minlength="10" maxlength="1000" dir="auto">@TempData["Evidence"]</textarea>
+      </div>
+      <div class="sd-acts">
+        <button class="practice-btn primary">@(new Words("Approve", "اعتماد"))</button>
+        @if (a.Status == "pending") { <button type="button" class="practice-btn ghost" popovertarget="adChange">@(new Words("Ask for changes", "اطلب تعديلًا"))</button> }
+        @if (a.Status != "rejected") { <button type="button" class="practice-btn danger-button" popovertarget="adReject">@(new Words("Reject", "رفض"))</button> }
+      </div>
+    </form>
+  </section>
+</div>
+@foreach (var (box, decision, title, text, button, style) in new[]
+{
+    ("adChange", "needs_changes", new Words("What should change?", "ما الذي يحتاج تعديلًا؟"), new Words("The specialist sees this text, corrects the application and sends it again.", "يرى الأخصائي هذا النص، فيصحّح الطلب ويرسله من جديد."), new Words("Send", "إرسال"), "primary"),
+    ("adReject", "rejected", new Words("Reject this application?", "رفض هذا الطلب؟"), new Words("The specialist sees the reason. You can still approve later.", "يرى الأخصائي السبب. ويمكنك الاعتماد لاحقًا."), new Words("Reject", "رفض"), "danger danger-button")
+})
+{
+  <div class="sd-pop" id="@box" popover>
+    <form method="post" action="@Url.Action("Decide")">@Html.AntiForgeryToken()
+      <input type="hidden" name="id" value="@a.Id"><input type="hidden" name="decision" value="@decision">
+      <h2>@title</h2><p>@text</p>
+      <label for="@box-why">@(new Words("Your message", "رسالتك"))</label>
+      <textarea id="@box-why" name="reason" rows="4" required minlength="5" maxlength="500" dir="auto"></textarea>
+      <div><button type="button" class="practice-btn ghost" popovertarget="@box" popovertargetaction="hide">@(new Words("Cancel", "إلغاء"))</button><button class="practice-btn @style">@button</button></div>
+    </form>
+  </div>
+}

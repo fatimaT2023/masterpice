@@ -149,26 +149,18 @@ async function login(c, email) {
   check('parent page serves support notice', nserved.some(n => n.type === 'support'));
 
   // ---------- AI governance ----------
-  let ag = await ad.page('/Admin/AiGovernance');
+  const ag = await ad.page('/Admin/AiGovernance');
   check('admin AI page opens', ag.status === 200, ag.status);
-  const knowledge = [{ id: 'knowledge_t7b', title: 'Screen time', category: 'Behavior', ageGroup: 'all', content: 'Keep screens under one hour a day for young children.', sourceLabel: 'Test', status: 'active', createdAt: new Date().toISOString(), extra: 'kept' },
-                     { id: 'knowledge_t7b_off', title: 'Inactive entry', category: 'X', ageGroup: 'all', content: 'Not used.', status: 'inactive' }];
-  r = await ad.form('/admin/data/ai-knowledge', { json: JSON.stringify(knowledge) }, ag.token);
-  check('save knowledge', r.status === 200, r.status + ' ' + await r.text());
-  check('knowledge rows in DB', sql(`select count(*) from AiKnowledgeEntries where ClientId like 'knowledge_t7b%'`) === '2');
-  r = await ad.form('/admin/data/ai-knowledge', { json: JSON.stringify([{ id: 'k_bad', title: '', content: '' }]) }, ag.token);
-  check('empty knowledge entry rejected', r.status === 400, r.status);
-  const rules = [{ id: 'safety_t7b', title: 'Test red flag', severity: 'critical', triggerTerms: ['swallowed a battery', 'بلع بطارية'], action: 'emergency', response: 'Go to the emergency room now.', status: 'active' }];
-  r = await ad.form('/admin/data/ai-safety', { json: JSON.stringify(rules) }, ag.token);
-  check('save safety rules', r.status === 200, r.status + ' ' + await r.text());
-  check('safety trigger stored per line', sql(`select len(TriggerText)-len(replace(TriggerText,char(10),'')) from AiSafetyRules where ClientId='safety_t7b' and TriggerText like 'swallowed a battery'+char(10)+'%' and unicode(substring(TriggerText,21,1))=1576`) === '1');
-  r = await ad.form('/admin/data/ai-safety', { json: JSON.stringify([{ id: 's_bad', triggerTerms: ['ab'], response: 'x' }]) }, ag.token);
-  check('too-short trigger rejected', r.status === 400, r.status);
-  ag = await ad.page('/Admin/AiGovernance');
-  const kServed = JSON.parse(ag.data?.values?.rafiqAIKnowledgeBase || '[]');
-  check('knowledge served back with extra field', kServed.some(k => k.id === 'knowledge_t7b' && k.extra === 'kept' && k.status === 'active'));
-  const sServed = JSON.parse(ag.data?.values?.rafiqAISafetyRules || '[]');
-  check('safety served back with terms', sServed.some(s => s.id === 'safety_t7b' && s.triggerTerms.length === 2));
+  r = await ad.form('/Admin/SaveTopic', { title: 'Screen time t7b', text: 'Keep screens under one hour a day for young children.', audience: 'parents', on: 'true' }, ag.token);
+  check('save a topic', r.status === 302 && sql(`select count(*) from AiKnowledgeEntries where Title='Screen time t7b' and IsActive=1`) === '1', r.status);
+  r = await ad.form('/Admin/SaveTopic', { title: '', text: '' }, ag.token);
+  check('empty topic rejected', r.status === 200 && sql(`select count(*) from AiKnowledgeEntries where Title=''`) === '0', r.status);
+  r = await ad.form('/Admin/SaveRule', { title: 'Test red flag t7b', words: 'swallowed a battery\nبلع بطارية', response: 'Go to the emergency room now.', level: 'emergency', on: 'true' }, ag.token);
+  check('save a rule', r.status === 302, r.status);
+  const rule = sql(`select RuleId from AiSafetyRules where Title='Test red flag t7b'`);
+  check('trigger words stored per line', sql(`select len(TriggerText)-len(replace(TriggerText,char(10),'')) from AiSafetyRules where RuleId=${rule} and TriggerText like 'swallowed a battery'+char(10)+'%' and unicode(substring(TriggerText,21,1))=1576`) === '1');
+  r = await ad.form('/Admin/SaveRule', { title: 'Bad t7b', words: 'ab', response: 'Go to the emergency room now.', on: 'true' }, ag.token);
+  check('too-short trigger rejected', r.status === 200 && sql(`select count(*) from AiSafetyRules where Title='Bad t7b'`) === '0', r.status);
   // The assistant answers the admin's rule before any model, without counting.
   const ai = await p1.page('/Parent/AiAssistant');
   r = await p1.form('/parent/data/ai-ask', { childId: 'child_t7b', id: 'q_t7b1', replyId: 'a_t7b1', question: 'My son swallowed a battery what do I do' }, ai.token);
@@ -177,34 +169,28 @@ async function login(c, email) {
   r = await p1.form('/parent/data/ai-ask', { childId: 'child_t7b', id: 'q_t7b2', replyId: 'a_t7b2', question: 'ابني بلع بطارية' }, ai.token);
   ans = r.status === 200 ? await r.json() : {};
   check('Arabic trigger works', ans.answer === 'Go to the emergency room now.', JSON.stringify(ans));
-  // Removing a rule from the list removes it from the database.
-  r = await ad.form('/admin/data/ai-safety', { json: '[]' }, ag.token);
-  check('emptying safety list removes rows', r.status === 200 && sql(`select count(*) from AiSafetyRules where ClientId='safety_t7b'`) === '0');
-  ag = await ad.page('/Admin/AiGovernance');
-  check('emptied list served as [] (not re-seeded)', ag.data?.values?.rafiqAISafetyRules === '[]', ag.data?.values?.rafiqAISafetyRules);
-  r = await p1.form('/admin/data/ai-safety', { json: '[]' }, ai.token);
-  check('parent cannot save admin data', r.status === 302 || r.status === 403, r.status);
+  r = await p1.form('/Admin/DeleteRule', { id: rule }, ai.token);
+  check('parent cannot change the rules', sql(`select count(*) from AiSafetyRules where RuleId=${rule}`) === '1' && r.status === 302, r.status);
+  await ad.form('/Admin/DeleteRule', { id: rule }, ag.token);
+  check('deleted rule leaves the database', sql(`select count(*) from AiSafetyRules where RuleId=${rule}`) === '0');
 
   // ---------- content ----------
   const cm = await ad.page('/Admin/ContentManagement');
   check('content page opens', cm.status === 200, cm.status);
-  const ms = [{ id: 'm_t7b', title: 'Walks alone', ageGroup: '12-18' }];
-  r = await ad.form('/admin/data/content', { key: 'rafiqContentMilestones', json: JSON.stringify(ms) }, cm.token);
-  check('save content list', r.status === 200, r.status);
-  r = await ad.form('/admin/data/content', { key: 'rafiqUsers', json: '[]' }, cm.token);
-  check('unknown content key rejected', r.status === 400, r.status);
-  r = await ad.form('/admin/data/content', { key: 'rafiqContentMilestones', json: '{bad' }, cm.token);
-  check('bad content JSON rejected', r.status === 400, r.status);
-  const cm2 = await ad.page('/Admin/ContentManagement');
-  check('content served back', cm2.data?.values?.rafiqContentMilestones === JSON.stringify(ms));
+  const skill = sql(`select TextEn from Milestones where MilestoneKey='cdc18:movement:1'`);
+  await ad.form('/Admin/SaveSkill', { key: 'cdc18:movement:1', english: 'Scribbles with a crayon t7b', arabic: 'يخربش بالألوان', age: 18 }, cm.token);
+  check('families read the changed skill', (await (await p1.req('/Parent/Milestones')).text()).includes('Scribbles with a crayon t7b'));
+  await ad.form('/Admin/SaveSkill', { key: 'cdc18:movement:1', age: 18, original: 'true' }, cm.token);
+  check('original words come back', sql(`select TextEn from Milestones where MilestoneKey='cdc18:movement:1'`) === skill);
+  await ad.form('/Admin/SetPlay', { key: 'moment-0-0', pause: 'true', age: 0 }, cm.token);
+  check('paused idea reaches the family pages', (await p1.page('/Parent/Activities')).data?.values?.rafiqPausedActivities === '["moment-0-0"]');
+  await ad.form('/Admin/SetPlay', { key: 'moment-0-0', pause: 'false', age: 0 }, cm.token);
   const ov = await ad.page('/Admin/AdminDashboard');
-  check('admin overview gets support tickets', JSON.parse(ov.data?.values?.rafiqSupportTickets || '[]').length >= 2);
+  check('no database data in the scripts of the admin pages', ov.status === 200 && Object.keys(ov.data?.values || {}).length === 0);
 
   // ---------- primary caregiver ----------
   const fd = await ad.page('/Admin/UsersManagement');
-  const kids = JSON.parse(fd.data?.values?.rafiqChildren || '[]');
-  const kid = kids.find(k => k.id === 'child_t7b');
-  check('child served with owner as primary', kid?.primaryManagerId === P1, kid?.primaryManagerId);
+  check('child has no other caregiver yet', sql(`select isnull(PrimaryManagerId,'') from Children where ClientId='child_t7b'`) === '');
   const S = id('d7b_s@rafiq.test');
   r = await ad.form('/admin/data/child-primary', { json: JSON.stringify({ id: 'child_t7b', primaryManagerId: S, responsibilityHold: false }) }, fd.token);
   check('unlinked person rejected', r.status === 400, r.status);
@@ -329,7 +315,7 @@ async function login(c, email) {
   const bk1 = await p1.page('/Parent/Bookings');
   r = await guest.req('/parent/ai/session-questions', { method: 'POST' });
   check('guest cannot use the AI tools', r.status === 302 || r.status === 401 || r.status === 400, r.status);
-  const sf = await sp.page('/Specialist/ReportForm');
+  const sf = await sp.page('/Specialist/ReportForm?booking=bk2_t7b');
   r = await sp.form('/parent/ai/session-questions', { bookingId: 'bk3_t7b' }, sf.token);
   check('specialist cannot use the parent AI tools', r.status === 302 || r.status === 403, r.status);
   r = await p1.form('/specialist/ai/report-draft', { bookingId: 'bk3_t7b', notes: 'x'.repeat(40) }, bk1.token);
@@ -367,9 +353,8 @@ async function login(c, email) {
   check('too long questions rejected', r.status === 400, r.status);
   r = await p1.form('/parent/ai/save-questions', { bookingId: 'bk3_t7b', text: '1. How many words should he say now?' }, bk1.token);
   check('family saves questions for the specialist', r.status === 200, r.status);
-  const sb = await sp.page('/Specialist/BookingDetails');
-  const sbk = JSON.parse(sb.data?.values?.rafiqBookings || '[]').find(b => b.id === 'bk3_t7b');
-  check('specialist sees the family questions', sbk?.familyQuestions === '1. How many words should he say now?', JSON.stringify(sbk?.familyQuestions));
+  const sb = await (await sp.req('/Specialist/BookingDetails?booking=bk3_t7b')).text();
+  check('specialist sees the family questions', sb.includes('1. How many words should he say now?'), sb.length);
   r = await sp.form('/specialist/ai/report-draft', { bookingId: 'bk3_t7b', notes: 'short' }, sf.token);
   check('draft needs real notes', r.status === 400, r.status);
   r = await sp.form('/specialist/ai/report-draft', { bookingId: 'bk2_t7b', notes: 'good eye contact, about 15 words, fronting k and g' }, sf.token);
