@@ -74,6 +74,7 @@ public partial class ChildRecordService(ApplicationDbContext db, IWebHostEnviron
         var notes = await db.HealthNotes.AsNoTracking().Where(x => ids.Contains(x.ChildId)).ToListAsync();
         var growth = await db.GrowthMeasurements.AsNoTracking().Where(x => ids.Contains(x.ChildId)).ToListAsync();
         var vaccines = await db.ChildVaccinations.Include(x => x.Vaccine).AsNoTracking().Where(x => ids.Contains(x.ChildId)).ToListAsync();
+        var answers = await NoteAdviceService.ForChildrenAsync(db, ids);
         var observations = await db.Observations.AsNoTracking().Where(x => ids.Contains(x.ChildId)).OrderBy(x => x.CreatedAt).ToListAsync();
         var checks = await db.ChildMilestones.Include(x => x.Milestone).AsNoTracking().Where(x => ids.Contains(x.ChildId)).ToListAsync();
         var photos = await db.AlbumPhotos.AsNoTracking().Where(x => ids.Contains(x.ChildId)).OrderBy(x => x.CreatedAt).ToListAsync();
@@ -104,6 +105,7 @@ public partial class ChildRecordService(ApplicationDbContext db, IWebHostEnviron
                 Record(x.DataJson, x.ClientId, c, null, x.UpdatedAt, x.DeletedAt, r =>
                 {
                     r["type"] = x.ObservationType; r["text"] = x.Text; r["createdAt"] = x.CreatedAt.ToString("o");
+                    if (answers.TryGetValue(x.ObservationId, out var answer)) r["rafiqReply"] = answer;
                 })));
 
             var ticks = new JsonObject();
@@ -170,7 +172,7 @@ public partial class ChildRecordService(ApplicationDbContext db, IWebHostEnviron
 
         // Who added it is decided here, not by the page.
         var stored = (JsonObject)input.DeepClone();
-        foreach (var key in new[] { "id", "childId", "_deletedAt", "updatedAt" }) stored.Remove(key);
+        foreach (var key in new[] { "id", "childId", "_deletedAt", "updatedAt", "rafiqReply" }) stored.Remove(key);
         stored["updatedBy"] = me.Id;
         stored["updatedByName"] = me.FullName;
 

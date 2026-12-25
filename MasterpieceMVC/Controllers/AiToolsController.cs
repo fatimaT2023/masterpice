@@ -11,7 +11,7 @@ namespace MasterpieceMVC.Controllers;
 
 // The AI tools around a session (AiToolsService). Normal MVC actions that the pages call with the
 // anti-forgery token (shared/ai-tools.js); each action checks the role and who may open the record.
-public class AiToolsController(ApplicationDbContext db, AiToolsService tools, ConcernCoachService coach, UserManager<ApplicationUser> userManager) : Controller
+public class AiToolsController(ApplicationDbContext db, AiToolsService tools, ConcernCoachService coach, NoteAdviceService advice, UserManager<ApplicationUser> userManager) : Controller
 {
     // Parent: suggested questions for an upcoming appointment.
     [Authorize(Roles = AppRoles.Parent)]
@@ -61,6 +61,16 @@ public class AiToolsController(ApplicationDbContext db, AiToolsService tools, Co
     {
         var me = await userManager.GetUserAsync(User);
         return me == null ? Unauthorized() : Reply(await coach.PlanAsync(me, childId, details, lang, ct));
+    }
+
+    // Parent, growth journal: Rafiq's answer to a saved note. The answer is kept with the note.
+    [Authorize(Roles = AppRoles.Parent)]
+    [HttpPost("/parent/ai/note-reply")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> NoteReply([FromForm] string? noteId, [FromForm] string? lang, CancellationToken ct)
+    {
+        var me = await userManager.GetUserAsync(User);
+        return me == null ? Unauthorized() : Reply(await advice.ReplyAsync(me, noteId, lang, ct));
     }
 
     // Specialist: quick notes to a draft report. Nothing is saved here.

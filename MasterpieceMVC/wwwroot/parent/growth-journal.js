@@ -1,10 +1,12 @@
-/* Growth journal: write what you noticed, read it back by date, add what happened next,
-   and choose notes to take to a specialist. Nothing is shared until a booking is confirmed. */
+/* Growth journal: tell Rafiq what happened and read what to do next (POST /parent/ai/note-reply, NoteAdviceService),
+   or just save the note. Read it back by date, add what happened next, and choose notes to take to a specialist.
+   Nothing is shared until a booking is confirmed. */
 document.addEventListener('DOMContentLoaded', () => {
   'use strict';
   const get = id => document.getElementById(id), api = window.RafiqSetup, K = window.RafiqServicesKit, { el } = K, view = window.RafiqGrowthView;
   const say = (en, arabic) => K.lang() === 'ar' ? arabic : en, FIRST = 4;
   let child, notes = [], selected = new Set(), all = false;
+  const replies = new Map(), waiting = new Set(), failed = new Set();   // Rafiq’s answers since the page opened, by note id and language
   const key = () => 'rafiqAgeObservations_' + child.id;
   const mine = () => notes.filter(n => (!n.childId || n.childId === child.id) && !n._deletedAt);
   const button = (cls, label, click) => { const b = el('button', cls, label); b.type = 'button'; b.onclick = click; return b; };
@@ -24,11 +26,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // Fixed texts of the page.
   function texts() {
     const put = (id, en, arabic) => { get(id).textContent = say(en, arabic); };
-    put('growthComposeTitle', 'What did you notice today?', 'شو لاحظتوا اليوم؟'); put('growthConcernText', 'This is a question or a worry', 'هاد سؤال أو إشي مقلقني');
-    put('growthSave', 'Save', 'حفظ'); put('growthPrivate', 'Only your family sees it, unless you choose to share it with a specialist.', 'بس عيلتكم بتشوفها، إلا إذا اخترتوا تشاركوها مع مختص.');
+    put('growthComposeTitle', 'Tell Rafiq what happened', 'احكوا لرفيق شو صار'); put('growthTell', 'Tell Rafiq', 'احكوا لرفيق'); put('growthConcernText', 'This is a question or a worry', 'هاد سؤال أو إشي مقلقني');
+    put('growthSave', 'Just save it', 'بس احفظوها'); put('growthPrivate', 'Your family sees your notes, and a specialist only if you share them. When you tell Rafiq, an AI service reads this note and your recent ones, never your account details.', 'ملاحظاتكم إلكم، والمختص بشوفها بس إذا شاركتوها. لما تحكوا لرفيق، خدمة ذكاء اصطناعي بتقرأ هالملاحظة وآخر ملاحظاتكم، وما بتوصلها بيانات حسابكم.');
     put('growthStoryTitle', 'Your notes', 'ملاحظاتكم'); put('growthVisitTitle', 'Take these notes to a specialist', 'خذوا هالملاحظات للمختص');
     put('growthVisitHelp', 'Change anything you like (up to 500 letters). Nothing is sent until you confirm a booking.', 'عدّلوا اللي بدكم (لحد 500 حرف). ما بينبعت إشي لحد ما تأكدوا الحجز.'); put('growthBookLink', 'Choose a specialist', 'اختاروا مختص');
-    get('growthNote').placeholder = say('Today she pointed at the moon and looked at me…', 'اليوم أشّر عالقمر واطّلع علي…'); get('growthNote').setAttribute('aria-label', say('What happened?', 'شو صار؟'));
+    get('growthNote').placeholder = child.gender === 'female' ? say('She cried at the shop when it got loud…', 'بكت بالسوق لما صار في ضجة…') : say('He cried at the shop when it got loud…', 'بكى بالسوق لما صار في ضجة…'); get('growthNote').setAttribute('aria-label', say('What happened?', 'شو صار؟'));
     get('growthBookingNote').setAttribute('aria-label', say('Note for the specialist', 'ملاحظة للمختص')); get('growthFilter').setAttribute('aria-label', say('Show', 'اعرضوا')); get('closeGrowthVisit').setAttribute('aria-label', say('Close', 'إغلاق'));
     const names = { all: ['All notes', 'كل الملاحظات'], observation: ['Notes from home', 'ملاحظات البيت'], concern: ['Questions and worries', 'أسئلة وقلق'], 'daily-moment': ['Play together', 'لعبنا سوا'], 'follow-up': ['After a specialist', 'بعد المختص'] };
     for (const option of get('growthFilter').options) option.textContent = say(...names[option.value]);
@@ -54,10 +56,39 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         const latest = read(), i = latest.findIndex(n => n.id === note.id); if (i < 0) throw Error('Missing observation');
         latest[i] = { ...latest[i], followUps: [...(Array.isArray(latest[i].followUps) ? latest[i].followUps : []), { text, createdAt: new Date().toISOString(), createdBy: window.RafiqFamily.owner(), createdByName: window.RafiqFamily.actor().name }] };
+        delete latest[i].rafiqReply; for (const lang of ['ar', 'en']) replies.delete(note.id + ':' + lang);   // new words: Rafiq can answer again
         store(latest); render();
       } catch { status.textContent = say('This was not saved. Please try again.', 'ما انحفظت. جرّبوا كمان مرة.'); }
     };
     return form;
+  }
+  // ---------- Rafiq's answer to a note ----------
+  const answered = ['observation', 'concern', 'daily-moment', 'screen-play'];
+  const slot = note => note.id + ':' + K.lang(), answer = note => replies.get(slot(note)) || note.rafiqReply?.[K.lang()];
+  async function ask(note) {
+    const at = slot(note); if (waiting.has(at)) return;
+    waiting.add(at); failed.delete(at); render();
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 30000);
+    try { await RafiqData.saved(); replies.set(at, await window.RafiqAiTools.post('/parent/ai/note-reply', { noteId: note.id }, stop.signal)); }
+    catch { failed.add(at); }
+    clearTimeout(timer); waiting.delete(at); render();
+  }
+  function rafiq(note) {
+    const at = slot(note), got = answer(note), box = el('section', 'gj-rafiq'), head = el('p', 'gj-rafiq-name'); box.setAttribute('role', 'status');
+    head.innerHTML = K.svg('star', 16); head.append(say('Rafiq', 'رفيق')); box.append(head);
+    if (waiting.has(at)) { box.classList.add('is-waiting'); box.append(el('p', '', say('Rafiq is reading what you wrote…', 'رفيق عم يقرأ اللي كتبتوه…'))); return box; }
+    if (failed.has(at)) { box.append(el('p', '', say('Your note is saved, but Rafiq could not answer now.', 'ملاحظتكم محفوظة، بس رفيق ما قدر يرد هلّق.')), button('gj-link', say('Try again', 'جرّبوا مرة ثانية'), () => ask(note))); return box; }
+    if (!got) return null;
+    if (got.urgent) { box.classList.add('is-urgent'); box.append(el('p', '', say('If this is happening now, call 911 or go to the nearest hospital.', 'إذا هالإشي عم بيصير هلّق، اتصلوا بـ 911 أو روحوا لأقرب مستشفى.'))); return box; }
+    if (got.reply) box.append(el('p', '', got.reply));
+    if (got.pattern) box.append(el('p', 'gj-pattern', got.pattern));
+    const list = el('ul'); for (const step of got.steps || []) list.append(el('li', '', step)); box.append(el('h4', '', say('Try this', 'جرّبوا هيك')), list);
+    const ways = el('div', 'gj-ways'), way = (label, href) => { const a = el('a', 'gj-way', label); a.href = href; ways.append(a); }, kid = 'child=' + encodeURIComponent(child.id);
+    if (got.activity) way(say('Play: ', 'العبوا: ') + got.activity.title, 'Activities?' + kid + '&activity=' + encodeURIComponent(got.activity.key));
+    if (got.specialist) way(say('Talk to a specialist', 'احكوا مع مختص'), 'Specialists?' + kid);
+    if (ways.childElementCount) box.append(ways);
+    box.append(el('p', 'gj-private', say('Ideas for home, not a diagnosis.', 'أفكار للبيت، مش تشخيص.')));
+    return box;
   }
   function entry(note) {
     const box = el('article', 'gj-entry'), kind = kinds[note.type || 'observation'] || kinds.observation, body = el('div'), meta = el('p', 'gj-meta'), text = el('p', 'gj-text', note.text), date = new Date(note.createdAt), known = !Number.isNaN(date.getTime());
@@ -78,11 +109,14 @@ document.addEventListener('DOMContentLoaded', () => {
         link.onclick = () => sessionStorage.setItem('rafiqSelectedReportBooking', note.reportBookingId); body.append(link);
       }
     } catch { /* A note stays readable without its report. */ }
+    const reply = note.id && answered.includes(note.type || 'observation') ? rafiq(note) : null; if (reply) body.append(reply);
     if (note.id) {
       const actions = el('div', 'gj-actions'), add = button('gj-link', say('What happened next?', 'شو صار بعدها؟'), () => { const open = body.querySelector('.gj-follow'); if (open) open.remove(); else { const form = followUp(note); body.append(form); form.querySelector('textarea').focus(); } add.setAttribute('aria-expanded', String(!open)); });
       const choose = el('label', 'gj-choose'), check = el('input'); check.type = 'checkbox'; check.checked = selected.has(note.id);
       check.onchange = () => { check.checked ? selected.add(note.id) : selected.delete(note.id); selection(); };
-      choose.append(check, el('span', '', say('For a specialist', 'للمختص'))); add.setAttribute('aria-expanded', 'false'); actions.append(add, choose); body.append(actions);
+      choose.append(check, el('span', '', say('For a specialist', 'للمختص'))); add.setAttribute('aria-expanded', 'false');
+      if (!reply && answered.includes(note.type || 'observation')) actions.append(button('gj-link', say('What does Rafiq suggest?', 'شو بينصحنا رفيق؟'), () => ask(note)));
+      actions.append(add, choose); body.append(actions);
     }
     box.append(K.icon(kind[2], 'gj-icon', 20), body);
     return box;
@@ -103,8 +137,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!text) { status.textContent = say('Write one thing you noticed first.', 'اكتبوا إشي واحد لاحظتوه بالأول.'); get('growthNote').focus(); return; }
     try {
       const now = api.childContext(child), area = view.area();
-      store([...read(), { id: 'note_' + (globalThis.crypto?.randomUUID?.() || Date.now()), type: get('growthConcern').checked ? 'concern' : 'observation', childId: child.id, text, createdAt: new Date().toISOString(), createdBy: window.RafiqFamily.owner(), createdByName: window.RafiqFamily.actor().name, chronologicalAgeMonths: now.chronological?.totalMonths ?? null, ageDays: now.chronological?.days ?? null, ageBandId: now.band?.id || null, ageBasis: now.basis, ...(area ? { area } : {}) }]);
-      get('growthNoteForm').reset(); view.reset(); error(''); get('growthFilter').value = 'all'; get('growthViewSaved').hidden = false; status.textContent = say('Saved.', 'انحفظت.'); render();
+      const note = { id: 'note_' + (globalThis.crypto?.randomUUID?.() || Date.now()), type: get('growthConcern').checked ? 'concern' : 'observation', childId: child.id, text, createdAt: new Date().toISOString(), createdBy: window.RafiqFamily.owner(), createdByName: window.RafiqFamily.actor().name, chronologicalAgeMonths: now.chronological?.totalMonths ?? null, ageDays: now.chronological?.days ?? null, ageBandId: now.band?.id || null, ageBasis: now.basis, ...(area ? { area } : {}) };
+      store([...read(), note]);
+      get('growthNoteForm').reset(); view.reset(); error(''); get('growthFilter').value = 'all'; get('growthViewSaved').hidden = false; status.textContent = say('Saved.', 'انحفظت.'); all = false; render();
+      if (event.submitter?.id !== 'growthSave') { ask(note); get('savedObservations').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
     } catch { error(say('Your note was not saved. What you wrote is still here; please try again.', 'ما انحفظت الملاحظة. اللي كتبتوه لسا موجود، جرّبوا كمان مرة.')); }
   });
   get('growthNote').addEventListener('input', () => { get('growthSaveStatus').textContent = ''; get('growthViewSaved').hidden = true; });

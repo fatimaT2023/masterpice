@@ -16,14 +16,15 @@ public partial class AiModelClient(IHttpClientFactory http, IConfiguration confi
     private string? GroqKey => string.Equals(config["Ai:Provider"], "ollama", StringComparison.OrdinalIgnoreCase) ? null
         : string.IsNullOrWhiteSpace(config["Ai:Groq:ApiKey"]) ? null : config["Ai:Groq:ApiKey"]!.Trim();
 
-    // With a schema, the returned text is always a readable JSON object. useLocal = false skips Ollama.
-    public async Task<(string? Text, string? Model)> AskAsync(JsonArray messages, JsonObject? schema, int maxTokens, double temperature, CancellationToken cancel, bool useLocal = true)
+    // With a schema, the returned text is always a readable JSON object. useLocal = false skips Ollama;
+    // think = true lets the Groq model weigh its answer a little longer.
+    public async Task<(string? Text, string? Model)> AskAsync(JsonArray messages, JsonObject? schema, int maxTokens, double temperature, CancellationToken cancel, bool useLocal = true, bool think = false)
     {
         if (GroqKey is { } key)
             foreach (var model in Models("Ai:Groq:Models"))
             {
                 var (text, tryNext) = await TryAsync("Groq", model, config.GetValue("Ai:Groq:TimeoutSeconds", 20), schema != null,
-                    () => GroqRequest(key, model, messages, schema, maxTokens, temperature), j => j["choices"]?[0]?["message"]?["content"], cancel);
+                    () => GroqRequest(key, model, messages, schema, maxTokens, temperature, think), j => j["choices"]?[0]?["message"]?["content"], cancel);
                 if (text != null) return (text, model);
                 if (!tryNext) break;
             }
@@ -79,15 +80,15 @@ public partial class AiModelClient(IHttpClientFactory http, IConfiguration confi
         }
     }
 
-    private HttpRequestMessage GroqRequest(string key, string model, JsonArray messages, JsonObject? schema, int maxTokens, double temperature)
+    private HttpRequestMessage GroqRequest(string key, string model, JsonArray messages, JsonObject? schema, int maxTokens, double temperature, bool think)
     {
         var body = new JsonObject
         {
             ["model"] = model, ["messages"] = messages.DeepClone(), ["temperature"] = temperature,
             // The model's own reasoning counts as output too, so it gets some room on top of the answer.
-            ["max_completion_tokens"] = maxTokens + 700
+            ["max_completion_tokens"] = maxTokens + (think ? 1400 : 700)
         };
-        if (model.StartsWith("openai/gpt-oss")) { body["reasoning_effort"] = "low"; body["include_reasoning"] = false; }
+        if (model.StartsWith("openai/gpt-oss")) { body["reasoning_effort"] = think ? "medium" : "low"; body["include_reasoning"] = false; }
         else if (model.StartsWith("qwen/")) { body["reasoning_effort"] = "none"; body["reasoning_format"] = "hidden"; }
         if (schema != null)
             body["response_format"] = new JsonObject

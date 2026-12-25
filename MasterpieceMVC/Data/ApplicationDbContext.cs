@@ -24,6 +24,7 @@ namespace MasterpieceMVC.Data
         public DbSet<ChildSupportArea> ChildSupportAreas => Set<ChildSupportArea>();
         public DbSet<ChildDiagnosis> ChildDiagnoses => Set<ChildDiagnosis>();
         public DbSet<Observation> Observations => Set<Observation>();
+        public DbSet<NoteReply> NoteReplies => Set<NoteReply>();
         public DbSet<ConcernCheck> ConcernChecks => Set<ConcernCheck>();
         public DbSet<GrowthMeasurement> GrowthMeasurements => Set<GrowthMeasurement>();
         public DbSet<HealthNote> HealthNotes => Set<HealthNote>();
@@ -92,6 +93,7 @@ namespace MasterpieceMVC.Data
             builder.Entity<GrowthMeasurement>().HasIndex(x => x.ClientId).IsUnique();
             builder.Entity<ChildVaccination>().HasIndex(x => x.ClientId).IsUnique();
             builder.Entity<Observation>().HasIndex(x => x.ClientId).IsUnique();
+            builder.Entity<NoteReply>().HasIndex(x => new { x.ObservationId, x.Language }).IsUnique();
             builder.Entity<ChildActivity>().HasIndex(x => x.ClientId).IsUnique();
             builder.Entity<AlbumPhoto>().HasIndex(x => x.ClientId).IsUnique();
             builder.Entity<Milestone>().HasIndex(x => x.MilestoneKey).IsUnique();
@@ -128,6 +130,10 @@ namespace MasterpieceMVC.Data
             {
                 fk.DeleteBehavior = DeleteBehavior.Restrict;
             }
+
+            // Rafiq's answer has no meaning without its note, and stays when an activity leaves the library.
+            builder.Entity<NoteReply>().HasOne(x => x.Observation).WithMany().HasForeignKey(x => x.ObservationId).OnDelete(DeleteBehavior.Cascade);
+            builder.Entity<NoteReply>().HasOne(x => x.Activity).WithMany().HasForeignKey(x => x.ActivityId).OnDelete(DeleteBehavior.SetNull);
         }
     }
 }

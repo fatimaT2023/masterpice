@@ -23,6 +23,7 @@ delete Bookings where ClientId like 'bk%[_]t7b';
 delete ChildMilestones where ChildId in (select ChildId from Children where ClientId='child_t7b');
 delete AiChatMessages where ChildId in (select ChildId from Children where ClientId='child_t7b');
 delete FamilyInvitations where ChildId in (select ChildId from Children where ClientId='child_t7b');
+delete Observations where ChildId in (select ChildId from Children where ClientId like '%[_]t7b');
 delete Children where ClientId='child_t7b';
 delete AiKnowledgeEntries where ClientId like 'knowledge[_]t7b%' or UserId in (select Id from @u);
 delete AiSafetyRules where ClientId like 'safety[_]t7b%' or UserId in (select Id from @u);
@@ -344,6 +345,24 @@ async function login(c, email) {
   check('no concern for an unknown child', r.status === 404, r.status);
   r = await p1.form('/parent/ai/concern-plan', { childId: 'child_t7b', details: '{}', lang: 'en' }, bk1.token);
   check('a plan needs the family’s own words', r.status === 400, r.status);
+  // Growth journal: Rafiq answers a saved note (access, danger words and the saved answer are checked here).
+  r = await guest.req('/parent/ai/note-reply', { method: 'POST' });
+  check('guest cannot ask about a note', r.status === 302 || r.status === 401 || r.status === 400, r.status);
+  r = await sp.form('/parent/ai/note-reply', { noteId: 'note_t7b_1' }, sf.token);
+  check('specialist cannot ask about a family note', r.status === 302 || r.status === 403, r.status);
+  r = await p1.form('/parent/ai/note-reply', { noteId: 'note_missing', lang: 'en' }, bk1.token);
+  check('no answer for an unknown note', r.status === 404, r.status);
+  for (const [id, text] of [['note_t7b_1', 'He cried when the shop got loud'], ['note_t7b_2', 'ابني ما عم يتنفس منيح']])
+    r = await p1.form('/parent/data/child-record', { kind: 'observation', childId: 'child_t7b', json: JSON.stringify({ id, childId: 'child_t7b', type: 'observation', text, rafiqReply: { en: { reply: 'made up by the page' } } }) }, bk1.token);
+  check('a note is saved before Rafiq answers', r.status === 200, r.status);
+  r = await p1.form('/parent/ai/note-reply', { noteId: 'note_t7b_2', lang: 'ar' }, bk1.token);
+  check('danger words get the emergency answer', r.status === 200 && (await r.json()).urgent === true, r.status);
+  sql("insert NoteReplies(Language,Reply,Steps,SuggestSpecialist,CreatedAt,ObservationId) select 'en',N'Loud places are hard.',N'Go early.' + char(10) + N'Bring a song.',0,dateadd(second,5,sysutcdatetime()),ObservationId from Observations where ClientId='note_t7b_1'");
+  r = await p1.form('/parent/ai/note-reply', { noteId: 'note_t7b_1', lang: 'en' }, bk1.token);
+  const nr = r.status === 200 ? await r.json() : null;
+  check('a saved answer is given again without the AI', nr?.reply === 'Loud places are hard.' && nr.steps.length === 2, JSON.stringify(nr));
+  const gj = JSON.parse((await p1.page('/Parent/Milestones')).data?.values?.rafiqAgeObservations_child_t7b || '[]').find(n => n.id === 'note_t7b_1');
+  check('the page gets the server’s answer, not one it made up', gj?.rafiqReply?.en?.reply === 'Loud places are hard.', JSON.stringify(gj?.rafiqReply));
   r = await p1.form('/parent/ai/save-questions', { bookingId: 'bk3_t7b', text: 'x'.repeat(1600) }, bk1.token);
   check('too long questions rejected', r.status === 400, r.status);
   r = await p1.form('/parent/ai/save-questions', { bookingId: 'bk3_t7b', text: '1. How many words should he say now?' }, bk1.token);

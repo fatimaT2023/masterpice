@@ -48,6 +48,25 @@
 .gj-meta strong{color:var(--cp)}
 .child-records .gj-text{font-size:16px;color:var(--cp-ink);white-space:pre-line;overflow-wrap:anywhere}
 .gj-next{margin-top:8px;padding-inline-start:14px;border-inline-start:3px solid rgba(var(--cp-rgb),.22)}
+
+/* Rafiq's answer under a note */
+.gj-rafiq{display:grid;gap:8px;margin-top:10px;padding:14px 18px;border-radius:6px 22px 22px 22px;background:rgba(var(--cp-rgb),.09)}
+html[dir=rtl] .gj-rafiq{border-radius:22px 6px 22px 22px}
+.child-records .gj-rafiq p,.gj-rafiq li{font-size:15.5px;line-height:1.65;color:var(--cp-ink)}
+.child-records .gj-rafiq .gj-rafiq-name{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:var(--cp)}
+.child-records .gj-rafiq h4{margin:4px 0 0;font-size:15.5px;color:var(--cp)}
+.gj-rafiq ul{display:grid;gap:7px;margin:0;padding-inline-start:20px}
+.gj-rafiq li::marker{color:var(--cp)}
+.child-records .gj-rafiq .gj-pattern{padding-inline-start:12px;border-inline-start:3px solid rgba(var(--cp-rgb),.3)}
+.child-records .gj-rafiq .gj-private{font-size:13px;color:var(--cp-muted)}
+.gj-ways{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.gj-way{display:inline-flex;align-items:center;min-height:44px;padding:4px 18px;box-sizing:border-box;border:1.5px solid rgba(var(--cp-rgb),.35);border-radius:99px;background:rgba(255,255,255,.8);color:var(--cp);font-size:14.5px;font-weight:700;text-decoration:none}
+.gj-way:hover{border-color:var(--cp)}
+.gj-rafiq.is-waiting{animation:gj-wait 1.5s ease-in-out infinite}
+.gj-rafiq.is-urgent{background:#ffe3d8}
+.child-records .gj-rafiq.is-urgent p{color:#8c2d1c;font-weight:700}
+@keyframes gj-wait{50%{opacity:.6}}
+@media(prefers-reduced-motion:reduce){.gj-rafiq.is-waiting{animation:none}}
 .gj-actions{display:flex;flex-wrap:wrap;gap:0 22px}
 .gj-choose{gap:8px;font-size:13.5px;font-weight:600;color:var(--cp-muted)}
 .gj-choose input{width:18px;height:18px}
@@ -60,7 +79,7 @@ html[dir=rtl] #growthSelection{padding:10px 20px 10px 12px}
 .child-records #growthSelection .screen-flow-primary{width:auto;min-height:44px;padding:0 20px}
 .gj-visit .screen-flow-primary{margin-top:14px}
 
-@media(max-width:980px){.gj-columns{grid-template-columns:1fr}.gj-side{position:static}}
+@media(max-width:980px){.gj-columns{grid-template-columns:1fr}.gj-side{position:static;order:-1}}
 @media(max-width:640px){
  .gj-areas{grid-template-columns:1fr}
  .gj-area{padding:12px 14px 6px}

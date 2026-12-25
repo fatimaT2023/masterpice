@@ -168,6 +168,9 @@ public partial class AiAssistantService(ApplicationDbContext db, FamilyService f
         return hit == null ? null : (hit.Response, hit.Severity is "critical" or "high" || hit.Action is "emergency" or "urgent_support");
     }
 
+    // For the other tools that read a family's words: true when the answer must be "get help now".
+    internal async Task<bool> IsEmergencyAsync(string text) => (await SafetyAnswerAsync(text))?.Emergency == true;
+
     internal static bool IsArabic(string text) => text.Any(c => c is >= '\u0600' and <= '\u06FF');
 
     private async Task<string> SystemPromptAsync(Child child, bool arabic)
@@ -333,14 +336,14 @@ public partial class AiAssistantService(ApplicationDbContext db, FamilyService f
     }
 
     // An answer that follows a JSON schema. Null when no model gave a readable answer; the caller decides the fallback.
-    public async Task<(JsonObject? Json, string? Model)> AskJsonAsync(string system, string user, JsonObject schema, int maxTokens, CancellationToken cancel, bool useLocal = true)
+    public async Task<(JsonObject? Json, string? Model)> AskJsonAsync(string system, string user, JsonObject schema, int maxTokens, CancellationToken cancel, bool useLocal = true, bool think = false)
     {
         var messages = new JsonArray
         {
             new JsonObject { ["role"] = "system", ["content"] = system },
             new JsonObject { ["role"] = "user", ["content"] = user }
         };
-        var (text, model) = await models.AskAsync(messages, schema, maxTokens, 0.3, cancel, useLocal);
+        var (text, model) = await models.AskAsync(messages, schema, maxTokens, 0.3, cancel, useLocal, think);
         return text == null ? (null, null) : (JsonNode.Parse(text) as JsonObject, model);
     }
 

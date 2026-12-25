@@ -1347,6 +1347,59 @@ namespace MasterpieceMVC.Data.Migrations
                     b.ToTable("Milestones");
                 });
 
+            modelBuilder.Entity("MasterpieceMVC.Models.Entities.NoteReply", b =>
+                {
+                    b.Property<int>("NoteReplyId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NoteReplyId"));
+
+                    b.Property<int?>("ActivityId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<string>("Model")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("ObservationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Pattern")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Reply")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Steps")
+                        .IsRequired()
+                        .HasMaxLength(1500)
+                        .HasColumnType("nvarchar(1500)");
+
+                    b.Property<bool>("SuggestSpecialist")
+                        .HasColumnType("bit");
+
+                    b.HasKey("NoteReplyId");
+
+                    b.HasIndex("ActivityId");
+
+                    b.HasIndex("ObservationId", "Language")
+                        .IsUnique();
+
+                    b.ToTable("NoteReplies");
+                });
+
             modelBuilder.Entity("MasterpieceMVC.Models.Entities.Notification", b =>
                 {
                     b.Property<int>("NotificationId")
@@ -2807,6 +2860,24 @@ namespace MasterpieceMVC.Data.Migrations
                     b.Navigation("Conversation");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("MasterpieceMVC.Models.Entities.NoteReply", b =>
+                {
+                    b.HasOne("MasterpieceMVC.Models.Entities.Activity", "Activity")
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("MasterpieceMVC.Models.Entities.Observation", "Observation")
+                        .WithMany()
+                        .HasForeignKey("ObservationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Activity");
+
+                    b.Navigation("Observation");
                 });
 
             modelBuilder.Entity("MasterpieceMVC.Models.Entities.Notification", b =>

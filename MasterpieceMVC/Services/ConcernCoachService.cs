@@ -165,30 +165,32 @@ public partial class ConcernCoachService(ApplicationDbContext db, FamilyService 
 
     private static bool Girl(Child child) => string.Equals(child.Gender, "female", StringComparison.OrdinalIgnoreCase);
 
-    private static string Voice(Child child, bool arabic) => arabic
+    internal static string Voice(Child child, bool arabic) => arabic
         ? $"Write in simple spoken Jordanian Arabic, the way a kind friend talks. Speak to the parents in the plural (مثل: احكوا، جرّبوا، بتلاحظوا). Call the child \"{(Girl(child) ? "بنتكم" : "ابنكم")}\" and use {(Girl(child) ? "feminine" : "masculine")} Arabic for the child. Plain text only, no Markdown and no emoji. Use Jordanian words (شو، هلّق، كثير، ثاني), not Gulf or Egyptian ones. Style example, do not copy it: \"كل يوم بعد الغدا، العبوا سوا عشر دقايق بدون تلفون.\""
         : $"Write in simple, short English. Speak to the parents as \"you\". Call the child \"your {(Girl(child) ? "daughter" : "son")}\" with {(Girl(child) ? "she/her" : "he/him")}. Plain text only, no Markdown and no emoji.";
 
-    private static string WithoutName(string text, Child child, bool arabic)
+    internal static string WithoutName(string text, Child child, bool arabic)
     {
         var name = AiAssistantService.FirstName(child);
         return name.Length < 3 ? text : Regex.Replace(text, @"(?<!\p{L})" + Regex.Escape(name) + @"(?!\p{L})", arabic ? (Girl(child) ? "بنتنا" : "ابننا") : "my child", RegexOptions.IgnoreCase);
     }
 
     // No medicines at all, and no condition unless the family used that word themselves.
-    private static bool Safe(string text, string family) =>
+    internal static bool Safe(string text, string family) =>
         !Medicine().IsMatch(text) && Condition().Matches(text).All(m => family.Contains(m.Value, StringComparison.OrdinalIgnoreCase));
 
-    private static bool RightLanguage(string text, bool arabic) => text.Length == 0 || AiAssistantService.IsArabic(text) == arabic;
+    internal static bool RightLanguage(string text, bool arabic) => text.Length == 0 || AiAssistantService.IsArabic(text) == arabic;
 
     // One text from the model; words from other dialects become the ones families here use.
-    private static string Line(JsonNode? node, int max) =>
-        AiToolsService.Clip(OtherDialect().Replace(AiToolsService.Text(node), m => m.Value switch { "وش" => "شو", "تاني" => "ثاني", "تانية" => "ثانية", _ => "هلّق" }), max);
+    internal static string Line(JsonNode? node, int max) => AiToolsService.Clip(OneDialect(AiToolsService.Text(node)), max);
+
+    internal static string OneDialect(string text) =>
+        OtherDialect().Replace(text, m => m.Value switch { "وش" => "شو", "تاني" => "ثاني", "تانية" => "ثانية", "كتير" => "كثير", "جوالكم" => "تلفونكم", "انتم" or "أنتم" => "إنتو", _ => "هلّق" });
 
     private static string? Pick(JsonNode? node, string[] allowed) => AiToolsService.Text(node) is var s && allowed.Contains(s) ? s : null;
-    private static JsonObject OneText() => new() { ["type"] = "string" };
-    private static JsonObject OneOf(string[] values) => new() { ["type"] = "string", ["enum"] = AiToolsService.Array(values) };
-    private static JsonObject Texts(int max) => new() { ["type"] = "array", ["items"] = OneText(), ["maxItems"] = max };
+    internal static JsonObject OneText() => new() { ["type"] = "string" };
+    internal static JsonObject OneOf(string[] values) => new() { ["type"] = "string", ["enum"] = AiToolsService.Array(values) };
+    internal static JsonObject Texts(int max) => new() { ["type"] = "array", ["items"] = OneText(), ["maxItems"] = max };
     private static JsonArray Names(params string[] names) => AiToolsService.Array(names);
 
     [GeneratedRegex(@"دواء|دوا(?!\p{L})|أدوية|ادوية|جرعة|جرعات|ملغ|ميلاتونين|منوّ?م|مكمّ?ل|فيتامين|باراسيتامول|مضاد حيوي|medicin|medicat|\bdos(?:e|age)|\bmg\b|melatonin|ibuprofen|paracetamol|antibiotic|supplement|vitamin", RegexOptions.IgnoreCase)]
@@ -196,11 +198,11 @@ public partial class ConcernCoachService(ApplicationDbContext db, FamilyService 
 
     // "It is normal at this age" is a judgement only a specialist may make, so such a sentence is not shown.
     [GeneratedRegex(@"طبيعي|(?<!\p{L})عادي|هالعمر|عمره|عمرها|تقلقوا|\bnormal|\btypical|\bcommon\b|(?:this|his|her) age|worry about nothing|nothing to worry|don't worry", RegexOptions.IgnoreCase)]
-    private static partial Regex Judges();
+    internal static partial Regex Judges();
 
-    [GeneratedRegex(@"(?<!\p{L})(?:وش|تاني|تانية|دلوقتي)(?!\p{L})")]
+    [GeneratedRegex(@"(?<!\p{L})(?:وش|تاني|تانية|كتير|جوالكم|[اأ]نتم|دلوقتي)(?!\p{L})")]
     private static partial Regex OtherDialect();
 
     [GeneratedRegex(@"توح[ّ]?د|فرط (?:ال)?حركة|اضطراب|متلازمة|إعاقة|اعاقة|صرع|autis|adhd|disorder|syndrome|disabilit|epilep|dyslexi", RegexOptions.IgnoreCase)]
-    private static partial Regex Condition();
+    internal static partial Regex Condition();
 }
