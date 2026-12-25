@@ -64,6 +64,7 @@ Rafiq is learning support. It does not diagnose or replace specialists.
 | Three screen games, 49 activities and 95 milestones | Video sessions | Accounts and content |
 | “I have a concern”: a short plan for the week | Reports, with an AI draft to review | Payments, refunds and transfers |
 | Booking, payment, reports and home practice | Messages and follow-up with families | Support requests and AI settings |
+| Notes to Rafiq, answered with small steps to try | Earnings and transfers | Site colours, play ideas and the words of the milestones |
 
 Each role also has its own assistant. The site works in Arabic and English, on phones and computers, in light and dark mode.
 
