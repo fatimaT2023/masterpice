@@ -1,0 +1,2 @@
+# Third-party libraries (jQuery, Bootstrap), not written for this project
+MasterpieceMVC/wwwroot/lib/** linguist-vendored
