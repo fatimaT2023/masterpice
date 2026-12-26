@@ -8,6 +8,9 @@ using MasterpieceMVC.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewEngines;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.EntityFrameworkCore;
 
 namespace MasterpieceMVC.Controllers;
@@ -593,18 +596,52 @@ public partial class ParentDataController(
 
     // ---------------- Ask Rafiq (the assistant) ----------------
 
-    // Returns the answer as JSON for the chat page: {answer, source, remaining, emergency}.
+    // Returns the answer as JSON for the chat page: {answer, source, remaining, emergency}, and for something to do also
+    // {cards, label, href}: the cards are Views/Parent/_RafiqCard.cshtml.
     // "answer" is null when no model could answer; the page then shows its built-in answer.
     [HttpPost("ai-ask")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AskAssistant([FromForm] string childId, [FromForm] string id, [FromForm] string replyId, [FromForm] string question)
+    public async Task<IActionResult> AskAssistant([FromForm] string childId, [FromForm] string id, [FromForm] string replyId, [FromForm] string question,
+        [FromServices] ParentActionsService actions)
     {
         var (me, child, refused) = await OpenChildAsync(childId);
         if (refused != null) return refused;
-        var a = await assistant.AskAsync(me!, child!, id, replyId, question, HttpContext.RequestAborted);
+        ParentActionsService.Prepared? ready = null;
+        var a = await assistant.AskAsync(me!, child!, id, replyId, question, HttpContext.RequestAborted, async text =>
+        {
+            ready = await actions.PrepareAsync(me!, child!, text, HttpContext.RequestAborted);
+            return ready == null ? null : (ready.Text, ready.Kept);
+        });
         if (a.Status != 200) return StatusCode(a.Status, a.Message);
         var body = new JsonObject { ["answer"] = a.Text, ["source"] = a.Source, ["remaining"] = a.Remaining, ["emergency"] = a.Emergency };
+        if (ready != null)
+        {
+            var cards = "";
+            foreach (var card in ready.Cards) cards += await RenderAsync("~/Views/Parent/_RafiqCard.cshtml", card);
+            (body["cards"], body["label"], body["href"]) = (cards, ready.Label, ready.Href);
+        }
         return Content(body.ToJsonString(), "application/json");
+    }
+
+    // The parent pressed the button of a card.
+    [HttpPost("rafiq-do")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DoForParent([FromForm] string childId, [FromForm] string? kind, [FromForm] string? id, [FromForm] string? lang, [FromForm] string? text,
+        [FromForm] string[]? pick, [FromForm] string? type, [FromForm] bool worry, [FromForm] string? day, [FromServices] ParentActionsService actions)
+    {
+        var (me, child, refused) = await OpenChildAsync(childId);
+        if (refused != null) return refused;
+        var done = await actions.DoAsync(me!, child!, kind, id, lang == "ar", text, pick ?? [], type, worry, day);
+        return done.Status == 200 ? Json(new { done.Text, done.Label, done.Href }) : StatusCode(done.Status, done.Text);
+    }
+
+    // A partial view as text, to send with an answer.
+    private async Task<string> RenderAsync(string path, object model)
+    {
+        var view = HttpContext.RequestServices.GetRequiredService<ICompositeViewEngine>().GetView(null, path, false).View!;
+        await using var writer = new StringWriter();
+        await view.RenderAsync(new ViewContext(ControllerContext, view, new ViewDataDictionary(ViewData) { Model = model }, TempData, writer, new HtmlHelperOptions()));
+        return writer.ToString();
     }
 
     [HttpPost("ai-chat")]

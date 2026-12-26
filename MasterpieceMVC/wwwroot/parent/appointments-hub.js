@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function askPay(b) {
     let busy = false; const status = line(), sum = el('strong', 'ap-sum', money(b)); status.classList.add('ap-paying');
     const info = facts([[say('For', 'لمين'), childName()], [say('With', 'مع مين'), S.nameOf(S.of(b))], [say('When', 'إمتى'), S.when(b).text]]), go = button('screen-flow-primary', say('Pay ' + money(b), 'ادفعوا ' + money(b)), async () => {
-      busy = go.disabled = true; back.hidden = true;
+      busy = go.disabled = true; back.hidden = true; if (other) other.hidden = true;
       try {
         const paid = await window.RafiqCliQ.pay('session', b.id, step => { status.textContent = step === 'sending' ? say('Sending the request to CliQ…', 'عم نبعت الطلب لكليك…') : say('Waiting for CliQ to confirm…', 'بنستنى تأكيد كليك…'); });
         // The server already recorded the payment; this only brings the page's own copy up to date.
@@ -55,9 +55,10 @@ document.addEventListener('DOMContentLoaded', () => {
         catch { location.replace('Bookings?booking=' + id(b.id)); return; }
         busy = false; const mark = el('span', 'bk-mark'); mark.innerHTML = svg('check', 34); d.querySelector('h2').textContent = say('Paid. Your appointment is confirmed', 'اندفع، وموعدكم تأكد');
         const ref = el('p', '', say('Reference: ', 'رقم الدفع: ')); ref.append(el('bdi', '', paid.reference)); body.replaceChildren(mark, el('p', 'ap-strong', S.when(b).text), ref, actionsBox(button('screen-flow-primary', say('Done', 'تمام'), () => d.close()))); d.addEventListener('close', () => root.querySelector('.ap-one h2')?.focus()); draw(); body.querySelector('button').focus();
-      } catch (error) { busy = go.disabled = false; back.hidden = false; status.textContent = payError(error.message); }
-    }), back = button('screen-flow-secondary', say('Not now', 'مش هلأ'), () => d.close()), body = el('div', 'ap-pay');
-    body.append(sum, info, el('p', '', say('Payment goes through CliQ. This is a trial payment: no real money is taken.', 'الدفع عن طريق كليك. هاد دفع تجريبي: ما بتنسحب مصاري حقيقية.')), actionsBox(go, back), status);
+      } catch (error) { busy = go.disabled = false; back.hidden = false; if (other) other.hidden = false; status.textContent = payError(error.message); }
+    }), back = button('screen-flow-secondary', say('Not now', 'مش هلأ'), () => d.close()), body = el('div', 'ap-pay'), other = window.RafiqCliQ.payPal('session', b.id, Number(b.price), say);
+    if (other) go.textContent = say('Pay with CliQ', 'ادفعوا بكليك');
+    body.append(sum, info, el('p', '', other ? say('This is a trial payment: no real money is taken.', 'هاد دفع تجريبي: ما بتنسحب مصاري حقيقية.') : say('Payment goes through CliQ. This is a trial payment: no real money is taken.', 'الدفع عن طريق كليك. هاد دفع تجريبي: ما بتنسحب مصاري حقيقية.')), actionsBox(go, other, back), status);
     const d = S.dialog(say('Pay for the session', 'ادفعوا للجلسة'), [body], () => busy);
   }
   function payError(text) {
@@ -128,7 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const words2 = kind === 'answer' ? b.proposal?.note : kind === 'rejected' ? b.declineReason : ''; if (words2) { const q = el('blockquote', 'ap-quote', words2); q.dir = 'auto'; q.dataset.userContent = ''; box.append(q); }
     const main = [], more = [], again = () => link('screen-flow-primary', say('Choose another time', 'اختاروا وقت ثاني'), 'Booking?specialist=' + id(b.specialistId)), others = () => link('screen-flow-secondary', say('Other specialists', 'مختصين ثانيين'), 'Specialists'), questions = cls => button(cls, questionsOf(b) ? say('Your questions', 'أسئلتكم') : say('Prepare your questions', 'جهّزوا أسئلتكم'), () => askQuestions(b));
     if (kind === 'answer') { const yes = button('screen-flow-primary', say('Accept this time', 'بناسبنا'), () => { no.disabled = true; quick(b, 'acceptProposal', say('Great. Now pay to confirm the appointment.', 'تمام. هلأ ادفعوا عشان يتأكد الموعد.'), yes); }), no = button('screen-flow-secondary', say('It does not suit us', 'ما بناسبنا'), () => { yes.disabled = true; quick(b, 'declineProposal', say('The request is closed. You can choose another time.', 'انسكّر الطلب. بتقدروا تختاروا وقت ثاني.'), no); }); main.push(yes, no); }
-    if (kind === 'pay') main.push(button('screen-flow-primary', say('Pay with CliQ: ' + money(b), 'ادفعوا بكليك: ' + money(b)), () => askPay(b)), questions('screen-flow-secondary'));
+    if (kind === 'pay') main.push(button('screen-flow-primary', (document.getElementById('payPalForm') ? say('Pay ' + money(b), 'ادفعوا ' + money(b)) : say('Pay with CliQ: ' + money(b), 'ادفعوا بكليك: ' + money(b))), () => askPay(b)), questions('screen-flow-secondary'));
     if (kind === 'ready') { if (canEnter(b)) main.push(link('screen-flow-primary', say('Enter the video room', 'ادخلوا غرفة الفيديو'), M.url(b.id))); main.push(questions(canEnter(b) ? 'screen-flow-secondary' : 'screen-flow-primary')); }
     if (kind === 'wait') main.push(questions('screen-flow-primary'));
     if (kind === 'done') { if (report) main.push(reportLink('screen-flow-primary', b)); if (!b.review) main.push(button(report ? 'screen-flow-secondary' : 'screen-flow-primary', say('Rate the session', 'قيّموا الجلسة'), () => askRating(b))); more.push(link('sp-link', say('Book again', 'احجزوا كمان مرة'), 'Booking?specialist=' + id(b.specialistId)), link('sp-link', say('Ask for ongoing follow-up', 'اطلبوا متابعة مستمرة'), 'FollowUpRequest?specialist=' + id(b.specialistId) + '&child=' + id(child.id))); }

@@ -37,7 +37,7 @@ header.querySelectorAll('.parent-primary-nav a').forEach(a=>{if(isCurrent(a.getA
  }
 
 // Decorative line icons keep the existing links and menu controllers intact.
-const navIcon=paths=>`<svg class="parent-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths}</svg>`;
+const navIcon=paths=>`<svg class="parent-nav-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths}</svg>`;
 const icons=[
  ['.parent-appointments-link','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 11h18m-11 4 2 2 4-4"/>'],
  ['.parent-primary-nav a[href="Milestones"]','<path d="M4 3v17h17M8 16v-4m5 4V8m5 8V5"/>'],

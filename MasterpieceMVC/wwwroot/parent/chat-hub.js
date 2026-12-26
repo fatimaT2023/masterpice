@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const months = () => { const c = window.RafiqSetup.childContext(child); return (c.development || c.chronological)?.totalMonths ?? 36; };
   function ideas() {
     const m = months(), list = m < 6 ? [['How can we play with a small baby?', 'كيف نلعب مع بيبي صغير؟'], ['How much sleep is usual at this age?', 'قديش النوم العادي بهالعمر؟'], ['What should we ask at the next visit?', 'شو نسأل بالزيارة الجاية؟']] : m < 24 ? [['How can we help with first words?', 'كيف نساعد بأول الكلمات؟'], ['What play suits this age?', 'شو اللعب المناسب لهالعمر؟'], ['How do we make bedtime calm?', 'كيف نخلّي وقت النوم هادي؟']] : [['How do we handle a tantrum?', 'كيف نتصرف مع نوبة الغضب؟'], ['How can we help with talking?', 'كيف نساعد بالحكي؟'], ['How do we make bedtime calm?', 'كيف نخلّي وقت النوم هادي؟']];
-    return list.map(x => say(...x));
+    return [...list.slice(0, 2), ['I want an appointment with a specialist', 'بدي موعد مع مختص'], ['Save a note', 'سجّل ملاحظة']].map(x => say(...x));
   }
   const log = el('div', 'ch-log'), left = el('p', 'ch-left'), status = el('p', 'ac-line'), form = el('form', 'ch-form'), input = el('textarea'), send = el('button', 'ch-send'), prompts = el('div', 'sx-chips ch-ideas');
   log.setAttribute('role', 'log'); log.setAttribute('aria-live', 'polite'); log.tabIndex = 0; status.setAttribute('role', 'status'); input.rows = 1; input.maxLength = 500; input.dir = 'auto'; input.id = 'messageInput'; input.value = draft; send.type = 'submit'; send.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const savedBefore = m => { try { return F.array('rafiqAgeObservations_' + child.id).some(n => n.sourceMessageId === m.id && !n._deletedAt); } catch { return false; } };
   function bubble(m) {
     const row = el('div', 'ch-row is-' + (m.sender === 'ai' ? 'bot' : 'me')), box = el('div', 'ch-bubble', m.demoText ? text2(m.demoText) : m.text); box.dir = 'auto'; row.dataset.id = m.id || ''; row.append(box);
-    if (m.sender === 'ai' && m.id) { const foot = el('div', 'ch-foot'), service = D.services[m.demoServiceKey]; if (service) foot.append(link('sp-link', text2(service.label), service.href)); foot.append(savedBefore(m) ? el('span', 'ch-saved', say('Saved in the growth journal', 'انحفظ بسجل النمو')) : button('sp-link', say('Save the answer', 'احفظوا الجواب'), e => saveToRecord(m, e.currentTarget))); row.append(foot); }
+    if (m.sender === 'ai' && m.id && m.source !== 'action') { const foot = el('div', 'ch-foot'), service = D.services[m.demoServiceKey]; if (service) foot.append(link('sp-link', text2(service.label), service.href)); foot.append(savedBefore(m) ? el('span', 'ch-saved', say('Saved in the growth journal', 'انحفظ بسجل النمو')) : button('sp-link', say('Save the answer', 'احفظوا الجواب'), e => saveToRecord(m, e.currentTarget))); row.append(foot); }
     return row;
   }
   function show() {
@@ -50,20 +50,21 @@ document.addEventListener('DOMContentLoaded', () => {
     log.replaceChildren(hello, ...list.map(bubble)); prompts.hidden = list.some(m => m.sender === 'user'); prompts.replaceChildren(...ideas().map(q => X(q))); requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
   }
   const X = q => button('sx-chip', q, () => ask(q));
-  function add(sender, text, extra = {}) { const m = { id: extra.id || crypto.randomUUID(), sender, text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }; if (extra.demoText) Object.assign(m, { demoText: extra.demoText, demoServiceKey: extra.key }); history.push(m); try { store(); } catch { /* The server keeps the conversation. */ } log.append(bubble(m)); prompts.hidden = true; log.scrollTop = log.scrollHeight; return m; }
+  function add(sender, text, extra = {}) { const m = { id: extra.id || crypto.randomUUID(), sender, text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }; if (extra.plain) m.source = 'action'; if (extra.demoText) Object.assign(m, { demoText: extra.demoText, demoServiceKey: extra.key }); history.push(m); try { store(); } catch { /* The server keeps the conversation. */ } log.append(bubble(m)); prompts.hidden = true; log.scrollTop = log.scrollHeight; return m; }
 
   async function ask(question) {
     const text = question.trim(); if (!text || waiting) return; status.textContent = ''; if (broken) { status.textContent = say('The old conversation could not be read. Clear it to start again.', 'ما قدرنا نقرأ المحادثة القديمة. امسحوها عشان تبلّشوا من جديد.'); return; }
     if (URGENT.test(text)) { const mine = add('user', text), reply = add('ai', say('This may need urgent care. Call 911 or go to the nearest emergency room now.', 'هاد ممكن يحتاج إسعاف. اتصلوا بـ911 أو روحوا على أقرب طوارئ هلأ.')); input.value = ''; grow(); await keep(mine); keep(reply); urgent(); return; }
-    if (!M.consumeAI()) { limit(); return; } count(); const mine = add('user', text); input.value = ''; grow();
+    const counted = M.consumeAI(); count();   // the server decides: something to do is free even when today's questions are finished
+    const mine = add('user', text); input.value = ''; grow();
     waiting = send.disabled = true; const dots = el('div', 'ch-row is-bot'), typing = el('div', 'ch-bubble ch-dots'); typing.append(el('i'), el('i'), el('i')); typing.setAttribute('aria-label', say('Rafiq is writing', 'رفيق عم يكتب')); dots.append(typing); log.append(dots); log.scrollTop = log.scrollHeight; const replyId = crypto.randomUUID();
     try {
       const r = await post('ai-ask', { id: mine.id, replyId, question: text }); if (r.redirected) throw Object.assign(Error('signin'), { status: 401 }); if (!r.ok) throw Object.assign(Error('failed'), { status: r.status }); const a = await r.json(); dots.remove();
-      if (a.answer) { if (['record', 'safety'].includes(a.source)) { M.refundAI(); count(); } add('ai', a.answer, { id: replyId }); if (a.emergency) urgent(); }
+      if (a.answer) { if (['record', 'safety', 'action'].includes(a.source) && counted) { M.refundAI(); count(); } add('ai', a.answer, { id: replyId, plain: a.source === 'action' }); if (a.source === 'action') { const said = log.lastElementChild; log.append(window.RafiqActs.show(a, done => { history.push({ id: crypto.randomUUID(), sender: 'ai', text: done, source: 'action' }); try { store(); } catch { /* The server keeps the conversation. */ } })); log.scrollTop = said.offsetTop - log.offsetTop - 8; } if (a.emergency) urgent(); }
       else { const built = D.build(text); keep(add('ai', built.text[S.ar() ? 'ar' : 'en'], { id: replyId, demoText: built.text, key: built.key })); }
     } catch (error) {
       dots.remove(); history = history.filter(m => m.id !== mine.id); try { store(); } catch { /* Nothing was kept. */ } log.querySelector('[data-id="' + CSS.escape(mine.id) + '"]')?.remove(); input.value = text; grow();
-      if (error.status === 429) limit(); else { M.refundAI(); count(); status.textContent = error.status === 401 ? say('Please log in again, then ask.', 'سجّلوا الدخول مرة ثانية، وبعدها اسألوا.') : say('The question was not sent. Check your connection and try again.', 'ما انبعت السؤال. تأكدوا من الإنترنت وجرّبوا مرة ثانية.'); }
+      if (error.status === 429) limit(); else { if (counted) M.refundAI(); count(); status.textContent = error.status === 401 ? say('Please log in again, then ask.', 'سجّلوا الدخول مرة ثانية، وبعدها اسألوا.') : say('The question was not sent. Check your connection and try again.', 'ما انبعت السؤال. تأكدوا من الإنترنت وجرّبوا مرة ثانية.'); }
     } finally { waiting = send.disabled = false; input.focus(); }
   }
   form.onsubmit = e => { e.preventDefault(); ask(input.value); }; input.oninput = grow; input.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } };

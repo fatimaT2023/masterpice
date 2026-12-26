@@ -1,14 +1,25 @@
 /* Messages: the family's conversations with specialists. The list is on one side and the chosen conversation on the other;
-   a phone shows one at a time. ?thread= opens a conversation, ?specialist=&child= opens (or offers) the one with that specialist.
+   a phone shows one at a time. Only the chosen child's conversations are here, with one line to those of each other child. ?thread= opens a conversation, ?specialist=&child= opens (or offers) the one with that specialist.
    A conversation opens for writing only after the specialist accepts follow-up (shared/direct-messages.js, shared/care-connections.js). */
 document.addEventListener('DOMContentLoaded', () => {
   'use strict';
   const K = window.RafiqServicesKit, S = window.RafiqSpecialists, D = window.RafiqDirectMessages, C = window.RafiqCareConnections, { el, svg } = K, { say, link, button } = S;
   const root = document.getElementById('messagesHub'), params = new URLSearchParams(location.search), small = matchMedia('(max-width:820px)'), id = encodeURIComponent, LIMIT = 2000;
   const drafts = new Map(), SHARED = 'Selected child observations shared by the parent:\n';
-  let viewer, chosen = null, wanted = null, showChat = false, search = '', problem = '', sending = false, pastOpen = false;
+  let viewer, chosen = null, wanted = null, showChat = false, search = '', problem = '', sending = false, pastOpen = false, childId = window.RafiqFamily.selected();
 
-  const threads = () => { const box = D.inbox(viewer); return { current: box.current.map(x => x.thread), past: box.past.map(x => x.thread) }; };
+  const threads = () => { const box = D.inbox(viewer); const own = list => list.map(x => x.thread).filter(t => t.childId === childId); return { current: own(box.current), past: own(box.past) }; };
+  const everyone = () => { const box = D.inbox(viewer); return [...box.current, ...box.past].map(x => x.thread); };
+  const childName = () => (window.RafiqFamily.child(childId) || {}).name || '';
+  // The whole page, its colours and the navbar follow one child, so a conversation about another child opens as that child.
+  function goTo(t, href) { window.RafiqFamily.select(t.childId); href ? location.assign(href) : location.reload(); }
+  // One line for each other child with conversations: nothing is hidden, and nothing is mixed.
+  function others() {
+    const groups = new Map(); for (const t of everyone()) if (t.childId !== childId) groups.set(t.childId, [...(groups.get(t.childId) || []), t]); if (!groups.size) return null;
+    const box = el('div', 'ms-others');
+    for (const list of groups.values()) { const unread = list.reduce((n, t) => n + D.unread(t, viewer), 0), b = button('sp-link', '', () => goTo(list[0], 'Messages')); b.append(el('span', '', say('Conversations about ', 'محادثات ')), bdi(list[0].childName)); if (unread) { const n = el('b', 'ms-new', String(unread)); n.setAttribute('aria-label', say(unread + ' new', unread + ' جديدة')); b.append(n); } box.append(b); }
+    return box;
+  }
   const statusOf = t => D.connection(t)?.status || 'none', person = t => D.specialists().find(s => s.id === t.specialistId) || { id: t.specialistId, fullName: t.specialistName };
   const bdi = text => el('bdi', '', text), ask = (specialist, child) => 'FollowUpRequest?specialist=' + id(specialist) + '&child=' + id(child || '');
   const picture = (name, size = 22) => { const i = el('span', 'ms-icon'); i.innerHTML = svg(name, size); return i; };
@@ -47,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (all.current.length + all.past.length > 4) { const i = el('input', 'ms-search'); i.type = 'search'; i.placeholder = say('Search by name', 'دوّروا بالاسم'); i.setAttribute('aria-label', i.placeholder); i.value = search; i.oninput = () => { search = i.value; filter(); }; side.append(i); }
     rows.append(...all.current.map(row)); if (!all.current.length) rows.append(el('p', 'ms-none', say('No open conversations now.', 'ما في محادثات مفتوحة هلأ.')));
     if (all.past.length) { past.open = pastOpen || all.past.some(t => t.id === chosen); past.ontoggle = () => { pastOpen = past.open; }; past.append(el('summary', '', say('Earlier', 'السابقة') + ' (' + all.past.length + ')'), ...all.past.map(row)); rows.append(past); }
-    none.hidden = true; rows.append(none); side.append(rows);
+    none.hidden = true; rows.append(none); side.append(rows); const more = others(); if (more) side.append(more);
     function filter() { const q = search.trim().toLowerCase(); let shown = 0; rows.querySelectorAll('.ms-row').forEach(r => { r.hidden = !!q && !r.textContent.toLowerCase().includes(q); if (!r.hidden) shown++; }); none.hidden = shown > 0; if (q && past.isConnected) past.open = true; }
     if (search) filter(); return side;
   }
@@ -144,10 +155,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Someone the family already met is the easiest one to ask; without that, the list of specialists.
     const met = wanted || (S.stored('rafiqBookings') || []).filter(b => b?.childId === child && ['confirmed', 'completed', 'accepted', 'upcoming', 'scheduled'].includes(b.status)).sort((a, b) => String(b.date).localeCompare(String(a.date))).map(b => b.specialistId)[0], s = met && D.specialists().find(x => x.id === met && x.status === 'approved');
     const names = [say('Choose a specialist', 'اختاروا مختص'), say('Ask for follow-up', 'اطلبوا متابعة'), say('Write to each other once it is accepted', 'راسلوا بعض أول ما ينقبل الطلب')]; for (const n of s ? names.slice(1) : names) { const li = el('li'); li.append(el('span', '', n)); steps.append(li); }
-    text.append(el('h2', '', s ? say('Stay in touch between sessions', 'خلّيكم على تواصل بين الجلسات') : say('No conversations yet', 'ما في محادثات لسا')), el('p', '', say('A specialist can follow your child between sessions and answer what comes up at home.', 'المختص بيقدر يتابع طفلكم بين الجلسات ويجاوبكم على اللي بيصير بالبيت.')));
+    text.append(el('h2', '', s ? say('Stay in touch between sessions', 'خلّيكم على تواصل بين الجلسات') : childName() ? say('No conversations about ' + childName() + ' yet', 'ما في محادثات عن ' + childName() + ' لسا') : say('No conversations yet', 'ما في محادثات لسا')), el('p', '', say('A specialist can follow your child between sessions and answer what comes up at home.', 'المختص بيقدر يتابع طفلكم بين الجلسات ويجاوبكم على اللي بيصير بالبيت.')));
     if (s) { const known = el('div', 'ms-known'), w = el('span'); w.append(el('strong', '', S.nameOf(s)), el('small', '', S.specialtyName(s))); known.append(S.face(s), w); text.append(known); }
     acts.append(s ? link('screen-flow-primary', say('Ask for follow-up', 'اطلبوا متابعة'), ask(s.id, params.get('child') || child)) : link('screen-flow-primary', say('Find a specialist', 'لاقوا مختص'), 'Specialists')); if (s) acts.append(link('screen-flow-secondary', say('Find someone else', 'لاقوا حدا ثاني'), 'Specialists'));
-    text.append(steps, acts); box.append(text, art); return box;
+    text.append(steps, acts); const more = others(); if (more) text.append(more); box.append(text, art); return box;
   }
 
   // ---------- the page ----------
@@ -174,11 +185,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   root.dataset.noTranslate = '';
   try {
-    viewer = D.identity('parent'); const all = threads(), every = [...all.current, ...all.past], asked = params.get('thread'), specialist = params.get('specialist'), about = params.get('booking') && (S.stored('rafiqBookings') || []).find(b => b?.id === params.get('booking')), child = params.get('child') || window.RafiqFamily.selected();
+    viewer = D.identity('parent'); const asked = params.get('thread'), specialist = params.get('specialist'), about = params.get('booking') && (S.stored('rafiqBookings') || []).find(b => b?.id === params.get('booking')), child = params.get('child') || childId;
+    // A link from a notification, an appointment or a specialist may be about another child: change to that child first.
+    const linked = asked ? everyone().find(t => t.id === asked) : about || (specialist && params.get('child') ? { childId: child } : null);
+    if (linked && linked.childId !== childId && window.RafiqFamily.canAccessId(linked.childId)) return goTo(linked);
+    const all = threads(), every = [...all.current, ...all.past];
     if (asked) { chosen = every.find(t => t.id === asked)?.id || null; showChat = !!chosen; if (!chosen) problem = say('This conversation is not in your account.', 'هالمحادثة مش بحسابكم.'); }
     else if (specialist) { chosen = every.find(t => t.specialistId === specialist && t.childId === child)?.id || null; showChat = !!chosen; if (!chosen && D.specialists().some(s => s.id === specialist)) wanted = specialist; }
     else if (about) { chosen = every.find(t => t.specialistId === about.specialistId && t.childId === about.childId)?.id || null; showChat = !!chosen; }
-    if (!chosen && !wanted) { chosen = (all.current.find(t => t.childId === child) || all.current[0] || all.past[0])?.id || null; if (every.length === 1 && !problem) showChat = true; }
+    if (!chosen && !wanted) { chosen = (all.current[0] || all.past[0])?.id || null; if (every.length === 1 && !problem) showChat = true; }
     draw(); K.onLang(() => draw()); RafiqData.watchMessages(refresh, () => sending || !!document.querySelector('dialog[open]')); small.addEventListener('change', () => draw());
   } catch { root.replaceChildren(el('p', 'cr-card', say('The page could not load. Please reload it; your records are safe.', 'ما قدرنا نفتح الصفحة. حدّثوها، وسجلاتكم محفوظة.'))); }
 });

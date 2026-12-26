@@ -97,6 +97,8 @@ window.RafiqHomeArabic = {
   "TODAY’S LITTLE REMINDER": "تذكير اليوم",
   "Start the day with a quiet moment together. Listening is a good place to begin.": "ابدأ اليوم بلحظة هادئة معًا. الاستماع بداية جميلة.",
   "A parent and child reading together": "أم وطفل يقرآن معًا",
+  "Our tallest tower yet": "أطول برج عملناه",
+  "A parent and child building a tower together": "أم وطفل يبنيان برجًا معًا",
   "A new word today": "كلمة جديدة اليوم",
   "SAVED TO HER ALBUM": "حُفظت في ألبومها",
   "A photo, a first word, a small win. Keep them in your child’s own album.": "صورة، أول كلمة، إنجاز صغير. احفظها في ألبوم طفلك.",

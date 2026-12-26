@@ -110,7 +110,7 @@ public partial class BookingService(ApplicationDbContext db, FamilyService famil
                 ["commissionRate"] = p.CommissionRate * 100, ["commission"] = p.Commission, ["specialistNet"] = p.SpecialistNet,
                 ["payoutStatus"] = p.PayoutStatus, ["reference"] = p.Reference, ["provider"] = MethodName(p),
                 ["paidAt"] = p.PaidAt?.ToString("o"), ["payerId"] = p.UserId, ["refundTo"] = "original_payment_method",
-                ["transferredAt"] = p.TransferredAt?.ToString("o"), ["refundedAt"] = p.RefundedAt?.ToString("o"), ["isDemo"] = p.Method == null, ["isSandbox"] = p.Method == "cliq"
+                ["transferredAt"] = p.TransferredAt?.ToString("o"), ["refundedAt"] = p.RefundedAt?.ToString("o"), ["isDemo"] = p.Method == null, ["isSandbox"] = p.Method != null
             };
         }
         else
@@ -201,7 +201,7 @@ public partial class BookingService(ApplicationDbContext db, FamilyService famil
         }
     }
 
-    // Records a session payment that CliQ (JoPACC) confirmed. The price and commission come from the database.
+    // Records a session payment that CliQ (JoPACC) or PayPal confirmed. The price and commission come from the database.
     public async Task<Payment?> RecordSessionPaymentAsync(Booking b, string userId, string reference, string method)
     {
         if (b.Status != Confirmed || PaymentOf(b) != null) return null;
@@ -239,7 +239,7 @@ public partial class BookingService(ApplicationDbContext db, FamilyService famil
         ["amount"] = p.Amount,
         ["currency"] = p.Currency,
         ["status"] = p.Status,
-        ["method"] = p.Method == "cliq" ? "CliQ · JoPACC sandbox" : "Demo payment",
+        ["method"] = p.Method switch { "cliq" => "CliQ · JoPACC sandbox", "paypal" => "PayPal · sandbox", _ => "Demo payment" },
         ["reference"] = p.Reference,
         ["commission"] = p.Commission,
         ["specialistNet"] = p.SpecialistNet,

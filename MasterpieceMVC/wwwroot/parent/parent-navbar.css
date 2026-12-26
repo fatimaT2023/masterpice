@@ -13,23 +13,23 @@
     -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)
   }
   html body header.parent-navigation .parent-brand{grid-area:brand!important;margin:0 6px!important;align-self:center!important;transform:scale(.88);transform-origin:center}
-  html body header.parent-navigation .child-switcher{grid-area:child!important;margin:0!important;justify-self:end!important;align-self:center!important}
+  html body header.parent-navigation .child-switcher{grid-area:child!important;width:auto!important;min-width:0!important;margin:0!important;justify-self:end!important;align-self:center!important}
   html body header.parent-navigation .parent-header-actions{grid-area:actions!important;margin:0!important;display:flex!important;align-items:center!important;gap:4px!important;justify-self:end!important;align-self:center!important}
   html body header.parent-navigation .parent-primary-nav{grid-area:nav!important;display:flex!important;flex-wrap:nowrap!important;align-items:stretch!important;justify-content:center!important;gap:2px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;min-height:0!important;width:auto!important}
 
   /* Links: plain words; the open page is a button in the child's colour with its icon */
   html body header.parent-navigation .parent-primary-nav>a{
-    position:relative!important;flex:0 0 auto!important;display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:8px!important;
-    width:auto!important;min-width:0!important;height:46px!important;min-height:0!important;padding:0 15px!important;margin:0!important;
+    position:relative!important;flex:0 0 auto!important;display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+    width:auto!important;min-width:0!important;height:46px!important;min-height:0!important;padding:0 11px!important;margin:0!important;
     border-radius:999px!important;border:0!important;background:transparent!important;box-shadow:none!important;
     color:color-mix(in srgb,var(--child-theme-accent,#28675f) 40%,#2a3634)!important;font-size:15px!important;font-weight:600!important;line-height:1.2!important;white-space:nowrap!important;text-decoration:none!important;transform:none!important;transition:color .2s ease,background .2s ease
   }
   html body header.parent-navigation .parent-primary-nav>a::before,html body header.parent-navigation .parent-primary-nav>a::after{display:none!important}
   html body header.parent-navigation .parent-primary-nav>a:hover{color:var(--child-theme-accent,#28675f)!important;background:rgba(255,255,255,.7)!important}
   html body header.parent-navigation .parent-primary-nav>a.is-active,html body header.parent-navigation .parent-primary-nav>a[aria-current]{
-    padding:0 20px 0 16px!important;color:#fff!important;background:var(--child-theme-accent,#28675f)!important;box-shadow:0 12px 22px -12px rgba(var(--child-theme-rgb,40,103,95),.95)!important
+    padding:0 16px 0 13px!important;color:#fff!important;background:var(--child-theme-accent,#28675f)!important;box-shadow:0 12px 22px -12px rgba(var(--child-theme-rgb,40,103,95),.95)!important
   }
-  html[dir=rtl] body header.parent-navigation .parent-primary-nav>a:is(.is-active,[aria-current]){padding:0 16px 0 20px!important}
+  html[dir=rtl] body header.parent-navigation .parent-primary-nav>a:is(.is-active,[aria-current]){padding:0 13px 0 16px!important}
   html body header.parent-navigation .parent-primary-nav>a:focus-visible{outline:3px solid rgba(var(--child-theme-rgb,40,103,95),.5)!important;outline-offset:2px!important}
   html body header.parent-navigation .parent-primary-nav .parent-nav-icon{display:none!important}
   html body header.parent-navigation .parent-primary-nav>a:is(.is-active,[aria-current])>.parent-nav-icon{display:block!important;width:20px!important;height:20px!important;margin:0!important;flex:none!important;stroke-width:1.8}
@@ -38,7 +38,7 @@
   .parent-tabbar,.parent-top-messages{display:none!important}
 
   /* Child picker and actions: small glass chips */
-  html body header.parent-navigation .parent-child-control{height:40px!important;min-height:0!important;border-radius:999px!important;max-width:170px!important;background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.8)!important;box-shadow:none!important}
+  html body header.parent-navigation .parent-child-control{height:40px!important;min-height:0!important;border-radius:999px!important;width:auto!important;max-width:150px!important;background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.8)!important;box-shadow:none!important}
   html body header.parent-navigation .parent-child-button{padding:0 6px!important;gap:6px!important;min-height:0!important}
   html body header.parent-navigation .parent-child-avatar{width:28px!important;height:28px!important;font-size:12px!important}
   html body header.parent-navigation .parent-child-copy strong{font-size:14.5px!important}
@@ -52,12 +52,12 @@
   html body header.parent-navigation .parent-account>summary .parent-chevron{display:none!important}
 }
 /* One capsule */
-@media (min-width:1100px){
+@media (min-width:1220px){
+  html body header.parent-navigation .parent-child-dropdown{inset-inline:auto 0!important}
   html body header.parent-navigation .parent-navigation-top{grid-template-columns:auto 1fr auto auto!important;grid-template-areas:"brand nav child actions"!important}
 }
-@media (min-width:1100px) and (max-width:1240px){html body header.parent-navigation .parent-primary-nav>a{padding:0 9px!important;font-size:14px!important}}
 /* Small tablets: links on a second row inside the same capsule */
-@media (min-width:761px) and (max-width:1099px){
+@media (min-width:761px) and (max-width:1219px){
   html body header.parent-navigation .parent-navigation-top{grid-template-columns:auto 1fr auto!important;grid-template-areas:"brand child actions" "nav nav nav"!important;border-radius:26px!important}
   html body header.parent-navigation .parent-primary-nav{justify-content:space-between!important}
   html body header.parent-navigation .parent-primary-nav>a{flex:0 1 auto!important}

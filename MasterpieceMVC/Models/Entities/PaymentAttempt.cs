@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MasterpieceMVC.Models.Entities;
 
-// One payment request sent to JoPACC (CliQ). A Payment row is only created after JoPACC confirms it.
+// One payment request sent to JoPACC (CliQ) or PayPal. A Payment row is only created after they confirm it.
 public class PaymentAttempt
 {
     [Key]
@@ -32,17 +32,26 @@ public class PaymentAttempt
     [MaxLength(3)]
     public string Currency { get; set; } = string.Empty;
 
+    [Required]
+    [MaxLength(30)]
+    public string Method { get; set; } = "cliq";             // cliq | paypal
+    // What PayPal was asked for: it has no dinar, so the price above is charged in dollars.
+    [Column(TypeName = "decimal(10,2)")]
+    public decimal? ChargedAmount { get; set; }
+    [MaxLength(3)]
+    public string? ChargedCurrency { get; set; }
+
     [MaxLength(100)]
-    public string? MessageId { get; set; }                   // JoPACC reference
+    public string? MessageId { get; set; }                   // JoPACC reference, or the PayPal order
     [MaxLength(100)]
-    public string? InstructionId { get; set; }
+    public string? InstructionId { get; set; }               // for PayPal: the payment it took
     [Required]
     [MaxLength(64)]
-    public string EndToEnd { get; set; } = string.Empty;     // our own id, sent to JoPACC
+    public string EndToEnd { get; set; } = string.Empty;     // our own id, sent with the request
 
     [Required]
     [MaxLength(20)]
-    public string Status { get; set; } = string.Empty;       // initiated | completed | rejected | failed
+    public string Status { get; set; } = string.Empty;       // initiated | completed | rejected | failed | cancelled | refunded
 
     public int? PaymentId { get; set; }
     [ForeignKey(nameof(PaymentId))]

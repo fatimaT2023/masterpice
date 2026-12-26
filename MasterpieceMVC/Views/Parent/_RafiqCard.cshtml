@@ -1,0 +1,42 @@
+@using MasterpieceMVC.Services
+@model RafiqCard
+@{ var c = Model; var many = c.Kind == "vaccine"; var picks = c.Picks ?? []; }
+@* An action Rafiq prepared in the chat (ParentActionsService). The form goes to ParentDataController.DoForParent. *@
+<form class="ra-card" method="post" action="/parent/data/rafiq-do" lang="@(c.Arabic ? "ar" : "en")" dir="@(c.Arabic ? "rtl" : "ltr")" data-no-translate>
+  @Html.AntiForgeryToken()
+  <input type="hidden" name="childId" value="@c.ChildId"><input type="hidden" name="kind" value="@c.Kind"><input type="hidden" name="id" value="@c.Id"><input type="hidden" name="lang" value="@(c.Arabic ? "ar" : "en")">
+  <strong>@c.Title</strong><p>@c.Detail</p>
+  @if (c.Kind == "message" && picks.Count == 1)
+  {
+    <input type="hidden" name="pick" value="@picks[0].Value">
+  }
+  else if (picks.Count > 0)
+  {
+    <fieldset><legend>@c.PicksLabel</legend><div class="ra-picks">@foreach (var p in picks) { <label><input type="@(many ? "checkbox" : "radio")" name="pick" value="@p.Value" checked="@p.On" required="@(!many)"><span>@p.Label</span></label> }</div></fieldset>
+  }
+  @if (c.Kind == "booking")
+  {
+    if (c.Online && c.InPerson)
+    {
+      <fieldset><legend>@c.T("Where?", "وين؟")</legend><div class="ra-picks"><label><input type="radio" name="type" value="online" required><span>@c.T("Online", "أونلاين")</span></label><label><input type="radio" name="type" value="in-person"><span>@c.T("At the clinic", "بالعيادة")</span></label></div></fieldset>
+    }
+    else
+    {
+      <input type="hidden" name="type" value="@(c.Online ? "online" : "in-person")"><p>@(c.Online ? c.T("Online session", "جلسة أونلاين") : c.T("At the clinic", "بالعيادة"))</p>
+    }
+  }
+  @if (c.Day is { } day)
+  {
+    <label class="ra-field"><span>@c.T("Date given", "تاريخ المطعوم")</span><input type="date" name="day" value="@day.ToString("yyyy-MM-dd")" min="@c.Born?.ToString("yyyy-MM-dd")" max="@DateTime.Now.ToString("yyyy-MM-dd")" required></label>
+  }
+  @if (c.TextMax > 0)
+  {
+    <label class="ra-field"><span>@c.TextLabel</span><textarea name="text" rows="3" maxlength="@c.TextMax" dir="auto" required="@(c.Kind != "booking")">@c.Text</textarea></label>
+  }
+  @if (c.Kind == "note")
+  {
+    <label class="ra-tick"><input type="checkbox" name="worry" value="true" checked="@c.Worry"><span>@c.T("This worries me", "هالإشي مقلقني")</span></label>
+  }
+  <p class="ra-problem" role="alert"></p>
+  <div class="ra-acts"><button class="practice-btn primary">@c.Button</button><button class="practice-btn ghost" type="button" data-ra-no>@c.T("Not now", "مش هلّق")</button></div>
+</form>

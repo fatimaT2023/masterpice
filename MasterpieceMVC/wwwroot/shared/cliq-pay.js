@@ -24,5 +24,17 @@
     onStep && onStep('paid', paid);
     return { ...paid, messageId: started.messageId, instructionId: started.instructionId, environment: started.environment };
   }
-  window.RafiqCliQ = { pay };
+  // The second way to pay: a copy of the form in Views/Parent/_PayPalForm.cshtml, or null when the site has no PayPal keys.
+  // The server prices it again; the dollars here are only shown.
+  function payPal(kind, target, dinars, say) {
+    const made = document.getElementById('payPalForm'); if (!made) return null;
+    const form = made.content.firstElementChild.cloneNode(true), button = form.querySelector('button'), dollars = '$' + (Math.round(dinars * made.dataset.rate / 10 + 1e-6) / 100).toFixed(2);
+    form.elements.kind.value = kind; form.elements.target.value = target || '';
+    button.textContent = say('Pay with PayPal', 'ادفعوا بـ PayPal');
+    form.querySelector('small').textContent = say('PayPal takes dollars: ' + dollars, 'PayPal بياخذ بالدولار: ' + dollars);
+    form.addEventListener('submit', () => { button.disabled = true; button.textContent = say('Opening PayPal…', 'عم نفتح PayPal…'); });
+    window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); }, { once: true });
+    return form;
+  }
+  window.RafiqCliQ = { pay, payPal };
 })();

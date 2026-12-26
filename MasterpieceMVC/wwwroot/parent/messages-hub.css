@@ -103,3 +103,6 @@ html body dialog.cr-dialog:has(.ms-window){width:min(620px,calc(100vw - 28px))}
  .ms-empty{grid-template-columns:minmax(0,1fr);min-height:0;gap:22px;padding:24px 20px}.ms-art{order:-1;max-width:250px;gap:10px}.ms-say{padding:14px 16px;gap:8px}.ms-say.is-last{display:none}
 }
 @media(max-width:640px){#messagesHub .ap-head .screen-flow-secondary{width:auto}}
+
+/* The other children's conversations: one quiet line each */
+.ms-others{display:flex;flex-wrap:wrap;gap:4px 18px;padding:10px 12px}.ms-others .sp-link{display:inline-flex;align-items:center;gap:6px}.ms-start .ms-others{padding:0}

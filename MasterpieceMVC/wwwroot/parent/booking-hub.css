@@ -53,3 +53,9 @@
 .bk-step .about-integration h3{margin:10px 0 6px;font-size:15px}
 .bk-step .about-integration pre{max-height:150px;overflow:auto;margin:0 0 10px;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.8);font:inherit;font-size:14.5px;line-height:1.6;white-space:pre-wrap}
 .child-records .bk-step .about-integration button{justify-self:start;margin:0;border:1px solid rgba(var(--cp-rgb),.3);border-radius:99px;background:#fff;color:var(--cp);font-weight:700}
+
+/* PayPal, beside the CliQ button (Views/Parent/_PayPalForm.cshtml) */
+.pp-form{display:grid;gap:6px;margin:0;text-align:center}.pp-form[hidden]{display:none}.pp-form button{width:100%}.pp-form small{font-size:13px;color:var(--cp-muted)}
+.ap-actions:has(>.pp-form){align-items:flex-start}.ap-actions:has(>.pp-form)>button{flex:none;min-height:48px;align-self:flex-start}
+.ck-pay:has(>.pp-form)>button{width:100%}.ck-done :is(.in-en,.in-ar){font:inherit!important;font-variation-settings:inherit!important;letter-spacing:inherit!important}
+@media(max-width:640px){.ap-actions>.pp-form{flex:1 1 100%;width:100%}.ap-actions:has(>.pp-form)>button{align-self:stretch}}

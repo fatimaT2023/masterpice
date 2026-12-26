@@ -1,0 +1,92 @@
+@* The sky of "A day with RAFIQ", drawn by the graphics card (used by /home/day.js).
+   First a small picture of the light in the air for this hour, then clouds, hills, stars, moon and the floor of the room over it. *@
+<script id="dySkyLight" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2 R,Q;uniform float P,F;
+#define HZ (F+.10)   // the horizon sits just above the floor of the room
+vec2 rs(vec3 o,vec3 d,float r){float b=dot(o,d),c=dot(o,o)-r*r,q=b*b-c;if(q<0.)return vec2(1e5,-1e5);q=sqrt(q);return vec2(-b-q,-b+q);}
+vec3 atm(vec3 d,vec3 l){const float RP=6371e3,RA=6471e3;vec3 o=vec3(0,RP+400.,0);vec2 q=rs(o,d,RA);float ds=q.y/14.;float t=0.,oR=0.,oM=0.;vec3 tR=vec3(0),tM=vec3(0),kR=vec3(5.5e-6,13e-6,22.4e-6);float mu=dot(d,l),g=.78;
+float pR=.0597*(1.+mu*mu),pM=.119*((1.-g*g)*(1.+mu*mu))/((2.+g*g)*pow(1.+g*g-2.*mu*g,1.5));
+for(int i=0;i<14;i++){vec3 p=o+d*(t+ds*.5);float H=length(p)-RP,a=exp(-H/8000.)*ds,b=exp(-H/1200.)*ds;oR+=a;oM+=b;float e=rs(p,l,RA).y/6.,jt=0.,jR=0.,jM=0.;for(int j=0;j<6;j++){float k=length(p+l*(jt+e*.5))-RP;jR+=exp(-k/8000.)*e;jM+=exp(-k/1200.)*e;jt+=e;}
+vec3 at=exp(-(kR*(oR+jR)+18e-6*(oM+jM)));tR+=a*at;tM+=b*at;t+=ds;}return 21.*(pR*kR*tR+pM*18e-6*tM);}
+// where the sun is: d goes 0 (rise) to 1 (set) and on into the night
+vec2 sunAt(float A,out float el,out float d){
+  d=clamp(P/.64,0.,1.35);vec2 s=vec2(mix(-.36,.37,d)*A,sin(d*3.1416)*.25+.012);
+  el=s.y*(d>1.?1.7:2.5);s.y*=min(1.,(.76-HZ)*4.);return s;
+}
+void main(){
+  vec2 u=gl_FragCoord.xy/Q;float A=R.x/R.y,y=u.y*u.y*.75,el,d;vec2 s=sunAt(A,el,d);
+  vec3 c=atm(normalize(vec3((u.x-.5)*A,max(y,.004)*1.25+.004,1.)),normalize(vec3(s.x,el*1.25,1.)));
+  gl_FragColor=vec4(sqrt(1.-exp(-c*.3)),1);
+}
+</script>
+<script id="dySky" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2 R;uniform float T,P,M,F,C,O,D;uniform sampler2D K;   // size, time, scroll, mirror for Arabic, floor height, floor curve, opacity, dark mode
+#define HZ (F+.10)   // the horizon sits just above the floor of the room
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
+// where the sun is: d goes 0 (rise) to 1 (set) and on into the night
+vec2 sunAt(float A,out float el,out float d){
+  d=clamp(P/.64,0.,1.35);vec2 s=vec2(mix(-.36,.37,d)*A,sin(d*3.1416)*.25+.012);
+  el=s.y*(d>1.?1.7:2.5);s.y*=min(1.,(.76-HZ)*4.);return s;
+}
+vec3 sk(vec2 v,float A){vec3 c=texture2D(K,vec2(v.x/A+.5,sqrt(clamp(v.y/.75,0.,1.)))).rgb;return -log(max(vec3(.002),1.-c*c))/.3;}
+float rg(float x,float s,float f,float a){return a*(fb(vec2(x*f+s,s))-.5);}
+void main(){
+  vec2 u=gl_FragCoord.xy/R;float A=R.x/R.y,el,d;vec2 v=vec2((u.x-.5)*A*M,u.y-HZ),s=sunAt(A,el,d);
+  vec3 sky=sk(v,A);
+  float day=smoothstep(-.12,.22,el),N=1.-smoothstep(-.26,.05,el),dusk=smoothstep(.94,1.06,d),W=exp(-pow((el+.05)*6.,2.))*smoothstep(.5,1.,d);
+  vec3 sc=mix(vec3(1.,.42,.16),vec3(1.,.95,.86),smoothstep(.02,.45,el));vec2 sd=v-s;float Z=clamp(.55+.45*A,.6,1.),r=length(sd)/Z;
+  vec3 col=sky*1.15;
+  col+=W*mix(vec3(.46,.27,.26),vec3(.11,.15,.29),smoothstep(-.02,.30,v.y))*.8;
+  col+=N*mix(vec3(.05,.10,.19),vec3(.015,.035,.085),smoothstep(0.,.6,v.y));
+  // stars
+  vec2 g=gl_FragCoord.xy/R.y*170.,id=floor(g);float q=h(id);
+  if(q>.986){vec2 c=fract(g)-.5-(vec2(h(id+7.),h(id+3.))-.5)*.6;col+=N*smoothstep(0.,.2,v.y)*exp(-dot(c,c)*55.)*(.6+1.6*h(id+1.))*(.75+.25*sin(T*1.2+q*900.));}
+  // sun
+  float up=smoothstep(-.06,.02,s.y);
+  col+=sc*up*(smoothstep(.044,.026,r)*6.+exp(-r*26.)*1.1+exp(-r*7.)*.26);
+  // moon
+  vec2 m=v-vec2(.33*A,mix(-.1,min(.27,.72-HZ),smoothstep(.70,.88,P)));m/=Z;float mr=length(m),md=.045;
+  if(mr<md*1.05){vec3 nn=vec3(m/md,sqrt(max(0.,1.-mr*mr/md/md)));float li=max(0.,dot(nn,normalize(vec3(-.3,.2,1.))));float cr=.72+.42*fb(m*42.+3.)-.25*smoothstep(.5,.62,fb(m*24.+9.));col=mix(col,vec3(.95,.95,.9)*(.45+.55*li)*cr*1.5+.02,smoothstep(md*1.03,md*.98,mr)*N);}
+  col+=N*vec3(.5,.62,.85)*(exp(-mr*13.)*.22+exp(-mr*4.)*.06);
+  // clouds
+  if(v.y>0.){
+    float z=.42/(v.y+.09);vec2 c=vec2(v.x*z*1.8+T*.012,z*2.7);float n1=fb(c*1.7+T*.01),w=fb(c+.35*n1),dn=smoothstep(.48,.72,w)*smoothstep(0.,.07,v.y);
+    vec2 to=normalize(s-v+1e-4)*.16;float sh=smoothstep(.45,.85,fb(c+to*vec2(1,-1)+.35*n1));
+    vec3 lit=sc*(1.15+.9*exp(-r*4.)),da=mix(vec3(.44,.34,.42),vec3(.70,.77,.84),smoothstep(.05,.5,el));
+    vec3 cc=mix(lit,da,sh*.85)*day+W*vec3(.34,.20,.24)+N*vec3(.06,.09,.15)*(1.+2.*exp(-mr*5.));col=mix(col,cc,dn*.92);
+  }
+  // hills, nearest first
+  vec3 hz=sk(vec2(v.x,.021),A)*1.05+N*vec3(.05,.095,.17)+W*vec3(.26,.19,.22);
+  if(v.y<.12)for(int i=3;i>=0;i--){
+    float k=float(i),x=v.x+k*3.7,f=1.1+k*.55,y=.022-k*.032+rg(x,k*9.1,f,.12+k*.01);
+    if(v.y<y){
+      float dp=y-v.y,tx=fb(vec2(x*(16.+k*10.),v.y*(30.+k*18.))+fb(vec2(x*8.,v.y*22.))*1.5),lt=clamp(.55+tx*.6-.25,0.,1.4);
+      vec3 gr=mix(vec3(.11,.27,.20),vec3(.27,.43,.27),tx);   // the greens of RAFIQ
+      vec3 b=gr*(lt*sc*1.25*day+vec3(.28,.36,.45)*day*.6)+N*vec3(.018,.042,.062)*(1.+tx)+W*vec3(.05,.06,.09);
+      col=mix(b,hz,exp(-k*.5)*.9*(1.-.2*smoothstep(0.,.08,dp)));
+      vec2 lg=vec2(x*70.,v.y*95.),li=floor(lg);
+      if(dp>.008&&h(li+k)>.972){vec2 c=fract(lg)-.5;col+=N*vec3(1.,.62,.26)*exp(-dot(c,c)*26.)*(.6+.5*h(li+2.));}
+      break;
+    }
+  }
+  col+=sc*up*exp(-r*5.)*.12;col=1.-exp(-col*1.3);col=pow(col,vec3(.84));
+  // soft like the rest of the page by day, and the top melts into the page
+  col=mix(col,1.-(1.-col)*mix(.62,.50,1.-smoothstep(0.,.3,el)),(1.-dusk)*(1.-D));col*=1.-.34*D*(1.-dusk)*(1.-exp(-max(0.,r-.035)*22.));
+  col=mix(col,vec3(.95,.92,.91),.5*(1.-smoothstep(0.,.35,el))*(1.-dusk)*(1.-D)*smoothstep(.02,.28,v.y));
+  float a=mix(1.-smoothstep(.20,.44,v.y)*.9,1.,dusk);
+  // the same curved floor as the room, lit by the hour
+  float dx=(u.x-.5)/.62,fl=F-C*(1.-sqrt(max(0.,1.-dx*dx))),px=2.5/R.y,on=smoothstep(fl+px,fl-px,u.y);
+  float low=1.-smoothstep(.04,.42,el),dp=max(0.,fl-u.y);
+  float pool=exp(-abs(v.x-s.x)*2.2)*exp(-dp*5.);                              // sunlight lying on the floor
+  vec3 lf=mix(vec3(.985,.99,.985),mix(vec3(1.,.955,.93),vec3(1.,.86,.72),pool),low);
+  lf=mix(lf,vec3(.45,.47,.61)-dp*.35,dusk);
+  lf=mix(lf,mix(vec3(.11,.185,.30),vec3(.22,.32,.47),exp(-length((u-vec2(.5+M*.12,F-.02))*vec2(1.5,3.2)))),smoothstep(.55,1.,N));
+  col*=1.-.10*(1.-on)*exp(-abs(u.y-fl)*26.);col=mix(col,lf,on);
+  a=mix(a,mix(low*.92*exp(-dp*3.)*(1.-.86*D),1.,dusk),on)*O;                             // by day the floor of the room itself shows
+  col+=(h(gl_FragCoord.xy+T)-.5)/255.;gl_FragColor=vec4(col*a,a);
+}
+</script>

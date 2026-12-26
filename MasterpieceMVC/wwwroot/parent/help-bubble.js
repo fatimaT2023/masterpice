@@ -7,6 +7,27 @@
   'use strict';
   if (window.top !== window && window.parent?.document?.getElementById('rafiqHelp')) { /* nested frames: fine */ }
   const page = location.pathname.split('/').pop() || 'ParentDashboard';
+  // The cards of something Rafiq prepared (Views/Parent/_RafiqCard.cshtml), in this helper and on the full conversation page.
+  window.RafiqActs = {
+    show(a, kept) {
+      const box = document.createElement('div'); box.className = 'ra'; box.innerHTML = a.cards || '';
+      const link = (label, href) => { const x = document.createElement('a'); x.className = 'ra-link'; x.textContent = label; x.href = href; return x; };
+      if (a.href) box.append(link(a.label, a.href));
+      box.addEventListener('click', e => { if (e.target.closest('[data-ra-no]')) e.target.closest('form').remove(); });
+      box.addEventListener('submit', async e => {
+        e.preventDefault(); const f = e.target, go = f.querySelector('.primary'), problem = f.querySelector('.ra-problem'); if (go.disabled) return;
+        go.disabled = true; problem.textContent = '';
+        const sorry = f.lang === 'ar' ? 'ما زبطت. تأكدوا من الإنترنت وجرّبوا مرة ثانية.' : 'This did not work. Check your connection and try again.';
+        try {
+          const r = await fetch(f.action, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams(new FormData(f)) }), text = await r.text();
+          if (!r.ok || r.redirected) throw Error(r.status < 500 && !r.redirected && text.length < 200 ? text : sorry);
+          const d = JSON.parse(text), done = document.createElement('p'); done.className = 'ra-done'; done.dir = f.dir; done.textContent = '✓ ' + d.text; done.setAttribute('role', 'status');
+          box.replaceChildren(done, link(d.label, d.href)); kept?.('✓ ' + d.text);
+        } catch (x) { problem.textContent = x instanceof TypeError || x instanceof SyntaxError ? sorry : x.message; go.disabled = false; }
+      });
+      return box;
+    }
+  };
   if (page === 'AiAssistant' || page === 'Onboarding') return;
   const p = (en, ar) => ({ en, ar });
   const ar = () => (document.documentElement.lang || 'ar') !== 'en';
@@ -88,6 +109,7 @@
     qa(p('I am worried about my child', 'أنا قلقانة على طفلي'), p('Start “I have a concern”: 3 short steps and you get a clear next step.', 'ابدأوا «عندي قلق»: ٣ خطوات قصيرة وبتطلعوا بخطوة واضحة.'), L('Screening', 'I have a concern', 'عندي قلق'), ['قلق', 'قلقان', 'خايف', 'worried', 'concern'])
   ];
 
+  const DO = qa(p('What can you do for me?', 'شو بتقدر تعمل إلنا؟'), p('Write it in one sentence and I prepare it. You confirm:\n• “Today she said mama”: I keep a note\n• “I want an appointment with a speech specialist on Sunday”\n• “Tell the doctor that the exercise worked”\n• “He had the 4-month vaccines today”', 'اكتبوها بجملة وحدة، وأنا بجهّزها وإنتو بتأكدوا:\n• «اليوم حكت كلمة ماما»: بسجّل ملاحظة\n• «بدي موعد مع أخصائي نطق يوم الأحد»\n• «احكي للدكتورة إنه التمرين زبط»\n• «أخد مطاعيم الـ4 أشهر اليوم»'), null, ['تعمل', 'بتقدر', 'do for']);
   const norm = s => String(s || '').toLowerCase().replace(/[ً-ْ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[؟?!.,،]/g, ' ');
   function match(text, list) {
     const q = norm(text); if (!q.trim()) return null;
@@ -105,10 +127,12 @@
   let panel, log, open = false;
 
   function say(role, text, link) {
-    const b = make('div', 'rh-msg is-' + role); b.append(make('p', '', text));
+    const b = make('div', 'rh-msg is-' + role); const words = make('p', '', text); words.dir = 'auto'; b.append(words);
     if (link) { const a = make('a', 'rh-link', t(link.label) + (ar() ? ' ←' : ' →')); a.href = link.href; b.append(a); }
     log.append(b); log.scrollTop = log.scrollHeight;
   }
+  // Something to do ("I want an appointment", "save a note") goes to Rafiq, not to the ready answers about the site.
+  const TASK = /^(بدي|بدنا|i want|we want|i need).*(موعد|جلسه|اخصاءي|اخصائي|مختص|appointment|session|specialist)|^(احجز|سجل|احفظ|اكتب|ابع[تث]|ارسل|احك|خبر|اليوم|مبارح|امبارح|اخ[ذد]|book|save|note|tell|send|write|record|today|yesterday)/;
   // ---------- the AI ----------
   let waiting = false;
   const childId = () => { try { return window.RafiqFamily?.selected?.() || ''; } catch { return ''; } };
@@ -130,10 +154,11 @@
       if (r.status === 429) return say('bot', t(p('You used today’s questions. They come back tomorrow, and Plus includes up to 30 a day.', 'خلصت أسئلة اليوم. بترجع بكرا، وبخطة Plus إلكم لحد ٣٠ سؤال باليوم.')), L('Subscription', 'See my plan', 'شوفوا خطتي'));
       if (!r.ok) throw Error(String(r.status));
       const a = await r.json();
-      if (!['record', 'safety'].includes(a.source)) { try { window.RafiqMembership?.consumeAI(); } catch {} }   // keeps the counter on the full page right
+      if (!['record', 'safety', 'action'].includes(a.source)) { try { window.RafiqMembership?.consumeAI(); } catch {} }   // keeps the counter on the full page right
       if (a.answer) {
         say('bot', a.answer);
         if (a.emergency) log.lastElementChild.classList.add('is-urgent');
+        if (a.source === 'action') { const last = log.lastElementChild; log.append(window.RafiqActs.show(a)); log.scrollTop = last.offsetTop - log.offsetTop - 8; }
         return;
       }
       await builtIn();
@@ -158,7 +183,7 @@
     log = make('div', 'rh-log'); log.setAttribute('aria-live', 'polite');
     say('bot', t(info.what()) + ' ' + t(info.benefit));
     const quick = make('div', 'rh-quick');
-    const items = [...info.qs, ...GLOBAL.filter(g => !info.qs.some(q => t(q.q) === t(g.q)))].slice(0, Math.max(4, info.qs.length));
+    const items = [DO, ...info.qs, ...GLOBAL.filter(g => !info.qs.some(q => t(q.q) === t(g.q)))].slice(0, Math.max(4, info.qs.length));
     for (const item of items.slice(0, 5)) { const b = make('button', 'rh-chip', t(item.q)); b.type = 'button'; b.onclick = () => answer(item); quick.append(b); }
     const guide = window.RafiqParentStepGuide?.guides?.[page];
     if (Array.isArray(guide) && guide.length) {
@@ -167,14 +192,14 @@
       quick.prepend(b);
     }
     const form = make('form', 'rh-form');
-    const input = make('input'); input.type = 'text'; input.maxLength = 500; input.placeholder = t(p('Ask about this page or your child…', 'اسألوا عن الصفحة أو عن طفلكم…')); input.setAttribute('aria-label', input.placeholder);
+    const input = make('input'); input.type = 'text'; input.maxLength = 500; input.placeholder = t(p('Ask, or tell me what to do…', 'اسألوا، أو احكولي شو أعمل…')); input.setAttribute('aria-label', input.placeholder);
     const send = make('button', 'rh-send', ar() ? '←' : '→'); send.type = 'submit'; send.setAttribute('aria-label', t(p('Send', 'إرسال')));
     form.append(input, send);
     form.onsubmit = e => {
       e.preventDefault(); const text = input.value.trim(); if (!text || waiting) return; input.value = ''; quick.hidden = true;   // room for the conversation
       say('me', text);
       // A short question about using the site has a ready answer; a worry or anything longer goes to the AI.
-      const hit = text.split(/\s+/).length <= 8 ? match(text, [...info.qs, ...GLOBAL.filter(g => g.link?.href !== 'Screening')]) : null;
+      const hit = text.split(/\s+/).length <= 8 && !TASK.test(norm(text).trim()) ? match(text, [DO, ...info.qs, ...GLOBAL.filter(g => g.link?.href !== 'Screening')]) : null;
       if (hit) setTimeout(() => { say('bot', t(hit.a), hit.link); offerAI(text); }, 220); else askAI(text);
     };
     const full = make('a', 'rh-full', t(p('Open the full conversation', 'افتحوا المحادثة كاملة'))); full.href = 'AiAssistant';

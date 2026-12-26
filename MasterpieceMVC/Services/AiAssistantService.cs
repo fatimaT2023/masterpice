@@ -95,7 +95,8 @@ public partial class AiAssistantService(ApplicationDbContext db, FamilyService f
 
     // ---------- asking ----------
 
-    public async Task<Answer> AskAsync(ApplicationUser me, Child child, string? questionId, string? replyId, string? question, CancellationToken cancel)
+    public async Task<Answer> AskAsync(ApplicationUser me, Child child, string? questionId, string? replyId, string? question, CancellationToken cancel,
+        Func<string, Task<(string Show, string Keep)?>>? act = null)
     {
         var text = (question ?? "").Trim();
         if (text.Length is 0 or > MaxQuestion) return new Answer(400, "Write a question of up to 1000 characters.");
@@ -120,6 +121,15 @@ public partial class AiAssistantService(ApplicationDbContext db, FamilyService f
             Store(me, child, replyId!, "ai", record, "record");
             await db.SaveChangesAsync();
             return new Answer(200, null, record, "record", await RemainingAsync(child.FamilyId));
+        }
+
+        // Something to do instead of a question (ParentActionsService): the page shows a card, and the allowance is not used.
+        if (act != null && await act(text) is { } prepared)
+        {
+            Store(me, child, questionId!, "user", text, null);
+            Store(me, child, replyId!, "ai", prepared.Keep, ParentActionsService.Source);
+            await db.SaveChangesAsync();
+            return new Answer(200, null, prepared.Show, ParentActionsService.Source, await RemainingAsync(child.FamilyId));
         }
 
         var limit = await DailyLimitAsync(child.FamilyId);
@@ -198,7 +208,10 @@ public partial class AiAssistantService(ApplicationDbContext db, FamilyService f
             When the family asks for help, give one sentence of explanation, then 2 or 3 simple steps to try at home.
             Your scope is the child's growth, play, routines and care, and how to use RAFIQ. For anything else, say kindly
             in one sentence that you can only help with the child.
-            You cannot see appointments, vaccines or reports, and you cannot book or change anything. Never claim you did.
+            You cannot see appointments, vaccines or reports, and you never change anything yourself. Never claim you did.
+            The site can prepare four things when the parent asks for them in one clear sentence: save a note, book an appointment, write to their
+            specialist, record a vaccine. When it fits, tell them they can write it here, for example
+            {(arabic ? "«بدي موعد مع أخصائي نطق يوم الأحد»" : "“I want an appointment with a speech specialist on Sunday”")}. Cancelling is done on the Appointments page.
             Rules:
             - You do not diagnose and you do not prescribe medicines or doses. You may describe what is common at an age.
             - When something sounds worrying, or the parent is unsure, suggest booking the right specialist on RAFIQ.
@@ -352,6 +365,14 @@ public partial class AiAssistantService(ApplicationDbContext db, FamilyService f
     }
 
     // ---------- the chat itself ----------
+
+    // A line the site itself adds to the chat, once: "the note was saved".
+    internal async Task KeepAsync(ApplicationUser me, Child child, string id, string text, string source)
+    {
+        if (await db.AiChatMessages.AnyAsync(m => m.ClientId == id)) return;
+        Store(me, child, id, "ai", text, source);
+        await db.SaveChangesAsync();
+    }
 
     // Messages the page keeps on its own (emergency replies and the built-in answers when no model answered).
     public async Task<Answer> SaveLocalAsync(ApplicationUser me, Child child, JsonObject message)

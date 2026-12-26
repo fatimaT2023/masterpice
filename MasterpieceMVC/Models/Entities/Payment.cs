@@ -28,7 +28,7 @@ public class Payment
     [MaxLength(100)]
     public string? Reference { get; set; }
     [MaxLength(30)]
-    public string? Method { get; set; }                      // cliq (JoPACC); null = older demo payment
+    public string? Method { get; set; }                      // cliq (JoPACC) or paypal; null = older demo payment
     public DateTime? TransferredAt { get; set; }
     public DateTime? RefundedAt { get; set; }
 

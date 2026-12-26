@@ -1,0 +1,61 @@
+@model MasterpieceMVC.Controllers.CheckoutController.PayPalResult
+@using System.Globalization
+@functions {
+    // The page follows the family's language, which the browser knows: both are written, and the style below shows one.
+    static Microsoft.AspNetCore.Html.IHtmlContent T(string en, string ar) => new Microsoft.AspNetCore.Html.HtmlString(
+        "<span class=\"in-en\">" + System.Net.WebUtility.HtmlEncode(en) + "</span><span class=\"in-ar\">" + System.Net.WebUtility.HtmlEncode(ar) + "</span>");
+    static string Number(decimal? n, string shape = "0.##") => (n ?? 0).ToString(shape, CultureInfo.InvariantCulture);
+    static string Arabic(string error) =>
+        error.Contains("already paid") || error.Contains("already has an active") ? "هاد مدفوع أصلًا. ما في داعي تدفعوا مرة ثانية."
+        : error.Contains("You left PayPal") ? "طلعتوا من PayPal قبل الدفع. ما انسحب إشي."
+        : error.Contains("not approved") ? "ما انوافق على الدفعة بـ PayPal. ما انسحب إشي."
+        : error.Contains("still checking") ? "PayPal لسا عم يفحص الدفعة. حدّثوا الصفحة بعد شوي."
+        : error.Contains("Too many") ? "محاولات كثيرة. استنّوا شوي وجرّبوا مرة ثانية."
+        : error.Contains("has passed") ? "فات وقت هالجلسة. اطلبوا وقت ثاني."
+        : error.Contains("could not reach") ? "ما قدرنا نوصل لـ PayPal. تأكدوا من الإنترنت وجرّبوا مرة ثانية."
+        : error.Contains("was returned") ? "ما قدرنا نكمّل، ورجعنا المبلغ كامل."
+        : error.Contains("send it to us") ? "انسحب المبلغ بس ما تسجّل. ابعتولنا رقم الدفعة وبنرجّعه: " + error.Split("number is ").Last().Split(':')[0]
+        : "ما زبط الدفع، وما تسجّل إشي. جرّبوا مرة ثانية.";
+}
+@{
+    Layout = "_Layout";
+    ViewData["HtmlAttributes"] = @" lang=""en""";
+    ViewData["BodyAttributes"] = @" class=""parent-cycle-video""";
+    var plan = Model.Kind == "subscription";
+    var visit = Model.Attempt?.Booking?.ClientId;
+}
+@section Head {
+
+<script src="../shared/family-access.js"></script><script src="../shared/account-status.js"></script><script src="../shared/account-access.js" defer></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Payment | RAFIQ</title><script src="parent-setup-utils.js"></script><script src="age-content.js"></script><script src="../shared/membership.js"></script><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@@9..144,500..700,0..100&family=El+Messiri:wght@@500;600;700&family=Bricolage+Grotesque:wght@@500;600;700;800&family=Figtree:wght@@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="today.css"><link rel="stylesheet" href="notifications.css"><link rel="stylesheet" href="screening-flow.css"><link rel="stylesheet" href="parent-cycle-glass.css"><link rel="stylesheet" href="../public/rafiq-typography.css"><link rel="stylesheet" href="parent-sidebar.css"><partial name="~/Views/Parent/_NavStyles.cshtml" /><link rel="stylesheet" href="parent-background.css"><link rel="stylesheet" href="parent-layout.css"><link rel="stylesheet" href="../shared/site-language.css"><link rel="stylesheet" href="../shared/membership.css"><script src="child-appearance.js"></script><link rel="stylesheet" href="parent-journey.css"><script src="parent-journey.js" defer></script><link rel="stylesheet" href="family-journey.css"><script src="child-history-model.js"></script><script src="family-context-ui.js" defer></script><link rel="stylesheet" href="parent-guidance.css"><link rel="stylesheet" href="child-records.css"><link rel="stylesheet" href="specialist-hub.css"><link rel="stylesheet" href="booking-hub.css"><link rel="stylesheet" href="appointments-hub.css"><link rel="stylesheet" href="account-hub.css"><link rel="stylesheet" href="support-space.css">
+<style>html[lang=ar] .in-en,html:not([lang=ar]) .in-ar{display:none}</style>
+}
+<div class="parent-static-background" aria-hidden="true"></div><div id="parentSidebarMount"></div><script src="parent-sidebar.js"></script>
+<main class="main-content child-records" data-no-translate>
+  <section class="cr-card bk-done ck-done">
+    <span class="bk-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="@(Model.Paid ? "M5 12.5l4.5 4.5L19 7.5" : "M12 7v6m0 4v.01")"/></svg></span>
+    @if (Model.Paid)
+    {
+        <h1>@(plan ? T("Your family is on Plus", "عيلتكم صارت على Plus") : T("Paid. Your appointment is confirmed", "اندفع، وموعدكم تأكد"))</h1>
+        <p>@(plan ? T("Thank you. Everything is open now.", "شكرًا إلكم. كل إشي انفتح.") : T("Thank you. The specialist can see it now.", "شكرًا إلكم. المختص بيشوف هالشي هلأ."))</p>
+        <dl class="bk-rows">
+          <div><dt>@T("Paid", "المبلغ")</dt><dd>@T(Number(Model.Payment!.Amount) + " JOD", Number(Model.Payment.Amount) + " دينار")</dd></div>
+          <div><dt>@T("With", "عن طريق")</dt><dd>@T("PayPal, trial payment", "PayPal، دفع تجريبي")</dd></div>
+          <div><dt>@T("In dollars", "بالدولار")</dt><dd dir="ltr">$@Number(Model.Attempt?.ChargedAmount, "0.00")</dd></div>
+          <div><dt>@T("Payment number", "رقم الدفعة")</dt><dd dir="ltr">@Model.Payment.Reference</dd></div>
+        </dl>
+        <div class="bk-actions">
+          <a class="screen-flow-primary" href="@(plan ? "Subscription" : "Bookings?booking=" + Uri.EscapeDataString(visit ?? ""))">@(plan ? T("See my plan", "شوفوا خطتكم") : T("See the appointment", "شوفوا الموعد"))</a>
+          <a class="screen-flow-secondary" href="ParentDashboard">@T("Go to the home page", "روحوا للرئيسية")</a>
+        </div>
+    }
+    else
+    {
+        <h1>@T("The payment did not go through", "ما زبط الدفع")</h1>
+        <p>@T(Model.Error ?? "", Arabic(Model.Error ?? ""))</p>
+        <div class="bk-actions">
+          @if (Model.Kind != "session") { <a class="screen-flow-primary" href="Payment">@T("Back to the plan", "رجوع للخطة")</a> }
+          <a class="@(Model.Kind == "session" ? "screen-flow-primary" : "screen-flow-secondary")" href="Bookings">@T("My appointments", "مواعيدي")</a>
+        </div>
+    }
+  </section>
+</main><script src="notifications.js"></script><script src="../shared/appointments.js" defer></script><script src="../shared/specialist-public.js" defer></script><script src="parent-services-kit.js" defer></script><script src="specialist-common.js" defer></script><script src="../home/home-ar.js" defer></script><script src="../shared/site-ar.js" defer></script><script src="../shared/site-identity.js" defer></script><script src="parent-journey-ar.js" defer></script><script src="parent-guidance.js" defer></script><script src="parent-services-ar.js" defer></script><script src="../shared/site-language.js" defer></script>

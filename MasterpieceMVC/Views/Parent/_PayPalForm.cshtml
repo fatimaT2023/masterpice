@@ -1,0 +1,15 @@
+@using MasterpieceMVC.Services
+@inject IConfiguration Config
+@* The PayPal button of the payment pages: an ordinary form to CheckoutController.PayPal, which sends the family to PayPal.
+   shared/cliq-pay.js puts a copy beside the CliQ button. Nothing is here until the site has its PayPal keys. *@
+@if (PayPalService.IsReady(Config))
+{
+    <template id="payPalForm" data-rate="@PayPalService.ToDollars(1000, Config).ToString("0", System.Globalization.CultureInfo.InvariantCulture)">
+        <form class="pp-form" method="post" action="/parent/checkout/paypal">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="kind"><input type="hidden" name="target">
+            <button class="screen-flow-secondary" type="submit"></button>
+            <small></small>
+        </form>
+    </template>
+}

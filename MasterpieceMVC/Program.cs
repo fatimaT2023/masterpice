@@ -72,6 +72,7 @@ builder.Services.AddScoped<MasterpieceMVC.Services.CheckoutService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.AiToolsService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.ConcernCoachService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.NoteAdviceService>();
+builder.Services.AddScoped<MasterpieceMVC.Services.ParentActionsService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.StaffAssistantService>();
 builder.Services.AddMemoryCache();
 // Payments go to the JoPACC (CliQ) sandbox: no real money moves. Address and paths are in JoPacc in appsettings.json.
@@ -79,6 +80,12 @@ builder.Services.AddHttpClient<MasterpieceMVC.Services.JoPaccService>(client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["JoPacc:BaseUrl"] ?? throw new InvalidOperationException("JoPacc:BaseUrl is missing."));
     client.Timeout = TimeSpan.FromSeconds(builder.Configuration.GetValue("JoPacc:TimeoutSeconds", 20));
+});
+// PayPal's sandbox, the second way to pay. The keys are PayPal:ClientId and PayPal:Secret in the user secrets.
+builder.Services.AddHttpClient<MasterpieceMVC.Services.PayPalService>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["PayPal:BaseUrl"] ?? throw new InvalidOperationException("PayPal:BaseUrl is missing."));
+    client.Timeout = TimeSpan.FromSeconds(builder.Configuration.GetValue("PayPal:TimeoutSeconds", 20));
 });
 // AI answers come from Groq when a key is set, otherwise from Ollama on this machine (AiModelClient sets the time limits).
 builder.Services.AddScoped<MasterpieceMVC.Services.AiModelClient>();

@@ -1,60 +1,84 @@
-/* A day with RAFIQ: scrolling moves the sun across the room and into night. Three moments appear on the way,
-   and at night the baby from the top of the page comes back, sleepy. */
+/* A day with RAFIQ: scrolling moves the sun across the sky behind the room and into night (the sky is drawn by Views/Home/_DaySky.cshtml).
+   Three moments appear on the way, and at night the baby from the top of the page comes back, sleepy. */
 (() => {
 'use strict';
 const section = document.querySelector('#parents.dy-story'); if (!section) return;
 const $ = s => section.querySelector(s);
-const stage = $('.dy-stage'), head = $('.dy-head'), warm = $('.dy-warm'), night = $('.dy-night'), stars = $('.dy-stars'), orb = $('.dy-orb'), end = $('.dy-end'), babyBox = $('.dy-baby');
+const stage = $('.dy-stage'), warm = $('.dy-warm'), night = $('.dy-night'), end = $('.dy-end'), babyBox = $('.dy-baby'), photo = $('.dy-photo'), video = $('video');
 const moments = [...section.querySelectorAll('.dy-moment')];
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (n, a = 0, b = 1) => Math.max(a, Math.min(b, n)), smooth = n => { n = clamp(n); return n * n * (3 - 2 * n); };
 const band = (p, a, b, f = .05) => smooth((p - a) / f) * (1 - smooth((p - b) / f));
-for (let i = 0; i < 34; i++) {                                         // the same stars every time
-  const s = document.createElement('i'), r = Math.sin(i * 91.7) * 43758.5, q = r - Math.floor(r), r2 = Math.sin(i * 37.1) * 9137.3, q2 = r2 - Math.floor(r2);
-  s.style.cssText = `left:${(q * 96 + 2).toFixed(1)}%;top:${(q2 * 92 + 4).toFixed(1)}%;animation-delay:${(-q * 3).toFixed(2)}s;transform:scale(${(.5 + q2).toFixed(2)})`;
-  stars.append(s);
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+/* The sky. Returns null when the browser cannot draw it, then two plain colours take its place. */
+function makeSky(canvas) {
+  const g = canvas.getContext('webgl', { antialias: false }); if (!g) return null;
+  const program = id => {
+    const p = g.createProgram();
+    for (const [type, code] of [[g.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'], [g.FRAGMENT_SHADER, document.getElementById(id).textContent]]) {
+      const s = g.createShader(type); g.shaderSource(s, code); g.compileShader(s); g.attachShader(p, s);
+    }
+    g.bindAttribLocation(p, 0, 'a'); g.linkProgram(p);
+    return g.getProgramParameter(p, g.LINK_STATUS) ? { p, at: n => g.getUniformLocation(p, n) } : null;
+  };
+  const light = program('dySkyLight'), sky = program('dySky'); if (!light || !sky) return null;
+  g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+  g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
+  const LW = 160, LH = 96, air = g.createTexture(), box = g.createFramebuffer();
+  g.bindTexture(g.TEXTURE_2D, air); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, LW, LH, 0, g.RGBA, g.UNSIGNED_BYTE, null);
+  for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v);
+  g.bindFramebuffer(g.FRAMEBUFFER, box); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, air, 0);
+  const l = Object.fromEntries(['R', 'Q', 'P', 'F'].map(n => [n, light.at(n)])), u = Object.fromEntries(['R', 'T', 'P', 'M', 'F', 'C', 'O', 'D'].map(n => [n, sky.at(n)]));
+  return (scale, time, p, mirror, floor, opacity) => {
+    const W = stage.clientWidth, H = stage.clientHeight, w = Math.round(W * scale), h = Math.round(H * scale);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    g.bindFramebuffer(g.FRAMEBUFFER, box); g.viewport(0, 0, LW, LH); g.useProgram(light.p);
+    g.uniform2f(l.R, w, h); g.uniform2f(l.Q, LW, LH); g.uniform1f(l.P, p); g.uniform1f(l.F, floor); g.drawArrays(g.TRIANGLES, 0, 3);
+    g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, w, h); g.useProgram(sky.p);
+    g.uniform2f(u.R, w, h); g.uniform1f(u.T, time); g.uniform1f(u.P, p); g.uniform1f(u.M, mirror); g.uniform1f(u.F, floor); g.uniform1f(u.C, 100 / H); g.uniform1f(u.O, opacity);
+    g.uniform1f(u.D, document.documentElement.dataset.mode === 'dark' ? 1 : 0);
+    g.drawArrays(g.TRIANGLES, 0, 3);
+  };
 }
-if (reduced) { end.inert = false; return; }
-let raf = 0, active = false, last = 0, now = 0, fig = null, dist = 1, blinkAt = 3;
+let sky, live = $('.dy-live'), scale = .75, slow = 0;
+const flat = () => { sky = null; section.classList.add('is-flat'); };
+live.addEventListener('webglcontextlost', flat);
+
+let raf = 0, active = false, last = 0, now = 0, fig = null, blinkAt = 3, p = null;
 function frame(t) {
-  raf = 0; if (!active || document.hidden) { last = 0; return; }
-  const dt = last ? Math.min(.05, (t - last) / 1000) : .016; last = t; now += dt;
-  dist = Math.max(1, section.offsetHeight - stage.offsetHeight);
-  const p = -section.getBoundingClientRect().top / dist;
-  const arrive = smooth((p + .2) / .25), n = smooth((p - .56) / .12) * (1 - smooth((p - .9) / .1));   // morning comes back as you leave, into the same blue room
-  warm.style.opacity = String(arrive * (1 - smooth((p - .3) / .12)) * .95);
-  night.style.opacity = String(n);
-  stars.style.opacity = String(smooth((p - .62) / .1));
+  raf = 0; if (!active || document.hidden) { last = 0; p = null; video.pause(); return; }
+  if (sky === undefined && !(sky = makeSky(live))) flat();
+  const gap = last ? t - last : 16, dt = Math.min(.05, gap / 1000); last = t; now += dt;
+  if (gap > 26 && gap < 200) { if (++slow > 24 && scale > .4) { scale -= .1; slow = 0; } } else if (slow) slow -= .5;   // slower computers get a softer sky, not a jumpy one
+  const at = -section.getBoundingClientRect().top / Math.max(1, section.offsetHeight - stage.offsetHeight);
+  p = p === null || Math.abs(at - p) > .6 ? at : p + (at - p) * (1 - Math.exp(-Math.min(.1, gap / 1000) * 9));          // the sun glides after the scroll
+  const ar = document.documentElement.lang === 'ar', way = ar ? -1 : 1;
+  const shown = smooth((at + .09) / .11) * (1 - smooth((at - .92) / .08));                                             // the light comes up in the room, and morning returns as you leave
+  const n = smooth((p - .61) / .05) * smooth(shown * 1.8 - .5);
+  if (sky) { if (shown > 0 || live.dataset.on) sky(scale, now, clamp(p), way, parseFloat(getComputedStyle(stage).getPropertyValue('--floor')) / 100 || .3, shown); live.dataset.on = shown > 0 ? '1' : ''; }
+  else { warm.style.opacity = String(shown * (1 - n)); night.style.opacity = String(n); }
   section.style.setProperty('--n', n.toFixed(3)); section.classList.toggle('is-night', n > .5);
-  // the sun rises on the left, crosses the sky, and comes back as the moon
-  const W = stage.clientWidth, H = stage.clientHeight, ar = document.documentElement.lang === 'ar';
-  const day = clamp((p + .05) / .6), ox = (ar ? 1 - (.12 + day * .76) : .12 + day * .76) * W, sky = head.offsetTop + head.offsetHeight + 46,   // the sun stays below the heading
-    oy = Math.max(sky, (.42 - Math.sin(day * Math.PI) * .2) * H) + (1 - arrive) * 80;
-  const small = W <= 800, moonX = (ar ? (small ? .14 : .2) : (small ? .86 : .8)) * W, ux = ox + (moonX - ox) * n, uy = oy + ((small ? .33 : .24) * H - oy) * n;
-  orb.style.transform = `translate(${ux.toFixed(1)}px,${uy.toFixed(1)}px) scale(${(.7 + .3 * arrive).toFixed(2)})`;
-  orb.style.opacity = String(arrive * (1 - n * .0));
-  const show = [band(p, .04, .26), band(p, .3, .52), band(p, .64, 1.2)];
+  const show = [band(p, .03, .24), band(p, .34, .53), band(p, .72, 1.4)];
   moments.forEach((m, i) => {
     const o = show[i]; m.style.opacity = String(o); m.classList.toggle('is-on', o > .6); m.inert = o < .6;
-    const card = m.querySelector('.dy-card'), lift = (1 - o) * 26;
-    if (card) card.style.translate = `0 ${lift.toFixed(1)}px`;
+    m.querySelector('.dy-card').style.translate = `0 ${((1 - o) * 26).toFixed(1)}px`;
   });
-  const photo = $('.dy-photo');
-  if (photo) { const o = show[1]; photo.style.translate = `0 ${((1 - o) * -90).toFixed(1)}px`; photo.style.rotate = `${((1 - o) * (ar ? 14 : -14) + Math.sin(now * .9) * 1.2).toFixed(2)}deg`; }
-  const fin = smooth((p - .84) / .06); end.style.opacity = String(fin); end.classList.toggle('is-on', fin > .6); end.inert = fin < .6;
+  photo.style.translate = `0 ${((1 - show[1]) * -60).toFixed(1)}px`; photo.style.rotate = `${(way * (1 - show[1]) * -10 + Math.sin(now * .9) * .8).toFixed(2)}deg`;
+  if (show[1] > .05) { if (video.paused) video.play().catch(() => {}); } else if (!video.paused) video.pause();
+  const fin = smooth((p - .8) / .06); end.style.opacity = String(fin); end.classList.toggle('is-on', fin > .6); end.inert = fin < .6;
   if (fig && show[2] > .01) {
     // sleepy: eyes half closed; every few seconds they close, the head drops a little, then he stirs
     const c = (now % 6.5) / 6.5, doze = c < .55 ? smooth((c - .2) / .3) : 1 - smooth((c - .75) / .12);
     let blink = .5 + doze * .5; const b = now - blinkAt;
     if (doze < .3 && b > 0) blink = Math.max(blink, b < .1 ? 1 : 0); if (b > 4) blinkAt = now + 2 + (now * 7 % 3);
     const breath = .5 + .5 * Math.sin(now * 1.3);
-    fig.draw({ roll: (ar ? -1 : 1) * (.06 + doze * .12), gazeX: 0, gazeY: 2 + doze * 2, blink, hair: Math.sin(now * .8) * .2, breath, laugh: 0,
-      bodyX: 0, bodyY: doze * 3, bodyRoll: 0, squash: doze * .01, arm: -.95, hand: 0, phase: 0, gait: 0, dir: 1, headX: (ar ? -1 : 1) * doze * 6, headY: doze * 10 });
+    fig.draw({ roll: way * (.06 + doze * .12), gazeX: 0, gazeY: 2 + doze * 2, blink, hair: Math.sin(now * .8) * .2, breath, laugh: 0,
+      bodyX: 0, bodyY: doze * 3, bodyRoll: 0, squash: doze * .01, arm: -.95, hand: 0, phase: 0, gait: 0, dir: 1, headX: way * doze * 6, headY: doze * 10 });
   }
   raf = requestAnimationFrame(frame);
 }
 const run = () => { if (!raf && active) raf = requestAnimationFrame(frame); };
-new IntersectionObserver(e => { active = e[0].isIntersecting; run(); }, { rootMargin: '10% 0px' }).observe(section);
+new IntersectionObserver(e => { active = e[0].isIntersecting; run(); }, { rootMargin: '30% 0px' }).observe(section);
 document.addEventListener('visibilitychange', () => { last = 0; run(); });
 addEventListener('resize', () => fig && fig.resize(), { passive: true });
 end.inert = true;

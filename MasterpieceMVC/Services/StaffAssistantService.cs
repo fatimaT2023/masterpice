@@ -497,9 +497,9 @@ public partial class StaffAssistantService(ApplicationDbContext db, BookingServi
         return new[] { r.Who, r.Who2 }.Any(w => Fold(w).Split(' ', StringSplitOptions.RemoveEmptyEntries) is { Length: > 0 } words && words.All(n.Contains));
     }
 
-    private static string Fold(string text) => Spaces().Replace(text.ToLowerInvariant()
+    internal static string Fold(string text) => Spaces().Replace(text.ToLowerInvariant()
         .Replace('أ', 'ا').Replace('إ', 'ا').Replace('آ', 'ا').Replace('ى', 'ي').Replace('ة', 'ه'), " ").Trim();
-    private static string Digits(string text) => string.Concat(text.Select(c => c is >= '٠' and <= '٩' ? (char)(c - '٠' + '0') : c == '٫' ? '.' : c));
+    internal static string Digits(string text) => string.Concat(text.Select(c => c is >= '٠' and <= '٩' ? (char)(c - '٠' + '0') : c == '٫' ? '.' : c));
     private static string Lines(IEnumerable<string> rows) => string.Concat(rows.Select(x => "\n• " + x));
     private static string More(int count, Request r) => count <= Shown ? "" : "\n" + r.T($"Showing {Shown} of {count}.", $"المعروض {Shown} من {count}.");
     private static string Num(decimal value) => value.ToString("0.##", CultureInfo.InvariantCulture);

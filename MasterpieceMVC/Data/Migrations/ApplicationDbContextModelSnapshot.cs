@@ -1594,6 +1594,13 @@ namespace MasterpieceMVC.Data.Migrations
                     b.Property<int?>("BookingId")
                         .HasColumnType("int");
 
+                    b.Property<decimal?>("ChargedAmount")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("ChargedCurrency")
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
                     b.Property<DateTime?>("CompletedAt")
                         .HasColumnType("datetime2");
 
@@ -1625,6 +1632,11 @@ namespace MasterpieceMVC.Data.Migrations
                     b.Property<string>("MessageId")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.Property<int?>("PaymentId")
                         .HasColumnType("int");

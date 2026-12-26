@@ -228,24 +228,22 @@
 
 <section id="parents" class="home-section dy-story" aria-labelledby="parents-title">
   <div class="dy-stage">
-    <div class="dy-sky dy-warm" aria-hidden="true"></div><div class="dy-sky dy-night" aria-hidden="true"></div><div class="dy-stars" aria-hidden="true"></div><div class="dy-orb" aria-hidden="true"></div>
+    <div class="dy-sky dy-warm" aria-hidden="true"></div><div class="dy-sky dy-night" aria-hidden="true"></div><canvas class="dy-sky dy-live" aria-hidden="true"></canvas>
     <header class="dy-head"><p class="dy-eyebrow">A DAY WITH RAFIQ</p><h2 id="parents-title">Their world. Your <em>calm</em> corner.</h2></header>
     <div class="dy-moment dy-m1">
-      <span class="dy-time">7:30 AM</span>
-      <article class="dy-card"><p class="dy-label">TODAY’S LITTLE REMINDER</p><h3>Connection before correction.</h3><p>Start the day with a quiet moment together. Listening is a good place to begin.</p></article>
+      <article class="dy-card"><p class="dy-time">7:30 AM</p><h3>Connection before correction.</h3><p>Start the day with a quiet moment together. Listening is a good place to begin.</p></article>
     </div>
     <div class="dy-moment dy-m2">
-      <span class="dy-time">4:00 PM</span>
-      <figure class="dy-photo"><img src="assets/moments/reading.jpg" alt="A parent and child reading together" loading="lazy" width="600" height="600"><span>A new word today</span></figure>
-      <article class="dy-card"><p class="dy-label">SAVED TO HER ALBUM</p><h3>The little things, kept close.</h3><p>A photo, a first word, a small win. Keep them in your child’s own album.</p></article>
+      <figure class="dy-photo"><div><video src="/home/assets/moments/together.mp4" poster="/home/assets/moments/together.jpg" preload="none" muted loop playsinline aria-label="A parent and child building a tower together"></video></div><figcaption>Our tallest tower yet</figcaption></figure>
+      <article class="dy-card"><p class="dy-time">4:00 PM</p><h3>The little things, kept close.</h3><p>A photo, a first word, a small win. Keep them in your child’s own album.</p></article>
     </div>
     <div class="dy-moment dy-m3">
-      <span class="dy-time">8:30 PM</span>
       <div class="dy-baby" aria-hidden="true"><canvas></canvas><img src="assets/hero/rig/poster.webp" alt="" loading="lazy"><span class="dy-zz"><i>z</i><i>z</i><i>z</i></span></div>
-      <article class="dy-card"><p class="dy-label">TONIGHT’S IDEA</p><h3>A calmer bedtime.</h3><p>Dim the lights, one quiet song, and a few minutes just for the two of you.</p></article>
+      <article class="dy-card"><p class="dy-time">8:30 PM</p><h3>A calmer bedtime.</h3><p>Dim the lights, one quiet song, and a few minutes just for the two of you.</p></article>
     </div>
     <div class="dy-end"><a glass="mint" asp-controller="Account" asp-action="Register">Create your family space</a></div>
   </div>
+  <partial name="_DaySky" />
 </section>
 
     <section id="openings" class="home-section sp-story" aria-labelledby="openings-title">

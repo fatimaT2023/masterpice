@@ -22,7 +22,7 @@ public static class DbSeeder
         await SeedRolesAsync(roleManager);
         await SeedLookupsAsync(db);
         await SeedLibrariesAsync(db, scope.ServiceProvider.GetRequiredService<IWebHostEnvironment>().ContentRootPath);
-        await SeedAccountsAsync(db, userManager, config, logger);
+        await SeedAccountsAsync(db, userManager, config, logger, scope.ServiceProvider);
     }
 
     private static async Task SeedRolesAsync(RoleManager<IdentityRole> roleManager)
@@ -114,7 +114,7 @@ public static class DbSeeder
 
     // Accounts and passwords come from configuration ("Seed" section), never from code.
     private static async Task SeedAccountsAsync(ApplicationDbContext db, UserManager<ApplicationUser> userManager,
-        IConfiguration config, ILogger logger)
+        IConfiguration config, ILogger logger, IServiceProvider services)
     {
         var admin = await EnsureUserAsync(userManager, config.GetSection("Seed:Admin"), AppRoles.Admin, logger);
 
@@ -168,6 +168,12 @@ public static class DbSeeder
                     { SpecialistId = seeded.SpecialistId, DayOfWeek = day, StartTime = new TimeOnly(9, 0), EndTime = new TimeOnly(17, 0), SlotMinutes = 60 });
             await db.SaveChangesAsync();
         }
+
+        // Three filled children for the seeded mother, to show the site with (only when asked for in the settings).
+        if (parent != null && specialistUser != null && config.GetValue("Seed:Parent:SampleFamily", false))
+            await SampleFamilySeeder.SeedAsync(db, parent, specialistUser,
+                await services.GetRequiredService<Services.SpecialistDirectory>().CommissionRateAsync(),
+                services.GetRequiredService<IWebHostEnvironment>().ContentRootPath);
 
         if (admin == null)
             logger.LogWarning("No Seed:Admin settings found, so no administrator account was created.");

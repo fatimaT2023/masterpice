@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MasterpieceMVC.Controllers;
 
-// Paying through CliQ (JoPACC sandbox). Normal MVC actions that the payment pages call with the
+// Paying through CliQ (JoPACC sandbox) or PayPal (sandbox). Normal MVC actions that the payment pages call with the
 // anti-forgery token (shared/cliq-pay.js). The amount always comes from the database, never from the page.
 [Authorize(Roles = AppRoles.Parent)]
 [Route("parent/checkout")]
@@ -59,4 +59,40 @@ public class CheckoutController(CheckoutService checkout, UserManager<Applicatio
             payerId = p.UserId
         });
     }
+
+    // PayPal is an ordinary form (Views/Parent/_PayPalForm.cshtml): this creates the order and sends the family to PayPal.
+    [HttpPost("paypal")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> PayPal([FromForm] string? kind, [FromForm] string? target, CancellationToken ct)
+    {
+        var me = await userManager.GetUserAsync(User);
+        if (me == null) return Unauthorized();
+        string Address(string action) => Url.Action(action, "Checkout", null, Request.Scheme)!;
+        var (result, approve) = await checkout.StartPayPalAsync(me, kind, target, Address(nameof(PayPalReturn)), Address(nameof(PayPalCancel)), ct);
+        return approve != null ? Redirect(approve) : Result(new PayPalResult(false, result.Error, kind));
+    }
+
+    // PayPal sends the family back here with the order in "token". Only the server's own question to PayPal counts as paid.
+    [HttpGet("/Parent/PayPalReturn")]
+    public async Task<IActionResult> PayPalReturn(string? token, CancellationToken ct)
+    {
+        var me = await userManager.GetUserAsync(User);
+        if (me == null) return Unauthorized();
+        var result = await checkout.FinishPayPalAsync(me, token, ct);
+        return Result(new PayPalResult(result.Payment != null, result.Error, result.Attempt?.Kind, result.Payment, result.Attempt));
+    }
+
+    [HttpGet("/Parent/PayPalCancel")]
+    public async Task<IActionResult> PayPalCancel(string? token, CancellationToken ct)
+    {
+        var me = await userManager.GetUserAsync(User);
+        if (me == null) return Unauthorized();
+        await checkout.CancelPayPalAsync(me, token, ct);
+        return Result(new PayPalResult(false, "You left PayPal before paying. No money was taken.", null));
+    }
+
+    // What the page after PayPal shows (Views/Parent/PayPalResult.cshtml).
+    public record PayPalResult(bool Paid, string? Error, string? Kind, Payment? Payment = null, PaymentAttempt? Attempt = null);
+
+    private ViewResult Result(PayPalResult model) => View("~/Views/Parent/PayPalResult.cshtml", model);
 }
