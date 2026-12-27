@@ -83,6 +83,20 @@ async function token(path) { const h = await (await req(path)).text(); return (h
     a = await ask('بنتي عندها تشنج، شو المطعوم الجاي');
     check('emergency still comes first', a.emergency === true && !calls.length, JSON.stringify(a));
 
+    // Danger said in many ways: always the emergency answer, and no model is asked
+    for (const q of ['He has a high fever and he’s struggling to breathe.', 'She is having trouble breathing', 'He finds it hard to breathe', 'she can’t breathe', 'My son is gasping for air',
+      'Her lips are blue', 'He won’t wake up', 'he swallowed a battery', 'The bleeding won’t stop', 'عنده حرارة ومش قادر ياخذ نفس', 'عندها صعوبة بالتنفس', 'عمر عنده ضيق تنفس',
+      'نَفَسه مقطوع', 'شفايفه زرق', 'بلعت بطارية', 'ابني ما عم يتنفس منيح']) {
+      a = await ask(q); check('danger: ' + q, a.emergency === true && a.source === 'safety' && !calls.length, JSON.stringify(a).slice(0, 200));
+    }
+    // Ordinary questions are not taken for danger
+    for (const q of ['He has a mild cold, what can I do?', 'How do I teach her to blow bubbles?', 'She does not wake up at night anymore, is that good?', 'He loves his blue car', 'She has a hard time sharing toys',
+      'كيف أعلمه ينفخ بالونات؟', 'بيحب السيارة الزرقا', 'ما بيصحى بالليل، هاد طبيعي؟', 'بدي أعلمها تلبس لحالها', 'عنده صعوبة بالحكي']) {
+      sql("delete AiChatMessages where ChildId=(select ChildId from Children where ClientId='child_tgq')");
+      a = await ask(q); check('ordinary: ' + q, !a.emergency && a.source !== 'safety' && !!a.answer, JSON.stringify(a).slice(0, 200));
+    }
+    sql("delete AiChatMessages where ChildId=(select ChildId from Children where ClientId='child_tgq')");
+
     // Provider order
     a = await ask('شو المطعوم الجاي وبنتي عندها حرارة؟');
     const c0 = calls[0];

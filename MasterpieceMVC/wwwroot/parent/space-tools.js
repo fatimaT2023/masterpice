@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const { el } = window.RafiqServicesKit, S = window.RafiqSpecialists, { say, button } = S, ICONS = window.RafiqSupportJourneyIcons;
-  const NAMES = { meal: ['Eating', 'الأكل'], wash: ['Washing hands', 'غسل الإيدين'], play: ['Play', 'اللعب'], sleep: ['Sleep', 'النوم'], outside: ['Going out', 'الطلعة'], music: ['Songs', 'الأغاني'] };
+  const NAMES = { meal: ['Eating', 'الأكل'], wash: ['Washing hands', 'غسل الإيدين'], dress: ['Getting dressed', 'اللبس'], play: ['Play', 'اللعب'], sleep: ['Sleep', 'النوم'], outside: ['Going out', 'الطلعة'], music: ['Songs', 'الأغاني'] };
   // The board as a picture (also used by the support space page).
   window.RafiqBoard = entry => {
     const wrap = el('div', 'sx-board'), pair = el('div', 'sx-pair');

@@ -23,6 +23,6 @@
     for (const [id, tests] of Object.entries(areas)) { const n = tests.reduce((sum, re) => sum + (words.match(re) || []).length, 0) + (id === 'behaviour' && /سمع (ال)?كلام/.test(words) ? 2 : 0) + (id === 'emotional' && /خاف|خوف|scared|afraid/.test(words) ? 1 : 0); if (n > top) { top = n; best = id; } }
     return best;
   }
-  const urgent = text => /(?:ما|مش|لا|بطل|بطلت) ?(?:عم )?(?:قادر |قادره )?(?:ب|بي|بت|ي|ت)?تنفس|ختنق|ختناق|تشنج|فقد الوعي|غاب عن الوعي|(?:صار|صارت|يصير|بصير|تصير|وجهه|وجهها|شفايفه|شفايفها|لونه|لونها) (?:لونه |لونها )?(?:ازرق|زرق)|[يت]اذي حال|not breathing|can ?'?t breathe|chok|seizure|unconscious|turn(?:s|ed|ing) blue|hurt(?:s|ing)? (?:himself|herself|themself)/.test(plain(text));
+  const urgent = text => /(?:ما|مش|لا|بطل|بطلت) ?(?:عم )?(?:قادر |قادره )?(?:ب|بي|بت|ي|ت)?تنفس|ختنق|ختناق|تشنج|فقد الوعي|غاب عن الوعي|(?:صار|صارت|يصير|بصير|تصير|وجهه|وجهها|شفايفه|شفايفها|لونه|لونها) (?:لونه |لونها )?(?:ازرق|زرق)|[يت]اذي حال|not breathing|can ?'?t breathe|(?:struggl\w+|trouble|difficulty|hard)(?: to| with| for (?:him|her) to)? breath|chok|seizure|unconscious|turn(?:s|ed|ing) blue|hurt(?:s|ing)? (?:himself|herself|themself)/.test(plain(text));
   window.RafiqConcernWords = { guess, urgent, plain };
 })();

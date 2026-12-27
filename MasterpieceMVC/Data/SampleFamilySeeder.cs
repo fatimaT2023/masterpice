@@ -277,7 +277,7 @@ public class SampleFamilySeeder
             ["wins"] = new JsonArray(Signed(new JsonObject { ["text"] = "سلّمت على جارتنا بإيدها لحالها." }, 10), Signed(new JsonObject { ["text"] = "طلبت «كمان» بالكلام مش بالإشارة." }, 4)),
             ["boards"] = new JsonArray(
                 Signed(new JsonObject { ["first"] = "نغسل إيدينا", ["then"] = "نلعب", ["day"] = "", ["firstIcon"] = "wash", ["thenIcon"] = "play" }, 14),
-                Signed(new JsonObject { ["first"] = "نلبس", ["then"] = "الحديقة", ["day"] = "نفطر\nنلبس\nالروضة\nنرسم\nننام", ["firstIcon"] = "", ["thenIcon"] = "outside" }, 9))
+                Signed(new JsonObject { ["first"] = "نلبس", ["then"] = "الحديقة", ["day"] = "نفطر\nنلبس\nالروضة\nنرسم\nننام", ["firstIcon"] = "dress", ["thenIcon"] = "outside" }, 9))
         };
     }
 

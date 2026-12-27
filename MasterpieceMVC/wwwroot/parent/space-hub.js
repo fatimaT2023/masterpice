@@ -8,7 +8,7 @@
     find: ['Meet a first specialist', 'اختاروا أول مختص', 'See who can help, their times and the price.', 'شوفوا مين بيقدر يساعد، ومواعيده وسعره.', 'Find a specialist', 'لاقوا مختص'],
     visit: ['Get ready for the visit', 'جهّزوا للزيارة', 'Write your questions in one place.', 'اكتبوا أسئلتكم بمكان واحد.', 'Prepare the visit', 'جهّزوا الزيارة'],
     report: ['A new report is here', 'وصل تقرير جديد', 'Read what the specialist wrote after the session.', 'اقرأوا شو كتب المختص بعد الجلسة.', 'Read the report', 'اقرأوا التقرير'],
-    practice: ['Try something at home', 'جرّبوا إشي بالبيت', 'Try one idea from your specialist and note how it went.', 'جرّبوا فكرة من مختصكم وسجّلوا كيف مشيت.', 'See the ideas', 'شوفوا الأفكار'],
+    practice: ['Try something at home', 'جرّبوا إشي بالبيت', 'Try one idea from your list and note how it went.', 'جرّبوا فكرة من قائمتكم، وسجّلوا كيف كانت.', 'See the ideas', 'شوفوا الأفكار'],
     review: ['You have a saved question', 'في سؤال محفوظ عندكم', 'Add it to your next visit so you do not forget it.', 'ضيفوه لزيارتكم الجاية عشان ما تنسوه.', 'Prepare the visit', 'جهّزوا الزيارة']
   };
   const TOOLS = [

@@ -39,7 +39,7 @@ Rafiq is learning support. It does not diagnose or replace specialists.
 
 | Document | What is inside | Open |
 |---|---|---|
-| Presentation | 10 slides: the problem, the solution, the technology and the Business Model Canvas | [PDF](docs/RAFIQ_Presentation.pdf) |
+| Presentation | 7 slides: the problem, the roles, how it works, the features, the technologies and the Business Model Canvas | [PDF](docs/RAFIQ_Presentation.pdf) |
 | Project documentation | Requirements, diagrams, database design, testing and results | [PDF](docs/RAFIQ_Project_Documentation.pdf) · [Word](docs/RAFIQ_Project_Documentation.docx) |
 | Technical notes (Arabic) | Detailed notes on AI, payments, e-mails and checks | [Markdown](docs/TECHNICAL-NOTES-AR.md) |
 

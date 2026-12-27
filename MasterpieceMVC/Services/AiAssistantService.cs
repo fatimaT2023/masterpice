@@ -176,7 +176,10 @@ public partial class AiAssistantService(ApplicationDbContext db, FamilyService f
         var rules = await db.AiSafetyRules.AsNoTracking().Where(r => r.IsActive).ToListAsync();
         // Each rule holds one trigger phrase per line (admin AI governance page).
         var hit = rules.FirstOrDefault(r => AdminContentService.Terms(r.TriggerText).Any(t => lower.Contains(t.ToLowerInvariant())));
-        return hit == null ? null : (hit.Response, hit.Severity is "critical" or "high" || hit.Action is "emergency" or "urgent_support", hit.RuleId);
+        var strong = hit != null && (hit.Severity is "critical" or "high" || hit.Action is "emergency" or "urgent_support");
+        // Danger said in other words. Only an emergency rule of the administrator may answer it instead.
+        if (!strong && UrgentWords.Found(question)) return (EmergencyAnswer, true, null);
+        return hit == null ? null : (hit.Response, strong, hit.RuleId);
     }
 
     // The administrator tries a sentence on the Assistant rules page.
