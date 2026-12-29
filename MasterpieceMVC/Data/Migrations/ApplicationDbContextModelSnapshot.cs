@@ -2226,6 +2226,41 @@ namespace MasterpieceMVC.Data.Migrations
                     b.ToTable("SpecialistCredentials");
                 });
 
+            modelBuilder.Entity("MasterpieceMVC.Models.Entities.SpecialistDayNote", b =>
+                {
+                    b.Property<int>("NoteId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NoteId"));
+
+                    b.Property<string>("Colour")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<int>("SpecialistId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(90)
+                        .HasColumnType("nvarchar(90)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("NoteId");
+
+                    b.HasIndex("SpecialistId", "Day")
+                        .IsUnique();
+
+                    b.ToTable("SpecialistDayNotes");
+                });
+
             modelBuilder.Entity("MasterpieceMVC.Models.Entities.SpecialistLanguage", b =>
                 {
                     b.Property<int>("SpecialistId")
@@ -3476,6 +3511,17 @@ namespace MasterpieceMVC.Data.Migrations
                         .WithMany("SpecialistCredentials")
                         .HasForeignKey("SpecialistId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Specialist");
+                });
+
+            modelBuilder.Entity("MasterpieceMVC.Models.Entities.SpecialistDayNote", b =>
+                {
+                    b.HasOne("MasterpieceMVC.Models.Entities.Specialist", "Specialist")
+                        .WithMany()
+                        .HasForeignKey("SpecialistId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Specialist");

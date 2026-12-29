@@ -32,11 +32,15 @@
 
   <div class="page-body sd" data-no-translate>
     <div class="sd-tools sd-weekbar">
+      <nav class="sd-filter" aria-label="Schedule / التقويم">
+        <a href="/Specialist/Schedule">@(new Words("Month", "الشهر"))</a>
+        <a href="@Url.Action("Schedule", new { week = BookingService.DateText(DateOnly.FromDateTime(DateTime.Now)) })" aria-current="true">@(new Words("Week", "الأسبوع"))</a>
+      </nav>
       <div class="sd-turn">
         <a href="@Week(-7)"><span aria-hidden="true">‹</span><span class="sd-hear">@(new Words("Previous week", "الأسبوع السابق"))</span></a>
         <h2>@range</h2>
         <a href="@Week(7)"><span aria-hidden="true">›</span><span class="sd-hear">@(new Words("Next week", "الأسبوع التالي"))</span></a>
-        @if (!Model.IsThisWeek) { <a class="sd-back" asp-action="Schedule">@(new Words("This week", "هذا الأسبوع"))</a> }
+        @if (!Model.IsThisWeek) { <a class="sd-back" asp-action="Schedule" asp-route-week="@BookingService.DateText(today)">@(new Words("This week", "هذا الأسبوع"))</a> }
       </div>
       <p class="sw-tones">
         <span data-tone="ok">@(new Words("Confirmed", "مؤكد")) <b>@Tone("ok")</b></span>

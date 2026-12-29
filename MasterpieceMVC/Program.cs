@@ -57,6 +57,7 @@ builder.Services.AddScoped<MasterpieceMVC.Services.ReportService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.ChildRecordService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.SpecialistPageData>();
 builder.Services.AddScoped<MasterpieceMVC.Services.SpecialistDayService>();
+builder.Services.AddScoped<MasterpieceMVC.Services.SpecialistCalendarService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.SpecialistFamilyService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.SpecialistPracticeService>();
 builder.Services.AddScoped<MasterpieceMVC.Services.SpecialistPostService>();

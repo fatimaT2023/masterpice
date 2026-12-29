@@ -140,3 +140,17 @@ html[data-mode=dark] .ad-page footer span:nth-child(2){background:var(--m2)!impo
 
 html[data-mode=dark] .sw-about .sd-face{background:#ffb59e!important;color:#4a1b0c!important}
 html[data-mode=dark] .sd .sw-about a.sw-about-go{background:#eaf6f1!important;color:#123f38!important}
+
+/* The specialist's calendar: the notes stay paper, in their own colours. */
+html[data-mode=dark] .tc{--paper:rgb(var(--dk-surface,27,43,43));--fold:#0f2221}
+html[data-mode=dark] .tc-sheet::after{background:radial-gradient(circle,rgba(220,240,233,.4) .8px,transparent 1.1px) 0 0/6px 2px}
+html[data-mode=dark] .tc [data-paper=lemon],html[data-mode=dark] .tc .tc-note{--p1--bg:#f7eda0;--p2--bg:#edcc55;--ink--tx:#473a08;--ink--bg:#473a08}
+html[data-mode=dark] .tc [data-paper=peach],html[data-mode=dark] .tc-form:has([value=peach]:checked) .tc-note.tc-note{--p1--bg:#f8d8cb;--p2--bg:#f0a48d;--ink--tx:#5a2412;--ink--bg:#5a2412}
+html[data-mode=dark] .tc [data-paper=mint],html[data-mode=dark] .tc-form:has([value=mint]:checked) .tc-note.tc-note{--p1--bg:#cdeedd;--p2--bg:#86cfae;--ink--tx:#0d4a3b;--ink--bg:#0d4a3b}
+html[data-mode=dark] .tc [data-paper=sky],html[data-mode=dark] .tc-form:has([value=sky]:checked) .tc-note.tc-note{--p1--bg:#cfe3f5;--p2--bg:#95bfe4;--ink--tx:#1d3d5c;--ink--bg:#1d3d5c}
+html[data-mode=dark] .tc-strip>i{background:radial-gradient(circle at 35% 30%,#fff,#b4c4bf 45%,#64766f)}
+html[data-mode=dark] .tc-write i{background:#ffb59e;color:#4a1d0c}
+html[data-mode=dark] .tc-pin-a{fill:#f0795a}
+html[data-mode=dark] .tc-pin-b{fill:#ffa58b}
+html[data-mode=dark] .tc-mini::before{background:radial-gradient(circle at 35% 30%,#ffd9cc,#ff8a6b 55%,#c9512f)}
+html[data-mode=dark] .tc-form fieldset input:checked{box-shadow:0 0 0 3px #1b2b2b,0 0 0 5px #bfe8d9}

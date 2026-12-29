@@ -48,6 +48,7 @@ namespace MasterpieceMVC.Data
         public DbSet<SpecialistPost> SpecialistPosts => Set<SpecialistPost>();
         public DbSet<PostComment> PostComments => Set<PostComment>();
         public DbSet<PostReaction> PostReactions => Set<PostReaction>();
+        public DbSet<SpecialistDayNote> SpecialistDayNotes => Set<SpecialistDayNote>();
         public DbSet<SpecialistAvailability> SpecialistAvailabilities => Set<SpecialistAvailability>();
         public DbSet<CareConnection> CareConnections => Set<CareConnection>();
 
@@ -143,6 +144,10 @@ namespace MasterpieceMVC.Data
             {
                 fk.DeleteBehavior = DeleteBehavior.Restrict;
             }
+
+            // One note on a day of the specialist's calendar; it goes with the account.
+            builder.Entity<SpecialistDayNote>().HasIndex(x => new { x.SpecialistId, x.Day }).IsUnique();
+            builder.Entity<SpecialistDayNote>().HasOne(x => x.Specialist).WithMany().HasForeignKey(x => x.SpecialistId).OnDelete(DeleteBehavior.Cascade);
 
             // Rafiq's answer has no meaning without its note, and stays when an activity leaves the library.
             builder.Entity<NoteReply>().HasOne(x => x.Observation).WithMany().HasForeignKey(x => x.ObservationId).OnDelete(DeleteBehavior.Cascade);

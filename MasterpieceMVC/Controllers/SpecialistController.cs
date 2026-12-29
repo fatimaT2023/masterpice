@@ -13,7 +13,7 @@ namespace MasterpieceMVC.Controllers;
 [Authorize(Roles = AppRoles.Specialist)]
 public class SpecialistController(MasterpieceMVC.Data.ApplicationDbContext db, UserManager<MasterpieceMVC.Models.Entities.ApplicationUser> userManager,
     SpecialistDayService day, SpecialistFamilyService family, BookingService bookings, ReportService reports, MessagingService messaging,
-    SpecialistPracticeService practice, SpecialistPostService posts, SpecialistLookService looks, OwnAccountService account, PayoutService payouts, TeamTalkService talk) : Controller
+    SpecialistPracticeService practice, SpecialistPostService posts, SpecialistLookService looks, OwnAccountService account, PayoutService payouts, TeamTalkService talk, SpecialistCalendarService calendar) : Controller
 {
     // Only approved specialists may open the practice pages; everyone else stays on the sign-up page
     // (pending review, changes requested, rejected or suspended). Checked on the server for every request.
@@ -142,14 +142,32 @@ public class SpecialistController(MasterpieceMVC.Data.ApplicationDbContext db, U
         return File(System.Text.Encoding.UTF8.GetBytes(string.Join("\r\n", lines)), "text/calendar", "rafiq-session.ics");
     }
 
+    // The month as a tear-off calendar; with "week", that week hour by hour.
+    // "part": only the calendar, for the page that is already open (specialist-calendar.js).
     [HttpGet]
-    public async Task<IActionResult> Schedule(string? week)
+    public async Task<IActionResult> Schedule(string? week, string? month, [FromQuery(Name = "day")] string? open, bool pin = false, bool part = false)
     {
         var me = await MeAsync();
+        if (week == null)
+        {
+            var page = await calendar.MonthAsync(me, month, open, pin);
+            return part ? PartialView("_Calendar", page) : View("ScheduleMonth", page);
+        }
         // An address with a wrong or far date opens this week.
         var today = DateOnly.FromDateTime(DateTime.Now);
         if (!BookingService.TryDate(week, out var date) || Math.Abs(date.DayNumber - today.DayNumber) > 1000) date = today;
         return View(await day.ScheduleAsync(me, date));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveDayNote([FromForm(Name = "day")] string? date, string? text, string? colour, bool remove = false, bool part = false)
+    {
+        var me = await MeAsync();
+        var saved = await calendar.SaveNoteAsync(me, date, remove ? "" : text, colour);
+        if (part) return saved ? PartialView("_Calendar", await calendar.MonthAsync(me, date?[..7], null, false)) : BadRequest();
+        if (!saved) Say("The note was not saved. Keep it short and try again.", "لم تُحفظ الملاحظة. اختصرها وحاول مجددًا.", true);
+        return RedirectToAction(nameof(Schedule), new { month = date is { Length: >= 7 } ? date[..7] : null });
     }
 
     [HttpGet]

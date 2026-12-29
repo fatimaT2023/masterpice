@@ -4350,6 +4350,10 @@ Object.assign(window.RafiqHomeArabic=window.RafiqHomeArabic||{},{
   "My child’s following specialists": "المختصون المتابعون لطفلي",
   "No ongoing follow-up yet. Find a specialist, open the conversation and request follow-up.": "لا توجد متابعة مستمرة بعد. ابحث عن مختص وافتح المحادثة واطلب المتابعة.",
   "Open follow-up and recommendations": "فتح المتابعة والتوصيات",
+  "Ongoing follow-up accepted.": "المختص بيتابع طفلكم حاليًا.",
+  "Follow-up request awaiting specialist acceptance.": "طلب المتابعة بانتظار قبول المختص.",
+  "This specialist is currently unavailable.": "هالمختص مش متاح حاليًا.",
+  "Add another specialist": "إضافة مختص آخر",
   "Review entries in ongoing follow-up": "مراجعة الملاحظات في المتابعة المستمرة"
 });
 window.RafiqArabicTemplates=window.RafiqArabicTemplates||[];window.RafiqArabicTemplates.push({en:"Followed before RAFIQ (family-reported): {0}",ar:"المتابعة قبل رفيق حسب إفادة العائلة: {0}"},{en:"Sharing accepted on RAFIQ: {0}",ar:"قُبلت المشاركة على رفيق بتاريخ: {0}"},{en:"Entries awaiting review: {0}",ar:"ملاحظات بانتظار المراجعة: {0}"},{en:"Existing specialist relationship reported by the family: {0}",ar:"متابعة سابقة مع المختص حسب إفادة العائلة منذ: {0}"});

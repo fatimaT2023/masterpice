@@ -1,0 +1,74 @@
+@using MasterpieceMVC.Services
+@model CalendarModel
+@* The tear-off calendar: the green side with the chosen day, and the pad with this month on top of the next one. *@
+@{
+    var first = Model.Sheet.First; var today = DateOnly.FromDateTime(DateTime.Now); var picked = Model.Picked;
+    string Month(int by) => Url.Action("Schedule", new { month = CalendarModel.Key(first.AddMonths(by)) })!;
+    string Day(DateOnly d, bool pin = false) => Url.Action("Schedule", new { day = BookingService.DateText(d), pin = pin ? "true" : null })!;
+    var notes = Model.Sheet.Inside.Where(d => d.Note != null).ToList();
+    var count = picked.Sessions.Count;
+}
+<aside class="tc-side">
+  <p class="tc-top"><span>@Words.Date(first, "MMMM yyyy")</span>@if (first.Year != today.Year || first.Month != today.Month) {<a href="@Url.Action("Schedule")" data-go="@(first > today ? "back" : "tear")">@(new Words("Today", "اليوم"))</a>}</p>
+  <div class="tc-day-big">
+    <strong>@picked.Date.Day</strong>
+    <div><b>@Words.Date(picked.Date, "dddd")</b>
+      <span>@(count > 0 ? Words.Sessions(count) : picked.From == null ? new Words("Day off", "عطلة") : new Words("No sessions", "لا جلسات"))</span></div>
+  </div>
+  <div class="tc-pinned">
+    <h2>@(new Words("Pinned notes", "الملاحظات المثبّتة"))</h2>
+    @if (notes.Count == 0) { <p>@(new Words("Nothing pinned this month.", "لا ملاحظات هذا الشهر.")) </p> }
+    else
+    {
+      <ul>@foreach (var d in notes.Take(4)) { <li><a href="@Day(d.Date)" data-open="@BookingService.DateText(d.Date)"><i data-paper="@d.Note!.Colour"></i><b>@d.Date.Day</b><span data-user-content>@d.Note.Text</span></a></li> }</ul>
+      @if (notes.Count > 4) { <p>+@(notes.Count - 4)</p> }
+    }
+  </div>
+  <a class="tc-write" href="@Day(picked.Date, true)" data-open="@BookingService.DateText(picked.Date)">@(picked.Note == null ? new Words("Pin a note on the " + picked.Date.Day, "ثبّت ملاحظة على يوم " + picked.Date.Day) : new Words("Edit the note of the " + picked.Date.Day, "عدّل ملاحظة يوم " + picked.Date.Day))<i aria-hidden="true">+</i></a>
+</aside>
+
+<section class="tc-pad" aria-label="Calendar / التقويم">
+  <span class="tc-leaf" aria-hidden="true"></span><span class="tc-leaf" aria-hidden="true"></span><span class="tc-leaf" aria-hidden="true"></span>
+  <div class="tc-sheet tc-under" aria-hidden="true" inert><partial name="_CalendarSheet" model="(Model.Under, picked.Date)" /></div>
+  <div class="tc-sheet tc-first" @(Model.Open != null ? "inert" : null)><partial name="_CalendarSheet" model="(Model.Sheet, picked.Date)" /></div>
+  <span class="tc-stub" aria-hidden="true"></span>
+  <nav class="tc-strip" aria-label="Months / الأشهر">
+    <a href="@Month(-1)" data-go="back"><span aria-hidden="true">‹</span><span class="sd-hear">@(new Words("Put the last month back", "أعد الشهر السابق"))</span></a>
+    <i aria-hidden="true"></i><i aria-hidden="true"></i>
+    <a href="@Month(1)" data-go="tear" data-next><span aria-hidden="true">›</span><span class="sd-hear">@(new Words("Tear off this month", "اقطع هذا الشهر"))</span></a>
+  </nav>
+
+  @if (Model.Open is { } open)
+  {
+    var write = open.Note != null || Model.Pin;
+    <a class="tc-veil" href="@Month(0)" data-close tabindex="-1" aria-hidden="true"></a>
+    <div class="tc-open" role="dialog" aria-labelledby="tcDay" tabindex="-1">
+      <header><h2 id="tcDay">@Words.Date(open.Date)</h2><a href="@Month(0)" data-close class="tc-x"><span aria-hidden="true">×</span><span class="sd-hear">@(new Words("Close", "إغلاق"))</span></a></header>
+      <div class="tc-list">
+        @if (open.From is { } from && open.To is { } to) { <p>@(new Words("You work", "دوامك")) @Words.Time(from) – @Words.Time(to)</p> } else { <p>@(new Words("Your day off", "يوم عطلتك"))</p> }
+        @foreach (var s in open.Sessions)
+        {
+          <a href="@Url.Action("BookingDetails", new { booking = s.Id })" data-tone="@s.Tone"><b>@Words.Time(s.Time)</b><strong data-user-content>@s.Child</strong><small>@s.Status · @s.Place</small></a>
+        }
+        @if (open.Sessions.Count == 0) { <em>@(new Words("No sessions on this day.", "لا جلسات في هذا اليوم.")) </em> }
+      </div>
+      @if (write)
+      {
+        <form class="tc-form" method="post" action="@Url.Action("SaveDayNote")">@Html.AntiForgeryToken()<input type="hidden" name="day" value="@BookingService.DateText(open.Date)">
+          <div class="tc-note @(open.Note == null ? "is-fresh" : null)">
+            <partial name="_CalendarPin" />
+            <label class="sd-hear" for="tcText">@(new Words("Your note", "ملاحظتك"))</label>
+            <textarea id="tcText" name="text" maxlength="@SpecialistCalendarService.MaxText" placeholder=" " dir="auto" spellcheck="false">@open.Note?.Text</textarea>
+            <span class="tc-hint" aria-hidden="true">@(new Words("Write a note…", "اكتب ملاحظة…"))</span>
+          </div>
+          <fieldset><legend class="sd-hear">@(new Words("Colour of the paper", "لون الورقة"))</legend>
+            @foreach (var (key, name) in SpecialistCalendarService.Colours) { <label data-paper="@key"><input type="radio" name="colour" value="@key" @((open.Note?.Colour ?? "lemon") == key ? "checked" : null)><span class="sd-hear">@name</span></label> }
+          </fieldset>
+          <div class="tc-acts"><button class="practice-btn primary">@(new Words("Save", "حفظ"))</button>@if (open.Note != null) {<button class="practice-btn ghost" name="remove" value="true" formnovalidate>@(new Words("Remove", "إزالة"))</button>}</div>
+          <p>@(new Words("Only you see this note.", "لا يرى هذه الملاحظة غيرك."))</p>
+        </form>
+      }
+      else { <a class="tc-ghost" href="@Day(open.Date, true)" data-open="@BookingService.DateText(open.Date)"><partial name="_CalendarPin" /><span>@(new Words("Pin a note", "ثبّت ملاحظة"))</span></a> }
+    </div>
+  }
+</section>

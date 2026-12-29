@@ -1,0 +1,28 @@
+@using MasterpieceMVC.Services
+@model (MonthSheet Sheet, DateOnly Picked)
+@{ var first = Model.Sheet.First; var today = DateOnly.FromDateTime(DateTime.Now); }
+<header class="tc-month"><h2>@Words.Date(first, "MMMM")<span>@first.Year</span></h2><p>@(new Words("Sheet " + first.Month + " of 12", "الورقة " + first.Month + " من 12"))</p></header>
+<nav class="tc-year" aria-label="@first.Year">
+  @for (var m = 1; m <= 12; m++)
+  {
+    var month = new DateOnly(first.Year, m, 1);
+    <a href="@Url.Action("Schedule", new { month = CalendarModel.Key(month) })" data-go="@(m > first.Month ? "tear" : "back")" aria-current="@(m == first.Month ? "true" : null)"><span>@Words.Date(month, "MMM")</span><small aria-hidden="true">@m</small></a>
+  }
+</nav>
+<div class="tc-names" aria-hidden="true">@foreach (var d in Model.Sheet.Days.Take(7)) {var name = Words.Date(d.Date, "ddd");<span><span class="sn-en">@name.English</span><span class="sn-ar"><i>ال</i>@name.Arabic.Replace("ال", "")</span></span>}</div>
+<div class="tc-grid">
+  @foreach (var d in Model.Sheet.Days)
+  {
+    if (!d.Inside) { <div class="tc-cell is-out" aria-hidden="true"><b>@d.Date.Day</b></div>; continue; }
+    <a class="tc-cell @(d.From == null ? "is-off" : null) @(d.Date == today ? "is-today" : null) @(d.Date == Model.Picked ? "is-picked" : null)" href="@Url.Action("Schedule", new { day = BookingService.DateText(d.Date) })" data-open="@BookingService.DateText(d.Date)">
+      <span class="sd-hear">@Words.Date(d.Date)@if (d.Sessions.Count > 0) {<text>, @Words.Sessions(d.Sessions.Count)</text>}@if (d.Note != null) {<text>, @(new Words("a note", "ملاحظة"))</text>}</span>
+      <b aria-hidden="true">@d.Date.Day</b>
+      @if (d.Sessions.Count > 0)
+      {
+        <span class="tc-visits" aria-hidden="true">@foreach (var s in d.Sessions.Take(2)) {<i data-tone="@s.Tone"><span>@s.Start.ToString("H:mm", System.Globalization.CultureInfo.InvariantCulture)</span> <bdi data-user-content>@s.Child</bdi></i>}@if (d.Sessions.Count > 2) {<em>+@(d.Sessions.Count - 2)</em>}</span>
+      }
+      @if (d.Note != null) { <span class="tc-mini" data-paper="@d.Note.Colour" style="--tilt:@(d.Date.Day * 37 % 9 - 4)deg" aria-hidden="true"><span data-user-content>@d.Note.Text</span></span> }
+    </a>
+  }
+</div>
+<p class="tc-pull" aria-hidden="true"><span>⌄</span>@(new Words("Pull the sheet to tear it off", "اسحب الورقة لقطعها"))</p>

@@ -27,7 +27,7 @@ public static class StaffMenu
         [
             new("SpecialistDashboard", "Dashboard", "الرئيسية", "Your next step", "خطوتك التالية", Home),
             new("SpecialistBookings", "Bookings", "المواعيد", "Requests and sessions", "الطلبات والجلسات", Check, "BookingDetails", "Consultation", "ReportForm"),
-            new("Schedule", "Schedule", "التقويم", "Your week, day by day", "أسبوعك يومًا بيوم", Calendar),
+            new("Schedule", "Schedule", "التقويم", "Your month and your notes", "شهرك وملاحظاتك", Calendar),
             new("Clients", "Past sessions", "الجلسات السابقة", "Children you have met", "الأطفال الذين قابلتهم", History),
         ]),
         new("families", "Families", "العائلات", People,

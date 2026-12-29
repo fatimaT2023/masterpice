@@ -31,7 +31,7 @@ const fs = require('fs'), path = require('path');
 // The pages (GET) and the actions (POST) written in a controller file.
 function actions(name) {
   const code = fs.readFileSync(path.join(__dirname, '../MasterpieceMVC/Controllers/' + name + 'Controller.cs'), 'utf8'), found = [];
-  for (const m of code.matchAll(/((?:^\s*\[[^\n]*\r?\n)*)^\s*public (?:async )?(?:Task<IActionResult>|IActionResult) (\w+)\(/gm)) found.push({ url: '/' + name + '/' + m[2], post: m[1].includes('HttpPost') });
+  for (const m of code.matchAll(/((?:^\s*\[[^\n]*\r?\n)*)^\s*public (?:async )?(?:Task<IActionResult>|IActionResult) (\w+)\(/gm)) found.push({ url: '/' + name + '/' + (m[1].match(/ActionName\((?:"|nameof\()(\w+)/)?.[1] || m[2]), post: m[1].includes('HttpPost') });
   return found;
 }
 const HOME = { parent: '/Parent/ParentDashboard', specialist: '/Specialist/SpecialistDashboard', admin: '/Admin/AdminDashboard' };
