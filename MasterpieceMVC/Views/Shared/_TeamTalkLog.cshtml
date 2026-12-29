@@ -1,0 +1,11 @@
+@using MasterpieceMVC.Services
+@model TeamTalkModel
+@foreach (var group in Model.Lines.GroupBy(l => DateOnly.FromDateTime(l.At)))
+{
+  <h3>@Words.Day(group.Key)</h3>
+  foreach (var l in group)
+  {
+    <div class="sd-msg @(l.Mine ? "is-mine" : null)">@if (l.About is { } m) {<span class="tt-about">@(new Words("Statement of " + Words.Date(m, "MMMM").English, "كشف " + Words.Date(m, "MMMM").Arabic))</span>}<p data-user-content>@l.Text</p><small>@if (!l.Mine || Model.Admin) {<span data-user-content>@l.Name</span><span> · </span>}@Words.Time(TimeOnly.FromDateTime(l.At))</small></div>
+  }
+}
+@if (Model.Lines.Count == 0) { <p class="sd-clear">@(Model.Admin ? new Words("No messages yet. Write the first one.", "لا رسائل بعد. اكتب الأولى.") : new Words("No messages yet. Write to us at any time.", "لا رسائل بعد. اكتب لنا في أي وقت."))</p> }

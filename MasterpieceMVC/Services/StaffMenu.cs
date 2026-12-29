@@ -37,9 +37,12 @@ public static class StaffMenu
         ]),
         new("practice", "My practice", "عيادتي", Badge,
         [
-            new("Profile", "Public profile", "الملف العام", "What families see", "ما تراه العائلات", Badge),
+            new("Posts", "My profile", "ملفي العام", "What families see, and your posts", "ما تراه العائلات ومنشوراتك", Badge),
+            new("Profile", "Profile details", "بيانات الملف", "Bio, price and certificates", "النبذة والسعر والشهادات", Picture),
+            new("ProfileLook", "Profile look", "شكل الملف", "Colours, cover and order", "الألوان والغلاف والترتيب", Palette),
             new("Availability", "Availability", "أوقات العمل", "Days and hours", "الأيام والساعات", Clock),
-            new("Earnings", "Earnings", "الأرباح", "Sessions and payments", "الجلسات والدفعات", Wallet),
+            new("Earnings", "Earnings", "الأرباح", "Sessions and monthly transfers", "الجلسات والتحويل الشهري", Wallet),
+            new("TeamMessages", "RAFIQ team", "فريق رفيق", "Write to the administration", "تواصل مع الإدارة", Message),
         ]),
     ];
 
@@ -60,11 +63,13 @@ public static class StaffMenu
         [
             new("BookingsManagement", "Bookings", "المواعيد", "Every session", "كل الجلسات", Check, "BookingRecord"),
             new("BillingManagement", "Finance", "المالية", "Payments and transfers", "الدفعات والتحويلات", Wallet),
+            new("TeamMessages", "Specialist messages", "رسائل الأخصائيين", "Talk with your specialists", "تواصل مع الأخصائيين", Message),
             new("SupportRequests", "Support", "الدعم", "Questions to answer", "أسئلة تنتظر ردًا", Help),
+            new("Comments", "Comments", "التعليقات", "What families write under posts", "ما تكتبه العائلات تحت المنشورات", Message),
         ]),
         new("platform", "Platform", "المنصة", Layers,
         [
-            new("ContentManagement", "Content", "المحتوى", "Skills, play and vaccines", "المهارات واللعب والمطاعيم", Book),
+            new("ContentManagement", "Content", "المحتوى", "Skills, play and vaccines", "المهارات واللعب والمطاعيم", Book, "ContentForm"),
             new("AiGovernance", "Assistant rules", "قواعد المساعد", "What Rafiq may say", "ما يقوله رفيق", Spark),
             new("Appearance", "Appearance", "المظهر", "Colours of the site", "ألوان الموقع", Palette),
         ]),
@@ -82,6 +87,7 @@ public static class StaffMenu
     public const string Message = "M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 9h8M8 12h5";
     public const string Heart = "M12 20S4 15 4 9.500A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.500C20 15 12 20 12 20z";
     public const string Badge = "M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM8 17a4 4 0 0 1 8 0";
+    public const string Picture = "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.500 10a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3zM4 17l5-5 4 4 3-3 4 4";
     public const string Clock = "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2";
     public const string Wallet = "M5 6h13a1 1 0 0 1 1 1v2M5 6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1H5M16 14.500h.01M5 6l9-3v3";
     public const string Chart = "M4 4v16h16M8 16v-4M12 16V8M16 16v-6";

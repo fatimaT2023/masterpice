@@ -4,8 +4,10 @@
 @{ var now = DateTime.Now; var over = Model.State == SessionState.ToClose && Model.End <= now; }
 <article class="sd-session @(Model.IsOff ? "is-off" : null) @(Model.State == SessionState.ToClose && !over ? "is-now" : null)">
   <p class="sd-time">@Words.Time(Model.Time)<small>@Model.Minutes @(new Words("min", "دقيقة"))</small></p>
+  <span class="sd-face" aria-hidden="true" data-user-content>@Model.Initial</span>
   <div class="sd-what">
     <h3><a href="@Url.Action("BookingDetails", new { booking = Model.Id })" data-user-content>@Model.Child</a></h3>
+    @if (Model.AskedBy != null) { <partial name="_SessionParent" model="Model.AskedBy" /> }
     @if (Model.Reason != null) { <p class="sd-reason" data-user-content>@Model.Reason</p> }
     @if (Model.ProposedStart is { } other) { <p class="sd-when">@(new Words("You suggested", "اقترحت")) @Words.Date(DateOnly.FromDateTime(other)) · @Words.Time(TimeOnly.FromDateTime(other))</p> }
   </div>

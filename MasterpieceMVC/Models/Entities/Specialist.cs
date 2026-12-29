@@ -14,6 +14,14 @@ public class Specialist
     public string ClientId { get; set; } = string.Empty;
     public string? ProfileJson { get; set; }
     public string? ReviewJson { get; set; }
+    /// <summary>How the profile looks: colour, cover, order (Services/SpecialistLookService.cs).</summary>
+    [MaxLength(1000)]
+    public string? LookJson { get; set; }
+    /// <summary>Where the monthly transfer goes.</summary>
+    [MaxLength(127)]
+    public string? PayPalEmail { get; set; }
+    /// <summary>When the specialist last opened the comments under their posts.</summary>
+    public DateTime? PostsSeenAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 

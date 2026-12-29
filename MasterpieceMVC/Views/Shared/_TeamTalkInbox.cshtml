@@ -1,0 +1,14 @@
+@using MasterpieceMVC.Services
+@model TeamTalkModel
+@foreach (var t in Model.Rows)
+{
+  <a href="@Url.Action("TeamMessages", new { who = t.Id })" aria-current="@(t.Id == Model.Open?.Id ? "true" : null)">
+    <span class="sd-face" aria-hidden="true" data-user-content>@MasterpieceMVC.ViewComponents.StaffNavViewComponent.Initials(t.Name)</span>
+    <span class="sd-who">
+      <strong><span data-user-content>@t.Name</span>@if (t.At is { } at) {<time>@(at.Date == DateTime.Today ? Words.Time(TimeOnly.FromDateTime(at)) : Words.Date(DateOnly.FromDateTime(at), "d MMM"))</time>}</strong>
+      <small>@t.Specialty</small>
+      <span class="sd-said" dir="auto">@if (t.Last == null) { @(new Words("No messages yet", "لا رسائل بعد")) } else {@if (t.LastFromTeam) {@(new Words("The team: ", "الفريق: "))}<span data-user-content>@t.Last</span>}</span>
+    </span>
+    @if (t.Unread > 0) { <b class="sd-unread" aria-label="@t.Unread new / جديدة">@t.Unread</b> }
+  </a>
+}

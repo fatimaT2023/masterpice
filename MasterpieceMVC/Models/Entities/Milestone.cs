@@ -25,5 +25,7 @@ public class Milestone
     [MaxLength(500)]
     public string TextEn { get; set; } = string.Empty;
 
+    /// <summary>Turned off on the Content page of the admin. Families do not see it; what they ticked stays.</summary>
+    public bool IsHidden { get; set; }
     public ICollection<ChildMilestone> ChildMilestones { get; set; } = new List<ChildMilestone>();
 }

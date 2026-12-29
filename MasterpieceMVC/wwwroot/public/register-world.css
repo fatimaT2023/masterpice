@@ -49,7 +49,7 @@
 .register-card .field-control input,.register-card .select-control select{background:rgba(255,255,255,.36);border-color:rgba(15,47,46,.13)}
 .register-card .field-control input:focus,.register-card .select-control select:focus{background:rgba(255,255,255,.6)}
 .register-card .specialist-fields,.register-card .verification-note,.register-card .password-strength{background:rgba(255,255,255,.24);backdrop-filter:blur(12px)}
-.register-card .submit-btn{background:rgba(var(--theme-primary-rgb,11,122,117),.18);border:1px solid rgba(var(--theme-primary-rgb,11,122,117),.30);color:var(--theme-primary-deep,#075e5a);backdrop-filter:blur(16px) saturate(145%);border-radius:999px;box-shadow:0 12px 32px rgba(var(--theme-primary-rgb,11,122,117),.12),inset 0 1px 0 rgba(255,255,255,.45)}
+.register-card .submit-btn{background:rgba(var(--theme-primary-rgb,11,122,117),.18);border:1px solid rgba(var(--theme-primary-rgb,11,122,117),.30);color:var(--theme-primary-deep,#0a5f4f);backdrop-filter:blur(16px) saturate(145%);border-radius:999px;box-shadow:0 12px 32px rgba(var(--theme-primary-rgb,11,122,117),.12),inset 0 1px 0 rgba(255,255,255,.45)}
 .register-card .submit-btn:hover:not(:disabled){background:rgba(var(--theme-primary-rgb,11,122,117),.27)}
 .specialist-mode .register-card .submit-btn{background:rgba(var(--theme-secondary-rgb,143,122,242),.18);border-color:rgba(var(--theme-secondary-rgb,143,122,242),.3);color:var(--lav-ink)}
 .specialist-mode .register-card .submit-btn:hover:not(:disabled){background:rgba(var(--theme-secondary-rgb,143,122,242),.27)}

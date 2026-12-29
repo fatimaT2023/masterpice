@@ -131,6 +131,7 @@ public class AccountController(
         await userManager.AddToRoleAsync(user, identityRole!);
         await signInManager.SignInAsync(user, isPersistent: false);
         logger.LogInformation("New {Role} account {Email} created.", identityRole, email);
+        SendWelcome(user, identityRole!);
 
         if (identityRole == AppRoles.Parent && !string.IsNullOrWhiteSpace(model.Invite))
             return Redirect("/Public/CaregiverInvitation?invite=" + Uri.EscapeDataString(model.Invite));
@@ -138,6 +139,29 @@ public class AccountController(
         return identityRole == AppRoles.Specialist
             ? RedirectToAction("SpecialistOnboarding", "Specialist")
             : RedirectToAction("Onboarding", "Parent");
+    }
+
+    // One welcome message for a new account. It waits in the e-mail queue, so sign-up never waits for it or fails because of it.
+    private void SendWelcome(ApplicationUser user, string role)
+    {
+        // Anyone can type any address here, so only a plain first name goes into the message, never a link or free text.
+        var first = user.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
+        var plain = first.Length is > 0 and <= 30 && first.All(c => char.IsLetter(c) || char.GetUnicodeCategory(c) == System.Globalization.UnicodeCategory.NonSpacingMark);
+        string ar = plain ? $"أهلاً {first}! " : "أهلاً وسهلاً! ", en = plain ? $"Hi {first}! " : "Hello! ";
+        const string subject = "أهلاً بكم في رفيق · Welcome to RAFIQ";
+
+        if (role == AppRoles.Specialist)
+            email.Queue(user.Email, subject,
+                ar + "حسابكم كمختص في رفيق صار جاهز. الخطوة الجاية: عبّوا بيانات عملكم وأرسلوها، وفريق رفيق بيراجعها قبل ما يظهر ملفكم للأهل.",
+                en + "Your RAFIQ specialist account is ready. Next step: fill in your professional details and send them. The RAFIQ team reviews them before families can see your profile.",
+                "أكملوا ملفكم", "Complete your profile", "/Specialist/SpecialistOnboarding",
+                new Words("If you did not sign up, ignore this message.", "إذا مش إنتو اللي سجلتوا، تجاهلوا هاي الرسالة."), true);
+        else
+            email.Queue(user.Email, subject,
+                ar + "حسابكم في رفيق صار جاهز. هون بتلاقوا أنشطة تناسب عمر طفلكم، وبتتابعوا نموه، وبتحجزوا مع مختصين.",
+                en + "Your RAFIQ account is ready. Find activities that fit your child's age, follow their growth and book specialists.",
+                "افتحوا رفيق", "Open RAFIQ", "/Parent/ParentDashboard",
+                new Words("If you did not sign up, ignore this message.", "إذا مش إنتو اللي سجلتوا، تجاهلوا هاي الرسالة."), true);
     }
 
     // ---------- Forgotten password ----------
@@ -165,9 +189,10 @@ public class AccountController(
         {
             var token = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(await userManager.GeneratePasswordResetTokenAsync(user)));
             email.Queue(user.Email, "إعادة تعيين كلمة السر · Reset your RAFIQ password",
-                "وصلنا طلب لتغيير كلمة سر حسابكم في رفيق. الرابط بيشتغل مرة وحدة ولمدة ساعة. إذا ما طلبتوا هاد، تجاهلوا الرسالة وكلمة السر بتضل زي ما هي.",
-                "We received a request to change your RAFIQ password. The link works once, for one hour. If you did not ask for it, ignore this message and your password stays the same.",
-                "تغيير كلمة السر", "Reset password", $"/Account/ForgotPassword?uid={Uri.EscapeDataString(user.Id)}&token={token}");
+                "وصلنا طلب لتغيير كلمة سر حسابكم في رفيق. الرابط بيشتغل مرة وحدة ولمدة ساعة.",
+                "We received a request to change your RAFIQ password. The link works once, for one hour.",
+                "تغيير كلمة السر", "Reset password", $"/Account/ForgotPassword?uid={Uri.EscapeDataString(user.Id)}&token={token}",
+                new Words("If you did not ask for it, ignore this message and your password stays the same.", "إذا ما طلبتوا هاد، تجاهلوا الرسالة وكلمة السر بتضل زي ما هي."));
         }
         return Ok();
     }

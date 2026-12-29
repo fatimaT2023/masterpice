@@ -9,14 +9,14 @@
     if (kept != null) TempData.Remove("ReviewRecord");
     var guides = SpecialistFamilyService.Guides.Where(g => g.Key != "pause_activity" || e is { IsActivity: true, ActivityId: not null });
 }
-<article class="sd-entry">
-  <header>
-    <p><strong>@(e.IsActivity ? new Words("Activity at home", "نشاط في البيت") : new Words("A note", "ملاحظة"))</strong> · @Words.Date(DateOnly.FromDateTime(e.At), "d MMMM")@if (e.By != null) {<span data-user-content> · @e.By</span>}</p>
-    @if (waits) { <b data-tone="act">@(new Words("New", "جديدة"))</b> }
-  </header>
-  @if (e.Title != null) { <h3 data-user-content>@e.Title</h3> }
-  <p class="sd-words" data-user-content>@e.Text</p>
-  @if (e.Outcome != null || e.Skill != null) { <p class="sd-tagline">@if (e.Outcome != null) {<span>@e.Outcome</span>}@if (e.Skill != null) {<span>@SpecialistFamilyService.Name(SpecialistFamilyService.Skills, e.Skill)</span>}</p> }
+<details class="sw-entry" name="sw-entry" open="@(kept != null)">
+  <summary>
+    <span class="sw-kind" aria-hidden="true">@if (e.IsActivity) {<svg viewBox="0 0 24 24"><path d="M12 4l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 9.7l5.4-.8z"/></svg>} else {<svg viewBox="0 0 24 24"><path d="M5 5h14v11H10l-5 4zM9 9h6M9 12h4"/></svg>}</span>
+    <span class="sw-line"><strong data-user-content>@(e.Title != null ? e.Title : e.Text)</strong><small>@(e.IsActivity ? new Words("Activity at home", "نشاط في البيت") : new Words("A note", "ملاحظة")) · @Words.Date(DateOnly.FromDateTime(e.At), "d MMMM")@if (e.By != null) {<span data-user-content> · @e.By</span>}</small></span>
+    @if (e.Outcome != null) { <b data-tone="wait">@e.Outcome</b> }
+  </summary>
+  @if (e.Title != null && e.Text != "") { <p class="sd-words" data-user-content>@e.Text</p> }
+  @if (e.Skill != null) { <p class="sd-tagline"><span>@SpecialistFamilyService.Name(SpecialistFamilyService.Skills, e.Skill)</span></p> }
   @foreach (var r in Model.Reviews)
   {
     <div class="sd-answer">
@@ -26,17 +26,18 @@
       @if (r.Outdated) { <p class="sd-late">@(new Words("The family changed the note after this answer.", "عدّلت العائلة الملاحظة بعد هذا الرد."))</p> }
     </div>
   }
-  <details open="@(kept != null)">
-    <summary>@(Model.Reviews.Count == 0 ? new Words("Answer", "ردّ") : new Words("Answer again", "ردّ مرة أخرى"))</summary>
+  <details class="sw-reply" open="@(waits || kept != null)">
+    <summary>@(Model.Reviews.Count == 0 ? new Words("Your answer", "ردّك") : new Words("Answer again", "ردّ مرة أخرى"))</summary>
     <form method="post" action="@Url.Action("ReviewEntry")">@Html.AntiForgeryToken()
       <input type="hidden" name="Thread" value="@Model.Thread"><input type="hidden" name="Record" value="@e.Id"><input type="hidden" name="Stamp" value="@e.Fingerprint">
-      <fieldset><legend>@(new Words("Your answer", "ردّك"))</legend>
+      <fieldset aria-label="Your answer / ردّك">
         @foreach (var (key, name) in SpecialistFamilyService.Decisions) { <label class="sd-chip"><input type="radio" name="Decision" value="@key" required>@name</label> }
       </fieldset>
       <div class="sd-field"><label for="note-@e.Id">@(new Words("What to tell the family", "ما تقوله للعائلة"))</label><textarea id="note-@e.Id" name="Note" rows="3" required minlength="5" maxlength="3000" dir="auto">@kept</textarea></div>
       @if (Model.MayGuide)
       {
-        <fieldset><legend>@(new Words("Change the activities Rafiq suggests?", "تغيير الأنشطة التي يقترحها رفيق؟"))</legend>
+        <details class="sw-guide"><summary>@(new Words("Change the activities Rafiq suggests (optional)", "غيّر الأنشطة التي يقترحها رفيق (اختياري)"))</summary>
+        <fieldset aria-label="Activities / الأنشطة">
           @foreach (var (key, name) in guides) { <label class="sd-chip"><input type="radio" name="Mode" value="@key" checked="@(key == "none")">@name</label> }
         </fieldset>
         <fieldset data-for="prefer_skill"><legend>@(new Words("Which skill?", "أي مهارة؟"))</legend>
@@ -51,8 +52,9 @@
         <fieldset data-for="any"><legend>@(new Words("For how long?", "لأي مدة؟"))</legend>
           @foreach (var (days, name) in new[] { (7, new Words("One week", "أسبوع")), (14, new Words("Two weeks", "أسبوعان")), (30, new Words("A month", "شهر")) }) { <label class="sd-chip"><input type="radio" name="Days" value="@days" checked="@(days == 14)">@name</label> }
         </fieldset>
+        </details>
       }
       <button class="practice-btn primary">@(new Words("Send to the family", "أرسل إلى العائلة"))</button>
     </form>
   </details>
-</article>
+</details>

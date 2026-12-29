@@ -1,0 +1,129 @@
+@using MasterpieceMVC.Services
+@model ContentForm
+@{
+    Layout = "_Layout";
+    ViewData["HtmlAttributes"] = @" lang=""en""";
+    ViewData["BodyAttributes"] = @" class=""admin-video""";
+    var x = Model.Input;
+    var (play, vaccine) = (x.Kind == "play", x.Kind == "vaccine");
+    var skill = !play && !vaccine;
+    var what = play ? new Words("play idea", "فكرة لعب") : vaccine ? new Words("vaccine", "مطعوم") : new Words("skill", "مهارة");
+    var title = Model.Fresh ? new Words("New " + what.English, play ? "فكرة لعب جديدة" : vaccine ? "مطعوم جديد" : "مهارة جديدة") : new Words("Change the " + what.English, "تعديل " + what.Arabic);
+    var back = Url.Action("ContentManagement", new { age = x.From ?? 0 });
+}
+@section Head {
+<partial name="_DeskHead" />
+<title>Content | RAFIQ Admin</title>
+}
+<div class="admin-static-background" aria-hidden="true"></div>
+@await Component.InvokeAsync("StaffNav")
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left" data-no-translate>
+      <h1>@title</h1>
+      <p>@(play ? new Words("Families get it when their child is in the ages you choose.", "تصل للعائلات عندما يكون عمر الطفل ضمن ما تختاره.") : vaccine ? new Words("Families see it in the vaccine schedule of their child.", "تراه العائلات في جدول مطاعيم طفلها.") : new Words("Families tick it when they see it at home.", "تعلّم عليها العائلات عندما تراها في البيت."))</p>
+    </div>
+    <div class="ah-tools"><a class="practice-btn ghost" data-no-translate href="@back">@(new Words("Back to content", "ارجع إلى المحتوى"))</a></div>
+  </header>
+
+  <div class="page-body sd" data-no-translate>
+    <partial name="_DayNote" />
+    <div class="ad-write">
+      <section class="sd-card ad-editor" aria-label="@title.English / @title.Arabic">
+        <form method="post" action="@Url.Action("SaveContent")">@Html.AntiForgeryToken()<input type="hidden" name="Kind" value="@x.Kind">@if (!Model.Fresh) { <input type="hidden" name="Key" value="@x.Key"> }
+          <div class="ad-both">
+            <div class="sd-field"><label for="cAr">@(skill ? new Words("The skill in Arabic", "المهارة بالعربية") : new Words("Name in Arabic", "الاسم بالعربية"))</label><input id="cAr" name="Arabic" value="@x.Arabic" required minlength="3" maxlength="@(skill ? 200 : 100)" dir="rtl" lang="ar" autocomplete="off"></div>
+            <div class="sd-field"><label for="cEn">@(skill ? new Words("The skill in English", "المهارة بالإنجليزية") : new Words("Name in English", "الاسم بالإنجليزية"))</label><input id="cEn" name="English" value="@x.English" required minlength="3" maxlength="@(skill ? 200 : 100)" dir="ltr" lang="en" autocomplete="off"></div>
+          </div>
+
+          @if (skill && Model.Own)
+          {
+            <fieldset><legend>@(new Words("For which age?", "لأي عمر؟"))</legend>
+              @foreach (var a in ContentModel.SkillAges) { <label class="sd-chip"><input type="radio" name="From" value="@a" required checked="@(x.From == a)"><span>@ContentModel.AgeName(a)</span></label> }</fieldset>
+            <fieldset><legend>@(new Words("What is it about?", "عن ماذا؟"))</legend>
+              @foreach (var a in ContentModel.Areas) { <label class="sd-chip"><input type="radio" name="Area" value="@a.Key" required checked="@(x.Area == a.Key)"><span>@a.Name</span></label> }</fieldset>
+          }
+          else if (skill)
+          {
+            <input type="hidden" name="From" value="@x.From"><input type="hidden" name="Area" value="@x.Area">
+            <p class="ad-fixed">@ContentModel.AgeName(x.From ?? 0) · @ContentModel.Areas.FirstOrDefault(a => a.Key == x.Area).Name<small>@(new Words("The age and the area come from the CDC list, so they stay.", "العمر والمجال من قائمة CDC، لذلك يبقيان كما هما."))</small></p>
+          }
+
+          @if (play)
+          {
+            <fieldset><legend>@(new Words("Suitable from the age of", "مناسبة من عمر"))</legend>
+              @foreach (var a in ContentModel.Stops) { <label class="sd-chip"><input type="radio" name="From" value="@a" required checked="@(x.From == a)"><span>@ContentModel.AgeName(a)</span></label> }</fieldset>
+            <fieldset><legend>@(new Words("Until the age of", "حتى عمر"))</legend>
+              @foreach (var a in ContentModel.Stops.Skip(1).Append(ContentModel.LastPlayMonth)) { <label class="sd-chip"><input type="radio" name="Before" value="@a" required checked="@(x.Before == a)"><span>@ContentModel.AgeName(a)</span></label> }</fieldset>
+            <fieldset><legend>@(new Words("What does it support?", "ماذا تدعم؟"))</legend>
+              @foreach (var a in ContentModel.Goals) { <label class="sd-chip"><input type="radio" name="Area" value="@a.Key" required checked="@(x.Area == a.Key)"><span>@a.Name</span></label> }</fieldset>
+            <div class="ad-both">
+              <div class="sd-field"><label for="hAr">@(new Words("How to play, in Arabic", "طريقة اللعب بالعربية"))</label><textarea id="hAr" name="MoreArabic" rows="5" required maxlength="1000" dir="rtl" lang="ar">@x.MoreArabic</textarea></div>
+              <div class="sd-field"><label for="hEn">@(new Words("How to play, in English", "طريقة اللعب بالإنجليزية"))</label><textarea id="hEn" name="MoreEnglish" rows="5" required maxlength="1000" dir="ltr" lang="en">@x.MoreEnglish</textarea></div>
+            </div>
+            <p class="ad-tip">@(new Words("One step on each line, and the same number of steps in both languages.", "خطوة في كل سطر، وعدد الخطوات نفسه في اللغتين."))</p>
+            <div class="ad-both">
+              <div class="sd-field"><label for="nAr">@(new Words("What is needed, in Arabic (optional)", "ما يلزم بالعربية (اختياري)"))</label><input id="nAr" name="NeedsArabic" value="@x.NeedsArabic" maxlength="150" dir="rtl" lang="ar" autocomplete="off"></div>
+              <div class="sd-field"><label for="nEn">@(new Words("What is needed, in English (optional)", "ما يلزم بالإنجليزية (اختياري)"))</label><input id="nEn" name="NeedsEnglish" value="@x.NeedsEnglish" maxlength="150" dir="ltr" lang="en" autocomplete="off"></div>
+            </div>
+          }
+
+          @if (vaccine)
+          {
+            <div class="ad-both">
+              <div class="sd-field"><label for="cAge">@(new Words("Due at (age in months)", "موعده (العمر بالأشهر)"))</label><input id="cAge" name="From" type="number" min="0" max="216" value="@x.From" required><p>@(new Words("0 is birth, 12 is 1 year, 72 is first grade.", "0 عند الولادة، 12 سنة، 72 الصف الأول."))</p></div>
+              <div class="sd-field"><label for="cBorn">@(new Words("Only for children born from (optional)", "فقط لمواليد يوم وما بعده (اختياري)"))</label><input id="cBorn" name="BornFrom" type="date" value="@(x.BornFrom?.ToString("yyyy-MM-dd"))"></div>
+            </div>
+            <div class="ad-both">
+              <div class="sd-field"><label for="hAr">@(new Words("Protects from, in Arabic (optional)", "يحمي من، بالعربية (اختياري)"))</label><input id="hAr" name="MoreArabic" value="@x.MoreArabic" maxlength="200" dir="rtl" lang="ar" autocomplete="off"></div>
+              <div class="sd-field"><label for="hEn">@(new Words("Protects from, in English (optional)", "يحمي من، بالإنجليزية (اختياري)"))</label><input id="hEn" name="MoreEnglish" value="@x.MoreEnglish" maxlength="200" dir="ltr" lang="en" autocomplete="off"></div>
+            </div>
+            <label class="sd-switch"><input type="checkbox" name="Checked" value="true" required><span aria-hidden="true"></span><strong>@(new Words("I compared it with the schedule of the Ministry of Health", "قارنته بجدول وزارة الصحة"))</strong></label>
+          }
+
+          <div class="sd-acts"><button class="practice-btn primary">@(Model.Fresh ? new Words("Add it", "أضف") : new Words("Save", "احفظ"))</button><a class="practice-btn ghost" href="@back">@(new Words("Cancel", "إلغاء"))</a>
+            @if (Model.Changed) { <button class="practice-btn ghost" form="cBack">@(new Words("Back to the original", "ارجع للأصل"))</button> }
+            @if (!Model.Fresh && Model.Own) { <button type="button" class="practice-btn danger-button" popovertarget="cDelete">@(new Words("Delete", "حذف"))</button> }</div>
+        </form>
+        @if (Model.Changed)
+        {
+          <form id="cBack" method="post" action="@Url.Action("RestoreContent")">@Html.AntiForgeryToken()<input type="hidden" name="kind" value="@x.Kind"><input type="hidden" name="key" value="@x.Key"><input type="hidden" name="age" value="@x.From"></form>
+        }
+      </section>
+      <aside class="ad-how">
+        <h2>@(new Words("Before you save", "قبل الحفظ"))</h2>
+        <ol>
+          @if (play)
+          {
+            <li>@(new Words("Safe at the first age you choose: no small parts, strings or balloons.", "آمنة لأصغر عمر تختاره: دون قطع صغيرة أو خيوط أو بالونات."))</li>
+            <li>@(new Words("Never cover the child's face, and an adult stays close.", "لا يُغطّى وجه الطفل أبدًا، ويبقى شخص بالغ قريبًا."))</li>
+            <li>@(new Words("Short steps, as if you are talking to a parent.", "خطوات قصيرة، كأنك تتحدث مع أحد الأهل."))</li>
+          }
+          else if (vaccine)
+          {
+            <li>@(new Words("Add only what the Ministry of Health announced.", "أضف فقط ما أعلنته وزارة الصحة."))</li>
+            <li>@(new Words("Each dose is one entry: write its number in the name.", "كل جرعة وحدها: اكتب رقمها في الاسم."))</li>
+            <li>@(new Words("What families recorded stays, even if you change it.", "ما سجّلته العائلات يبقى، حتى لو عدّلته."))</li>
+          }
+          else
+          {
+            <li>@(new Words("Something a parent can see at home, not a test.", "شيء يراه الأهل في البيت، وليس اختبارًا."))</li>
+            <li>@(new Words("What most children do at this age, from a trusted source.", "ما يفعله معظم الأطفال في هذا العمر، من مصدر موثوق."))</li>
+            <li>@(new Words("One skill in one short sentence.", "مهارة واحدة في جملة قصيرة."))</li>
+          }
+        </ol>
+      </aside>
+    </div>
+    @if (!Model.Fresh && Model.Own)
+    {
+      <div class="sd-pop" id="cDelete" popover>
+        <form method="post" action="@Url.Action("DeleteContent")">@Html.AntiForgeryToken()<input type="hidden" name="kind" value="@x.Kind"><input type="hidden" name="key" value="@x.Key"><input type="hidden" name="age" value="@x.From">
+          <h2>@(new Words("Delete it for good?", "حذف نهائي؟"))</h2>
+          <p>@(Model.Used > 0 ? new Words("Families have saved it with their children, so it cannot be deleted. Turn it off on the Content page.", "حفظته عائلات مع أطفالها، لذلك لا يمكن حذفه. أوقفه من صفحة المحتوى.") : new Words("It cannot be brought back. You can also just turn it off.", "لا يمكن إرجاعه. يمكنك أيضًا إيقافه فقط."))</p>
+          <div class="ad-two"><button type="button" class="practice-btn ghost" popovertarget="cDelete" popovertargetaction="hide">@(new Words("Keep it", "أبقِه"))</button>@if (Model.Used == 0) { <button class="practice-btn danger-button">@(new Words("Yes, delete", "نعم، احذف"))</button> }</div>
+        </form>
+      </div>
+    }
+  </div>
+</main>
+<partial name="_DeskScripts" />

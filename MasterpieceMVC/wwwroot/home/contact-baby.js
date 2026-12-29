@@ -61,7 +61,7 @@ figBox.addEventListener('click', () => { if (Math.random() < .5) hello(); else l
 const feedback = document.getElementById('supportFeedback');
 if (feedback) new MutationObserver(() => { if (feedback.textContent.trim()) laugh = now; }).observe(feedback, { childList: true, characterData: true, subtree: true });
 
-new IntersectionObserver(e => { visible = e[0].isIntersecting; last = 0; run(); }).observe(box);
+new IntersectionObserver(e => { visible = e[0].isIntersecting; last = 0; run(); if (visible && ready) setTimeout(hello, 500); }).observe(box);
 document.addEventListener('visibilitychange', () => { last = 0; if (!document.hidden) run(); });
 addEventListener('resize', () => { rest.resize(); sit.resize(); }, { passive: true });
 Promise.all([rest.load(), sit.load()]).then(() => { rest.resize(); sit.resize(); ready = true; run(); setTimeout(hello, 500); })

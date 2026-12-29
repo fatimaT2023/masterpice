@@ -32,11 +32,15 @@ public class CertificateInput
 {
     public string? Title { get; set; }
     public string? Url { get; set; }
-    public bool IsEmpty => string.IsNullOrWhiteSpace(Title) && string.IsNullOrWhiteSpace(Url);
+    /// <summary>A picture of the certificate, instead of a link.</summary>
+    public IFormFile? File { get; set; }
+    public bool Remove { get; set; }
+    public bool IsEmpty => Remove || string.IsNullOrWhiteSpace(Title) && string.IsNullOrWhiteSpace(Url) && File == null;
 }
 
-/// <param name="Missing">Parts of the public page families would still like to read.</param>
-public record ProfileModel(Specialist Me, ProfileInput Form, string? Photo, double Rating, int Reviews, List<Words> Missing);
+/// <param name="Page">The profile as families see it now.</param>
+/// <param name="Again">The form came back with a problem, so its parts are open.</param>
+public record ProfileModel(Specialist Me, ProfileInput Form, PublicProfileModel Page, bool Again);
 
 public class DayInput
 {
@@ -58,12 +62,12 @@ public record EarningRow(DaySession Session, decimal Paid, decimal Commission, d
 
 /// <param name="Coming">Paid sessions that have not taken place yet.</param>
 public record EarningsModel(string Filter, string? Search, List<EarningRow> Rows, bool More, int All, int WaitingCount, int SentCount, decimal Total, decimal Waiting, decimal Sent,
-    decimal Coming, int ComingCount, (DateOnly Month, decimal Net, int Count)[] Months, decimal Rate, string Currency);
+    decimal Coming, int ComingCount, (DateOnly Month, decimal Net, int Count)[] Months, decimal Rate, string Currency, string? PayPalEmail, List<StatementCard> Statements);
 
 public record SettingsModel(Specialist Me, Dictionary<string, bool> Notices);
 
 /// <summary>The specialist's own practice: public profile, working hours, earnings and settings.</summary>
-public partial class SpecialistPracticeService(ApplicationDbContext db, SpecialistDirectory directory, BookingService bookings)
+public partial class SpecialistPracticeService(ApplicationDbContext db, SpecialistDirectory directory, BookingService bookings, SpecialistPostService files, PayoutService payouts)
 {
     /// <summary>What happened, in both languages.</summary>
     public record Result(bool Ok, string English, string Arabic)
@@ -74,7 +78,7 @@ public partial class SpecialistPracticeService(ApplicationDbContext db, Speciali
     public const int MaxCertificates = 6, PhotoLimit = 500 * 1024;
     public static readonly int[] SessionLengths = [30, 45, 60];
 
-    /// <summary>The bell's subjects. The keys are the ones specialist-notifications.js reads.</summary>
+    /// <summary>The bell's subjects (SpecialistNewsService).</summary>
     public static readonly (string Key, Words Name, Words Hint, bool On)[] Notices =
     [
         ("newBooking", new("New booking requests", "طلبات حجز جديدة"), new("When a family asks for a session.", "عندما تطلب عائلة جلسة."), true),
@@ -103,6 +107,7 @@ public partial class SpecialistPracticeService(ApplicationDbContext db, Speciali
         await db.Entry(me).Collection(s => s.SpecialistLanguages).LoadAsync();
         var shown = SpecialistDirectory.ParseObject(me.ProfileJson)["publicProfile"] as JsonObject;
         var photo = Text(shown, "photo");
+        var again = form != null;
         form ??= new ProfileInput
         {
             Bio = me.Bio, Experience = me.ExperienceYears, Fee = me.SessionFee,
@@ -113,13 +118,7 @@ public partial class SpecialistPracticeService(ApplicationDbContext db, Speciali
             Photo = photo?.StartsWith("data:") == true ? null : photo, Video = Text(shown, "video"),
             Certificates = (shown?["certificates"] as JsonArray ?? []).OfType<JsonObject>().Select(c => new CertificateInput { Title = Text(c, "title"), Url = Text(c, "url") }).ToList()
         };
-        var (rating, reviews) = (await bookings.RatingsAsync()).GetValueOrDefault(me.SpecialistId);
-        var missing = new List<Words>();
-        if (photo == null) missing.Add(new("Your photo", "صورتك"));
-        if (Text(shown, "approach") == null) missing.Add(new("How you work with children", "طريقة عملك مع الأطفال"));
-        if (Text(shown, "firstSession") == null) missing.Add(new("What happens in the first session", "ما يحدث في الجلسة الأولى"));
-        if (Text(shown, "cancellation") == null) missing.Add(new("Your cancellation policy", "سياسة الإلغاء"));
-        return new(me, form, photo, rating, reviews, missing);
+        return new(me, form, await files.BuildAsync(me, SpecialistLookService.Read(me), me.User), again);
     }
 
     public async Task<Result> SaveProfileAsync(Specialist me, ProfileInput form)
@@ -140,8 +139,8 @@ public partial class SpecialistPracticeService(ApplicationDbContext db, Speciali
         var profile = SpecialistDirectory.ParseObject(me.ProfileJson);
         var before = profile["publicProfile"] as JsonObject;
         var known = (before?["certificates"] as JsonArray ?? []).OfType<JsonObject>().Select(c => Text(c, "url")).OfType<string>().ToHashSet();
-        if (certificates.Any(c => string.IsNullOrWhiteSpace(c.Title) || !(IsPublicLink(c.Url?.Trim()) || known.Contains(c.Url?.Trim() ?? ""))))
-            return Result.Bad("Each certificate needs a title and a link that starts with https://", "كل شهادة تحتاج عنوانًا ورابطًا يبدأ بـ https://");
+        if (certificates.Any(c => string.IsNullOrWhiteSpace(c.Title) || !(c.File != null || IsPublicLink(c.Url?.Trim()) || known.Contains(c.Url?.Trim() ?? ""))))
+            return Result.Bad("Each certificate needs a title, and a picture or a link that starts with https://", "كل شهادة تحتاج عنوانًا، وصورة أو رابطًا يبدأ بـ https://");
 
         // An uploaded picture wins over a link; without either, the uploaded one from before stays.
         var old = Text(before, "photo");
@@ -157,6 +156,13 @@ public partial class SpecialistPracticeService(ApplicationDbContext db, Speciali
                 : bytes.Length > 12 && bytes.AsSpan().StartsWith("RIFF"u8) && bytes.AsSpan(8, 4).SequenceEqual("WEBP"u8) ? "webp" : null;
             if (type == null) return Result.Bad("Choose a PNG, JPEG or WebP photo.", "اختر صورة بصيغة PNG أو JPEG أو WebP.");
             photo = $"data:image/{type};base64,{Convert.ToBase64String(bytes)}";
+        }
+
+        foreach (var c in certificates.Where(c => c.File != null))
+        {
+            var (name, problem) = await files.StorePictureAsync(me.SpecialistId, c.File!);
+            if (problem != null) return problem;
+            c.Url = CertificateUrl(me, name!);
         }
 
         me.Bio = bio;
@@ -177,8 +183,12 @@ public partial class SpecialistPracticeService(ApplicationDbContext db, Speciali
         db.SpecialistLanguages.RemoveRange(mine.Where(l => !languages.Contains(l.Language)));
         db.SpecialistLanguages.AddRange(languages.Where(l => mine.All(x => x.Language != l)).Select(l => new SpecialistLanguage { SpecialistId = me.SpecialistId, Language = l }));
         await db.SaveChangesAsync();
+        // Pictures of certificates that are no longer on the profile.
+        foreach (var gone in known.Except(certificates.Select(c => c.Url!.Trim())).Where(PublicProfileModel.IsCertificatePicture)) files.DropPicture(me.SpecialistId, gone[(gone.LastIndexOf('/') + 1)..]);
         return new(true, "Saved. Families see your new profile now.", "حُفظ ملفك. تراه العائلات الآن بشكله الجديد.");
     }
+
+    public static string CertificateUrl(Specialist s, string file) => $"/files/certificate/{Uri.EscapeDataString(s.ClientId)}/{file}";
 
     // ================= working hours =================
 
@@ -252,7 +262,7 @@ public partial class SpecialistPracticeService(ApplicationDbContext db, Speciali
         var more = !everything && list.Count > PageSize;
         return new(filter, search, more ? list.Take(PageSize).ToList() : list, more, rows.Count, rows.Count(r => !r.Transferred), rows.Count(r => r.Transferred),
             rows.Sum(r => r.Net), rows.Where(r => !r.Transferred).Sum(r => r.Net), rows.Where(r => r.Transferred).Sum(r => r.Net), coming.Sum(), coming.Count, months,
-            await directory.CommissionRateAsync(), string.IsNullOrEmpty(me.Currency) ? "JOD" : me.Currency);
+            await directory.CommissionRateAsync(), string.IsNullOrEmpty(me.Currency) ? "JOD" : me.Currency, me.PayPalEmail, await payouts.MineAsync(me.SpecialistId));
     }
 
     // ================= settings =================

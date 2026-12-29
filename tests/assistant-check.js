@@ -14,6 +14,7 @@ delete SupportTickets where UserId in (select Id from @u);
 delete Notifications where UserId in (select Id from @u);
 delete AiChatMessages where UserId in (select Id from @u);
 delete Payments where BookingId in (select Id from @b);
+delete PayoutStatements where ClientId='st_t7c';
 delete SessionNotes where BookingId in (select Id from @b);
 delete Bookings where BookingId in (select Id from @b);
 delete Children where ClientId='child_t7c';
@@ -117,14 +118,11 @@ async function signIn(email) {
   }
   const done = got.complete?.cards?.[0].actions[0];
   if (done) check('complete runs and the payout becomes due', (await run(sp, spT, done)).status === 200 && db("b.Status+' '+p.PayoutStatus", 'bk3_t7c') === 'completed pending');
+  // The money of finished sessions goes with the monthly statement (tests/payouts-check.js); the assistant only shows what waits.
+  sql(`insert PayoutStatements(ClientId,Month,Amount,CreatedAt,Status,Attempt,SpecialistId) select 'st_t7c','2020-01-01',18,getutcdate(),'ready',0,b.SpecialistId from Bookings b where b.ClientId='bk3_t7c'; update Payments set PayoutStatementId=(select PayoutStatementId from PayoutStatements where ClientId='st_t7c') where BookingId=(select BookingId from Bookings where ClientId='bk3_t7c')`);
   a = await ask(ad, adT, 'Transfers', 'payouts');
-  const pay = a.cards?.find(c => c.title.startsWith('Lina Testova'));
-  check('admin sees the transfer due', pay?.title.includes('18.00'), JSON.stringify(a));
-  if (pay) {
-    check('a specialist cannot record their own transfer', (await run(sp, spT, pay.actions[0])).status !== 200 && db('p.PayoutStatus', 'bk3_t7c') === 'pending');
-    check('admin records the transfer', (await run(ad, adT, pay.actions[0])).status === 200 && db('p.PayoutStatus', 'bk3_t7c') === 'transferred');
-  }
-  const hp = await pa.token('/Public/HelpCenter');
+  check('admin sees the monthly transfer due, without a button that moves money', JSON.stringify(a).includes('Lina Testova') && JSON.stringify(a).includes('18') && !a.cards?.length, JSON.stringify(a));
+  const hp = await pa.token('/Parent/HelpCenter');
   await pa.form('/support/tickets/create', { name: 'D7c Parent', email: 'd7c_p@rafiq.test', category: 'booking', subject: 'T7c question', message: 'Where is my booking?' }, hp);
   a = await ask(ad, adT, 'Tickets', 'tickets');
   const ticket = a.cards?.find(c => c.title === 'T7c question');

@@ -51,13 +51,14 @@
         add.type = 'button'; add.onclick = () => pick(id, true); add.setAttribute('aria-label', add.textContent + ': ' + t(domain));
         top.append(K.icon(domain.icon, 'gj-icon', 20), el('h3', '', t(domain)), add);
         (current.items[id] || []).forEach((item, i) => {
-          const key = 'cdc' + current.month + ':' + id + ':' + i, li = el('li', ticks[key] === 'yes' ? 'is-yes' : ticks[key] === 'not_yet' ? 'is-not-yet' : ''), choices = el('span', 'gj-tick');
+          const key = item.key || 'cdc' + current.month + ':' + id + ':' + i, li = el('li', ticks[key] === 'yes' ? 'is-yes' : ticks[key] === 'not_yet' ? 'is-not-yet' : ''), choices = el('span', 'gj-tick');
           keys.push(key); choices.setAttribute('role', 'group'); choices.setAttribute('aria-label', t(item));
           for (const [value, label] of [['yes', say('Seen it', 'شفتها')], ['not_yet', say('Not yet', 'لسا')]]) {
             const b = el('button', '', label); b.type = 'button'; b.dataset.tick = key + '=' + value; b.setAttribute('aria-pressed', String(ticks[key] === value));
             b.onclick = () => tick(key, value); choices.append(b);
           }
-          li.append(el('span', '', t(item)), choices); list.append(li);
+          const words = el('span', '', t(item)); if (item.own) words.append(' ', el('small', 'gj-own', say('Added by Rafiq', 'إضافة رفيق')));
+          li.append(words, choices); list.append(li);
         });
         card.append(top, list); grid.append(card);
       }

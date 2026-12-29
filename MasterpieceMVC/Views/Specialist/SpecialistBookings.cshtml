@@ -21,6 +21,7 @@
 }
 @section Head {
 <partial name="_DayHead" />
+<link rel="stylesheet" href="/specialist/specialist-work.css" asp-append-version="true">
 <title>Bookings | RAFIQ Specialist</title>
 }
 <div class="specialist-static-background" aria-hidden="true"></div>
@@ -31,8 +32,8 @@
       <h1>@(new Words("Bookings", "المواعيد"))</h1>
       <p>@(new Words("Answer requests and open your sessions.", "أجب عن الطلبات وافتح جلساتك."))</p>
     </div>
+    <div class="ah-tools">@await Component.InvokeAsync("StaffNav", new { view = "Tabs" })</div>
   </header>
-  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
   <div class="page-body sd" data-no-translate>
     <partial name="_DayNote" />
@@ -45,26 +46,30 @@
       </nav>
       <form class="sd-search" method="get" action="@Url.Action("SpecialistBookings")" role="search">
         <input type="hidden" name="filter" value="@Model.Filter">
-        <label for="sdSearch">@(new Words("Child", "الطفل"))</label>
-        <input type="search" id="sdSearch" name="q" value="@Model.Search" maxlength="60" autocomplete="off">
+        <label for="sdSearch">@(new Words("Child or parent", "اسم الطفل أو الأهل"))</label>
+        <input type="search" id="sdSearch" name="q" value="@Model.Search" placeholder=" " maxlength="60" autocomplete="off">
         <button class="practice-btn ghost">@(new Words("Search", "بحث"))</button>
       </form>
     </div>
 
     @if (Model.Requests.Count > 0)
     {
-      <section class="sd-card sd-asks" aria-labelledby="sdAsks">
+      <section class="sw-asks" aria-labelledby="sdAsks">
         <h2 id="sdAsks">@(new Words("Waiting for your answer", "تنتظر ردّك"))</h2>
-        @foreach (var r in Model.Requests) { <partial name="_DayRequest" model="r" /> }
+        <div>@foreach (var r in Model.Requests) { <partial name="_DayRequest" model="r" /> }</div>
       </section>
     }
     @foreach (var group in Model.Sessions.GroupBy(s => s.Date))
     {
       var name = Words.Day(group.Key); var date = Words.Date(group.Key);
-      <section class="sd-day">
-        <h2>@name@if (name != date) {<small>@date</small>}</h2>
-        <div class="sd-card">@foreach (var s in group) { <partial name="_DaySession" model="s" /> }</div>
+      <section class="ad-day">
+        <h2 class="@(group.Key == DateOnly.FromDateTime(DateTime.Now) ? "is-today" : null)"><strong>@group.Key.Day</strong><span>@Words.Date(group.Key, group.Key.Year == DateTime.Now.Year ? "MMMM" : "MMM yyyy")<small>@(name != date ? name : Words.Date(group.Key, "dddd"))</small></span></h2>
+        <div class="sd-card sw-list">@foreach (var s in group) { <partial name="_DaySession" model="s" /> }</div>
       </section>
+    }
+    @if (Model.Filter == "upcoming" && Model.Search == null && Model.Requests.Count > 0 && Model.Sessions.Count == 0)
+    {
+      <p class="sw-none">@(new Words("No confirmed sessions yet. They appear here after you accept and the family pays.", "لا جلسات مؤكدة بعد. تظهر هنا بعد أن تقبل الطلب وتدفع العائلة."))</p>
     }
     @if (Model.More)
     {

@@ -6,7 +6,7 @@ namespace MasterpieceMVC.Controllers;
 
 // The pages open at /Controller/Action (the default route in Program.cs).
 [Authorize(Roles = AppRoles.Parent)]
-public class ParentController : Controller
+public class ParentController(Microsoft.AspNetCore.Identity.UserManager<Models.Entities.ApplicationUser> users) : Controller
 {
     [HttpGet]
     public IActionResult AboutMe() => View();
@@ -51,6 +51,9 @@ public class ParentController : Controller
     public IActionResult Health() => View();
 
     [HttpGet]
+    public IActionResult HelpCenter() => View();
+
+    [HttpGet]
     public IActionResult InvitedChild() => View();
 
     [HttpGet]
@@ -78,7 +81,25 @@ public class ParentController : Controller
     public IActionResult Settings() => View();
 
     [HttpGet]
-    public IActionResult SpecialistProfile() => View();
+    public async Task<IActionResult> SpecialistProfile(string? specialist, [FromServices] Services.SpecialistPostService posts) =>
+        await users.GetUserAsync(User) is { } me ? View(await posts.ProfileAsync(specialist, me)) : Challenge();
+
+    // The posts this parent saved, from every specialist.
+    [HttpGet]
+    public async Task<IActionResult> SavedPosts([FromServices] Services.PostTalkService talk) =>
+        await users.GetUserAsync(User) is { } me ? View(await talk.SavedAsync(me)) : Challenge();
+
+    // The review after a session, written on the specialist's page (the appointments page has it too).
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Review(string? specialist, string? booking, int stars, string? text, bool named, [FromServices] Services.BookingService bookings)
+    {
+        if (await users.GetUserAsync(User) is not { } me) return Challenge();
+        var result = await bookings.ReviewAsync(me, booking, stars, text, named);
+        var note = result ?? new Services.Words("Thank you. Families see your review now.", "شكرًا، صار تقييمكم ظاهر للأهل.");
+        (TempData["NoteEnglish"], TempData["NoteArabic"], TempData["NoteProblem"]) = (note.English, note.Arabic, result != null);
+        return RedirectToAction(nameof(SpecialistProfile), new { specialist, part = "reviews" });
+    }
 
     [HttpGet]
     public IActionResult SpecialistReport() => View();

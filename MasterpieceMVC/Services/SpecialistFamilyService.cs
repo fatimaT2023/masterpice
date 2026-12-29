@@ -17,7 +17,7 @@ public record HomeAnswers(string BookingId, DateOnly Visit, DateTime UpdatedAt, 
 }
 
 /// <summary>One journal entry the family shares with this specialist (only with an active follow-up).</summary>
-public record SharedEntry(string Id, bool IsActivity, string Text, string? Title, string? By, DateTime At, Words? Outcome, string? ActivityId, string? Skill, string Fingerprint);
+public record SharedEntry(string Id, bool IsActivity, string Text, Words? Title, string? By, DateTime At, Words? Outcome, string? ActivityId, string? Skill, string Fingerprint);
 
 /// <summary>The report form as it is sent by the page.</summary>
 public class ReportInput
@@ -70,15 +70,21 @@ public class SessionPage
     public bool CanSuggest => Session.State is SessionState.Requested or SessionState.RequestLate or SessionState.Unpaid or SessionState.Ready or SessionState.Missed;
 }
 
+/// <summary>The printed report: the visit, and who wrote it.</summary>
+public record ReportPaper(SessionPage Page, string Specialist, Words Specialty, Words Age, bool Mine);
+
 /// <summary>A child the specialist has met, with the sessions and what came back from home.</summary>
 public record PastFamily(string ChildId, string Child, Words Age, List<DaySession> Sessions, HomeAnswers? Home)
 {
+    public SessionParent? Parent => Sessions[0].AskedBy;
     public int ReportsDue => Sessions.Count(s => s.State == SessionState.ReportDue);
 }
 
 public record PastModel(string Filter, string? Search, List<PastFamily> Families, int All, int Due, int Answered);
 
-public record CareCard(string Thread, string Child, Words Age, string Parent, string Status, DateTime RequestedAt, DateTime? RespondedAt, int ToReview);
+/// <summary>The child beside a conversation or a follow-up: who it is, who the parent is, and the sessions.</summary>
+public record CareAbout(string Thread, string Child, Words Age, SessionParent Parent, string? Status, DateTime? Since, int ToReview, DaySession? Next, DaySession? Last, bool OnMessages);
+public record CareCard(string Thread, string ChildId, string Child, Words Age, SessionParent Parent, string Status, DateTime RequestedAt, DateTime? RespondedAt, int ToReview);
 public record CareReview(Words Decision, string Note, DateTime At, Words? Guidance, DateOnly? Until, bool Outdated);
 
 public class FollowUpModel
@@ -89,6 +95,7 @@ public class FollowUpModel
     public int Active { get; init; }
     public int Closed { get; init; }
     public CareCard? Open { get; init; }
+    public CareAbout? About { get; init; }
     public string? Intro { get; init; }
     public bool Observations { get; init; }
     public bool Activities { get; init; }
@@ -113,16 +120,16 @@ public class ReviewInput
     public string? Readiness { get; set; }
 }
 
-public record ThreadCard(string Id, string ChildId, string Child, string Parent, string? Last, bool LastMine, DateTime At, int Unread, string? Care)
+public record ThreadCard(string Id, string ChildId, string Child, SessionParent Parent, string? Last, bool LastMine, DateTime At, int Unread, string? Care)
 {
     public bool IsOpen => Care is "active" or "pending";
 }
 public record TalkLine(bool Mine, string Name, string Text, DateTime At);
-public record MessagesModel(List<ThreadCard> Threads, ThreadCard? Open, List<TalkLine> Lines, DaySession? Booking);
+public record MessagesModel(List<ThreadCard> Threads, ThreadCard? Open, List<TalkLine> Lines, CareAbout? About);
 
 /// <summary>What the specialist's pages about one family show: an appointment, its notes and report, past sessions,
 /// ongoing follow-up and messages. It only reads; changes go through BookingService, ReportService and MessagingService.</summary>
-public class SpecialistFamilyService(ApplicationDbContext db, SpecialistDayService day, BookingService bookings, MessagingService messaging)
+public class SpecialistFamilyService(ApplicationDbContext db, SpecialistDayService day, BookingService bookings, MessagingService messaging, FamilyService families)
 {
     // ---------- words ----------
 
@@ -188,7 +195,8 @@ public class SpecialistFamilyService(ApplicationDbContext db, SpecialistDayServi
     public async Task<SessionPage?> SessionAsync(Specialist me, string? id, string step, bool preview = false)
     {
         if (string.IsNullOrEmpty(id)) return null;
-        var b = await bookings.Query().AsNoTracking().Include(x => x.Report!).ThenInclude(r => r.ReportRecommendations)
+        var b = await bookings.Query().AsNoTracking().AsSplitQuery().Include(x => x.Report!).ThenInclude(r => r.ReportRecommendations)
+            .Include(x => x.User).Include(x => x.Child).ThenInclude(c => c.Family).ThenInclude(f => f.FamilyMembers).Include(x => x.Payments).ThenInclude(p => p.User)
             .FirstOrDefaultAsync(x => x.ClientId == id && x.SpecialistId == me.SpecialistId);
         if (b == null) return null;
         var session = SpecialistDayService.Card(b);
@@ -237,6 +245,16 @@ public class SpecialistFamilyService(ApplicationDbContext db, SpecialistDayServi
         };
     }
 
+    /// <summary>A sent report on paper, for the specialist who wrote it and the family that reads it. Null for anyone else.</summary>
+    public async Task<ReportPaper?> PaperAsync(string userId, string? booking)
+    {
+        var b = await db.Bookings.AsNoTracking().Where(x => x.ClientId == booking && x.Report!.Status == "submitted")
+            .Include(x => x.Child).Include(x => x.Specialist).ThenInclude(s => s.User).Include(x => x.Specialist).ThenInclude(s => s.Specialty).FirstOrDefaultAsync();
+        if (b == null || b.Specialist.UserId != userId && !await families.CanAccessChildAsync(b.ChildId, userId)) return null;
+        return await SessionAsync(b.Specialist, booking, "report") is { SentAt: not null } page
+            ? new(page, b.Specialist.User.FullName, new(b.Specialist.Specialty.NameEn, b.Specialist.Specialty.NameAr), Words.Age(b.Child.DateOfBirth, b.SessionDate), b.Specialist.UserId == userId) : null;
+    }
+
     // Activities that suit the child's age today.
     private async Task<List<ActivityChoice>> ChoicesAsync(Child child)
     {
@@ -281,11 +299,14 @@ public class SpecialistFamilyService(ApplicationDbContext db, SpecialistDayServi
         var raw = new Dictionary<string, string?>();
         await messaging.FillSharedRecordsAsync(raw, me);
         const string prefix = "rafiqAgeObservations_";
+        var titles = await db.Activities.AsNoTracking().ToDictionaryAsync(a => a.ActivityKey, a => new Words(a.TitleEn, a.TitleAr));
         return raw.Where(x => x.Key.StartsWith(prefix)).ToDictionary(x => x.Key[prefix.Length..], x =>
-            ((JsonNode.Parse(x.Value ?? "[]") as JsonArray) ?? []).OfType<JsonObject>().Select(Entry).OrderByDescending(e => e.At).ToList());
+            ((JsonNode.Parse(x.Value ?? "[]") as JsonArray) ?? []).OfType<JsonObject>().Select(o => Entry(o, titles)).OrderByDescending(e => e.At).ToList());
     }
 
-    private static SharedEntry Entry(JsonObject o) => new(Str(o, "id") ?? "", Str(o, "type") == "daily-moment", Str(o, "text") ?? "", Str(o, "activityTitle"), Str(o, "createdByName"), Local(Str(o, "createdAt")),
+    // An activity shows its name in the page's language and what the family wrote about it.
+    private static SharedEntry Entry(JsonObject o, Dictionary<string, Words> titles) => new(Str(o, "id") ?? "", Str(o, "type") == "daily-moment", (Str(o, "type") == "daily-moment" ? Str(o, "note") : Str(o, "text")) ?? "",
+        titles.GetValueOrDefault(Str(o, "activityId") ?? "") ?? (Str(o, "activityTitle") is { } title ? new(title, title) : null), Str(o, "createdByName"), Local(Str(o, "createdAt")),
         Str(o, "outcome") switch
         {
             "tried" => new("They tried it", "جرّبوه"), "enjoyed" => new("Enjoyed it", "استمتع به"), "later" => new("Maybe later", "ربما لاحقًا"), "not-for-us" => new("Not for them", "لا يناسبهم"), _ => null
@@ -318,7 +339,7 @@ public class SpecialistFamilyService(ApplicationDbContext db, SpecialistDayServi
         {
             var sessions = g.Select(x => x.Card).OrderByDescending(c => c.Start).ToList();
             return new PastFamily(g.Key, sessions[0].Child, Words.Age(g.First().Row.Child.DateOfBirth), sessions, home.FirstOrDefault(h => sessions.Any(s => s.Id == h.BookingId)));
-        }).Where(f => search == null || f.Child.Contains(search, StringComparison.CurrentCultureIgnoreCase)).OrderByDescending(f => f.Sessions[0].Start).ToList();
+        }).Where(f => search == null || f.Child.Contains(search, StringComparison.CurrentCultureIgnoreCase) || (f.Parent?.Name ?? "").Contains(search, StringComparison.CurrentCultureIgnoreCase)).OrderByDescending(f => f.Sessions[0].Start).ToList();
         var shown = filter switch { "due" => list.Where(f => f.ReportsDue > 0), "home" => list.Where(f => f.Home != null), _ => list };
         return new(filter, search, shown.ToList(), list.Count, list.Count(f => f.ReportsDue > 0), list.Count(f => f.Home != null));
     }
@@ -326,13 +347,13 @@ public class SpecialistFamilyService(ApplicationDbContext db, SpecialistDayServi
     // ---------- ongoing follow-up ----------
 
     private IQueryable<Conversation> Threads(Specialist me) => messaging.ForSpecialist(me.SpecialistId).AsNoTracking().AsSplitQuery()
-        .Include(t => t.Child).ThenInclude(c => c.Family).ThenInclude(f => f.User).Include(t => t.Messages).ThenInclude(m => m.User);
+        .Include(t => t.Child).ThenInclude(c => c.Family).ThenInclude(f => f.User).Include(t => t.Child).ThenInclude(c => c.Family).ThenInclude(f => f.FamilyMembers).Include(t => t.Messages).ThenInclude(m => m.User);
 
     /// <param name="tab">pending, active or closed. When it is not given: the open child's list, or the first list with someone in it.</param>
     public async Task<FollowUpModel> FollowUpAsync(Specialist me, string? tab, string? thread)
     {
         var threads = (await Threads(me).ToListAsync()).ToDictionary(t => t.ChildId);
-        var rows = (await db.CareConnections.AsNoTracking().Where(c => c.SpecialistId == me.SpecialistId).ToListAsync()).Where(c => threads.ContainsKey(c.ChildId)).ToList();
+        var rows = (await db.CareConnections.AsNoTracking().Include(c => c.User).Where(c => c.SpecialistId == me.SpecialistId).ToListAsync()).Where(c => threads.ContainsKey(c.ChildId)).ToList();
         var shared = await SharedAsync(me);
 
         List<JsonObject> Reviews(Conversation t) => (SpecialistDirectory.ParseObject(t.DataJson)["reviews"] as JsonArray)?.OfType<JsonObject>().ToList() ?? [];
@@ -341,7 +362,7 @@ public class SpecialistFamilyService(ApplicationDbContext db, SpecialistDayServi
         {
             var t = threads[c.ChildId];
             var done = Reviews(t).Select(r => Str(r, "recordId") + Str(r, "recordFingerprint")).ToHashSet();
-            return new(t.ClientId!, t.Child.Name, Words.Age(t.Child.DateOfBirth), t.Child.Family.User.FullName, c.Status, Local(c.RequestedAt), c.RespondedAt is { } at ? Local(at) : null,
+            return new(t.ClientId!, t.Child.ClientId, t.Child.Name, Words.Age(t.Child.DateOfBirth), SessionParent.Of(c.User, t.Child.Family), c.Status, Local(c.RequestedAt), c.RespondedAt is { } at ? Local(at) : null,
                 c.Status == "active" ? shared.GetValueOrDefault(t.Child.ClientId)?.Count(e => !done.Contains(e.Id + e.Fingerprint)) ?? 0 : 0);
         }
         var cards = rows.OrderByDescending(c => c.UpdatedAt).Select(c => (Row: c, Card: Card(c))).ToList();
@@ -354,6 +375,7 @@ public class SpecialistFamilyService(ApplicationDbContext db, SpecialistDayServi
         if (open.Card == null) return new() { Tab = tab, List = [], Pending = Count("pending"), Active = Count("active"), Closed = Count("closed") };
 
         var talk = threads[open.Row.ChildId];
+        var (next, last) = await SessionsOfAsync(me, open.Card.ChildId);
         var extra = SpecialistDirectory.ParseObject(open.Row.DataJson);
         var active = open.Row.Status == "active";
         var entries = active ? shared.GetValueOrDefault(talk.Child.ClientId) ?? [] : [];
@@ -369,6 +391,7 @@ public class SpecialistFamilyService(ApplicationDbContext db, SpecialistDayServi
         return new()
         {
             Tab = tab, List = list.Select(c => c.Card).ToList(), Pending = Count("pending"), Active = Count("active"), Closed = Count("closed"), Open = open.Card,
+            About = new(open.Card.Thread, open.Card.Child, open.Card.Age, open.Card.Parent, open.Card.Status, open.Card.RespondedAt, open.Card.ToReview, next, last, false),
             Intro = Str(extra, "requestId") is { } request ? talk.Messages.FirstOrDefault(m => m.IntroRequestId == request)?.Body : null,
             Observations = open.Row.ShareObservations, Activities = open.Row.ShareActivities, Earlier = Flag(extra, "includeEarlierRecords"),
             MayGuide = Flag(extra, "allowActivityGuidance") && open.Row.ShareActivities,
@@ -418,11 +441,19 @@ public class SpecialistFamilyService(ApplicationDbContext db, SpecialistDayServi
         });
     }
 
+    // The next session with a child, and the last one that took place.
+    private async Task<(DaySession? Next, DaySession? Last)> SessionsOfAsync(Specialist me, string childId)
+    {
+        var sessions = (await day.SessionsAsync(me.SpecialistId)).Select(x => x.Card).Where(c => c.ChildId == childId && !c.IsOff).OrderBy(c => c.Start).ToList();
+        return (sessions.FirstOrDefault(c => c.End > DateTime.Now && c.State is not (SessionState.Done or SessionState.ReportDue)), sessions.LastOrDefault(c => c.State is SessionState.Done or SessionState.ReportDue));
+    }
+
     // ---------- messages ----------
 
     /// <param name="thread">The conversation to open; without it, the newest one.</param>
+    /// <param name="about">Also the child beside the conversation. Not needed when only new messages are asked for.</param>
     /// <param name="booking">Or: the conversation about the child of this appointment.</param>
-    public async Task<MessagesModel> MessagesAsync(Specialist me, string? thread, string? booking)
+    public async Task<MessagesModel> MessagesAsync(Specialist me, string? thread, string? booking, bool about = true)
     {
         var rows = await Threads(me).ToListAsync();
         var care = await db.CareConnections.AsNoTracking().Where(c => c.SpecialistId == me.SpecialistId).ToDictionaryAsync(c => c.ChildId);
@@ -431,7 +462,7 @@ public class SpecialistFamilyService(ApplicationDbContext db, SpecialistDayServi
             var last = t.Messages.OrderBy(m => m.SentAt).ThenBy(m => m.MessageId).LastOrDefault();
             var c = care.GetValueOrDefault(t.ChildId);
             var at = c != null && c.UpdatedAt > t.UpdatedAt ? c.UpdatedAt : t.UpdatedAt;
-            return new ThreadCard(t.ClientId!, t.Child.ClientId, t.Child.Name, t.Child.Family.User.FullName, last?.Body, last?.UserId == me.UserId, Local(at), MessagingService.UnreadBySpecialist(t, me), c?.Status);
+            return new ThreadCard(t.ClientId!, t.Child.ClientId, t.Child.Name, SessionParent.Of(t.Child.Family.User, t.Child.Family), last?.Body, last?.UserId == me.UserId, Local(at), MessagingService.UnreadBySpecialist(t, me), c?.Status);
         }).OrderByDescending(c => c.IsOpen).ThenByDescending(c => c.At).ToList();
 
         if (booking != null && thread == null)
@@ -441,9 +472,18 @@ public class SpecialistFamilyService(ApplicationDbContext db, SpecialistDayServi
         }
         var open = cards.FirstOrDefault(c => c.Id == thread) ?? (thread == null ? cards.FirstOrDefault() : null);
         if (open == null) return new(cards, null, [], null);
-        var sessions = (await day.SessionsAsync(me.SpecialistId)).Select(x => x.Card).Where(c => c.ChildId == open.ChildId && !c.IsOff).OrderBy(c => c.Start).ToList();
-        return new(cards, open,
-            rows.First(t => t.ClientId == open.Id).Messages.OrderBy(m => m.SentAt).ThenBy(m => m.MessageId).Select(m => new TalkLine(m.UserId == me.UserId, m.User.FullName, m.Body, Local(m.SentAt))).ToList(),
-            sessions.FirstOrDefault(c => c.End > DateTime.Now) ?? sessions.LastOrDefault());
+        var talk = rows.First(t => t.ClientId == open.Id);
+        var lines = talk.Messages.OrderBy(m => m.SentAt).ThenBy(m => m.MessageId).Select(m => new TalkLine(m.UserId == me.UserId, m.User.FullName, m.Body, Local(m.SentAt))).ToList();
+        if (!about) return new(cards, open, lines, null);
+
+        var (next, last) = await SessionsOfAsync(me, open.ChildId);
+        var toReview = 0;
+        if (open.Care == "active")
+        {
+            var done = (SpecialistDirectory.ParseObject(talk.DataJson)["reviews"] as JsonArray)?.OfType<JsonObject>().Select(r => Str(r, "recordId") + Str(r, "recordFingerprint")).ToHashSet() ?? [];
+            toReview = (await SharedAsync(me)).GetValueOrDefault(open.ChildId)?.Count(e => !done.Contains(e.Id + e.Fingerprint)) ?? 0;
+        }
+        return new(cards, open, lines, new(open.Id, open.Child, Words.Age(talk.Child.DateOfBirth), open.Parent, open.Care,
+            care.GetValueOrDefault(talk.ChildId)?.RespondedAt is { } since ? Local(since) : null, toReview, next, last, true));
     }
 }

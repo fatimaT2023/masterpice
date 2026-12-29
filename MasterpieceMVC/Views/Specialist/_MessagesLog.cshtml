@@ -3,7 +3,12 @@
 @foreach (var group in Model.Lines.GroupBy(l => DateOnly.FromDateTime(l.At)))
 {
   <h3>@Words.Day(group.Key)</h3>
-  foreach (var l in group) { <div class="sd-msg @(l.Mine ? "is-mine" : null)"><p data-user-content>@l.Text</p><small>@if (!l.Mine) {<span data-user-content>@l.Name</span><span> · </span>}@Words.Time(TimeOnly.FromDateTime(l.At))</small></div> }
+  var before = "";
+  foreach (var l in group)
+  {
+    <div class="sd-msg @(l.Mine ? "is-mine" : null)"><p data-user-content>@l.Text</p><small>@if (!l.Mine && l.Name != before) {<span data-user-content>@l.Name</span><span> · </span>}@Words.Time(TimeOnly.FromDateTime(l.At))</small></div>
+    before = l.Mine ? "" : l.Name;
+  }
 }
 @if (Model.Lines.Count == 0)
 {

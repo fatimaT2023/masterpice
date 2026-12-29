@@ -11,7 +11,7 @@ namespace MasterpieceMVC.Services;
 // from browser storage any more.
 public class ParentPageData(ApplicationDbContext db, FamilyService families, SpecialistPageData specialists, BookingService bookings,
     ChildRecordService records, ReportService reports, MessagingService messaging, NotificationService notices, AiAssistantService assistant,
-    SupportService support, AdminContentService library)
+    SupportService support, ContentLibraryService library)
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -25,7 +25,7 @@ public class ParentPageData(ApplicationDbContext db, FamilyService families, Spe
     // Keys the page scripts use, served from the database for parents (see wwwroot/shared/rafiq-data.js).
     public static readonly string[] Keys =
         ["rafiqUsers", .. FamilyKeys, .. SpecialistPageData.DirectoryKeys, "rafiqBookings", "rafiqMeetingRooms", "rafiqPayments", "rafiqSpecialistReports",
-         "rafiqDirectConversations", "rafiqCareConnections", "rafiqCareReviews", "rafiqNotifications", "rafiqAIUsage", "rafiqSupportTickets", "rafiqPausedActivities"];
+         "rafiqDirectConversations", "rafiqCareConnections", "rafiqCareReviews", "rafiqNotifications", "rafiqAIUsage", "rafiqSupportTickets", "rafiqPausedActivities", "rafiqPlayIdeas", "rafiqVaccines"];
     public static readonly string[] Prefixes =
     [
         "rafiqParentProfile_", "rafiqConcernJourney_", "rafiqScreeningJourney_", "rafiqConcernArea_", .. SpecialistPageData.DirectoryPrefixes,
@@ -111,7 +111,9 @@ public class ParentPageData(ApplicationDbContext db, FamilyService families, Spe
         await messaging.FillAsync(data, messaging.ForParent(me.Id));
         await notices.FillAsync(data, me);
         await assistant.FillAsync(data, me, children);
-        data["rafiqPausedActivities"] = await library.PausedPlayJsonAsync();   // play ideas the administrator paused
+        data["rafiqPausedActivities"] = await library.PausedPlayJsonAsync();   // play ideas the administrator turned off, added or changed
+        data["rafiqPlayIdeas"] = await library.PlayJsonAsync();
+        data["rafiqVaccines"] = await library.VaccinesJsonAsync();
         await support.FillAsync(data, me.Id);   // own help-center requests (read-only here; saved by SupportController)
         return data;
     }

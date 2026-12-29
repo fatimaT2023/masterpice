@@ -122,7 +122,7 @@
 
   margin-bottom: 3px;
 
-  color: var(--sage, #0B7A75);
+  color: var(--sage, #0b7d68);
 
   font-size: 8px;
   font-weight: 800;
@@ -144,7 +144,7 @@
 .mark-all-button {
   border: 0;
 
-  color: var(--sage, #0B7A75);
+  color: var(--sage, #0b7d68);
   background: transparent;
 
   font-size: 9px;
@@ -253,7 +253,7 @@
 }
 
 .notification-icon.default {
-  color: var(--theme-primary-deep,#075e5a);
+  color: var(--theme-primary-deep,#0a5f4f);
   background: var(--theme-primary-tint,#d4f3ea);
 }
 
@@ -302,7 +302,7 @@
 
   border-radius: 50%;
 
-  background: var(--sage, #0B7A75);
+  background: var(--sage, #0b7d68);
 }
 
 .notification-item:not(.unread) .notification-dot {
@@ -409,7 +409,7 @@ html body .parent-navigation #notificationDropdown{position:absolute;width:372px
 .parent-navigation .notification-header h3{margin:0;font-family:inherit;font-size:17px;font-weight:700;line-height:1.5;color:#1f3b40}
 html body .parent-navigation .notification-bell{display:grid;place-items:center}
 .parent-navigation .notification-center{align-self:center;line-height:0}
-html body .parent-navigation .mark-all-button{border:0;background:transparent;min-height:36px;padding:6px 10px;margin-inline-end:-10px;border-radius:999px;font-family:inherit;font-size:12.5px;font-weight:650;line-height:1.4;color:var(--child-theme-accent,#28675f)}
+html body .parent-navigation .mark-all-button{border:0;background:transparent;min-height:36px;padding:6px 10px;margin-inline-end:-10px;border-radius:999px;font-family:inherit;font-size:12.5px;font-weight:650;line-height:1.4;color:var(--child-theme-accent,#1f6c59)}
 html body .parent-navigation .mark-all-button:hover{background:rgba(var(--child-theme-rgb,40,103,95),.08);text-decoration:none}
 .parent-navigation .notification-list{padding:0 10px 12px;max-height:min(430px,calc(100dvh - 210px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(var(--child-theme-rgb,40,103,95),.28) transparent}
 .parent-navigation .notification-group{margin:0;padding:8px 10px 6px;font-size:12px;font-weight:650;line-height:1.5;color:#61736e}
@@ -417,7 +417,7 @@ html body .parent-navigation .mark-all-button:hover{background:rgba(var(--child-
 .parent-navigation .notification-item+.notification-item{margin-top:2px}
 .parent-navigation .notification-item.unread{background:rgba(var(--child-theme-rgb,40,103,95),.06)}
 .parent-navigation .notification-item:hover,.parent-navigation .notification-item.unread:hover{background:rgba(var(--child-theme-rgb,40,103,95),.11)}
-.parent-navigation .notification-icon,.parent-navigation .notification-icon[class]{width:40px;height:40px;border-radius:14px;color:var(--child-theme-accent,#28675f);background:rgba(var(--child-theme-rgb,40,103,95),.1)}
+.parent-navigation .notification-icon,.parent-navigation .notification-icon[class]{width:40px;height:40px;border-radius:14px;color:var(--child-theme-accent,#1f6c59);background:rgba(var(--child-theme-rgb,40,103,95),.1)}
 .parent-navigation .notification-item.unread .notification-icon{background:#fff;box-shadow:0 3px 10px rgba(var(--child-theme-rgb,40,103,95),.12)}
 .parent-navigation .notification-content{display:block}
 .parent-navigation .notification-content strong{display:block;margin:0;font-size:14px;font-weight:650;line-height:1.5;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:start}
@@ -427,13 +427,13 @@ html[dir=rtl] .parent-navigation :is(.notification-content strong,.notification-
 .parent-navigation .notification-time{margin-top:3px;font-size:12px;line-height:1.5;color:#6b7c77}
 html body .parent-navigation .notification-dot{position:static;width:8px;height:8px;margin-top:7px;background:#ff8467}
 .parent-navigation .notification-empty{padding:22px 18px 30px}
-.parent-navigation .notification-empty-icon{width:56px;height:56px;margin:0 auto 14px;border-radius:20px;background:rgba(var(--child-theme-rgb,40,103,95),.1);color:var(--child-theme-accent,#28675f)}
+.parent-navigation .notification-empty-icon{width:56px;height:56px;margin:0 auto 14px;border-radius:20px;background:rgba(var(--child-theme-rgb,40,103,95),.1);color:var(--child-theme-accent,#1f6c59)}
 .parent-navigation .notification-empty-icon .notification-line-icon{width:26px;height:26px}
 .parent-navigation .notification-empty strong{font-family:inherit;font-size:15px;line-height:1.5;color:#1f3b40}
 .parent-navigation .notification-empty p{margin-top:4px;font-size:13px;line-height:1.6;color:#556a66}
-.parent-navigation .notification-badge{min-width:18px;height:18px;top:-4px;right:-4px;border-color:#fff;background:var(--child-theme-accent,#28675f);font-size:10px}
+.parent-navigation .notification-badge{min-width:18px;height:18px;top:-4px;right:-4px;border-color:#fff;background:var(--child-theme-accent,#1f6c59);font-size:10px}
 .parent-navigation .notification-bell[aria-expanded=true]{background:#fff;border-color:rgba(var(--child-theme-rgb,40,103,95),.35);box-shadow:0 0 0 3px rgba(var(--child-theme-rgb,40,103,95),.12)}
-.parent-navigation .notification-dropdown button:focus-visible{outline:2px solid var(--child-theme-accent,#28675f);outline-offset:-2px}
+.parent-navigation .notification-dropdown button:focus-visible{outline:2px solid var(--child-theme-accent,#1f6c59);outline-offset:-2px}
 html body .parent-navigation #notificationDropdown[hidden]{display:none}
 @media(max-width:900px){html body .parent-navigation #notificationDropdown{position:fixed;top:auto;left:8px;right:8px;width:auto;max-width:none;margin-top:12px}.parent-navigation .notification-list{max-height:calc(100dvh - 230px)}}
 @media(prefers-reduced-motion:reduce){.parent-navigation .notification-item{transition:none}}

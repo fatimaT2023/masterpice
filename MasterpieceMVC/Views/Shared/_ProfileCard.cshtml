@@ -1,0 +1,57 @@
+@using MasterpieceMVC.Services
+@using Inv = System.Globalization.CultureInfo
+@model PublicProfileModel
+@{
+    // Who the specialist is, at the side of the profile. For the specialist it links to the pages where each part is changed.
+    var (who, look) = (Model.Who, Model.Look);
+    var (name, id, years) = (who.User.FullName, Uri.EscapeDataString(who.ClientId), who.ExperienceYears);
+    var here = ViewContext.RouteData.Values["action"]?.ToString();
+    var own = Model.Mine != null || here == "Profile";
+    var parts = Model.Parts; var done = parts.Values.Count(x => x);
+}
+<aside class="pp-card">
+  <div class="pp-cover" aria-hidden="true">@if (look.CoverFile != null) { <img src="/files/cover/@id?v=@look.CoverFile[..8]" alt=""> }</div>
+  @if (Model.Photo != null) { <img class="pp-face" src="@Model.Photo" alt="" referrerpolicy="no-referrer"> }
+  else { <span class="pp-face" aria-hidden="true">@MasterpieceMVC.ViewComponents.StaffNavViewComponent.Initials(name)</span> }
+  <div class="pp-who">
+    <h1 data-user-content dir="auto">@name</h1>
+    <p class="pp-job">@(new Words(who.Specialty.NameEn, who.Specialty.NameAr))</p>
+    <p class="pp-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12l4 4 8-9"/></svg>@(new Words("Checked by Rafiq", "معتمد من رفيق"))</p>
+    <p class="pp-welcome" data-user-content dir="auto" hidden="@(look.Welcome == null)">@look.Welcome</p>
+  </div>
+  <dl class="pp-nums">
+    @if (Model.Reviews.Count > 0) { <div><dd>@Model.Rating.ToString("0.0", Inv.InvariantCulture) <i aria-hidden="true">★</i></dd><dt>@(new Words("Families' rating", "تقييم الأهل"))</dt></div> }
+    <div><dd>@years</dd><dt>@(new Words(years == 1 ? "Year of work" : "Years of work", years is >= 3 and <= 10 ? "سنين خبرة" : "سنة خبرة"))</dt></div>
+    <div><dd>@who.SessionFee.ToString("0.##", Inv.InvariantCulture)</dd><dt>@(new Words("JOD a session", "دينار للجلسة"))</dt></div>
+  </dl>
+  @if (!string.IsNullOrWhiteSpace(who.Bio)) { <p class="pp-bio" data-user-content dir="auto">@who.Bio</p> }
+  @if (own)
+  {
+    <div class="pp-book pp-own">
+      @if (done < parts.Count)
+      {
+        <a class="pp-fill" href="/Specialist/Profile"><b>@(new Words($"{done} of {parts.Count} parts are ready", $"جاهز {done} من {parts.Count} أقسام"))</b><meter min="0" max="@parts.Count" value="@done">@done</meter><span>@(new Words("Families read these before they choose.", "تقرأها العائلات قبل أن تختار."))</span></a>
+      }
+      @foreach (var (at, title) in new (string, Words)[] { ("Posts", new("My profile and posts", "ملفي ومنشوراتي")), ("Profile", new("Edit my details", "عدّل بياناتي")), ("ProfileLook", new("Colours and cover", "الألوان والغلاف")), ("Availability", new("Free times", "أوقات العمل")) })
+      {
+        if (at != here) { <a class="pp-time" href="/Specialist/@at"><span>@title</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a> }
+      }
+    </div>
+  }
+  else
+  {
+  <div class="pp-book">
+    <h2>@(new Words("Nearest free times", "أقرب المواعيد"))</h2>
+    @if (Model.Free.Count == 0) { <p>@(new Words("No free times now. New ones appear here.", "ما في مواعيد فاضية هلأ. الجديد بيطلع هون."))</p> }
+    @foreach (var (day, times) in Model.Free)
+    {
+      <a class="pp-time" href="/Parent/Booking?specialist=@id&date=@BookingService.DateText(day)&time=@Uri.EscapeDataString(BookingService.TimeText(times[0]))"><span>@Words.Day(day)</span><b>@Words.Time(times[0])</b></a>
+    }
+    <a class="screen-flow-primary" href="/Parent/Booking?specialist=@id">@(new Words("Book a session", "احجزوا جلسة"))</a>
+    <div class="pp-more">
+      <a href="/Parent/FollowUpRequest?specialist=@id">@(new Words("Ask for follow-up", "اطلبوا متابعة"))</a>
+      <label for="part-about">@(new Words("How they work", "طريقة الشغل"))</label>
+    </div>
+  </div>
+  }
+</aside>

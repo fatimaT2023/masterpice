@@ -278,10 +278,13 @@ public partial class ParentDataController(
             if (sendEmail)
             {
                 var childName = AiAssistantService.FirstName(child);
-                email.Queue(invited, "دعوة من رفيق · RAFIQ invitation",
-                    $"وصلتكم دعوة من {me.FullName} لمتابعة ملف {childName} على رفيق. ادخلوا أو سجّلوا بهاد الإيميل نفسه. الدعوة صالحة 7 أيام.",
-                    $"{me.FullName} invited you to follow {childName}'s record on RAFIQ. Sign in or register with this same email address. The invitation is valid for 7 days.",
-                    "فتح الدعوة", "Open invitation", "/Public/CaregiverInvitation?invite=" + token);
+                email.Queue(invited, "دعوة لمتابعة طفل على رفيق · You are invited to RAFIQ",
+                    $"وصلتكم دعوة من {me.FullName} لمتابعة ملف {childName} على رفيق: النمو، الأنشطة والمواعيد بمكان واحد.",
+                    $"{me.FullName} invited you to follow {childName}'s record on RAFIQ: growth, activities and appointments in one place.",
+                    "فتح الدعوة", "Open invitation", "/Public/CaregiverInvitation?invite=" + token,
+                    new Words("Sign in or register with this same email address. Once you accept, your access stays with no end date. If you do not know the sender, ignore this message.", "ادخلوا أو سجّلوا بنفس هاد الإيميل. بعد ما تقبلوا، المتابعة بتضل معكم بدون مدة. إذا ما بتعرفوا المرسل، تجاهلوا الرسالة."), true,
+                    (new("Child", "الطفل"), new(childName, childName)), (new("Invited by", "الدعوة من"), new(me.FullName, me.FullName)),
+                    (new("Accept before", "اقبلوها قبل"), Words.Date(DateOnly.FromDateTime(now.AddDays(7)), "d MMMM yyyy")));
             }
             return Ok();
         }
@@ -299,14 +302,7 @@ public partial class ParentDataController(
         }
         else if (isInvitee && !isOwner && !expired && invitation.Status == "pending" && status is "accepted" or "declined")
         {
-            invitation.Status = status!;
-            invitation.RespondedAt = DateTime.UtcNow;
-            if (status == "accepted")
-            {
-                invitation.AcceptedUserId = me.Id;
-                if (!await db.FamilyMembers.AnyAsync(m => m.FamilyId == invitation.FamilyId && m.UserId == me.Id))
-                    db.FamilyMembers.Add(new FamilyMember { FamilyId = invitation.FamilyId, UserId = me.Id, Relationship = invitation.Relationship, MemberRole = "caregiver" });
-            }
+            await families.AnswerInvitationAsync(invitation, me, status == "accepted");
         }
         else if (isInvitee && Str(input, "relationship") is { } rel && Relationships.Contains(rel) && invitation.Status == "accepted")
         {

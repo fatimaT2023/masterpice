@@ -6,7 +6,7 @@ body.auth-room {
   --ink: #173f38;
   --ink-soft: #536e63;
   --muted: #536e63;
-  --green: var(--theme-primary,#0b7a75);
+  --green: var(--theme-primary,#0b7d68);
   min-width: 320px;
   isolation: isolate;
 }
@@ -169,7 +169,7 @@ body.auth-room::after {
 .auth-room.specialist-mode .register-card .role-card.selected { background: #e9e0f4a6; border-color: #bbadd2; }
 .auth-room :is(.login-button,.register-card .submit-btn) {
   min-height: 52px;
-  background: #123f38;
+  background: #0f5c4d;
   color: #fffaf0;
   border: 1px solid #123f38;
   box-shadow: 0 7px 18px #123f3812;

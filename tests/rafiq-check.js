@@ -95,7 +95,7 @@ async function login(c, email) {
   // ---------- support ----------
   const g = await guest.req('/support/tickets');
   check('guest list -> 401', g.status === 401, g.status);
-  const hp1 = await p1.page('/Public/HelpCenter?from=parent');
+  const hp1 = await p1.page('/Parent/HelpCenter');
   check('help center opens for parent', hp1.status === 200 && !!hp1.token, hp1.status);
   let r = await p1.form('/support/tickets/create', { name: 'Parent One', email: 'd7b_p1@rafiq.test', category: 'booking', subject: 'Cannot see my booking', message: 'I booked yesterday and it is not listed.' }, hp1.token);
   const t1 = r.status === 200 ? await r.json() : null;
@@ -111,7 +111,7 @@ async function login(c, email) {
   r = await p1.req('/support/tickets');
   let list = await r.json();
   check('parent lists own ticket', list.length === 1 && list[0].id === t1.id);
-  const hp2 = await p2.page('/Public/HelpCenter?from=parent');
+  const hp2 = await p2.page('/Parent/HelpCenter');
   r = await p2.req('/support/tickets'); list = await r.json();
   check('other parent sees none', Array.isArray(list) && list.length === 0);
   r = await p2.form('/support/tickets/reply', { id: t1.id, body: 'sneaky' }, hp2.token);
@@ -178,13 +178,13 @@ async function login(c, email) {
   const cm = await ad.page('/Admin/ContentManagement');
   check('content page opens', cm.status === 200, cm.status);
   const skill = sql(`select TextEn from Milestones where MilestoneKey='cdc18:movement:1'`);
-  await ad.form('/Admin/SaveSkill', { key: 'cdc18:movement:1', english: 'Scribbles with a crayon t7b', arabic: 'يخربش بالألوان', age: 18 }, cm.token);
+  await ad.form('/Admin/SaveContent', { Kind: 'skill', Key: 'cdc18:movement:1', From: 18, Area: 'movement', English: 'Scribbles with a crayon t7b', Arabic: 'يخربش بالألوان' }, cm.token);
   check('families read the changed skill', (await (await p1.req('/Parent/Milestones')).text()).includes('Scribbles with a crayon t7b'));
-  await ad.form('/Admin/SaveSkill', { key: 'cdc18:movement:1', age: 18, original: 'true' }, cm.token);
+  await ad.form('/Admin/RestoreContent', { kind: 'skill', key: 'cdc18:movement:1', age: 18 }, cm.token);
   check('original words come back', sql(`select TextEn from Milestones where MilestoneKey='cdc18:movement:1'`) === skill);
-  await ad.form('/Admin/SetPlay', { key: 'moment-0-0', pause: 'true', age: 0 }, cm.token);
+  await ad.form('/Admin/SetContent', { kind: 'play', key: 'moment-0-0', on: 'false', age: 0 }, cm.token);
   check('paused idea reaches the family pages', (await p1.page('/Parent/Activities')).data?.values?.rafiqPausedActivities === '["moment-0-0"]');
-  await ad.form('/Admin/SetPlay', { key: 'moment-0-0', pause: 'false', age: 0 }, cm.token);
+  await ad.form('/Admin/SetContent', { kind: 'play', key: 'moment-0-0', on: 'true', age: 0 }, cm.token);
   const ov = await ad.page('/Admin/AdminDashboard');
   check('no database data in the scripts of the admin pages', ov.status === 200 && Object.keys(ov.data?.values || {}).length === 0);
 
@@ -224,8 +224,8 @@ async function login(c, email) {
   // ---------- every page, per role ----------
   const routes = {
     guest: ['/Home/Index','/Home/About','/Home/Contact','/Public/Index','/Public/About','/Public/CaregiverInvitation','/Account/ForgotPassword','/Public/HelpCenter','/Account/Login','/Account/Register'],
-    parent: '/Parent/AboutMe /Parent/Activities /Parent/AiAssistant /Parent/Album /Parent/Booking /Parent/Bookings /Parent/Challenges /Parent/ChildHistory /Parent/ChildProfile /Parent/DailyActivity /Parent/FollowUpRequest /Parent/GettingStarted /Parent/Guide /Parent/Health /Parent/InvitedChild /Parent/Messages /Parent/Milestones /Parent/Onboarding /Parent/ParentDashboard /Parent/Payment /Parent/PlayOnScreen /Parent/Screening /Parent/Settings /Parent/SpecialistProfile /Parent/SpecialistReport /Parent/Specialists /Parent/StartGuide /Parent/Subscription /Parent/SupportAreas /Parent/SupportDetail /Parent/SupportDiscovery /Parent/SupportJourney /Parent/SupportPractice /Parent/SupportTools /Parent/SupportVisit'.split(' '),
-    specialist: '/Specialist/Availability /Specialist/BookingDetails /Specialist/Clients /Specialist/Consultation /Specialist/Earnings /Specialist/FollowUp /Specialist/Messages /Specialist/Profile /Specialist/ReportForm /Specialist/Schedule /Specialist/SpecialistBookings /Specialist/SpecialistDashboard /Specialist/SpecialistOnboarding /Specialist/SpecialistSettings'.split(' '),
+    parent: '/Parent/AboutMe /Parent/HelpCenter /Parent/Activities /Parent/AiAssistant /Parent/Album /Parent/Booking /Parent/Bookings /Parent/Challenges /Parent/ChildHistory /Parent/ChildProfile /Parent/DailyActivity /Parent/FollowUpRequest /Parent/GettingStarted /Parent/Guide /Parent/Health /Parent/InvitedChild /Parent/Messages /Parent/Milestones /Parent/Onboarding /Parent/ParentDashboard /Parent/Payment /Parent/PlayOnScreen /Parent/Screening /Parent/Settings /Parent/SpecialistProfile /Parent/SpecialistReport /Parent/Specialists /Parent/StartGuide /Parent/Subscription /Parent/SupportAreas /Parent/SupportDetail /Parent/SupportDiscovery /Parent/SupportJourney /Parent/SupportPractice /Parent/SupportTools /Parent/SupportVisit'.split(' '),
+    specialist: '/Specialist/Availability /Specialist/HelpCenter /Specialist/BookingDetails /Specialist/Clients /Specialist/Consultation /Specialist/Earnings /Specialist/FollowUp /Specialist/Messages /Specialist/Profile /Specialist/ReportForm /Specialist/Schedule /Specialist/SpecialistBookings /Specialist/SpecialistDashboard /Specialist/SpecialistOnboarding /Specialist/SpecialistSettings'.split(' '),
     admin: '/Admin/AdminDashboard /Admin/AdminSettings /Admin/AiGovernance /Admin/Appearance /Admin/BillingManagement /Admin/BookingsManagement /Admin/ContentManagement /Admin/ReportsAnalytics /Admin/SpecialistApprovals /Admin/SpecialistsManagement /Admin/SupportRequests /Admin/UsersManagement'.split(' ')
   };
   const who = { guest, parent: p1, specialist: sp, admin: ad };
@@ -261,7 +261,7 @@ async function login(c, email) {
   check('only the billing manager pays for Plus', r.status === 400 || r.status === 403, r.status);
   r = await p1.form('/parent/checkout/start', { kind: 'subscription', target: FAM }, pay1.token);
   const st = r.status === 200 ? await r.json() : null;
-  check('Plus payment request accepted by JoPACC', !!st?.messageId && Number(st.amount) === 5 && st.currency === 'JOD', r.status + ' ' + (st ? '' : await r.text().catch(() => '')));
+  check('Plus payment request accepted by JoPACC', !!st?.messageId && Number(st.amount) === 14.18 && st.currency === 'JOD', r.status + ' ' + (st ? '' : await r.text().catch(() => '')));
   if (st?.messageId) {
     r = await p2.form('/parent/checkout/confirm', { messageId: st.messageId }, pay2.token);
     check("another parent cannot confirm someone else's payment", r.status === 404, r.status);

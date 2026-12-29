@@ -1,0 +1,15 @@
+@using MasterpieceMVC.Services
+@model MasterpieceMVC.Models.Entities.SpecialistPost
+@{ var type = SpecialistPostService.TypeOf(Model); var (colour, figure) = SpecialistLookService.CoverOf(Model); }
+@* One post in a list, for the specialist who wrote it and for administrators. *@
+<div class="po-row">
+  @if (Model.MediaUrl != null) { <img src="/files/post/@Model.ClientId" alt="" loading="lazy"> }
+  else { <span class="po-icon" style="--c:@colour.Back;--post-ink:@colour.Ink" aria-hidden="true">@if (figure != null) { <img src="/shared/figures/@(figure).webp" alt=""> } else { <svg viewBox="0 0 24 24"><path d="@type.Icon"/></svg> }</span> }
+  <div>
+    <h3 data-user-content dir="auto">@Model.Title</h3>
+    <p class="po-meta">@type.Name · @Words.Date(DateOnly.FromDateTime(Model.CreatedAt.ToLocalTime()), "d MMMM yyyy") @if (Model.HiddenAt != null) { <b class="po-off">@(new Words("Hidden", "مخفي"))</b> }</p>
+    <p class="po-text" data-user-content dir="auto">@Model.Caption</p>
+    @if (Model.VideoUrl != null) { <a class="sd-more" href="@Model.VideoUrl" target="_blank" rel="noopener noreferrer">@(new Words("Open the video", "افتح الفيديو"))</a> }
+    @if (Model.HiddenAt != null) { <p class="po-why">@(new Words("Hidden from families:", "أُخفي عن العائلات:")) <span data-user-content>@Model.HiddenReason</span></p> }
+  </div>
+</div>

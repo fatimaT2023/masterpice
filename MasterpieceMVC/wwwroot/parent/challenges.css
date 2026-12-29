@@ -8,8 +8,8 @@
   --line: #F3E5CB;
   --line-strong: #E6D1A8;
 
-  --sage: var(--theme-primary,#0b7a75);
-  --sage-deep: var(--theme-primary-deep,#075e5a);
+  --sage: var(--theme-primary,#0b7d68);
+  --sage-deep: var(--theme-primary-deep,#0a5f4f);
   --sage-tint: var(--theme-primary-tint,#d4f3ea);
 
   --mint: var(--theme-primary-tint,#cdf3e4);

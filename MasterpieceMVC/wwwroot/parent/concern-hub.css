@@ -88,3 +88,5 @@ html[dir=rtl] .cn-back::before{transform:rotate(-135deg)}
  .child-records .cn-foot :is(a,button){flex:1 0 100%;box-sizing:border-box}
 }
 @media(prefers-reduced-motion:reduce){.is-typing,.cn-wait .cn-face{animation:none!important}}
+
+.cn-bubble.is-rule,.cn-rule{white-space:pre-line}

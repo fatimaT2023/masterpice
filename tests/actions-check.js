@@ -101,7 +101,7 @@ async function signIn(email) {
   check('booking: no time chosen for the parent', picks(k).every(p => !p.on));
   f = { ...fields(k), pick: picks(k)[0]?.value || '' };
   check('booking: a type is needed', (await act(f)).status === 400);
-  check('booking: a time that is not free is refused', (d = await act({ ...f, type: 'online', pick: f.pick.replace(/\d\d:\d\d$/, '03:00') })).status === 400 && /ثاني/.test(d.text), JSON.stringify(d));
+  check('booking: a time that is not free is refused', (d = await act({ ...f, type: 'online', pick: picks(k).at(-1).value.replace(/\d\d:\d\d$/, '03:00') })).status === 400 && /ثاني/.test(d.text), JSON.stringify(d));
   check('booking: a specialist who does not exist is refused', (await act({ ...f, type: 'online', pick: 'nobody|2030-01-01|10:00' })).status === 400);
   d = await act({ ...f, type: 'online', text: 'تأخر بالكلام' });
   check('booking: the request is in the database, unpaid and waiting', d.status === 200 && sql("select concat(Status,'|',ConsultationType,'|',(select count(*) from Payments p where p.BookingId=b.BookingId)) from Bookings b where ClientId='" + f.id + "'") === 'requested|online|0', JSON.stringify(d));

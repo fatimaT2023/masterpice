@@ -13,7 +13,7 @@ namespace MasterpieceMVC.Controllers;
 [Authorize(Roles = AppRoles.Specialist)]
 public class SpecialistController(MasterpieceMVC.Data.ApplicationDbContext db, UserManager<MasterpieceMVC.Models.Entities.ApplicationUser> userManager,
     SpecialistDayService day, SpecialistFamilyService family, BookingService bookings, ReportService reports, MessagingService messaging,
-    SpecialistPracticeService practice, OwnAccountService account) : Controller
+    SpecialistPracticeService practice, SpecialistPostService posts, SpecialistLookService looks, OwnAccountService account, PayoutService payouts, TeamTalkService talk) : Controller
 {
     // Only approved specialists may open the practice pages; everyone else stays on the sign-up page
     // (pending review, changes requested, rejected or suspended). Checked on the server for every request.
@@ -33,6 +33,9 @@ public class SpecialistController(MasterpieceMVC.Data.ApplicationDbContext db, U
     }
 
     [HttpGet]
+    public IActionResult HelpCenter() => View();
+
+    [HttpGet]
     public async Task<IActionResult> Availability() => View(await practice.HoursAsync(await MeAsync()));
 
     [HttpGet]
@@ -47,6 +50,44 @@ public class SpecialistController(MasterpieceMVC.Data.ApplicationDbContext db, U
     [HttpGet]
     public async Task<IActionResult> Earnings(string? filter, string? q, bool all = false) => View(await practice.EarningsAsync(await MeAsync(), filter, q, all));
 
+    // The monthly statement: approve it, and where its money goes.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ApproveStatement(string? id)
+    {
+        var result = await payouts.ApproveAsync(await MeAsync(), id);
+        Say(result.Text.English, result.Text.Arabic, !result.Ok);
+        return RedirectToAction(nameof(Earnings));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SavePayPal(string? address)
+    {
+        var result = await payouts.SaveEmailAsync(await MeAsync(), address);
+        Say(result.Text.English, result.Text.Arabic, !result.Ok);
+        return RedirectToAction(nameof(Earnings));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> TeamMessages(string? statement, bool part = false)
+    {
+        var me = await MeAsync();
+        var model = await talk.MineAsync(me, statement);
+        if (model.Open is { Unread: > 0 }) await talk.ReadAsync(me.ClientId, team: false);
+        return part ? PartialView("_TeamTalkParts", model) : View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SendTeamMessage(string? id, string? text, string? statement, bool part = false)
+    {
+        var me = await MeAsync();
+        var result = await talk.SendAsync(me.User, me.ClientId, false, id, text, statement);
+        if (!result.Ok) Say(result.Text.English, result.Text.Arabic, true);
+        return RedirectToAction(nameof(TeamMessages), part ? new { part } : null);
+    }
+
     [HttpGet]
     public async Task<IActionResult> FollowUp(string? tab, [FromQuery(Name = "case")] string? thread) => View(await family.FollowUpAsync(await MeAsync(), tab, thread));
 
@@ -54,12 +95,18 @@ public class SpecialistController(MasterpieceMVC.Data.ApplicationDbContext db, U
     public async Task<IActionResult> Messages(string? thread, string? booking, bool part = false)
     {
         var me = await MeAsync();
-        var model = await family.MessagesAsync(me, thread, booking);
+        var model = await family.MessagesAsync(me, thread, booking, about: !part);
         // Opening a conversation reads it.
         if (model.Open is { Unread: > 0 }) await messaging.MarkReadAsync(me.User, me, model.Open.Id);
         // "part": only the list and the conversation, for the page that is already open (specialist-messages.js).
         return part ? PartialView("_MessagesParts", model) : View(model);
     }
+
+    [HttpGet]
+    public async Task<IActionResult> Posts(string? edit) => View(await posts.PageAsync(await MeAsync(), edit));
+
+    [HttpGet]
+    public async Task<IActionResult> ProfileLook() => View(await looks.PageAsync(await MeAsync()));
 
     [HttpGet]
     public async Task<IActionResult> Profile() => View(await practice.ProfileAsync(await MeAsync()));
@@ -132,6 +179,32 @@ public class SpecialistController(MasterpieceMVC.Data.ApplicationDbContext db, U
         var me = await MeAsync();
         var result = Say(await practice.SaveProfileAsync(me, form));
         return result.Ok ? RedirectToAction(nameof(Profile)) : View(await practice.ProfileAsync(me, form));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Posts(PostInput form)
+    {
+        var me = await MeAsync();
+        var result = Say(await posts.SaveAsync(me, form));
+        return result.Ok ? RedirectToAction(nameof(Posts)) : View(await posts.PageAsync(me, null, form));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ProfileLook(LookInput form)
+    {
+        var me = await MeAsync();
+        var result = Say(await looks.SaveAsync(me, form));
+        return result.Ok ? RedirectToAction(nameof(ProfileLook)) : View(await looks.PageAsync(me, form));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeletePost(string? id)
+    {
+        Say(await posts.DeleteAsync(await MeAsync(), id));
+        return RedirectToAction(nameof(Posts));
     }
 
     [HttpPost]

@@ -1,0 +1,31 @@
+/* The calendar and the list of times of every date and time field (shared/calendar.js). */
+.cal{--pick:var(--cal-rgb,15,91,82);position:fixed;inset:auto;margin:0;box-sizing:border-box;width:min(348px,calc(100vw - 16px));padding:16px;border:1px solid rgba(var(--pick),.14);border-radius:28px;background:#fff;color:#17323a;font-family:inherit;box-shadow:0 26px 60px -14px rgba(18,48,58,.32),0 3px 10px rgba(18,48,58,.07);animation:cal-in .16s ease}
+@keyframes cal-in{from{opacity:0;transform:translateY(-6px)}}
+.cal button{box-sizing:border-box;margin:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;font:inherit;cursor:pointer;transition:background .15s}
+.cal button:focus-visible{outline:2.5px solid rgb(var(--pick));outline-offset:2px}
+.cal button:disabled{opacity:.32;cursor:default}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.cal .cal-title{display:inline-flex;align-items:center;gap:10px;min-height:42px;padding:0 16px;border-radius:99px;font-size:17.5px;font-weight:700}
+.cal-title::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;rotate:45deg;translate:0 -2px;opacity:.65}
+.cal-title[aria-expanded=true]::after{rotate:225deg;translate:0 2px}
+/* clear glass, like the round buttons of the site */
+.cal .cal-arrow{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:rgba(var(--pick),.08);box-shadow:inset 0 2px 2px rgba(15,40,52,.05),inset 0 -2px 2px rgba(255,255,255,.8),0 3px 6px -3px rgba(15,40,52,.28),0 0 0 1px rgba(var(--pick),.12)}
+.cal-arrow::before{content:"";width:8px;height:8px;border:solid currentColor;border-width:2.2px 2.2px 0 0;rotate:45deg;translate:-2px 0}
+.cal-arrow.is-back::before{rotate:225deg;translate:2px 0}
+html[dir=rtl] .cal-arrow.is-next::before{rotate:225deg;translate:2px 0}
+html[dir=rtl] .cal-arrow.is-back::before{rotate:45deg;translate:-2px 0}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;justify-items:center}
+.cal-week{padding:5px 0;color:#5b7078;font-size:13.5px;font-weight:600}
+.cal .cal-day{width:42px;max-width:100%;height:42px;border-radius:50%;font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
+.cal-months,.cal-times{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.cal .cal-month{min-height:56px;padding:4px;border-radius:18px;font-size:15.5px;font-weight:600;line-height:1.3}
+.cal-times{max-height:282px;margin:-6px;padding:6px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(var(--pick),.35) transparent}
+.cal .cal-time{min-height:46px;border-radius:99px;font-size:15px;font-weight:600;white-space:nowrap}
+.cal button:is(.cal-title,.cal-arrow,.cal-day,.cal-month,.cal-time,.cal-link):not(:disabled,.is-on):hover{background:rgba(var(--pick),.13)}
+.cal .cal-day.is-today{font-weight:700;box-shadow:inset 0 0 0 2px rgba(var(--pick),.42)}
+/* deep glass: the chosen one */
+.cal button.is-on{background:linear-gradient(-75deg,rgba(255,255,255,.03),rgba(255,255,255,.18),rgba(255,255,255,.03)),rgb(var(--pick));color:#fff;font-weight:700;box-shadow:inset 0 2px 2px rgba(0,0,0,.08),inset 0 -2px 2px rgba(255,255,255,.24),0 5px 9px -4px rgba(var(--pick),.7)}
+.cal-foot{display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid rgba(var(--pick),.12)}
+.cal .cal-link{min-height:40px;padding:0 16px;border-radius:99px;font-size:15px;font-weight:700}
+@media(prefers-reduced-motion:reduce){.cal{animation:none}}
+input:is([type=date],[type=time])::-webkit-calendar-picker-indicator{cursor:pointer}

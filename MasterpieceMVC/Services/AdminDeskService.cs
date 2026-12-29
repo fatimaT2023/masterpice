@@ -8,8 +8,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MasterpieceMVC.Services;
 
-public record DeskSession(DateTime Start, string Specialist, string Parent, bool Online, string Status, bool Paid)
+public record DeskSession(string Id, DateTime Start, int Minutes, string Specialist, string Parent, bool Online, string Status, bool Paid)
 {
+    public DateTime End => Start.AddMinutes(Minutes);
+    public bool IsOpen => Status != BookingService.Completed && Status != BookingService.Cancelled;
     public Words Place => Online ? new("Online", "عن بُعد") : new("In person", "حضوري");
     public (Words Text, string Tone) State => Status switch
     {
@@ -25,10 +27,23 @@ public record DeskSession(DateTime Start, string Specialist, string Parent, bool
 public record DeskEntry(Words What, string? About, string? Reason, string By, DateTime At, string Tone);
 
 public record AdminHomeModel(Words Greeting, string FirstName, List<ApplicationCard> Applications, List<TicketCard> Tickets,
-    int Transfers, decimal TransferSum, int Refunds, decimal RefundSum, List<DeskSession> Today, int NewAccounts, int MonthSessions, decimal MonthIncome, List<DeskEntry> Log)
+    int Transfers, decimal TransferSum, int Refunds, decimal RefundSum, int Reported, int Late, List<DeskSession> Today, DeskSession? Next, DeskMoney Money, int NewAccounts, List<NewPerson> People, List<DeskEntry> Log)
 {
-    public bool NothingWaiting => Applications.Count + Tickets.Count + Transfers + Refunds == 0;
+    public int Waiting => Applications.Count + Tickets.Count + Transfers + Refunds + Reported + Late;
+
+    /// <summary>The hours drawn on the line of the day: 9 to 5, wider when a session is outside them.</summary>
+    public (int From, int To) Hours => (Math.Min(9, Today.Select(s => s.Start.Hour).DefaultIfEmpty(9).Min()),
+        Math.Max(17, Today.Select(s => s.End.Date > s.Start.Date ? 24 : s.End.Hour + (s.End.Minute > 0 ? 1 : 0)).DefaultIfEmpty(17).Max()));
+    /// <summary>Where a time stands on that line, from 0 to 100.</summary>
+    public double At(DateTime t) => Math.Clamp((t - t.Date).TotalHours - Hours.From, 0, Hours.To - Hours.From) * 100 / (Hours.To - Hours.From);
+
+    /// <summary>Sessions at the same time go on lines under each other.</summary>
+    public List<(DeskSession Session, int Lane)> Lanes() => DayLanes.Of(Today, s => s.Start, s => s.End);
 }
+
+/// <summary>What families paid this month, and where that money is now.</summary>
+public record DeskMoney(decimal Paid, decimal Held, decimal Due, decimal Sent, decimal Income);
+public record NewPerson(string Id, string Name, Words Kind, DateTime At);
 
 public record ApplicationCard(string Id, string Name, Words Specialty, string Status, DateTime At)
 {
@@ -46,7 +61,7 @@ public record ApplicationModel(ApplicationCard Card, string AccountId, string Em
 
 public record ApprovalsModel(string Filter, string? Search, List<ApplicationCard> List, int Waiting, int Changes, int Rejected, ApplicationModel? Open);
 
-public record TicketCard(string Id, string Name, string Email, string Role, string Category, string Subject, string Status, DateTime At, string? Last, bool LastIsOurs)
+public record TicketCard(string Id, string Name, string Email, string Role, string Category, string Subject, string Status, DateTime At, string? Last, bool LastIsOurs, string AccountId)
 {
     public bool NeedsUs => Status != "resolved" && !LastIsOurs;
     public Words From => Role == "specialist" ? new("Specialist", "أخصائي") : new("Parent", "وليّ أمر");
@@ -78,11 +93,14 @@ public record FamilyPerson(string Id, string Name, string Email, Words Relation,
 public record FamilyModel(string Id, Words Name, List<FamilyPerson> People, List<ChildCare> Children, bool Plus, DateOnly? PlanEnds, bool Renews, bool Paused, string? AskedPayer, List<Choice> Payers,
     int Sessions, int Upcoming, decimal Paid, List<Words> Needs, List<DeskEntry> Log);
 
+/// <summary>One line under the bell. Waits: it stays there, and is counted, until the administrator deals with it.</summary>
+public record DeskNews(string Action, object? Route, string Icon, Words Title, Words Detail, DateTime? At = null, bool Waits = true);
+
 /// <summary>
 /// What the administrator's daily pages show: dashboard, approvals, support, users and families. Read from the database; drawn in Razor.
 /// No page here reads a child's health record, a session note, a report or a private conversation.
 /// </summary>
-public class AdminDeskService(ApplicationDbContext db, SpecialistDirectory directory, FamilyService families)
+public class AdminDeskService(ApplicationDbContext db, SpecialistDirectory directory, FamilyService families, TeamTalkService talk)
 {
     public const int PageSize = 50;
     private static DateTime Local(DateTime utc) => DateTime.SpecifyKind(utc, DateTimeKind.Utc).ToLocalTime();
@@ -102,30 +120,75 @@ public class AdminDeskService(ApplicationDbContext db, SpecialistDirectory direc
         var tickets = (await db.SupportTickets.AsNoTracking().Include(t => t.TicketMessages).Where(t => t.Status != "resolved").OrderBy(t => t.UpdatedAt).ToListAsync())
             .Select(Card).Where(t => t.NeedsUs).ToList();
         // The same two lists the finance page shows as waiting.
-        var transfers = await db.Payments.Where(p => p.BookingId != null && p.Status == "paid" && p.PayoutStatus == "pending" && p.Booking!.Status == BookingService.Completed).Select(p => p.SpecialistNet).ToListAsync();
+        var transfers = await db.PayoutStatements.Where(s => s.Status == "ready" || s.Status == "failed").Select(s => s.Amount).ToListAsync();
         var refunds = await db.Payments.Where(p => p.BookingId != null && p.Status == "refund_pending").Select(p => p.Amount).ToListAsync();
 
         var sessions = await db.Bookings.AsNoTracking().Where(b => b.SessionDate == today && b.Status != BookingService.Cancelled).OrderBy(b => b.SessionTime)
-            .Select(b => new { b.SessionTime, Specialist = b.Specialist.User.FullName, Parent = b.User.FullName, b.ConsultationType, b.Status, Paid = b.Payments.Any(p => p.Status == "paid") }).ToListAsync();
+            .Select(Line).ToListAsync();
+        var open = await OpenLinesAsync();
+        var people = await db.Users.AsNoTracking().Where(u => u.CreatedAt >= month && !AdminIds().Contains(u.Id)).OrderByDescending(u => u.CreatedAt).Take(6)
+            .Select(u => new { u.Id, u.FullName, u.CreatedAt, En = u.Specialist == null ? null : u.Specialist.Specialty.NameEn, Ar = u.Specialist == null ? null : u.Specialist.Specialty.NameAr }).ToListAsync();
         var admins = AdminIds();
-        var paid = await db.Payments.Where(p => p.Status == "paid" && p.PaidAt >= month).Select(p => new { p.SubscriptionId, p.Amount, p.Commission }).ToListAsync();
-        var first = DateOnly.FromDateTime(new DateTime(now.Year, now.Month, 1));
+        var paid = await db.Payments.Where(p => p.Status == "paid" && p.PaidAt >= month).Select(p => new { p.SubscriptionId, p.Amount, p.Commission, Net = p.SpecialistNet, Sent = p.PayoutStatus == "transferred", Due = p.PayoutStatus == "pending" && p.Booking != null && p.Booking.Status == BookingService.Completed }).ToListAsync();
+        var shares = paid.Where(p => p.SubscriptionId == null).ToList();
 
         return new(now.Hour < 12 ? new("Good morning", "صباح الخير") : now.Hour < 17 ? new("Good afternoon", "مساء الخير") : new("Good evening", "مساء الخير"),
             StaffNavViewComponent.FirstName(fullName), waiting, tickets, transfers.Count, transfers.Sum(), refunds.Count, refunds.Sum(),
-            sessions.Select(b => new DeskSession(today.ToDateTime(b.SessionTime), b.Specialist, b.Parent, b.ConsultationType == "online", b.Status, b.Paid)).ToList(),
+            await ReportedAsync(), open.Count(s => s.End < now), sessions.Select(Session).ToList(), open.FirstOrDefault(s => s.End >= now),
+            new(paid.Sum(p => p.Amount), shares.Where(p => !p.Sent && !p.Due).Sum(p => p.Net), shares.Where(p => p.Due).Sum(p => p.Net), shares.Where(p => p.Sent).Sum(p => p.Net), paid.Sum(p => p.SubscriptionId != null ? p.Amount : p.Commission)),
             await db.Users.CountAsync(u => u.CreatedAt >= month && !admins.Contains(u.Id)),
-            await db.Bookings.CountAsync(b => b.Status == BookingService.Completed && b.SessionDate >= first && b.SessionDate <= today),
-            paid.Sum(p => p.SubscriptionId != null ? p.Amount : p.Commission),
+            people.Select(u => new NewPerson(u.Id, u.FullName, u.En == null ? new("Parent", "وليّ أمر") : new(u.En, u.Ar ?? u.En), Local(u.CreatedAt))).ToList(),
             await LogAsync(db.AdminActions, 4));
     }
+
+    // A session as the dashboard needs it: no child's name and no reason for the visit.
+    private record SessionLine(string Id, DateOnly Day, TimeOnly Time, string Specialist, string Parent, string Type, string Status, bool Paid, string? Data);
+    private static readonly System.Linq.Expressions.Expression<Func<Booking, SessionLine>> Line = b =>
+        new SessionLine(b.ClientId, b.SessionDate, b.SessionTime, b.Specialist.User.FullName, b.User.FullName, b.ConsultationType, b.Status, b.Payments.Any(p => p.Status == "paid"), b.DataJson);
+    private static DeskSession Session(SessionLine b) =>
+        new(b.Id, b.Day.ToDateTime(b.Time), SpecialistDirectory.ParseObject(b.Data)["durationMinutes"] is JsonValue v && v.TryGetValue<int>(out var m) ? m : 60, b.Specialist, b.Parent, b.Type == "online", b.Status, b.Paid);
+
+    private async Task<List<DeskSession>> OpenLinesAsync() =>
+        (await db.Bookings.AsNoTracking().Where(b => b.Status != BookingService.Completed && b.Status != BookingService.Cancelled).OrderBy(b => b.SessionDate).ThenBy(b => b.SessionTime).Select(Line).ToListAsync()).Select(Session).ToList();
+    private Task<int> ReportedAsync() => db.PostComments.CountAsync(c => c.HiddenAt == null && db.PostReactions.Any(r => r.CommentId == c.CommentId && r.Kind == "report"));
 
     /// <summary>The small numbers beside the menu (StaffNavViewComponent).</summary>
     public async Task<Dictionary<string, int>> CountsAsync() => new()
     {
         ["SpecialistApprovals"] = await db.Specialists.CountAsync(s => s.VerificationStatus == "pending"),
+        ["Comments"] = await ReportedAsync(),
+        ["TeamMessages"] = await talk.NewForTeamAsync(),
         ["SupportRequests"] = await db.SupportTickets.CountAsync(t => t.Status == "new")
     };
+
+    /// <summary>The bell in the top bar: what waits for the administrator, then who joined this week.</summary>
+    public async Task<List<DeskNews>> NewsAsync()
+    {
+        var news = new List<DeskNews>();
+        var applications = await directory.Query().AsNoTracking().Where(s => s.VerificationStatus == "pending").OrderBy(s => s.CreatedAt).ToListAsync();
+        news.AddRange(applications.Select(Card).Select(a => new DeskNews("SpecialistApprovals", new { application = a.Id }, StaffMenu.Shield, new("Wants to join as a specialist", "طلب انضمام أخصائي"), new(a.Name, a.Name), a.At)));
+
+        var tickets = await db.SupportTickets.AsNoTracking().Include(t => t.TicketMessages).Where(t => t.Status != "resolved").OrderBy(t => t.UpdatedAt).ToListAsync();
+        news.AddRange(tickets.Select(Card).Where(t => t.NeedsUs).Select(t => new DeskNews("SupportRequests", new { ticket = t.Id }, StaffMenu.Help, new("Question waiting for a reply", "سؤال ينتظر ردًا"), new(t.Subject, t.Subject), t.At)));
+
+        var late = (await OpenLinesAsync()).Count(s => s.End < DateTime.Now);
+        if (late > 0) news.Add(new("BookingsManagement", new { view = "late" }, StaffMenu.Calendar, new("Sessions whose time passed", "جلسات مضى وقتها"), new(Words.Sessions(late).English + " not answered or not finished", Words.Sessions(late).Arabic + " بلا رد أو لم تُنهَ")));
+        var reported = await ReportedAsync();
+        if (reported > 0) news.Add(new("Comments", null, StaffMenu.Message, new("Reported comments", "تعليقات عليها بلاغ"), new(reported + " to check", "للمراجعة: " + reported)));
+        var refunds = await db.Payments.Where(p => p.BookingId != null && p.Status == "refund_pending").Select(p => p.Amount).ToListAsync();
+        if (refunds.Count > 0) news.Add(new("BillingManagement", new { view = "todo" }, StaffMenu.Wallet, new("Money to return to families", "مبالغ تُسترجع للعائلات"), Jod(refunds.Sum())));
+        var transfers = await db.PayoutStatements.Where(s => s.Status == "ready" || s.Status == "failed").Select(s => s.Amount).ToListAsync();
+        if (transfers.Count > 0) news.Add(new("BillingManagement", new { view = "todo" }, StaffMenu.Wallet, new("Monthly transfers to send", "تحويلات شهرية بانتظارك"), Jod(transfers.Sum())));
+        var letters = await db.TeamMessages.AsNoTracking().Where(m => !m.FromTeam && m.ReadAt == null).OrderByDescending(m => m.TeamMessageId).Select(m => new { m.Specialist.ClientId, m.Specialist.User.FullName, m.SentAt }).ToListAsync();
+        news.AddRange(letters.GroupBy(m => m.ClientId).Select(g => new DeskNews("TeamMessages", new { who = g.Key }, StaffMenu.Message, new("Message from a specialist", "رسالة من أخصائي"), new(g.First().FullName, g.First().FullName), Local(g.First().SentAt))));
+
+        var admins = AdminIds();
+        var week = DateTime.UtcNow.AddDays(-7);
+        var joined = await db.Users.AsNoTracking().Where(u => u.CreatedAt >= week && !admins.Contains(u.Id)).OrderByDescending(u => u.CreatedAt).Take(6).Select(u => new { u.Id, u.FullName, u.CreatedAt }).ToListAsync();
+        news.AddRange(joined.Select(u => new DeskNews("UserAccount", new { id = u.Id }, StaffMenu.Person, new("New account", "حساب جديد"), new(u.FullName, u.FullName), Local(u.CreatedAt), false)));
+        return news;
+    }
+    private static Words Jod(decimal n) => new(n.ToString("0.##") + " JOD", n.ToString("0.##") + " د.أ");
 
     private IQueryable<string> AdminIds() =>
         from r in db.UserRoles join role in db.Roles on r.RoleId equals role.Id where role.Name == AppRoles.Admin select r.UserId;
@@ -179,7 +242,7 @@ public class AdminDeskService(ApplicationDbContext db, SpecialistDirectory direc
     private static TicketCard Card(SupportTicket t)
     {
         var last = t.TicketMessages.OrderBy(m => m.CreatedAt).ThenBy(m => m.TicketMessageId).LastOrDefault();
-        return new(t.ClientId ?? "", t.Name ?? "", t.Email ?? "", t.RequesterRole, t.Category, t.Subject, t.Status, Local(t.UpdatedAt), last?.Body, last?.AuthorRole == "admin");
+        return new(t.ClientId ?? "", t.Name ?? "", t.Email ?? "", t.RequesterRole, t.Category, t.Subject, t.Status, Local(t.UpdatedAt), last?.Body, last?.AuthorRole == "admin", t.UserId);
     }
 
     public async Task<SupportModel> SupportAsync(string? filter, string? search, string? id)
@@ -255,10 +318,7 @@ public class AdminDeskService(ApplicationDbContext db, SpecialistDirectory direc
     {
         var payer = FamilyService.BillingUserId(f);
         return f.FamilyMembers.Select(m => (m.User, m.Relationship)).Append((f.User, "parent")).DistinctBy(m => m.Item1.Id).OrderBy(m => m.Item1.Id == f.UserId ? 0 : 1)
-            .Select(m => new FamilyPerson(m.Item1.Id, m.Item1.FullName, m.Item1.Email ?? "", m.Item2 switch
-            {
-                "mother" => new("Mother", "الأم"), "father" => new("Father", "الأب"), "guardian" => new("Guardian", "وصيّ"), "parent" => new("Parent", "وليّ أمر"), _ => new("Family member", "فرد من العائلة")
-            }, m.Item1.Status != "inactive", m.Item1.Id == payer)).ToList();
+            .Select(m => new FamilyPerson(m.Item1.Id, m.Item1.FullName, m.Item1.Email ?? "", SessionParent.KinName(m.Item2), m.Item1.Status != "inactive", m.Item1.Id == payer)).ToList();
     }
 
     // Who may become the main caregiver: the owner, and those who accepted an invitation for this child (AdminPeopleService checks it again).
@@ -327,12 +387,22 @@ public class AdminDeskService(ApplicationDbContext db, SpecialistDirectory direc
             "specialist-needs_changes" => (new Words("Changes requested", "طلب تعديل"), "wait"),
             "specialist-suspended" => (new Words("Specialist suspended", "إيقاف أخصائي"), "off"),
             "account-deactivated" => (new Words("Account deactivated", "إيقاف حساب"), "off"),
+            "account-deleted" => (new Words("Account deleted", "حذف حساب"), "off"),
+            "email-sent" => (new Words("Email sent", "إرسال بريد"), "ok"),
+            "password-link-sent" => (new Words("Password link sent", "إرسال رابط كلمة السر"), "ok"),
             "account-reactivated" => (new Words("Account reactivated", "إعادة تفعيل حساب"), "ok"),
             "primary-caregiver-assigned" => (new Words("Main caregiver changed", "تغيير مقدّم الرعاية الرئيسي"), "ok"),
             "billing-transfer-requested" => (new Words("Asked to manage payments", "طلب تولّي الدفعات"), "wait"),
+            "specialist-invited" => (new Words("Specialist invited", "دعوة أخصائي"), "ok"),
             "parent-invited" => (new Words("Parent invited", "دعوة وليّ أمر"), "ok"),
-            "payout-transferred" => (new Words("Transfer to a specialist recorded", "تسجيل تحويل لأخصائي"), "ok"),
+            "session-cancelled" => (new Words("Session cancelled", "إلغاء جلسة"), "off"),
+            "payout-transferred" => (new Words("Monthly transfer to a specialist", "تحويل شهري لأخصائي"), "ok"),
             "payment-refunded" => (new Words("Refund recorded", "تسجيل استرجاع"), "ok"),
+            "post-hidden" => (new Words("Specialist's post hidden", "إخفاء منشور لأخصائي"), "off"),
+            "comment-hidden" => (new Words("Comment under a post hidden", "إخفاء تعليق على منشور"), "off"),
+            "comment-kept" => (new Words("Comment under a post kept", "إبقاء تعليق على منشور"), "ok"),
+            "cover-removed" => (new Words("Specialist's cover picture removed", "إزالة صورة غلاف لأخصائي"), "off"),
+            "post-shown" => (new Words("Specialist's post shown again", "إعادة إظهار منشور لأخصائي"), "ok"),
             "commission-changed" => (new Words("Commission changed", "تغيير العمولة"), "wait"),
             "ai-knowledge-updated" => (new Words("Assistant knowledge changed", "تعديل معرفة المساعد"), "wait"),
             "ai-safety-updated" => (new Words("Assistant safety rules changed", "تعديل قواعد أمان المساعد"), "wait"),

@@ -1,660 +1,213 @@
+@* The first pages of a new specialist: a welcome, five short steps, then the state of the application.
+   Everything is drawn here; specialist-join.js only moves between the steps, checks them and sends the application. *@
+@using MasterpieceMVC.Services
 @{
     Layout = "_Layout";
     ViewData["HtmlAttributes"] = @" lang=""en""";
-    ViewData["BodyAttributes"] = @" class=""parent-cycle-video specialist-video specialist-setup-page""";
+    ViewData["BodyAttributes"] = @" class=""specialist-setup-page""";
+    var steps = new (Words Name, Words Hint)[]
+    {
+        (new("About you", "عنكم"), new("Name and phone", "الاسم والهاتف")),
+        (new("Your work", "عملكم"), new("Specialty and a short bio", "التخصص ونبذة قصيرة")),
+        (new("Your documents", "وثائقكم"), new("License and qualification", "الترخيص والمؤهل")),
+        (new("Your sessions", "جلساتكم"), new("Where, language and fee", "المكان واللغة والسعر")),
+        (new("Check and send", "مراجعة وإرسال"), new("One last look", "نظرة أخيرة")),
+    };
 }
 @section Head {
-
-<script src="../shared/account-status.js"></script><script src="../shared/account-access.js" defer></script>
-<script src="specialist-access.js"></script>
-  <meta charset="UTF-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
-
-  <title>Specialist Onboarding | RAFIQ</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-
-  <link
-    rel="preconnect"
-    href="https://fonts.gstatic.com"
-    crossorigin
-  >
-
-  <link
-    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@@500;600;700&family=Figtree:wght@@400;500;600;700&display=swap"
-    rel="stylesheet"
-  >
-
-  <link
-    rel="stylesheet"
-    href="specialist-onboarding.css"
-  >
-  <link
-  rel="stylesheet"
-  href="specialist-notifications.css"
->
-  <link rel="stylesheet" href="specialist-glass.css">
-  <link rel="stylesheet" href="specialist-setup.css">
-  <link rel="stylesheet" href="../public/rafiq-typography.css">
-<link rel="stylesheet" href="../shared/site-language.css">
-<link rel="stylesheet" href="specialist-setup-refined.css">
-
+<script src="/shared/account-status.js"></script>
+<script src="/shared/account-access.js" defer></script>
+<script src="/specialist/specialist-access.js" asp-append-version="true"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Specialist Onboarding | RAFIQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@@9..144,500..700,0..100&family=El+Messiri:wght@@500;600;700&family=Figtree:wght@@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/shared/site-language.css" asp-append-version="true">
+<link rel="stylesheet" href="/specialist/specialist-join.css" asp-append-version="true">
 }
 
-  <div class="specialist-static-background" aria-hidden="true"></div>
-
-<header class="setup-header"><a asp-controller="Home" asp-action="Index" class="brand">RAFIQ</a><div class="setup-header-actions"><a href="../Public/HelpCenter?from=specialist">Help Center</a><button type="button" id="setupLogout">Log out</button></div></header><div class="app-shell"><div class="main-content"><main class="onboarding-page">
-
-  <!-- RIGHT FORM PANEL -->
-
-  <section class="form-panel">
-
-<section id="setupWelcome" class="setup-welcome">
-<span class="form-kicker">WELCOME TO RAFIQ</span><h1>Your expertise, closer to families.</h1>
-<p>Let’s complete your professional profile. Our administration team reviews each application before specialist workspace access is enabled.</p>
-<ol class="setup-overview"><li>Confirm your personal details</li><li>Add your professional and consultation information</li><li>Review your application and submit it for approval</li></ol>
-<p>You can sign in at any time to check your application status. Your workspace becomes available after approval.</p>
-<button type="button" id="setupBegin" class="submit-button">Complete my profile</button>
-</section>
-<nav id="setupProgress" class="setup-progress" aria-label="Profile setup progress" hidden></nav>
-    <!-- FORM VIEW -->
-
-    <div
-      class="form-container"
-      id="formView"
-    >
-
-      <div class="form-heading" id="setupFormHeading">
-
-        <span class="form-kicker">
-          GET STARTED
-        </span>
-
-        <h1>Complete your professional profile</h1>
-
-        <p>
-          Add your professional details to submit your profile for review.
-        </p>
-
-      </div>
-
-
-      <form
-        id="specialistForm"
-        novalidate
-      >
-
-        <!-- PERSONAL -->
-<p id="registrationDetailsNote" class="registration-details-note" hidden>Your account details are ready from registration. You can edit your name and phone below.</p>
-
-        <section class="form-section">
-
-          <div class="section-heading">
-
-            <div class="section-number">
-              01
-            </div>
-
-            <div>
-
-              <span>
-                BASIC INFORMATION
-              </span>
-
-              <h3>
-                Personal details
-              </h3>
-
-            </div>
-
-          </div>
-
-
-          <div class="form-grid two">
-
-            <div class="form-group">
-
-              <label for="fullName">
-                Full Name
-                <strong>*</strong>
-              </label>
-
-              <input
-                type="text"
-                id="fullName"
-                placeholder="Dr. Lina Haddad"
-              >
-
-              <small
-                class="field-error"
-                id="fullNameError"
-              ></small>
-
-            </div>
-
-
-            <div class="form-group">
-
-              <label for="email">
-                Email Address
-                <strong>*</strong>
-              </label>
-
-              <input
-                type="email"
-                id="email"
-                placeholder="specialist@@example.com"
-              >
-
-              <small
-                class="field-error"
-                id="emailError"
-              ></small>
-
-            </div>
-
-          </div>
-
-
-          <div class="form-group">
-
-            <label for="phone">
-              Phone Number
-              <strong>*</strong>
-            </label>
-
-            <input
-              type="tel"
-              id="phone"
-              placeholder="+962..."
-            >
-
-            <small
-              class="field-error"
-              id="phoneError"
-            ></small>
-
-          </div>
-
-        </section>
-
-
-        <!-- PROFESSIONAL -->
-
-        <section class="form-section">
-
-          <div class="section-heading">
-
-            <div class="section-number">
-              02
-            </div>
-
-            <div>
-
-              <span>
-                PROFESSIONAL PROFILE
-              </span>
-
-              <h3>
-                Tell families what you do
-              </h3>
-
-            </div>
-
-          </div>
-
-
-          <div class="form-grid two">
-
-            <div class="form-group">
-
-              <label for="specialty">
-                Specialty
-                <strong>*</strong>
-              </label>
-
-              <select id="specialty">
-
-                <option value="">
-                  Select specialty
-                </option>
-
-                <option value="pediatrician">
-                  Pediatrician
-                </option>
-
-                <option value="psychology">
-                  Child Psychologist
-                </option>
-
-                <option value="speech">
-                  Speech & Language Specialist
-                </option>
-
-                <option value="behavior">
-                  Behavioral Specialist
-                </option>
-
-                <option value="occupational">
-                  Occupational Therapist
-                </option>
-
-                <option value="learning">
-                  Learning Difficulties Specialist
-                </option>
-
-                <option value="development">
-                  Child Development Specialist
-                </option>
-
-                <option value="nutrition">
-                  Nutrition Specialist
-                </option>
-
-                <option value="family">
-                  Family Counselor
-                </option>
-
-              </select>
-
-              <small
-                class="field-error"
-                id="specialtyError"
-              ></small>
-
-            </div>
-
-
-            <div class="form-group">
-
-              <label for="experience">
-                Years of Experience
-                <strong>*</strong>
-              </label>
-
-              <input
-                type="number"
-                id="experience"
-                min="0"
-                max="60"
-                placeholder="5"
-              >
-
-              <small
-                class="field-error"
-                id="experienceError"
-              ></small>
-
-            </div>
-
-          </div>
-
-
-          <div class="form-grid two">
-
-            <div class="form-group">
-
-              <label for="licenseNumber">
-                Professional / License Number
-                <strong>*</strong>
-              </label>
-
-              <input
-                type="text"
-                id="licenseNumber"
-                placeholder="Professional registration number"
-              >
-<div class="proof-upload" data-proof="licenseProof">
-<p>Professional license document <strong>*</strong></p>
-<p class="proof-help">Upload a clear copy showing your name and document details. PDF, JPG or PNG, up to 1 MB in this preview.</p>
-<div class="proof-actions"><label class="proof-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Upload a file</span><input type="file" data-proof-file="licenseProof" accept="application/pdf,image/jpeg,image/png" hidden></label><button type="button" class="proof-button" data-proof-camera="licenseProof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 6.5 8H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-2.5L16 5Z"/><circle cx="12" cy="14" r="4"/></svg><span>Take a photo</span></button></div>
-<div data-proof-preview="licenseProof"></div><button type="button" data-proof-remove="licenseProof" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6m4-6v6"/></svg><span>Remove document</span></button>
-<p class="field-error" id="licenseProofError" role="alert"></p>
-</div>
-
-              <small
-                class="field-error"
-                id="licenseError"
-              ></small>
-
-            </div>
-
-
-            <div class="form-group">
-
-              <label for="qualification">
-                Main Qualification
-                <strong>*</strong>
-              </label>
-
-              <input
-                type="text"
-                id="qualification"
-                placeholder="Example: MSc Speech Therapy"
-              >
-<div class="proof-upload" data-proof="qualificationProof">
-<p>Academic qualification document <strong>*</strong></p>
-<p class="proof-help">Upload a clear copy showing your name and document details. PDF, JPG or PNG, up to 1 MB in this preview.</p>
-<div class="proof-actions"><label class="proof-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Upload a file</span><input type="file" data-proof-file="qualificationProof" accept="application/pdf,image/jpeg,image/png" hidden></label><button type="button" class="proof-button" data-proof-camera="qualificationProof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 6.5 8H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-2.5L16 5Z"/><circle cx="12" cy="14" r="4"/></svg><span>Take a photo</span></button></div>
-<div data-proof-preview="qualificationProof"></div><button type="button" data-proof-remove="qualificationProof" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6m4-6v6"/></svg><span>Remove document</span></button>
-<p class="field-error" id="qualificationProofError" role="alert"></p>
-</div>
-
-              <small
-                class="field-error"
-                id="qualificationError"
-              ></small>
-
-            </div>
-
-          </div>
-
-
-          <div class="form-group">
-
-            <label for="bio">
-              Professional Bio
-              <strong>*</strong>
-            </label>
-
-            <textarea
-              id="bio"
-              maxlength="600"
-              rows="5"
-              placeholder="Briefly describe your professional background and the families you support..."
-            ></textarea>
-
-            <div class="field-footer">
-
-              <small
-                class="field-error"
-                id="bioError"
-              ></small>
-
-              <span id="bioCount">
-                0 / 600
-              </span>
-
-            </div>
-
-          </div>
-
-        </section>
-
-
-        <!-- CONSULTATION -->
-
-        <section class="form-section">
-
-          <div class="section-heading">
-
-            <div class="section-number">
-              03
-            </div>
-
-            <div>
-
-              <span>
-                CONSULTATION SETTINGS
-              </span>
-
-              <h3>
-                How will you support families?
-              </h3>
-
-            </div>
-
-          </div>
-
-
-          <div class="form-group">
-
-            <label>
-              Consultation Type
-              <strong>*</strong>
-            </label>
-
-
-            <div class="choice-grid">
-
-              <label class="choice-card">
-
-                <input
-                  type="checkbox"
-                  name="consultationType"
-                  value="online"
-                >
-
-                <span class="choice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="12" height="14" rx="3"/><path d="m15 10 6-4v12l-6-4"/></svg></span>
-
-                <span>
-
-                  <strong>
-                    Online
-                  </strong>
-
-                  <small>
-                    Video consultation
-                  </small>
-
-                </span>
-
-              </label>
-
-
-              <label class="choice-card">
-
-                <input
-                  type="checkbox"
-                  name="consultationType"
-                  value="in-person"
-                >
-
-                <span class="choice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16M2 21h20M9 21v-5h6v5M12 6v6M9 9h6"/></svg></span>
-
-                <span>
-
-                  <strong>
-                    In-person
-                  </strong>
-
-                  <small>
-                    Clinic consultation
-                  </small>
-
-                </span>
-
-              </label>
-
-            </div>
-
-            <small
-              class="field-error"
-              id="consultationError"
-            ></small>
-
-          </div>
-
-
-          <div class="form-group">
-
-            <label>
-              Languages
-              <strong>*</strong>
-            </label>
-
-
-            <div class="choice-grid">
-
-              <label class="choice-card">
-
-                <input
-                  type="checkbox"
-                  name="language"
-                  value="Arabic"
-                >
-
-                <span class="choice-icon">
-                  ع
-                </span>
-
-                <span>
-
-                  <strong>
-                    Arabic
-                  </strong>
-
-                  <small>
-                    Consultation language
-                  </small>
-
-                </span>
-
-              </label>
-
-
-              <label class="choice-card">
-
-                <input
-                  type="checkbox"
-                  name="language"
-                  value="English"
-                >
-
-                <span class="choice-icon">
-                  EN
-                </span>
-
-                <span>
-
-                  <strong>
-                    English
-                  </strong>
-
-                  <small>
-                    Consultation language
-                  </small>
-
-                </span>
-
-              </label>
-
-            </div>
-
-            <small
-              class="field-error"
-              id="languageError"
-            ></small>
-
-          </div>
-
-
-          <div class="form-group">
-
-            <label for="sessionFee">
-              Session Fee
-              <strong>*</strong>
-            </label>
-
-
-            <div class="price-input">
-
-              <input
-                type="number"
-                id="sessionFee"
-                min="1"
-                max="500"
-                placeholder="30"
-              >
-
-              <span>
-                JOD
-              </span>
-
-            </div>
-
-            <small
-              class="field-error"
-              id="feeError"
-            ></small>
-
-          </div>
-
-        </section>
-
-
-<section class="form-section" id="setupReview"><div class="section-heading"><div><span>FINAL REVIEW</span><h3>Review and submit your application</h3></div></div><div id="setupSummary"></div><label for="notificationEmail">Email for application updates</label><input type="email" id="notificationEmail" required autocomplete="email"><small class="field-error" id="notificationEmailError"></small><p class="setup-email-note">We’ll keep this email with your application. Automatic email updates are not enabled in this preview; sign in to check the decision.</p><label class="confirmation-check">
-
-            <input
-              type="checkbox"
-              id="accuracyCheckbox"
-            >
-
-            <span>
-              I confirm that the professional information
-              provided above is accurate.
-            </span>
-
-          </label>
-
-
-          <small
-            class="field-error"
-            id="accuracyError"
-          ></small></section>
-<div class="setup-navigation"><button type="button" id="setupBack" class="draft-button">Back</button><button type="button" id="setupNext" class="submit-button">Next</button></div>
-        <!-- SUBMIT -->
-
-        <div class="form-actions">
-
-          <p>
-            Your profile will remain
-            <strong>Pending Review</strong>
-            until approved by RAFIQ administration.
-          </p>
-
-
-          <button
-            type="submit"
-            class="submit-button"
-            id="submitButton"
-          >
-            Submit Profile for Review
-            <span>→</span>
-          </button>
-
+<div class="jn" id="join" data-view="welcome">
+  <aside class="jn-rail">
+    <a class="jn-brand" asp-controller="Home" asp-action="Index" aria-label="RAFIQ home"><partial name="_Logo" /><span data-no-translate>@(new Words("rafiq", "رفيق"))</span></a>
+    <ol id="setupProgress" aria-label="Profile setup progress">
+      @for (var i = 0; i < steps.Length; i++)
+      {
+        <li><button type="button" data-step="@i" disabled><i aria-hidden="true">@(i + 1)</i><span><b>@steps[i].Name</b><small>@steps[i].Hint</small></span></button></li>
+      }
+    </ol>
+    <p class="jn-saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>@(new Words("Your answers are saved as you type.", "إجاباتكم بتنحفظ وأنتم بتكتبوا."))</span></p>
+  </aside>
+
+  <main class="jn-main">
+    <header class="jn-top"><nav><a href="/Public/HelpCenter?from=specialist">Help Center</a><button type="button" id="setupLogout">Log out</button></nav></header>
+
+    <section id="setupWelcome" class="jn-page" hidden>
+      <div id="setupNotice" class="jn-note" hidden><strong>Please update your application</strong><p data-user-content></p></div>
+      <p class="jn-count">@(new Words("Welcome to Rafiq", "أهلًا وسهلًا برفيق"))</p>
+      <h1>@(new Words("Your expertise, closer to families.", "خبرتكم، أقرب للعائلات."))</h1>
+      <p class="jn-lead">@(new Words("Five short steps, then our team reviews your application.", "خمس خطوات قصيرة، وبعدها فريقنا بيراجع طلبكم."))</p>
+      <h2>@(new Words("Have these ready", "جهّزوا معكم"))</h2>
+      <ul class="jn-ready">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.6 5.4-1.6 6 0M15 10h3M15 14h3"/></svg><span>@(new Words("Your professional license", "ترخيص مزاولة المهنة"))</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5ZM6 11.5V16c2 2.5 10 2.5 12 0v-4.5M22 9v6"/></svg><span>@(new Words("Your academic qualification", "الشهادة الجامعية"))</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>@(new Words("Your price for one session", "سعر الجلسة الواحدة"))</span></li>
+      </ul>
+      <div class="setup-navigation"><button type="button" id="setupBegin" class="submit-button">@(new Words("Start", "يلا نبدأ"))</button></div>
+    </section>
+
+    <form id="specialistForm" novalidate hidden>
+      <section class="jn-page" data-part>
+        <header><p class="jn-count">@(new Words("Step 1 of 5", "الخطوة 1 من 5"))</p><h1 tabindex="-1">@(new Words("First, who are you?", "بالأول، مين أنتم؟"))</h1><p>@(new Words("We filled in what you wrote when you registered.", "عبّينا اللي كتبتوه وقت التسجيل."))</p></header>
+        <div class="jn-field">
+          <label for="fullName">@(new Words("Full name", "الاسم الكامل"))</label>
+          <input type="text" id="fullName" autocomplete="name" placeholder="Dr. Lina Haddad">
+          <p class="jn-hint">@(new Words("Families see this name.", "هاد الاسم اللي بتشوفه العائلات."))</p>
+          <small class="field-error" id="fullNameError" role="alert"></small>
         </div>
+        <div class="jn-two">
+        <div class="jn-field">
+          <label for="phone">@(new Words("Phone", "رقم الهاتف"))</label>
+          <input type="tel" id="phone" autocomplete="tel" placeholder="+962...">
+          <small class="field-error" id="phoneError" role="alert"></small>
+        </div>
+        <div class="jn-field">
+          <label for="email">@(new Words("Email", "البريد الإلكتروني"))</label>
+          <input type="email" id="email" autocomplete="email" placeholder="specialist@@example.com">
+          <small class="field-error" id="emailError" role="alert"></small>
+        </div>
+        </div>
+      </section>
 
-      </form>
+      <section class="jn-page" data-part hidden>
+        <header><p class="jn-count">@(new Words("Step 2 of 5", "الخطوة 2 من 5"))</p><h1 tabindex="-1">@(new Words("Tell families what you do", "احكوا للعائلات شو بتعملوا"))</h1><p>@(new Words("This is the first thing they read on your profile.", "هاد أول إشي بيقرؤوه بملفكم."))</p></header>
+        <div class="jn-two is-wide-first">
+        <div class="jn-field">
+          <label for="specialty">@(new Words("Specialty", "التخصص"))</label>
+          <select id="specialty">
+            <option value="">Select specialty</option>
+            <option value="pediatrician" data-name="Pediatrician">Pediatrician</option>
+            <option value="psychology" data-name="Child Psychologist">Child Psychologist</option>
+            <option value="speech" data-name="Speech & Language Specialist">Speech & Language Specialist</option>
+            <option value="behavior" data-name="Behavioral Specialist">Behavioral Specialist</option>
+            <option value="occupational" data-name="Occupational Therapist">Occupational Therapist</option>
+            <option value="learning" data-name="Learning Difficulties Specialist">Learning Difficulties Specialist</option>
+            <option value="development" data-name="Child Development Specialist">Child Development Specialist</option>
+            <option value="nutrition" data-name="Nutrition Specialist">Nutrition Specialist</option>
+            <option value="family" data-name="Family Counselor">Family Counselor</option>
+          </select>
+          <small class="field-error" id="specialtyError" role="alert"></small>
+        </div>
+        <div class="jn-field">
+          <label for="experience">@(new Words("Years of experience", "سنوات الخبرة"))</label>
+          <input type="number" id="experience" min="0" max="60" inputmode="numeric" placeholder="5">
+          <small class="field-error" id="experienceError" role="alert"></small>
+        </div>
+        </div>
+        <div class="jn-field">
+          <label for="bio">@(new Words("Short bio", "نبذة قصيرة"))</label>
+          <textarea id="bio" maxlength="600" rows="6" placeholder="Briefly describe your professional background and the families you support..."></textarea>
+          <div class="jn-under"><small class="field-error" id="bioError" role="alert"></small><span id="bioCount" data-no-translate>0 / 600</span></div>
+        </div>
+      </section>
 
-    </div>
+      <section class="jn-page" data-part hidden>
+        <header><p class="jn-count">@(new Words("Step 3 of 5", "الخطوة 3 من 5"))</p><h1 tabindex="-1">@(new Words("Your documents", "وثائقكم"))</h1><p>@(new Words("Only our review team opens them. Families never see them.", "بس فريق المراجعة بيفتحها، والعائلات ما بتشوفها."))</p></header>
+        <div class="jn-docs">
+        <article class="jn-doc" data-proof="licenseProof">
+          <h3>@(new Words("Professional license", "ترخيص المهنة"))</h3>
+          <p class="jn-hint">@(new Words("It shows you may practise.", "بيأكد إنه مسموح لكم تمارسوا المهنة."))</p>
+          <label for="licenseNumber">@(new Words("License number", "رقم الترخيص"))</label>
+          <input type="text" id="licenseNumber" placeholder="Professional registration number">
+          <small class="field-error" id="licenseError" role="alert"></small>
+          <div class="jn-file">
+            <div data-proof-preview="licenseProof"></div>
+            <div class="proof-actions">
+              <label class="secondary-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Upload a file</span><input type="file" data-proof-file="licenseProof" accept="application/pdf,image/jpeg,image/png" hidden></label>
+              <button type="button" class="secondary-button" data-proof-camera="licenseProof"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 6.5 8H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-2.5L16 5Z"/><circle cx="12" cy="14" r="4"/></svg><span>Take a photo</span></button>
+              <button type="button" class="jn-remove" data-proof-remove="licenseProof" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6m4-6v6"/></svg><span>Remove document</span></button>
+            </div>
+            <p class="jn-hint">@(new Words("PDF, JPG or PNG, up to 1 MB. Your name must be readable.", "PDF أو JPG أو PNG، حتى 1 ميغابايت، والاسم فيها واضح."))</p>
+          </div>
+          <small class="field-error" id="licenseProofError" role="alert"></small>
+        </article>
+        <article class="jn-doc" data-proof="qualificationProof">
+          <h3>@(new Words("Qualification", "المؤهل العلمي"))</h3>
+          <p class="jn-hint">@(new Words("Your main degree.", "شهادتكم الأساسية."))</p>
+          <label for="qualification">@(new Words("Name of the degree", "اسم الشهادة"))</label>
+          <input type="text" id="qualification" placeholder="Example: MSc Speech Therapy">
+          <small class="field-error" id="qualificationError" role="alert"></small>
+          <div class="jn-file">
+            <div data-proof-preview="qualificationProof"></div>
+            <div class="proof-actions">
+              <label class="secondary-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Upload a file</span><input type="file" data-proof-file="qualificationProof" accept="application/pdf,image/jpeg,image/png" hidden></label>
+              <button type="button" class="secondary-button" data-proof-camera="qualificationProof"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 6.5 8H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-2.5L16 5Z"/><circle cx="12" cy="14" r="4"/></svg><span>Take a photo</span></button>
+              <button type="button" class="jn-remove" data-proof-remove="qualificationProof" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6m4-6v6"/></svg><span>Remove document</span></button>
+            </div>
+            <p class="jn-hint">@(new Words("PDF, JPG or PNG, up to 1 MB. Your name must be readable.", "PDF أو JPG أو PNG، حتى 1 ميغابايت، والاسم فيها واضح."))</p>
+          </div>
+          <small class="field-error" id="qualificationProofError" role="alert"></small>
+        </article>
+        </div>
+      </section>
 
+      <section class="jn-page" data-part hidden>
+        <header><p class="jn-count">@(new Words("Step 4 of 5", "الخطوة 4 من 5"))</p><h1 tabindex="-1">@(new Words("How will you meet families?", "كيف رح تلتقوا بالعائلات؟"))</h1><p>@(new Words("You can change all of this later.", "بتقدروا تغيّروا كل هاد بعدين."))</p></header>
+        <fieldset class="jn-field"><legend>@(new Words("Where", "وين"))</legend>
+          <div class="choice-grid">
+            <label class="choice-card"><input type="checkbox" name="consultationType" value="online"><span class="choice-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="12" height="14" rx="3"/><path d="m15 10 6-4v12l-6-4"/></svg></span><span><strong>@(new Words("Online", "أونلاين"))</strong><small>@(new Words("Video call", "مكالمة فيديو"))</small></span></label>
+            <label class="choice-card"><input type="checkbox" name="consultationType" value="in-person"><span class="choice-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16M2 21h20M9 21v-5h6v5M12 6v6M9 9h6"/></svg></span><span><strong>@(new Words("In person", "وجهًا لوجه"))</strong><small>@(new Words("At your clinic", "بعيادتكم"))</small></span></label>
+          </div>
+          <small class="field-error" id="consultationError" role="alert"></small></fieldset>
+        <fieldset class="jn-field"><legend>@(new Words("Languages", "اللغات"))</legend>
+          <div class="choice-grid">
+            <label class="choice-card"><input type="checkbox" name="language" value="Arabic"><span class="choice-icon">ع</span><span><strong>@(new Words("Arabic", "العربية"))</strong></span></label>
+            <label class="choice-card"><input type="checkbox" name="language" value="English"><span class="choice-icon">EN</span><span><strong>@(new Words("English", "الإنجليزية"))</strong></span></label>
+          </div>
+          <small class="field-error" id="languageError" role="alert"></small></fieldset>
+        <div class="jn-field">
+          <label for="sessionFee">@(new Words("Price of one session", "سعر الجلسة الواحدة"))</label>
+          <div class="jn-price"><input type="number" id="sessionFee" min="1" max="500" inputmode="decimal" placeholder="30"><span>@(new Words("JOD", "دينار"))</span></div>
+          <small class="field-error" id="feeError" role="alert"></small>
+          <p class="jn-rule">@PayoutService.Rule @(new Words("Your part goes to your PayPal.", "تصل حصتك إلى حسابك في PayPal."))</p>
+        </div>
+      </section>
 
-    <!-- SUCCESS VIEW -->
+      <section class="jn-page" data-part hidden>
+        <header><p class="jn-count">@(new Words("Step 5 of 5", "الخطوة 5 من 5"))</p><h1 tabindex="-1">@(new Words("One last look", "نظرة أخيرة"))</h1><p>@(new Words("Check your answers, then send them to our team.", "راجعوا إجاباتكم، وبعدها ابعثوها لفريقنا."))</p></header>
+        <div id="setupSummary"></div>
+        <div class="jn-field">
+          <label for="notificationEmail">@(new Words("Email on your application", "البريد على طلبكم"))</label>
+          <input type="email" id="notificationEmail" required autocomplete="email">
+          <small class="field-error" id="notificationEmailError" role="alert"></small>
+        </div>
+        <p class="jn-rule">@(new Words("By sending your application you accept the monthly transfer: in the first five days of the next month, after RAFIQ's commission.", "بإرسال الطلب توافقون على التحويل الشهري: خلال أول خمسة أيام من الشهر التالي، بعد عمولة رفيق."))</p>
+        <div class="jn-field"><label class="jn-confirm"><input type="checkbox" id="accuracyCheckbox"><span>I confirm that the professional information provided above is accurate.</span></label>
+          <small class="field-error" id="accuracyError" role="alert"></small></div>
+      </section>
 
-    <div
-      class="success-container"
-      id="successView"
-      hidden
-    >
+      <div class="setup-navigation">
+        <button type="button" id="setupBack" class="secondary-button">Back</button>
+        <button type="button" id="setupNext" class="submit-button">Next</button>
+        <button type="submit" id="submitButton" class="submit-button" hidden>@(new Words("Send my application", "إرسال الطلب"))</button>
+      </div>
+    </form>
 
-<div class="success-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7M14 3l5 5h-5V3M8 9h3M8 13h4"/><circle cx="17" cy="17" r="5"/><path d="M17 14v3l2 1"/></svg></div><span class="success-kicker">APPLICATION STATUS</span><h1 id="applicationStatusTitle">Your application is under review</h1><p id="applicationStatusCopy">Thank you for completing your profile. Our administration team will review your professional information. Your workspace will be available after approval.</p><div class="review-status" role="status"><span class="status-dot" aria-hidden="true"></span><strong id="applicationStatusLabel">Pending Review</strong></div><div class="application-contact"><span class="application-contact-label">APPLICATION EMAIL</span><p id="applicationEmail"></p><p class="application-status-note">Sign in to check your application status. Email notifications are not available in this preview.</p></div><div class="setup-status-actions"><a href="../Public/HelpCenter?from=specialist" class="dashboard-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4m0 2v2"/></svg><span>Contact Help Center</span></a><a asp-controller="Home" asp-action="Index" id="applicationBackHome" class="draft-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg><span>Back to home</span></a></div>
-    </div>
-
-  </section>
-
-</main></div></div>
-
-
-<script src="specialist-proof-upload.js"></script><script src="specialist-onboarding.js"></script><script src="specialist-setup-wizard.js"></script>
-<script src="specialist-notifications.js"></script>
-<script src="../home/home-ar.js" defer></script><script src="../shared/site-ar.js" defer></script><script src="../shared/site-identity.js" defer></script><script src="specialist-care-ar.js" defer></script><script src="../shared/site-language.js" defer></script>
-
-@section DocumentEnd {
-
-
-}
+    <section class="jn-page" id="successView" data-status="pending" hidden>
+      <p class="jn-count">APPLICATION STATUS</p>
+      <h1 id="applicationStatusTitle">Your application is under review</h1>
+      <p class="jn-lead" id="applicationStatusCopy"></p>
+      <ol class="jn-after">
+        <li class="is-done"><i aria-hidden="true">✓</i><span><b>@(new Words("Application sent", "وصلنا طلبكم"))</b><small id="applicationEmail" data-user-content></small></span></li>
+        <li class="is-now"><i aria-hidden="true">2</i><span><b>@(new Words("Our team is reviewing it", "فريقنا بيراجعه"))</b><small>@(new Words("Sign in at any time to see where it is.", "سجّلوا الدخول بأي وقت لتعرفوا وين وصل."))</small></span></li>
+        <li><i aria-hidden="true">3</i><span><b>@(new Words("Your workspace opens", "بتنفتح مساحة عملكم"))</b><small>@(new Words("Set your hours and receive families.", "حدّدوا أوقاتكم واستقبلوا العائلات."))</small></span></li>
+      </ol>
+      <div class="setup-navigation"><a href="/Public/HelpCenter?from=specialist" class="secondary-button">Contact Help Center</a><a asp-controller="Home" asp-action="Index" class="secondary-button">Back to home</a></div>
+    </section>
+  </main>
+</div>
+<script src="/specialist/specialist-proof-upload.js" asp-append-version="true"></script>
+<script src="/specialist/specialist-join.js" asp-append-version="true"></script>
+<script src="/home/home-ar.js" asp-append-version="true" defer></script><script src="/shared/site-ar.js" asp-append-version="true" defer></script><script src="/shared/site-identity.js" asp-append-version="true" defer></script><script src="/specialist/specialist-care-ar.js" asp-append-version="true" defer></script><script src="/shared/site-language.js" asp-append-version="true" defer></script>
+@section DocumentEnd { }

@@ -1,0 +1,18 @@
+/* The Help Center inside the parent and specialist pages: glass on the page's own background, in the colour of the page
+   (green; blue or plum on a parent's page, like the child's). After help-redesign.css. */
+.hc-member{--hc:var(--gb-deep,#0f5c4d);background:none!important;max-width:1180px;margin:0 auto;box-sizing:border-box}
+.hc-member .help-hero{margin-bottom:28px;padding-top:6px}
+.hc-member #helpSearch{max-width:none;margin:0;border:1px solid rgba(255,255,255,.95);background-color:rgba(255,255,255,.8);box-shadow:inset 0 1px 1px #fff,0 22px 44px -30px rgba(18,63,56,.5)}
+.hc-member .help-topic-rail,.hc-member .help-question,.hc-member .help-question[open]{border:1px solid rgba(255,255,255,.95);background:linear-gradient(165deg,rgba(255,255,255,.86),rgba(255,255,255,.6));box-shadow:inset 0 1px 1px #fff,0 18px 44px -32px rgba(18,63,56,.45)}
+.hc-member .help-question[open]{background:rgba(255,255,255,.92)}
+.hc-member .help-categories button:hover{background:rgba(255,255,255,.8)}
+.hc-member .help-categories button[aria-pressed="true"],.hc-member .help-contact{background:var(--hc)}
+.hc-member .help-categories button[aria-pressed="true"] .topic-icon{background:rgba(255,255,255,.18);color:#fff}
+.hc-member .help-categories button[aria-pressed="true"] small,.hc-member .help-contact p{color:rgba(255,255,255,.82)}
+.hc-member .help-categories button:not([aria-pressed="true"]) .topic-icon,.hc-member .help-question summary::before{background:color-mix(in srgb,var(--hc) 12%,#fff)}
+.hc-member .help-categories button:not([aria-pressed="true"]) .topic-icon,.hc-member .help-question:not([open]) summary::after,.hc-member .help-question a{color:var(--hc)}
+.hc-member .help-question[open] summary::before{background:var(--hc)}
+@media(max-width:900px){.hc-member .help-hero{margin-bottom:20px}}
+.specialist-video .hc-member{padding:26px 24px 40px}
+.hc-member .help-contact{padding-inline-end:clamp(24px,3vw,36px);margin-bottom:70px}
+@media(max-width:900px){.specialist-video .hc-member{padding:18px 14px 30px}}

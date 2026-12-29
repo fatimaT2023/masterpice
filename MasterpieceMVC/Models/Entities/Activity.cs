@@ -24,6 +24,19 @@ public class Activity
     public int MaxAgeMonths { get; set; }
     [MaxLength(500)]
     public string? Goal { get; set; }
+    /// <summary>What it supports: a key of ContentModel.Goals.</summary>
+    [MaxLength(30)]
+    public string? Skill { get; set; }
+    /// <summary>The steps, one on each line.</summary>
+    [MaxLength(1000)]
+    public string? HowEn { get; set; }
+    [MaxLength(1000)]
+    public string? HowAr { get; set; }
+    /// <summary>What the family needs. Empty: the general words of the page.</summary>
+    [MaxLength(150)]
+    public string? NeedsEn { get; set; }
+    [MaxLength(150)]
+    public string? NeedsAr { get; set; }
 
     /// <summary>Not offered to families now (Content page of the admin). Days already saved with it stay.</summary>
     public bool IsPaused { get; set; }

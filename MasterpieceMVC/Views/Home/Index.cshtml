@@ -6,7 +6,7 @@
 }
 @section Head {
 
-<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('rq-loading')</script>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('rq-loading');try{if(RafiqData.getItem('rafiqLanguage')==='ar')document.documentElement.classList.add('rq-ar')}catch{}}</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RAFIQ — Every stage, together</title>
@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="/home/page-base.css" asp-append-version="true">
 
 <link rel="stylesheet" href="/home/cinematic.css" asp-append-version="true">
-<link rel="preload" as="image" href="assets/hero/sit-front-cutout.png">
+<link rel="preload" as="image" href="/home/assets/hero/room/room.webp">
 <link rel="stylesheet" href="/home/hero.css" asp-append-version="true">
 <link rel="stylesheet" href="/home/growth.css" asp-append-version="true">
 
@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="/home/faq.css" asp-append-version="true">
 <link rel="stylesheet" href="/home/refinements.css" asp-append-version="true">
 <link rel="stylesheet" href="/home/section-colors.css" asp-append-version="true">
+<link rel="stylesheet" href="/home/hero-scene.css" asp-append-version="true">
 <link rel="stylesheet" href="/home/age-coverage.css" asp-append-version="true">
 <link rel="stylesheet" href="/home/questions.css" asp-append-version="true">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@@400;500;600;700&display=swap">
@@ -43,12 +44,12 @@
 <link rel="stylesheet" href="../shared/site-language.css">
 <link rel="stylesheet" href="/home/navbar.css" asp-append-version="true">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@@9..144,500..700,0..100&family=El+Messiri:wght@@500;600;700&display=swap">
-<link rel="stylesheet" href="/home/loader.css" asp-append-version="true">
+<link rel="stylesheet" href="/home/loader.scene.css" asp-append-version="true">
 <script src="/home/loader.js" asp-append-version="true" defer></script>
 
 }
 
-  <div class="rq-loader" aria-hidden="true"><div class="rq-steps"></div><div class="rq-brand"><partial name="_Logo" /><span class="rq-word">rafiq</span></div></div>
+  <div class="rq-loader" aria-hidden="true"><div class="rq-window"><i class="rq-sun"></i><partial name="_Logo" /></div><div class="rq-brand"><span class="rq-word">rafiq</span><span class="rq-word" lang="ar">رفيق</span></div></div>
   <a class="skip-link" href="#studio">Skip to content</a>
   <header class="navbar">
     <a class="brand" href="#home" aria-label="RAFIQ home" data-rafiq-brand="true">
@@ -71,17 +72,18 @@
         <a href="#safety">Safety</a><a href="#faq">FAQ</a>
         <a class="login-link" asp-controller="Account" asp-action="Login">Log In</a>
         <a glass="deep" asp-controller="Account" asp-action="Register">Get Started</a><a class="nav-help" asp-controller="Public" asp-action="HelpCenter">Help Center</a></nav>
-        <main class="page-shell"><div class="studio-span"><div class="studio-room" aria-hidden="true"></div><section id="home" class="hero-scroll" aria-labelledby="hero-title">
-          <div class="hero cinematic-hero hero-sticky"><div class="studio-light" aria-hidden="true"></div><canvas class="hero-prints" aria-hidden="true"></canvas>
+        <main class="page-shell"><div class="studio-span"><div class="studio-room" aria-hidden="true"><div class="sky-world"><i class="sw-sun"></i><i class="sw-cloud sw-1"></i><i class="sw-cloud sw-2"></i><i class="sw-cloud sw-3"></i><i class="sw-cloud sw-4"></i></div><div class="hs-room"><div class="hs-window"><i class="hs-leaf hs-l1"></i><i class="hs-leaf hs-l2"></i></div><i class="hs-wall hw-0"></i><i class="hs-wall hw-5"></i><i class="hs-wall hw-11"></i><i class="hs-wall hw-17"></i><i class="hs-glow"></i></div><div class="cloud-dive"><div class="cd-world"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+<section id="home" class="hero-scroll" aria-labelledby="hero-title">
+          <div class="hero cinematic-hero hero-sticky"><div class="hero-scene" aria-hidden="true"><i class="hs-hang hs-h1"></i><i class="hs-hang hs-h2"></i><i class="hs-dust"></i></div><div class="studio-light" aria-hidden="true"></div>
           <div class="baby-position hero-character-position">
             <div class="floor-shadow" aria-hidden="true"></div>
             <div id="babyInteractive" class="baby-interactive" data-mode="poses" role="img" aria-label="A smiling baby in blue sits, waves hello, then crawls toward the right as you scroll"><div class="hero-character-intro"><div class="hero-character-depth" data-rig="/home/assets/hero/rig/">
               <canvas class="hero-rest" aria-hidden="true"></canvas><canvas class="hero-sit" aria-hidden="true"></canvas><canvas class="hero-crawl" aria-hidden="true"></canvas>
-              <img class="hero-still" src="assets/hero/rig/poster.webp" alt="" width="1122" height="1402" loading="lazy"></div></div><div class="baby-hit-area" aria-hidden="true"></div></div></div><div class="hero-copy">
+              <img class="hero-still" src="assets/hero/rig/poster.webp" alt="" width="1122" height="1402" loading="lazy"></div></div><div class="baby-hit-area" aria-hidden="true"></div></div></div><i class="hero-front hf-left" aria-hidden="true"></i><i class="hero-front hf-right" aria-hidden="true"></i><div class="hero-copy">
               <h1 id="hero-title"><span>Little moments.</span><span>A lifetime</span><span>of <em>growing.</em></span></h1>
               <div class="hero-cta"><a glass="deep" asp-controller="Account" asp-action="Register">Start your journey</a><a class="hero-more" href="#process">See how it works</a></div>
             </div></div></section>
-                            <section id="journey" class="growth-story" aria-label="Current coverage: birth to under 7. Older ages illustrate future plans, not available services."><div class="growth-stage"><div class="growth-light" aria-hidden="true"></div><canvas class="growth-prints" aria-hidden="true"></canvas><div class="growth-topline"><span>CURRENTLY: BIRTH TO UNDER 7</span><span id="growthCount">01 / 06</span></div><div class="growth-entry-copy">
+                            <section id="journey" class="growth-story" aria-label="Current coverage: birth to under 7. Older ages illustrate future plans, not available services."><div class="growth-stage"><div class="growth-light" aria-hidden="true"></div><div class="growth-topline"><span>CURRENTLY: BIRTH TO UNDER 7</span><span id="growthCount">01 / 06</span></div><div class="growth-entry-copy">
                               <span class="age-label">OUR LONG-TERM VISION</span>
                               <p>Starting with early childhood.<br>More ages in our future plans.</p></div>
                               <div class="growth-copy-wrap">
@@ -108,11 +110,11 @@
                                           <p class="growth-topics">Identity · Mental wellbeing · Communication</p></article>
                                           <article class="growth-copy" data-growth-copy="5" aria-hidden="true" inert>
                                             <span class="age-label">AGE 17-18</span><span class="growth-planned">Future plans · Not available yet</span>
-                                            <h2>From first steps<br>to the steps they choose themselves.</h2>
+                                            <h2>From first steps <br>to the steps they choose themselves.</h2>
                                             <p>Our vision reaches beyond early childhood. For now, RAFIQ supports children from birth to under 7 only.</p>
                                             <p class="growth-topics">A future direction, not a service available today.</p>
                                             <a glass="deep" href="#faq">See current age coverage</a></article></div>
-                                              <div class="character-track" role="img" aria-label="The same crawling baby enters from the left and grows into an eighteen-year-old"><div class="growth-floor-shadow" aria-hidden="true"></div><div class="growth-burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="growth-gait"><div class="growth-age age-baby" data-growth-age="0" aria-hidden="false"><canvas class="growth-rig" aria-hidden="true"></canvas>
+                                              <div class="character-track" role="img" aria-label="The same crawling baby enters from the left and grows into an eighteen-year-old"><div class="growth-burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="growth-gait"><div class="growth-age age-baby" data-growth-age="0" aria-hidden="false"><canvas class="growth-rig" aria-hidden="true"></canvas>
                                                 <img src="assets/hero/crawl-a-cutout.png" alt="The same RAFIQ child at age 0–2" width="1122" height="1402" decoding="async" ><img class="growth-crawl-alternate" src="assets/hero/crawl-b-cutout.png" alt="" aria-hidden="true" width="1122" height="1402" decoding="async"></div><div class="growth-age age-age4" data-growth-age="1" aria-hidden="true">
                                                   <img data-src="assets/growth/age-04.png" alt="The same RAFIQ child at age 3–4" width="1122" height="1402" decoding="async" loading="lazy">
                                                 </div><div class="growth-age age-age7" data-growth-age="2" aria-hidden="true">
@@ -171,33 +173,10 @@
     </ol>
     <div class="ph-phone" aria-hidden="true"><div class="ph-screen">
       <div class="ph-bar"><span>9:41</span><span>rafiq</span></div>
-      <div class="ph-app" data-step="0">
-        <div class="ph-card ph-kid"><span class="ph-av">L</span><div><h4>Lina</h4><small>3 years · 2 months</small></div></div>
-        <div class="ph-card"><small>Growth this year</small><div class="ph-bars"><i style="--h:38%"></i><i style="--h:50%"></i><i style="--h:58%"></i><i style="--h:70%"></i><i style="--h:82%"></i><i style="--h:94%"></i></div></div>
-        <div class="ph-card"><div class="ph-check"><b>✓</b>Says short sentences</div><div class="ph-check"><b>✓</b>Climbs the stairs</div><div class="ph-check todo"><b>✓</b>Draws a circle</div></div>
-        <span class="ph-chip">Next check: 36 months</span>
-      </div>
-      <div class="ph-app" data-step="1">
-        <h4>Ask RAFIQ</h4>
-        <div class="ph-msg me">Bedtime has become a struggle.</div>
-        <div class="ph-msg ai">Try a calm routine tonight:<ol><li>Bath</li><li>One story</li><li>Lights off</li></ol></div>
-        <div class="ph-msg me">And if she wakes up?</div>
-        <div class="ph-dots"><i></i><i></i><i></i></div>
-      </div>
-      <div class="ph-app" data-step="2">
-        <h4>Specialists</h4>
-        <div class="ph-card ph-kid"><span class="ph-av peach">S</span><div><h4>Dr. Sara</h4><small>Speech therapist</small><br><span class="ph-ok">✓ Verified</span></div></div>
-        <small>Sunday</small>
-        <div class="ph-slots"><span>9:00</span><span class="on">10:00</span><span>11:30</span><span>1:00</span><span>3:30</span><span>5:00</span></div>
-        <div class="ph-btn">Book</div>
-      </div>
-      <div class="ph-app" data-step="3">
-        <div class="ph-lock"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></div>
-        <h4 style="text-align:center">Your family, your data</h4>
-        <div class="ph-card ph-toggle">Only you see Lina’s profile<i></i></div>
-        <div class="ph-card ph-toggle">Specialists see what you share<i></i></div>
-        <div class="ph-card ph-toggle">Guidance, not a diagnosis<i></i></div>
-      </div>
+      <div class="ph-app" data-step="0"><partial name="_Shot" model="@("phone-child")" /></div>
+      <div class="ph-app" data-step="1"><partial name="_Shot" model="@("phone-ask")" /></div>
+      <div class="ph-app" data-step="2"><partial name="_Shot" model="@("phone-specialist")" /></div>
+      <div class="ph-app" data-step="3"><partial name="_Shot" model="@("phone-privacy")" /></div>
     </div></div>
     <div class="ph-copy">
       <article class="ph-group"><p class="ph-num"><i>1</i>OF 4</p><h3>Know your child</h3><p>One profile for each child. Follow growth and milestones, and notice early when something needs a closer look.</p><ul class="ph-tags"><li>Child profiles</li><li>Development</li><li>Early screening</li><li>Health tracking</li></ul></article>
@@ -250,42 +229,16 @@
   <div class="sp-stage">
     <header class="sp-head"><p class="sp-eyebrow">FOR SPECIALISTS</p><h2 id="openings-title">Your expertise. A <em>calmer</em> workflow.</h2></header>
     <div class="sp-laptop" aria-hidden="true"><div class="sp-lid"><div class="sp-lscreen">
-      <div class="sp-top"><span><i>S</i>Dr. Sara</span><small>This week</small></div>
-      <div class="sp-week">
-        <span class="sp-day">Sun</span><span class="sp-day">Mon</span><span class="sp-day">Tue</span><span class="sp-day">Wed</span><span class="sp-day">Thu</span>
-        <span class="sp-slot"></span>
-        <span class="sp-slot busy"></span>
-        <span class="sp-slot"></span>
-        <span class="sp-slot"></span>
-        <span class="sp-slot busy"></span>
-        <span class="sp-slot busy"></span>
-        <span class="sp-slot"></span>
-        <span class="sp-slot new"><span>10:00</span></span>
-        <span class="sp-slot busy"></span>
-        <span class="sp-slot"></span>
-        <span class="sp-slot"></span>
-        <span class="sp-slot"></span>
-        <span class="sp-slot busy"></span>
-        <span class="sp-slot"></span>
-        <span class="sp-slot"></span>
-        <span class="sp-slot busy"></span>
-        <span class="sp-slot"></span>
-        <span class="sp-slot"></span>
-        <span class="sp-slot"></span>
-        <span class="sp-slot busy"></span>
-      </div>
-      <div class="sp-side">
-        <div class="sp-panel sp-notes"><b>SESSION NOTES</b><span class="sp-line">Lina, 3 years. Bright and curious.</span><span class="sp-line">Short sentences, clear sounds.</span><span class="sp-line">Next: read together 10 min a day.</span></div>
-        <div class="sp-panel sp-earn"><b>NET FOR THIS SESSION</b><strong>18.00 JOD</strong></div>
-      </div>
+      <div class="sp-shot"><partial name="_Shot" model="@("laptop-week")" /></div>
+      <div class="sp-shot"><partial name="_Shot" model="@("laptop-story")" /></div>
+      <div class="sp-shot"><partial name="_Shot" model="@("laptop-earn")" /></div>
     </div></div><div class="sp-base"></div></div>
     <div class="sp-phone" aria-hidden="true"><div class="sp-pscreen">
-      <div class="sp-notify"><i>R</i><span>New report from Dr. Sara</span></div>
-      <h4>Book a session</h4>
-      <div class="sp-mini sp-booking"><b>Dr. Sara</b>Speech therapist<br>Sunday · 10:00</div>
-      <div class="sp-pbtn">Confirm</div>
+      <div class="sp-shot"><partial name="_Shot" model="@("phone-booked")" /></div>
+      <div class="sp-shot"><partial name="_Shot" model="@("phone-report")" /></div>
+      <div class="sp-notify"><i>R</i><span>New report from Dr. Lina</span></div>
     </div></div>
-    <div class="sp-fly sp-fly-book" aria-hidden="true"><i>📅</i>Sunday 10:00 · Lina</div>
+    <div class="sp-fly sp-fly-book" aria-hidden="true"><i>📅</i>Monday 11:00 · Omar</div>
     <div class="sp-fly sp-fly-report" aria-hidden="true"><i>✓</i>Session report</div>
     <p class="sp-say"><span>A family books a session with you.</span><span>You keep your notes in one place.</span><span>They get your report. You see your earnings.</span></p>
     <div class="sp-end"><a glass="deep" href="../Account/Register?role=specialist">Join as a specialist</a></div>
@@ -320,7 +273,7 @@
     var pricing = Model ?? new MasterpieceMVC.Models.ViewModels.HomePricingViewModel();
     var plans = pricing.Plans.Count > 0 ? pricing.Plans : new List<MasterpieceMVC.Models.ViewModels.HomePricingViewModel.PlanCard> {
         new() { Name = "Free", MonthlyPrice = 0m, MaxChildren = 1, DailyActivities = 3 },
-        new() { Name = "Plus", MonthlyPrice = 5m, MaxChildren = 5, DailyActivities = 30 } };
+        new() { Name = "Plus", MonthlyPrice = 20m, MaxChildren = 5, DailyActivities = 30 } };
     string Num(decimal v) => v.ToString(v % 1 == 0 ? "0" : "0.00", System.Globalization.CultureInfo.InvariantCulture);
     int Dec(decimal v) => v % 1 == 0 ? 0 : 2;
 }
@@ -340,7 +293,7 @@
       @if (main) { <span class="pr-badge">MOST LOVED BY FAMILIES</span> }
       <p class="pr-for">@(free ? "FOR YOUR FIRST STEPS" : "FOR YOUR GROWING FAMILY")</p>
       <h3>@plan.Name</h3>
-      <p class="pr-price"><span class="pr-num" data-value="@Num(plan.MonthlyPrice)" data-decimals="@Dec(plan.MonthlyPrice)">@Num(plan.MonthlyPrice)</span><span class="pr-unit">JOD</span></p>
+      <p class="pr-price"><span class="pr-num" data-value="@Num(plan.MonthlyPrice)" data-decimals="@Dec(plan.MonthlyPrice)">@Num(plan.MonthlyPrice)</span><span class="pr-unit">$</span></p>
       <p class="pr-per">@(free ? "Free, always" : "per month")</p>
       <ul class="pr-list">
         <li><span><b>@plan.MaxChildren</b> @(plan.MaxChildren == 1 ? "child profile" : "child profiles")</span></li>
@@ -365,7 +318,7 @@
       <a glass="deep" href="../Account/Register?role=specialist">Join as a specialist</a>
     </article>
   </div>
-  <p class="pr-note">Prices are in Jordanian dinars. Payments run in test mode for this preview.</p>
+  <p class="pr-note">Plans are in US dollars. Payments run in test mode for this preview.</p>
 </section>
     <section id="faq" class="home-section fq-story" aria-labelledby="faq-title">
   <div class="fq-wrap">
@@ -391,10 +344,15 @@
     </div>
   </div>
 </section>
+
+<section id="together" aria-labelledby="together-title"><div class="tg-stage">
+  <img class="tg-baby" src="/home/assets/hero/rig/poster.webp" alt="The RAFIQ baby sitting on the rug in his room" width="1122" height="1402" loading="lazy" decoding="async">
+  <div class="tg-words"><h2 id="together-title">It all begins here.</h2><p>One small room, one small step at a time.</p></div>
+</div></section>
 </div>
     <partial name="_HomeFooter1" />
 
-<div id="copyToast" class="copy-toast" role="status"></div></main><dialog id="loginDialog" class="login-dialog"><button class="dialog-close" type="button" aria-label="Close dialog">×</button><p class="section-label">RAFIQ / Account access</p><h2>Your next chapter.</h2><p>Account sign-in isn’t connected in this homepage preview yet. You can explore the journey or contact the team using the existing contact links.</p><a glass="deep" href="#contact">Get in touch ↗</a></dialog><script src="/home/script.js" asp-append-version="true" defer></script><script src="/home/baby-rig.js" asp-append-version="true" defer></script><script src="/home/hero.js" asp-append-version="true" defer></script><script src="/home/growth.js" asp-append-version="true" defer></script><script src="/home/stage-fit.js" asp-append-version="true" defer></script><script src="/home/questions.js" asp-append-version="true" defer></script><script src="/home/path.js" asp-append-version="true" defer></script><script src="/home/phone.js" asp-append-version="true" defer></script><script src="/home/day.js" asp-append-version="true" defer></script><script src="/home/completion.js" asp-append-version="true" defer></script><script src="/home/footer.js" asp-append-version="true" defer></script><script src="/home/link.js" asp-append-version="true" defer></script><script src="/home/safe.js" asp-append-version="true" defer></script><script src="/home/price.js" asp-append-version="true" defer></script><script src="/home/faq.js" asp-append-version="true" defer></script><script src="/home/home-ar.js" asp-append-version="true" defer></script><script src="../shared/site-identity.js" defer></script><script src="/home/home-i18n.js" asp-append-version="true" defer></script>
+<div id="copyToast" class="copy-toast" role="status"></div></main><dialog id="loginDialog" class="login-dialog"><button class="dialog-close" type="button" aria-label="Close dialog">×</button><p class="section-label">RAFIQ / Account access</p><h2>Your next chapter.</h2><p>Account sign-in isn’t connected in this homepage preview yet. You can explore the journey or contact the team using the existing contact links.</p><a glass="deep" href="#contact">Get in touch ↗</a></dialog><script src="/home/script.js" asp-append-version="true" defer></script><script src="/home/baby-rig.js" asp-append-version="true" defer></script><script src="/home/hero.js" asp-append-version="true" defer></script><script src="/home/child-walk.js" asp-append-version="true" defer></script><script src="/home/growth.js" asp-append-version="true" defer></script><script src="/home/stage-fit.js" asp-append-version="true" defer></script><script src="/home/questions.js" asp-append-version="true" defer></script><script src="/home/path.js" asp-append-version="true" defer></script><script src="/home/phone.js" asp-append-version="true" defer></script><script src="/home/day.js" asp-append-version="true" defer></script><script src="/home/completion.js" asp-append-version="true" defer></script><script src="/home/footer.js" asp-append-version="true" defer></script><script src="/home/link.js" asp-append-version="true" defer></script><script src="/home/safe.js" asp-append-version="true" defer></script><script src="/home/price.js" asp-append-version="true" defer></script><script src="/home/faq.js" asp-append-version="true" defer></script><script src="/home/home-ar.js" asp-append-version="true" defer></script><script src="../shared/site-identity.js" defer></script><script src="/home/home-i18n.js" asp-append-version="true" defer></script>
 @section DocumentEnd {
 
 }

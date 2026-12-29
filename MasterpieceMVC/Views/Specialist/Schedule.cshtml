@@ -11,10 +11,12 @@
     string Week(int days) => Url.Action("Schedule", new { week = BookingService.DateText(Model.Start.AddDays(days)) })!;
     // Places on the day, in hours from the first drawn hour (the height of one hour is --hour in the style file).
     string At(double hour) => (hour - Model.FirstHour).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+    int Tone(string tone) => Model.Days.Sum(d => d.Sessions.Count(s => s.Tone == tone));
     string Long(double hours) => hours.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
 }
 @section Head {
 <partial name="_DayHead" />
+<link rel="stylesheet" href="/specialist/specialist-work.css" asp-append-version="true">
 <title>Schedule | RAFIQ Specialist</title>
 }
 <div class="specialist-static-background" aria-hidden="true"></div>
@@ -25,8 +27,8 @@
       <h1>@(new Words("Schedule", "التقويم"))</h1>
       <p>@(new Words("Your week, day by day.", "أسبوعك يومًا بيوم."))</p>
     </div>
+    <div class="ah-tools">@await Component.InvokeAsync("StaffNav", new { view = "Tabs" })</div>
   </header>
-  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
   <div class="page-body sd" data-no-translate>
     <div class="sd-tools sd-weekbar">
@@ -36,7 +38,12 @@
         <a href="@Week(7)"><span aria-hidden="true">›</span><span class="sd-hear">@(new Words("Next week", "الأسبوع التالي"))</span></a>
         @if (!Model.IsThisWeek) { <a class="sd-back" asp-action="Schedule">@(new Words("This week", "هذا الأسبوع"))</a> }
       </div>
-      <p>@(Model.Count == 0 ? new Words("No sessions this week", "لا جلسات هذا الأسبوع") : Words.Sessions(Model.Count))</p>
+      <p class="sw-tones">
+        <span data-tone="ok">@(new Words("Confirmed", "مؤكد")) <b>@Tone("ok")</b></span>
+        <span data-tone="act">@(new Words("Waiting for you", "بانتظارك")) <b>@Tone("act")</b></span>
+        <span data-tone="wait">@(new Words("Waiting for the family", "بانتظار العائلة")) <b>@Tone("wait")</b></span>
+        <span data-tone="open">@(new Words("Your working hours", "أوقات عملك"))</span>
+      </p>
       <a class="practice-btn ghost" asp-action="Availability">@(new Words("Change working hours", "غيّر أوقات العمل"))</a>
     </div>
 
@@ -48,11 +55,13 @@
         <div class="sd-col @(d.Date == today ? "is-today" : null) @(d.From == null ? "is-closed" : null)">
           <h3>@Words.Date(d.Date, "ddd")<b>@d.Date.Day</b></h3>
           <div class="sd-lane">
+            @if (d.From == null) { <em>@(new Words("Day off", "عطلة"))</em> }
             @if (d.From is { } from && d.To is { } to) { <i class="sd-open" style="--at:@At(from.ToTimeSpan().TotalHours);--long:@Long((to - from).TotalHours)"></i> }
             @if (d.Date == today && now.Hour >= Model.FirstHour && now.Hour < Model.LastHour) { <i class="sd-line" style="--at:@At(now.TimeOfDay.TotalHours)"></i> }
-            @foreach (var s in d.Sessions)
+            @{ var lanes = DayLanes.Of(d.Sessions, s => s.Start, s => s.End); var of = lanes.Select(l => l.Lane + 1).DefaultIfEmpty(1).Max(); }
+            @foreach (var (s, lane) in lanes)
             {
-              <a class="sd-block" data-tone="@s.Tone" style="--at:@At(s.Start.TimeOfDay.TotalHours);--long:@Long(s.Minutes / 60.0)" href="@Url.Action("BookingDetails", new { booking = s.Id })">
+              <a class="sd-block @(of > 1 ? "is-thin" : null)" data-tone="@s.Tone" style="--at:@At(s.Start.TimeOfDay.TotalHours);--long:@Long(s.Minutes / 60.0);--lane:@lane;--of:@of" href="@Url.Action("BookingDetails", new { booking = s.Id })">
                 <strong data-user-content>@s.Child</strong><span>@Words.Time(s.Time)</span><small>@s.Status</small></a>
             }
           </div>
@@ -73,7 +82,6 @@
       }
     </div>
 
-    <p class="sd-key"><span data-tone="ok">@(new Words("Confirmed", "مؤكد"))</span><span data-tone="wait">@(new Words("Waiting for the family", "بانتظار العائلة"))</span><span data-tone="act">@(new Words("Waiting for you", "بانتظارك"))</span><span data-tone="open">@(new Words("Your working hours", "أوقات عملك"))</span></p>
   </div>
 </main>
 <partial name="_DayScripts" />

@@ -11,7 +11,7 @@ namespace MasterpieceMVC.Controllers;
 // The pages open at /Controller/Action (the default route in Program.cs).
 // The pages of the day are drawn in Razor from AdminDeskService, the platform's work from AdminPlatformService; every button is a normal form.
 [Authorize(Roles = AppRoles.Admin)]
-public class AdminController(AdminDeskService desk, AdminPeopleService people, AdminPlatformService platform, BookingService bookings, SupportService support, AdminContentService content, OwnAccountService account, UserManager<ApplicationUser> users) : Controller
+public class AdminController(AdminDeskService desk, AdminPeopleService people, AdminPlatformService platform, BookingService bookings, SupportService support, AdminContentService content, ContentLibraryService library, PayoutService payouts, TeamTalkService talk, OwnAccountService account, UserManager<ApplicationUser> users) : Controller
 {
     // ---------------- dashboard ----------------
 
@@ -45,11 +45,15 @@ public class AdminController(AdminDeskService desk, AdminPeopleService people, A
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ReplyTicket(string? id, string? text)
+    public async Task<IActionResult> ReplyTicket(string? id, string? text, bool solve = false)
     {
         if (await users.GetUserAsync(User) is not { } me) return Challenge();
         var result = await support.ReplyAsync(me, "admin", id, text, asAdmin: true);
-        if (result.Status == 200) Say("Your reply is sent.", "أُرسل ردّك.");
+        if (result.Status == 200)
+        {
+            var closed = solve && (await support.StatusAsync(id, "resolved")).Status == 200;
+            Say(closed ? "Your reply is sent and the request is solved." : "Your reply is sent.", closed ? "أُرسل ردّك وصار الطلب محلولًا." : "أُرسل ردّك.");
+        }
         else
         {
             TempData["Reply"] = text;
@@ -77,7 +81,13 @@ public class AdminController(AdminDeskService desk, AdminPeopleService people, A
     public async Task<IActionResult> UsersManagement(string? view, string? q, bool all = false) => View(await desk.UsersAsync(view, q, all));
 
     [HttpGet]
-    public async Task<IActionResult> UserAccount(string? id) => await desk.AccountAsync(id) is { } account ? View(account) : Lost();
+    public async Task<IActionResult> UserAccount(string? id, string? open)
+    {
+        if (await desk.AccountAsync(id) is not { } account) return Lost();
+        ViewData["Open"] = TempData["Open"] as string ?? open;
+        ViewData["Keeps"] = await people.KeepsAsync(account.Person.Id);
+        return View(account);
+    }
 
     [HttpGet]
     public async Task<IActionResult> UserFamily(string? id) => await desk.FamilyAsync(id) is { } family ? View(family) : Lost();
@@ -89,7 +99,42 @@ public class AdminController(AdminDeskService desk, AdminPeopleService people, A
         if (await users.GetUserAsync(User) is not { } me) return Challenge();
         var result = await people.SetAccountAsync(me, id, status, reason, caregivers, payers);
         Say(result);
-        if (!result.Ok) TempData["Open"] = true;
+        if (!result.Ok) TempData["Open"] = "stop";
+        return RedirectToAction(nameof(UserAccount), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SendPasswordLink(string? id)
+    {
+        if (await users.GetUserAsync(User) is not { } me) return Challenge();
+        var result = await people.SendPasswordLinkAsync(me, id);
+        Say(result);
+        if (!result.Ok) TempData["Open"] = "password";
+        return RedirectToAction(nameof(UserAccount), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> WriteEmail(string? id, string? subject, string? text)
+    {
+        if (await users.GetUserAsync(User) is not { } me) return Challenge();
+        var result = await people.WriteAsync(me, id, subject, text);
+        Say(result);
+        // What was written comes back when the message could not leave.
+        if (!result.Ok) { TempData["Open"] = "write"; TempData["Subject"] = subject is { Length: > 120 } ? subject[..120] : subject; TempData["Text"] = text is { Length: > 1000 } ? text[..1000] : text; }
+        return RedirectToAction(nameof(UserAccount), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteAccount(string? id, string? email, string? reason)
+    {
+        if (await users.GetUserAsync(User) is not { } me) return Challenge();
+        var result = await people.DeleteAccountAsync(me, id, email, reason);
+        Say(result);
+        if (result.Status != 400) return RedirectToAction(nameof(UsersManagement));
+        TempData["Open"] = "delete";
         return RedirectToAction(nameof(UserAccount), new { id });
     }
 
@@ -113,10 +158,10 @@ public class AdminController(AdminDeskService desk, AdminPeopleService people, A
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> InviteParent(string? name, string? email)
+    public async Task<IActionResult> Invite(string? role, string? list)
     {
         if (await users.GetUserAsync(User) is not { } me) return Challenge();
-        Say(await people.InviteAsync(me, name, email));
+        Say(await people.InviteAsync(me, role, list));
         return RedirectToAction(nameof(UsersManagement));
     }
 
@@ -142,13 +187,64 @@ public class AdminController(AdminDeskService desk, AdminPeopleService people, A
         return RedirectToAction(nameof(SpecialistRecord), new { id });
     }
 
+    // A post that should not be on a profile is hidden with a reason, and can come back.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetPost(string? id, string? post, bool hide, string? reason, [FromServices] SpecialistPostService posts)
+    {
+        if (await users.GetUserAsync(User) is not { } me) return Challenge();
+        var result = await posts.SetHiddenAsync(me, post, hide, reason);
+        Say(result.English, result.Arabic, !result.Ok);
+        return RedirectToAction(nameof(SpecialistRecord), "Admin", new { id }, "posts");
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RemoveCover(string? id, [FromServices] SpecialistLookService looks)
+    {
+        if (await users.GetUserAsync(User) is not { } me) return Challenge();
+        var result = await looks.RemoveCoverAsync(me, id);
+        Say(result.English, result.Arabic, !result.Ok);
+        return RedirectToAction(nameof(SpecialistRecord), "Admin", new { id }, "posts");
+    }
+
+    // ---------------- comments under posts ----------------
+
+    [HttpGet]
+    public async Task<IActionResult> Comments(string? view, string? q, [FromServices] PostTalkService talk) => View(await talk.ListAsync(view, q));
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetComment(string? id, bool hide, string? reason, string? view, [FromServices] PostTalkService talk)
+    {
+        if (await users.GetUserAsync(User) is not { } me) return Challenge();
+        var result = await talk.DecideAsync(me, id, hide, reason);
+        Say(result.English, result.Arabic, !result.Ok);
+        return RedirectToAction(nameof(Comments), new { view });
+    }
+
     // ---------------- sessions ----------------
 
     [HttpGet]
     public async Task<IActionResult> BookingsManagement(string? view, string? q, bool all = false) => View(await platform.VisitsAsync(view, q, all));
 
     [HttpGet]
-    public async Task<IActionResult> BookingRecord(string? id) => await platform.VisitAsync(id) is { } visit ? View(visit) : Lost(nameof(BookingsManagement));
+    public async Task<IActionResult> BookingRecord(string? id, string? open)
+    {
+        ViewData["Open"] = TempData["Open"] as string ?? open;
+        return await platform.VisitAsync(id) is { } visit ? View(visit) : Lost(nameof(BookingsManagement));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CancelSession(string? id, string? reason)
+    {
+        if (await users.GetUserAsync(User) is not { } me) return Challenge();
+        var (ok, text) = await bookings.AdminCancelAsync(me, id, reason);
+        Say(text.English, text.Arabic, !ok);
+        if (!ok) TempData["Open"] = "cancel";
+        return RedirectToAction(nameof(BookingRecord), new { id });
+    }
 
     // ---------------- money ----------------
 
@@ -156,24 +252,69 @@ public class AdminController(AdminDeskService desk, AdminPeopleService people, A
     public async Task<IActionResult> BillingManagement(string? view, string? q, string? period, DateOnly? from, DateOnly? to, bool all = false) =>
         View(await platform.FinanceAsync(view, q, Period.Read(period, from, to, "month"), all));
 
-    // The money is sent from the bank. These two only record that it was sent.
+    // The refund is sent from the bank. This only records that it was sent.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> RecordTransfer(string[]? session, string? back) => await SettleAsync(session, false, back);
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> RecordRefund(string[]? session, string? back) => await SettleAsync(session, true, back);
-
-    private async Task<IActionResult> SettleAsync(string[]? sessions, bool refund, string? back)
+    public async Task<IActionResult> RecordRefund(string[]? session, string? back)
     {
         if (await users.GetUserAsync(User) is not { } me) return Challenge();
-        var (count, sum) = await bookings.SettleAsync(me, sessions ?? [], refund);
+        var (count, sum) = await bookings.RefundAsync(me, session ?? []);
         var money = Words.Money(sum);
         if (count == 0) Say("This was already recorded, or it changed. Check the list.", "سُجّل هذا من قبل أو تغيّر. راجع القائمة.", true);
-        else if (refund) Say($"The refund of {money.English} is recorded.", $"سُجّل استرجاع {money.Arabic}.");
-        else Say($"The transfer of {money.English} is recorded. The specialist sees it in Earnings.", $"سُجّل تحويل {money.Arabic}. يراه الأخصائي في صفحة الأرباح.");
+        else Say($"The refund of {money.English} is recorded.", $"سُجّل استرجاع {money.Arabic}.");
         return back == null ? RedirectToAction(nameof(BillingManagement)) : RedirectToAction(nameof(BookingRecord), new { id = back });
+    }
+
+    // The monthly transfer to specialists (PayoutService). "what" is the button that was pressed.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Payout(string? what, string? id)
+    {
+        if (await users.GetUserAsync(User) is not { } me) return Challenge();
+        switch (what)
+        {
+            case "send": Say(await payouts.SendAsync(me, id)); break;
+            case "all": Say(await payouts.SendAllAsync(me)); break;
+            case "outside": Say(await payouts.RecordAsync(me, id)); break;
+            case "back": Say(await payouts.TakeBackAsync(id)); break;
+            case "settled": Say(await payouts.SettleQuestionAsync(id)); break;
+            case "close":
+                var made = await payouts.PrepareAsync(early: true);
+                if (made == 0) Say("There is nothing to add. This month's statements were already made.", "لا شيء لإضافته. كشوف هذا الشهر جاهزة من قبل.", true);
+                else Say("The statements are ready. Each specialist can check theirs now.", "الكشوف جاهزة. يمكن لكل أخصائي مراجعة كشفه الآن.");
+                break;
+            case "look":
+                var arrived = await payouts.FollowAllAsync();
+                if (arrived > 0) Say("The transfer arrived.", "وصل التحويل.");
+                else if ((await payouts.AdminAsync()).Open.Any(s => s.Unclaimed)) Say("PayPal has no account with this email, so nobody can take the money. The card says what to do.", "لا يوجد حساب PayPal بهذا البريد، فلا أحد يستطيع استلام المبلغ. البطاقة توضح ما العمل.", true);
+                else Say("Not yet. PayPal is still working on it.", "ليس بعد. ما زال PayPal يعمل عليه.");
+                break;
+            default: return BadRequest();
+        }
+        return RedirectToAction(nameof(BillingManagement), new { view = "todo" });
+    }
+
+    private void Say(PayoutService.Result result) => Say(result.Text.English, result.Text.Arabic, !result.Ok);
+
+    // ---------------- messages with specialists ----------------
+
+    [HttpGet]
+    public async Task<IActionResult> TeamMessages(string? who, string? statement, bool part = false)
+    {
+        var model = await talk.AdminAsync(who, statement);
+        // Opening a conversation reads it.
+        if (model.Open is { Unread: > 0 } open) await talk.ReadAsync(open.Id, team: true);
+        return part ? PartialView("_TeamTalkParts", model) : View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SendTeamMessage(string? who, string? id, string? text, string? statement, bool part = false)
+    {
+        if (await users.GetUserAsync(User) is not { } me) return Challenge();
+        var result = await talk.SendAsync(me, who, true, id, text, statement);
+        if (!result.Ok) Say(result);
+        return RedirectToAction(nameof(TeamMessages), part ? new { who, part } : new { who });
     }
 
     [HttpPost]
@@ -188,36 +329,64 @@ public class AdminController(AdminDeskService desk, AdminPeopleService people, A
     // ---------------- numbers over time ----------------
 
     [HttpGet]
-    public async Task<IActionResult> ReportsAnalytics(string? period, DateOnly? from, DateOnly? to) => View(await platform.ReportsAsync(Period.Read(period, from, to, "month")));
+    public async Task<IActionResult> ReportsAnalytics(string? period, DateOnly? from, DateOnly? to, string? show) => View(await platform.ReportsAsync(Period.Read(period, from, to, "month"), show));
 
     // ---------------- what families see ----------------
 
     [HttpGet]
-    public async Task<IActionResult> ContentManagement(string? view, int? age, string? q) => View(await content.LibraryAsync(view, age, q));
+    public async Task<IActionResult> ContentManagement(string? view, int? age, string? q) => View(await library.LibraryAsync(view, age, q));
 
+    /// <summary>The form of one skill, play idea or vaccine. Without a key it adds a new one for this age.</summary>
+    [HttpGet]
+    public async Task<IActionResult> ContentForm(string? kind, string? key, int? age) =>
+        await library.FormAsync(kind, key, age) is { } form ? View(form) : Lost(nameof(ContentManagement));
+
+    // When something is missing the form opens again with everything that was typed.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SaveSkill(string? key, string? english, string? arabic, int age, bool original = false)
+    public async Task<IActionResult> SaveContent(ContentInput input)
     {
         if (await users.GetUserAsync(User) is not { } me) return Challenge();
-        Say(await content.SaveSkillAsync(me, key, english, arabic, original));
-        return RedirectToAction(nameof(ContentManagement), new { view = "skills", age });
+        var before = await library.FormAsync(input.Kind, input.Key, null);
+        var result = await library.SaveAsync(me, input);
+        Say(result);
+        return result.Ok || before == null ? ToAge(input.From) : View(nameof(ContentForm), before with { Input = input });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SetPlay(string? key, bool pause, int age)
+    public async Task<IActionResult> RestoreContent(string? kind, string? key, int? age)
     {
         if (await users.GetUserAsync(User) is not { } me) return Challenge();
-        Say(await content.SetPlayAsync(me, key, pause));
-        return RedirectToAction(nameof(ContentManagement), new { view = "play", age });
+        Say(await library.RestoreAsync(me, kind, key));
+        return ToAge(age);
     }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetContent(string? kind, string? key, bool on, int? age, string? view)
+    {
+        if (await users.GetUserAsync(User) is not { } me) return Challenge();
+        Say(await library.SetAsync(me, kind, key, on));
+        return ToAge(age, view);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteContent(string? kind, string? key, int? age)
+    {
+        if (await users.GetUserAsync(User) is not { } me) return Challenge();
+        Say(await library.DeleteAsync(me, kind, key));
+        return ToAge(age);
+    }
+
+    private RedirectToActionResult ToAge(int? age, string? view = null) => RedirectToAction(nameof(ContentManagement), new { view, age });
 
     // ---------------- the assistant ----------------
 
     [HttpGet]
-    public async Task<IActionResult> AiGovernance(string? view, string? edit, string? say, [FromServices] AiAssistantService assistant) =>
-        View(await content.AssistantAsync(view, edit, say, assistant));
+    public async Task<IActionResult> AiGovernance(string? view, string? edit, string? say, [FromServices] AiAssistantService assistant, CancellationToken cancel) =>
+        View(await content.AssistantAsync(view, edit, say, assistant, cancel));
 
     // When something is missing the form opens again with everything that was typed.
     [HttpPost]
@@ -242,6 +411,24 @@ public class AdminController(AdminDeskService desk, AdminPeopleService people, A
         if (result.Ok || result.Status == 404) return RedirectToAction(nameof(AiGovernance), new { view = "rules" });
         var page = await content.AssistantAsync("rules", id?.ToString() ?? "new", null, assistant);
         return View(nameof(AiGovernance), page with { Rule = new(id ?? 0, title ?? "", AdminContentService.Terms(words), response ?? "", level ?? "professional", on) });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetTopic(int id, bool on)
+    {
+        if (await users.GetUserAsync(User) is not { } me) return Challenge();
+        Say(await content.SetTopicAsync(me, id, on));
+        return RedirectToAction(nameof(AiGovernance));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetRule(int id, bool on)
+    {
+        if (await users.GetUserAsync(User) is not { } me) return Challenge();
+        Say(await content.SetRuleAsync(me, id, on));
+        return RedirectToAction(nameof(AiGovernance), new { view = "rules" });
     }
 
     [HttpPost]

@@ -39,6 +39,14 @@ namespace MasterpieceMVC.Data.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<string>("HowAr")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("HowEn")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
                     b.Property<bool>("IsPaused")
                         .HasColumnType("bit");
 
@@ -47,6 +55,18 @@ namespace MasterpieceMVC.Data.Migrations
 
                     b.Property<int>("MinAgeMonths")
                         .HasColumnType("int");
+
+                    b.Property<string>("NeedsAr")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("NeedsEn")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Skill")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.Property<string>("TitleAr")
                         .IsRequired()
@@ -1327,6 +1347,9 @@ namespace MasterpieceMVC.Data.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<bool>("IsHidden")
+                        .HasColumnType("bit");
+
                     b.Property<string>("MilestoneKey")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -1540,6 +1563,9 @@ namespace MasterpieceMVC.Data.Migrations
                     b.Property<DateTime?>("PaidAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("PayoutStatementId")
+                        .HasColumnType("int");
+
                     b.Property<string>("PayoutStatus")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
@@ -1572,6 +1598,8 @@ namespace MasterpieceMVC.Data.Migrations
                     b.HasKey("PaymentId");
 
                     b.HasIndex("BookingId");
+
+                    b.HasIndex("PayoutStatementId");
 
                     b.HasIndex("SubscriptionId");
 
@@ -1670,6 +1698,91 @@ namespace MasterpieceMVC.Data.Migrations
                     b.ToTable("PaymentAttempts");
                 });
 
+            modelBuilder.Entity("MasterpieceMVC.Models.Entities.PayoutStatement", b =>
+                {
+                    b.Property<int>("PayoutStatementId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PayoutStatementId"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("Answer")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime?>("AnsweredAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Attempt")
+                        .HasColumnType("int");
+
+                    b.Property<string>("BatchId")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<string>("ClientId")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Detail")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<decimal?>("Dollars")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("Method")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateOnly>("Month")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Reference")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("SentAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SentTo")
+                        .HasMaxLength(127)
+                        .HasColumnType("nvarchar(127)");
+
+                    b.Property<int>("SpecialistId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("PayoutStatementId");
+
+                    b.HasIndex("ClientId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("SpecialistId", "Month")
+                        .IsUnique();
+
+                    b.ToTable("PayoutStatements");
+                });
+
             modelBuilder.Entity("MasterpieceMVC.Models.Entities.Plan", b =>
                 {
                     b.Property<int>("PlanId")
@@ -1695,6 +1808,102 @@ namespace MasterpieceMVC.Data.Migrations
                     b.HasKey("PlanId");
 
                     b.ToTable("Plans");
+                });
+
+            modelBuilder.Entity("MasterpieceMVC.Models.Entities.PostComment", b =>
+                {
+                    b.Property<int>("CommentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CommentId"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateOnly?>("ChildBorn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("ClientId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("HiddenAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("HiddenReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PostId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("ShowName")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("CommentId");
+
+                    b.HasIndex("ClientId")
+                        .IsUnique();
+
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("PostId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PostComments");
+                });
+
+            modelBuilder.Entity("MasterpieceMVC.Models.Entities.PostReaction", b =>
+                {
+                    b.Property<int>("ReactionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ReactionId"));
+
+                    b.Property<int?>("CommentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<int>("PostId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("ReactionId");
+
+                    b.HasIndex("CommentId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("PostId", "CommentId", "UserId", "Kind")
+                        .IsUnique();
+
+                    b.ToTable("PostReactions");
                 });
 
             modelBuilder.Entity("MasterpieceMVC.Models.Entities.Report", b =>
@@ -1813,10 +2022,18 @@ namespace MasterpieceMVC.Data.Migrations
                     b.Property<int>("Rating")
                         .HasColumnType("int");
 
+                    b.Property<bool>("ShowName")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.HasKey("ReviewId");
 
                     b.HasIndex("BookingId")
                         .IsUnique();
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Reviews");
                 });
@@ -1890,11 +2107,22 @@ namespace MasterpieceMVC.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("LookJson")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
                     b.Property<bool>("OffersInPerson")
                         .HasColumnType("bit");
 
                     b.Property<bool>("OffersOnline")
                         .HasColumnType("bit");
+
+                    b.Property<string>("PayPalEmail")
+                        .HasMaxLength(127)
+                        .HasColumnType("nvarchar(127)");
+
+                    b.Property<DateTime?>("PostsSeenAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("ProfileJson")
                         .HasColumnType("nvarchar(max)");
@@ -2024,8 +2252,28 @@ namespace MasterpieceMVC.Data.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
+                    b.Property<string>("ClientId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Colour")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Figure")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime?>("HiddenAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("HiddenReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("MediaUrl")
                         .HasMaxLength(300)
@@ -2044,7 +2292,14 @@ namespace MasterpieceMVC.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("VideoUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.HasKey("PostId");
+
+                    b.HasIndex("ClientId")
+                        .IsUnique();
 
                     b.HasIndex("SpecialistId");
 
@@ -2226,6 +2481,57 @@ namespace MasterpieceMVC.Data.Migrations
                     b.ToTable("SupportTickets");
                 });
 
+            modelBuilder.Entity("MasterpieceMVC.Models.Entities.TeamMessage", b =>
+                {
+                    b.Property<int>("TeamMessageId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TeamMessageId"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("ClientId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<bool>("FromTeam")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("PayoutStatementId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SpecialistId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("TeamMessageId");
+
+                    b.HasIndex("ClientId")
+                        .IsUnique();
+
+                    b.HasIndex("PayoutStatementId");
+
+                    b.HasIndex("SpecialistId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("TeamMessages");
+                });
+
             modelBuilder.Entity("MasterpieceMVC.Models.Entities.TicketMessage", b =>
                 {
                     b.Property<int>("TicketMessageId")
@@ -2271,11 +2577,17 @@ namespace MasterpieceMVC.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VaccineId"));
 
+                    b.Property<DateOnly?>("BornFrom")
+                        .HasColumnType("date");
+
                     b.Property<int>("DoseNumber")
                         .HasColumnType("int");
 
                     b.Property<int>("DueAgeMonths")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsHidden")
+                        .HasColumnType("bit");
 
                     b.Property<string>("NameAr")
                         .IsRequired()
@@ -2286,6 +2598,14 @@ namespace MasterpieceMVC.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NoteAr")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("NoteEn")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("ScheduleKey")
                         .IsRequired()
@@ -2931,6 +3251,11 @@ namespace MasterpieceMVC.Data.Migrations
                         .HasForeignKey("BookingId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("MasterpieceMVC.Models.Entities.PayoutStatement", "PayoutStatement")
+                        .WithMany("Payments")
+                        .HasForeignKey("PayoutStatementId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("MasterpieceMVC.Models.Entities.Subscription", "Subscription")
                         .WithMany("Payments")
                         .HasForeignKey("SubscriptionId")
@@ -2943,6 +3268,8 @@ namespace MasterpieceMVC.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Booking");
+
+                    b.Navigation("PayoutStatement");
 
                     b.Navigation("Subscription");
 
@@ -2977,6 +3304,76 @@ namespace MasterpieceMVC.Data.Migrations
                     b.Navigation("Family");
 
                     b.Navigation("Payment");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("MasterpieceMVC.Models.Entities.PayoutStatement", b =>
+                {
+                    b.HasOne("MasterpieceMVC.Models.Entities.Specialist", "Specialist")
+                        .WithMany()
+                        .HasForeignKey("SpecialistId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MasterpieceMVC.Models.Entities.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Specialist");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("MasterpieceMVC.Models.Entities.PostComment", b =>
+                {
+                    b.HasOne("MasterpieceMVC.Models.Entities.PostComment", "Parent")
+                        .WithMany()
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("MasterpieceMVC.Models.Entities.SpecialistPost", "Post")
+                        .WithMany()
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MasterpieceMVC.Models.Entities.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Parent");
+
+                    b.Navigation("Post");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("MasterpieceMVC.Models.Entities.PostReaction", b =>
+                {
+                    b.HasOne("MasterpieceMVC.Models.Entities.PostComment", "Comment")
+                        .WithMany()
+                        .HasForeignKey("CommentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("MasterpieceMVC.Models.Entities.SpecialistPost", "Post")
+                        .WithMany()
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MasterpieceMVC.Models.Entities.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Comment");
+
+                    b.Navigation("Post");
 
                     b.Navigation("User");
                 });
@@ -3022,7 +3419,14 @@ namespace MasterpieceMVC.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("MasterpieceMVC.Models.Entities.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Booking");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("MasterpieceMVC.Models.Entities.SessionNote", b =>
@@ -3144,6 +3548,32 @@ namespace MasterpieceMVC.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("MasterpieceMVC.Models.Entities.TeamMessage", b =>
+                {
+                    b.HasOne("MasterpieceMVC.Models.Entities.PayoutStatement", "PayoutStatement")
+                        .WithMany()
+                        .HasForeignKey("PayoutStatementId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("MasterpieceMVC.Models.Entities.Specialist", "Specialist")
+                        .WithMany()
+                        .HasForeignKey("SpecialistId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MasterpieceMVC.Models.Entities.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("PayoutStatement");
+
+                    b.Navigation("Specialist");
 
                     b.Navigation("User");
                 });
@@ -3299,6 +3729,11 @@ namespace MasterpieceMVC.Data.Migrations
             modelBuilder.Entity("MasterpieceMVC.Models.Entities.Milestone", b =>
                 {
                     b.Navigation("ChildMilestones");
+                });
+
+            modelBuilder.Entity("MasterpieceMVC.Models.Entities.PayoutStatement", b =>
+                {
+                    b.Navigation("Payments");
                 });
 
             modelBuilder.Entity("MasterpieceMVC.Models.Entities.Plan", b =>

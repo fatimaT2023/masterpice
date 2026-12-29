@@ -1,0 +1,82 @@
+@using MasterpieceMVC.Services
+@model PostTalk
+@functions {
+    static readonly Microsoft.AspNetCore.Html.HtmlString Heart = new("<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 20S4 15 4 9.500A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.500C20 15 12 20 12 20z\"/></svg>");
+    static readonly Microsoft.AspNetCore.Html.HtmlString Bubble = new("<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 11.500a7.500 7.500 0 0 1-11 6.600L4 20l1.900-5A7.500 7.500 0 1 1 20 11.500Z\"/></svg>");
+    static readonly Microsoft.AspNetCore.Html.HtmlString Mark = new("<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 4h10v16l-5-4-5 4z\"/></svg>");
+    static Words Comments(int n) => new(n == 1 ? "1 comment" : n + " comments", n switch { 1 => "تعليق واحد", 2 => "تعليقين", >= 3 and <= 10 => n + " تعليقات", _ => n + " تعليق" });
+}
+@{
+    // Likes and comments of one post. A button belongs to the form "tf-…" at the top; formaction says what it does (PostTalkController).
+    var (id, form) = (Model.Post, "tf-" + Model.Post);
+    var early = Model.Comments.Count > 3 ? Model.Comments.Count - 2 : 0;
+    string Do(string? comment, string kind) => Url.Action("React", "PostTalk", new { post = id, comment, kind })!;
+}
+@{ async Task Box(string? under) {
+    var typed = Model.Problem != null && (Model.TypedUnder ?? "") == (under ?? "");
+    var key = under ?? id;
+    <form class="pt-write" method="post" action="@Url.Action("Write", "PostTalk")">@Html.AntiForgeryToken()
+      <input type="hidden" name="Post" value="@id"><input type="hidden" name="Under" value="@under">
+      <label for="pt-@key">@(under == null ? new Words("Comment or question…", "اكتبوا تعليق أو سؤال…") : new Words("Your reply…", "اكتبوا ردّكم…"))</label>
+      <textarea id="pt-@key" name="Text" rows="1" required minlength="2" maxlength="@PostTalkService.MaxText" dir="auto" placeholder=" ">@(typed ? Model.Typed : null)</textarea>
+      <button class="pt-send">@(new Words("Send", "إرسال"))</button>
+      @if (Model.Parent)
+      {
+        <fieldset class="pt-as"><legend>@(new Words("Show me as", "اظهروني"))</legend>
+          <label><input type="radio" name="Named" value="false" checked>@(new Words("Anonymous", "مجهول"))</label>
+          <label><input type="radio" name="Named" value="true">@(new Words("By name:", "باسمي:")) <span data-user-content>@Model.Me</span></label>
+        </fieldset>
+      }
+      <p class="pt-problem" role="alert">@if (typed) { @Model.Problem }</p>
+    </form>
+} }
+@{ async Task One(CommentView c, bool answer) {
+    var key = c.It.ClientId;
+    <li id="c-@key" class="@(c.Author ? "is-author" : null) @(c.New ? "is-new" : null)">
+      <span class="pt-face" data-tint="@(c.Author ? "a" : c.It.CommentId % 4)" aria-hidden="true">@if (c.Name != null) { @MasterpieceMVC.ViewComponents.StaffNavViewComponent.Initials(c.Name) } else { <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20a8 8 0 0 1 16 0"/></svg> }</span>
+      <div class="pt-body">
+        @if (c.Off != null) { <p class="pt-off">@c.Off</p> }
+        else
+        {
+          <div class="pt-bubble">
+            <p class="pt-who">@if (c.Name != null) { <b data-user-content>@c.Name</b> } else { <b>@c.From</b> } @if (c.Author) { <em>@(new Words("Wrote the post", "صاحب المنشور"))</em> } else if (c.Mine) { <em>@(c.Name == null ? new Words("You, anonymous", "أنتم، مجهول") : new Words("You", "أنتم"))</em> } @if (c.New) { <em class="pt-new">@(new Words("New", "جديد"))</em> }</p>
+            <p data-user-content dir="auto">@c.It.Body</p>
+          </div>
+          <div class="pt-under">
+            <span>@Words.Day(DateOnly.FromDateTime(c.It.CreatedAt.ToLocalTime()))</span>
+            <button form="@form" formaction="@Do(key, "like")" data-key="like-@key" aria-pressed="@(c.Liked ? "true" : "false")">@(new Words("Like", "أعجبني"))@if (c.Likes > 0) { <b>@Heart @c.Likes</b> }</button>
+            @if (c.Mine) { <details class="pt-sure"><summary>@(new Words("Delete", "احذفوا"))</summary><button form="@form" formaction="@Url.Action("Remove", "PostTalk", new { post = id, comment = key })" data-key="gone">@(new Words("Yes, delete", "أكيد، احذفوه"))</button></details> }
+            else if (!c.Author) { <button form="@form" formaction="@Do(key, "report")" data-key="report-@key" aria-pressed="@(c.Reported ? "true" : "false")">@(c.Reported ? new Words("Reported", "وصل البلاغ") : new Words("Report", "بلّغوا"))</button> }
+          </div>
+        }
+        @if (c.Answers.Count > 0) { <ul>@foreach (var a in c.Answers) { await One(a, true); }</ul> }
+        @if (!answer && c.Off == null)
+        {
+          <details class="pt-reply" open="@(Model.Problem != null && Model.TypedUnder == key)"><summary>@(new Words("Reply", "ردّوا"))</summary>@{ await Box(key); }</details>
+        }
+      </div>
+    </li>
+} }
+<div class="pt" id="talk-@id" data-talk="@id" data-saved="@(Model.Saved ? "true" : "false")">
+  <form id="@form" method="post" action="@Url.Action("React", "PostTalk")">@Html.AntiForgeryToken()</form>
+  <p class="pt-sums"><span>@Heart @(Model.Likes == 0 ? new Words("No likes yet", "لسا ما في إعجابات") : new Words(Model.Likes == 1 ? "1 like" : Model.Likes + " likes", Model.Likes == 1 ? "إعجاب واحد" : Model.Likes == 2 ? "إعجابين" : Model.Likes + (Model.Likes <= 10 ? " إعجابات" : " إعجاب")))</span><span>@Comments(Model.Count)</span></p>
+  @if (Model.Parent)
+  {
+    <div class="pt-acts">
+      <button form="@form" formaction="@Do(null, "like")" data-key="like" class="pt-like" aria-pressed="@(Model.Liked ? "true" : "false")">@Heart @(new Words("Like", "أعجبني"))</button>
+      <label for="pt-@id">@Bubble @(new Words("Comment", "علّقوا"))</label>
+      <button form="@form" formaction="@Do(null, "save")" data-key="save" aria-pressed="@(Model.Saved ? "true" : "false")">@Mark @(Model.Saved ? new Words("Saved", "محفوظ") : new Words("Save", "احفظوا"))</button>
+    </div>
+  }
+  @if (early > 0)
+  {
+    <details class="pt-early" open="@(Model.Comments.Take(early).Any(c => c.New || c.Answers.Any(a => a.New) || c.It.ClientId == Model.TypedUnder))"><summary>@(new Words("Earlier comments", "التعليقات الأقدم")) (@early)</summary><ul>@foreach (var c in Model.Comments.Take(early)) { await One(c, false); }</ul></details>
+  }
+  @if (Model.Comments.Count > 0) { <ul>@foreach (var c in Model.Comments.Skip(early)) { await One(c, false); }</ul> }
+  @if (Model.Parent)
+  {
+    await Box(null);
+    <p class="pt-rule">@(new Words("Please keep children's names out. If you are anonymous, only Rafiq's team can see who wrote.", "ما تكتبوا أسماء أطفال. إذا اخترتوا مجهول، بس فريق رفيق بيقدر يعرف مين كتب."))</p>
+  }
+  <p class="pt-status" role="status"></p>
+</div>

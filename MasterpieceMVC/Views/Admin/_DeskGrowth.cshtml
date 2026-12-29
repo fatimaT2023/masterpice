@@ -1,0 +1,31 @@
+@using System.Globalization
+@using System.Text
+@using MasterpieceMVC.Services
+@model Growth
+@* How one number grew, as steps. The drawing has no words in it, so Arabic turns it around; the words are placed over it. *@
+@functions {
+    static string N(double n) => n.ToString("0.##", CultureInfo.InvariantCulture);
+}
+@{
+    var line = new StringBuilder("M0 100");
+    foreach (var s in Model.Steps) line.Append(" H").Append(N(s.X)).Append(" V").Append(N(Model.Y(s.Total)));
+    line.Append(" H100");
+}
+@if (Model.Steps.Count == 0) { <p class="ah-quiet ah-empty">@(new Words("Nothing in these dates.", "لا شيء في هذه الفترة."))</p> }
+else
+{
+  <div class="ah-chart">
+    <div class="ah-plot">
+      @for (var n = 0m; n <= Model.Top; n += Model.Gap) { <span class="ah-level" style="top:@N(Model.Y(n))%"><b>@n.ToString("0.##", CultureInfo.InvariantCulture)</b></span> }
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ah-area" d="@line V100 H0Z"/><path class="ah-steps" d="@line"/></svg>
+      <ol>
+        @foreach (var s in Model.Steps)
+        {
+          var added = Model.Say(s.Added); var total = Model.Say(s.Total);
+          <li class="@(s.X > 82 ? "is-end" : s.X < 18 ? "is-start" : null)" tabindex="0" style="inset-inline-start:@N(s.X)%;top:@N(Model.Y(s.Total))%"><span><small>@Words.Date(s.Day, Model.ByMonth ? "MMMM yyyy" : "d MMMM")</small><strong>@(new Words("+" + added.English, "+" + added.Arabic))</strong><small>@(new Words(total.English + " so far", "المجموع " + total.Arabic))</small></span></li>
+        }
+      </ol>
+      <div class="ah-days">@foreach (var d in Model.Days) { <span style="inset-inline-start:@N(d.X)%">@d.Text</span> }</div>
+    </div>
+  </div>
+}

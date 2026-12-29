@@ -2115,6 +2115,7 @@ Object.assign(window.RafiqHomeArabic, {
   "WhatsApp opens in a new tab. Describe the problem there; never send your password or verification codes.": "يفتح واتساب في تبويب جديد. اشرح المشكلة هناك، ولا ترسل كلمة المرور أو رموز التحقق.",
   "Already have an account?": "لديك حساب بالفعل؟",
   "Your information is kept private and protected.": "تُعامل معلوماتك بخصوصية وعناية.",
+  "Privacy & Terms": "الخصوصية والشروط",
   "Important information about using Rafiq.": "معلومات مهمة عن استخدام رفيق.",
   "Rafiq may collect basic account information such as name, email and phone number.": "قد يجمع رفيق بيانات الحساب الأساسية، مثل الاسم والبريد الإلكتروني ورقم الهاتف.",
   "Parents may provide child information such as age, development records, screening responses and health notes.": "قد يقدم الأهل معلومات الطفل، مثل العمر وسجلات التطور وإجابات الفحص والملاحظات الصحية.",

@@ -18,10 +18,12 @@ public partial class AiModelClient(IHttpClientFactory http, IConfiguration confi
 
     // With a schema, the returned text is always a readable JSON object. useLocal = false skips Ollama;
     // think = true lets the Groq model weigh its answer a little longer.
-    public async Task<(string? Text, string? Model)> AskAsync(JsonArray messages, JsonObject? schema, int maxTokens, double temperature, CancellationToken cancel, bool useLocal = true, bool think = false)
+    // groqModels: which list of the settings to use. Each Groq model has its own free limit, so small sorting work
+    // (Ai:Groq:SortModels) does not use up the questions of the chat.
+    public async Task<(string? Text, string? Model)> AskAsync(JsonArray messages, JsonObject? schema, int maxTokens, double temperature, CancellationToken cancel, bool useLocal = true, bool think = false, string groqModels = "Models")
     {
         if (GroqKey is { } key)
-            foreach (var model in Models("Ai:Groq:Models"))
+            foreach (var model in Models("Ai:Groq:" + groqModels))
             {
                 var (text, tryNext) = await TryAsync("Groq", model, config.GetValue("Ai:Groq:TimeoutSeconds", 20), schema != null,
                     () => GroqRequest(key, model, messages, schema, maxTokens, temperature, think), j => j["choices"]?[0]?["message"]?["content"], cancel);
@@ -55,7 +57,9 @@ public partial class AiModelClient(IHttpClientFactory http, IConfiguration confi
             using var response = await http.CreateClient("ai").SendAsync(request, limit.Token);
             if (!response.IsSuccessStatusCode)
             {
-                log.LogWarning("{Provider} model {Model} answered {Status}", provider, model, (int)response.StatusCode);
+                log.LogWarning("{Provider} model {Model} answered {Status}, try again after {Seconds} seconds", provider, model, (int)response.StatusCode, response.Headers.RetryAfter?.Delta?.TotalSeconds);
+                // A model sometimes breaks its own JSON; Groq answers 400 with a code that says so. The words themselves are never logged.
+                if (response.StatusCode == HttpStatusCode.BadRequest) log.LogWarning("{Provider} said {Code}", provider, JsonNode.Parse(await response.Content.ReadAsStringAsync(limit.Token))?["error"]?["code"]?.ToString());
                 return (null, response.StatusCode is not (HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden));
             }
             var body = await response.Content.ReadFromJsonAsync<JsonObject>(limit.Token);

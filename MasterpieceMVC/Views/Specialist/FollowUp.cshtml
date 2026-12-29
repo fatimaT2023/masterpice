@@ -14,6 +14,7 @@
 @section Head {
 <partial name="_DayHead" />
 <link rel="stylesheet" href="/specialist/specialist-family.css" asp-append-version="true">
+<link rel="stylesheet" href="/specialist/specialist-work.css" asp-append-version="true">
 <title>Ongoing follow-up | RAFIQ Specialist</title>
 }
 <div class="specialist-static-background" aria-hidden="true"></div>
@@ -24,8 +25,8 @@
       <h1>@(new Words("Ongoing follow-up", "المتابعة المستمرة"))</h1>
       <p>@(new Words("Children whose families asked you to stay beside them.", "أطفال طلبت عائلاتهم أن تبقى إلى جانبهم."))</p>
     </div>
+    <div class="ah-tools">@await Component.InvokeAsync("StaffNav", new { view = "Tabs" })</div>
   </header>
-  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
   <div class="page-body sd" data-no-translate>
     <partial name="_DayNote" />
@@ -33,6 +34,15 @@
       <nav class="sd-filter" aria-label="Ongoing follow-up / المتابعة المستمرة">
         @foreach (var t in tabs) { <a href="@Url.Action("FollowUp", new { tab = t.Key })" aria-current="@(t.Key == Model.Tab ? "true" : null)">@t.Name <b>@t.Count</b></a> }
       </nav>
+      @if (Model.List.Count > 1)
+      {
+        <nav class="sw-kids" aria-label="Children / الأطفال">
+          @foreach (var c in Model.List)
+          {
+            <a href="@Url.Action("FollowUp", Case(c.Thread, Model.Tab))" aria-current="@(c.Thread == open?.Thread ? "true" : null)"><span class="sd-face" aria-hidden="true" data-user-content>@c.Child[..1]</span><strong data-user-content>@c.Child</strong>@if (c.ToReview > 0) {<b data-tone="act">@c.ToReview</b>}</a>
+          }
+        </nav>
+      }
     </div>
     @if (open == null)
     {
@@ -44,73 +54,67 @@
     }
     else
     {
-      <div class="sd-pair is-list">
-        <nav class="sd-card sd-people" aria-label="Children / الأطفال">
-          @foreach (var c in Model.List)
+      <div class="sw-care">
+        <div class="sw-care-side">
+          <partial name="_CareAbout" model="Model.About" />
+          @if (Model.Readiness.Count > 0)
           {
-            <a href="@Url.Action("FollowUp", Case(c.Thread, Model.Tab))" aria-current="@(c.Thread == open.Thread ? "true" : null)">
-              <span class="sd-face" aria-hidden="true" data-user-content>@c.Child[..1]</span>
-              <span class="sd-who"><strong data-user-content>@c.Child</strong><small>@c.Age</small>@if (c.ToReview > 0) {<b data-tone="act">@Words.Entries(c.ToReview)</b>}</span>
-            </a>
-          }
-        </nav>
-
-        <div class="sd-side">
-          <section class="sd-card" aria-labelledby="sdChild">
-            <header><h2 id="sdChild" data-user-content>@open.Child</h2><p>@open.Age</p></header>
-            <p>
-              <span data-user-content>@open.Parent</span> ·
-              @if (open.Status == "active" && open.RespondedAt is { } since) { <text>@(new Words("You follow this child since", "تتابع هذا الطفل منذ")) @Words.Date(DateOnly.FromDateTime(since), "d MMMM yyyy")</text> }
-              else if (open.Status == "pending") { <text>@(new Words("Asked on", "أُرسل الطلب يوم")) @Words.Date(DateOnly.FromDateTime(open.RequestedAt), "d MMMM")</text> }
-              else if (open.Status == "declined") { @(new Words("You declined this request.", "اعتذرت عن هذا الطلب.")) }
-              else { @(new Words("The family stopped the follow-up.", "أوقفت العائلة المتابعة.")) }
-            </p>
-            @if (Model.KnownSince is { } known) { <p>@(new Words("The family says you have known the child since", "تقول العائلة إنك تعرف الطفل منذ")) @Words.Date(known, "MMMM yyyy")</p> }
-            @if (open.Status == "pending")
-            {
-              if (Model.Intro != null) { <blockquote data-user-content>@Model.Intro</blockquote> }
-              <h3>@(new Words("If you accept", "إذا قبلت"))</h3>
-              <ul class="sd-ticks">
-                <li>@(new Words("You and the family can write to each other.", "يمكنك تبادل الرسائل مع العائلة."))</li>
-                @if (Model.Observations) { <li>@(new Words("You see their notes about growth.", "ترى ملاحظاتهم عن النمو."))</li> }
-                @if (Model.Activities) { <li>@(new Words("You see how activities went at home.", "ترى كيف سارت الأنشطة في البيت."))</li> }
-                @if (Model.Observations || Model.Activities) { <li>@(Model.Earlier ? new Words("This includes what they wrote before.", "يشمل ذلك ما كتبوه سابقًا.") : new Words("Only what they write from the day they asked.", "فقط ما يكتبونه منذ يوم الطلب."))</li> }
-              </ul>
-              <div class="sd-acts">
-                <form method="post" action="@Url.Action("AnswerFollowUp")">@Html.AntiForgeryToken()<input type="hidden" name="thread" value="@open.Thread"><input type="hidden" name="accept" value="true"><button class="practice-btn primary">@(new Words("Accept", "قبول"))</button></form>
-                <button type="button" class="practice-btn ghost" popovertarget="sdNo">@(new Words("Decline", "اعتذار"))</button>
-              </div>
-              <div class="sd-pop" id="sdNo" popover>
-                <form method="post" action="@Url.Action("AnswerFollowUp")">@Html.AntiForgeryToken()<input type="hidden" name="thread" value="@open.Thread"><input type="hidden" name="accept" value="false">
-                  <h2>@(new Words("Decline this follow-up?", "الاعتذار عن هذه المتابعة؟"))</h2>
-                  <p>@(new Words("The family can still book sessions with you.", "يمكن للعائلة أن تحجز جلسات معك رغم ذلك."))</p>
-                  <div><button type="button" class="practice-btn ghost" popovertarget="sdNo" popovertargetaction="hide">@(new Words("Go back", "رجوع"))</button><button class="practice-btn danger danger-button">@(new Words("Decline", "اعتذار"))</button></div>
-                </form>
-              </div>
-            }
-            else
-            {
-              if (Model.Readiness.Count > 0)
-              {
-                <h3>@(new Words("What the child can do in play, as the family sees it", "ما يقدر عليه الطفل في اللعب كما تراه العائلة"))</h3>
-                <dl class="sd-facts">@foreach (var (ability, state) in Model.Readiness) { <div><dt>@ability</dt><dd>@state</dd></div> }</dl>
-              }
-              <div class="sd-acts"><a class="practice-btn @(open.Status == "active" ? "primary" : "ghost")" href="@Url.Action("Messages", new { thread = open.Thread })">@(open.Status == "active" ? new Words("Write to the family", "راسل العائلة") : new Words("Open the conversation", "افتح المحادثة"))</a></div>
-            }
-          </section>
-
-          @if (open.Status == "active")
-          {
-            <section class="sd-card" aria-labelledby="sdEntries">
-              <h2 id="sdEntries">@(new Words("Shared with you", "ما شاركته العائلة معك"))</h2>
-              @if (Model.Entries.Count == 0)
-              {
-                <p class="sd-clear">@(Model.Observations || Model.Activities ? new Words("Nothing yet. New notes appear here.", "لا شيء بعد. تظهر الملاحظات الجديدة هنا.") : new Words("The family does not share the journal. You can ask in the conversation.", "لا تشارك العائلة السجل. يمكنك سؤالها في المحادثة."))</p>
-              }
-              @foreach (var (entry, reviews) in Model.Entries) { <partial name="_FollowUpEntry" model="(entry, reviews, open.Thread, Model.MayGuide)" /> }
+            <section class="sd-card" aria-labelledby="sdReady">
+              <h2 id="sdReady">@(new Words("In play", "في اللعب"))</h2>
+              <p class="sd-clear">@(new Words("As the family sees it.", "كما تراه العائلة."))</p>
+              <dl class="sd-facts">@foreach (var (ability, state) in Model.Readiness) { <div><dt>@ability</dt><dd>@state</dd></div> }</dl>
             </section>
           }
         </div>
+
+        @if (open.Status == "active")
+        {
+          <section class="sd-card sw-notes" aria-labelledby="sdEntries">
+            <header><h2 id="sdEntries">@(new Words("Notes from home", "ملاحظات البيت"))</h2><p>@(new Words("Open a note, read it and answer the family.", "افتح الملاحظة واقرأها، ثم ردّ على العائلة."))</p></header>
+            @if (Model.Entries.Count == 0)
+            {
+              <p class="sd-clear">@(Model.Observations || Model.Activities ? new Words("Nothing yet. New notes appear here.", "لا شيء بعد. تظهر الملاحظات الجديدة هنا.") : new Words("The family does not share the journal. You can ask in the conversation.", "لا تشارك العائلة السجل. يمكنك سؤالها في المحادثة."))</p>
+            }
+            @foreach (var part in Model.Entries.GroupBy(e => e.Reviews.Count == 0 || e.Reviews[0].Outdated).OrderByDescending(g => g.Key))
+            {
+              <h3>@(part.Key ? new Words("Waiting for your answer", "تنتظر ردّك") : new Words("You answered", "رددت عليها")) <b data-tone="@(part.Key ? "act" : "ok")">@part.Count()</b></h3>
+              @foreach (var (entry, reviews) in part) { <partial name="_FollowUpEntry" model="(entry, reviews, open.Thread, Model.MayGuide)" /> }
+            }
+          </section>
+        }
+        else if (open.Status == "pending")
+        {
+          <section class="sd-card" aria-labelledby="sdAsk">
+            <header><h2 id="sdAsk">@(new Words("Will you follow this child?", "هل تتابع هذا الطفل؟"))</h2><p>@(new Words("Asked on", "أُرسل الطلب يوم")) @Words.Date(DateOnly.FromDateTime(open.RequestedAt), "d MMMM")</p></header>
+            @if (Model.KnownSince is { } known) { <p>@(new Words("The family says you have known the child since", "تقول العائلة إنك تعرف الطفل منذ")) @Words.Date(known, "MMMM yyyy")</p> }
+            @if (Model.Intro != null) { <blockquote data-user-content>@Model.Intro</blockquote> }
+            <h3>@(new Words("If you accept", "إذا قبلت"))</h3>
+            <ul class="sd-ticks">
+              <li>@(new Words("You and the family can write to each other.", "يمكنك تبادل الرسائل مع العائلة."))</li>
+              @if (Model.Observations) { <li>@(new Words("You see their notes about growth.", "ترى ملاحظاتهم عن النمو."))</li> }
+              @if (Model.Activities) { <li>@(new Words("You see how activities went at home.", "ترى كيف سارت الأنشطة في البيت."))</li> }
+              @if (Model.Observations || Model.Activities) { <li>@(Model.Earlier ? new Words("This includes what they wrote before.", "يشمل ذلك ما كتبوه سابقًا.") : new Words("Only what they write from the day they asked.", "فقط ما يكتبونه منذ يوم الطلب."))</li> }
+            </ul>
+            <div class="sd-acts">
+              <form method="post" action="@Url.Action("AnswerFollowUp")">@Html.AntiForgeryToken()<input type="hidden" name="thread" value="@open.Thread"><input type="hidden" name="accept" value="true"><button class="practice-btn primary">@(new Words("Accept", "قبول"))</button></form>
+              <button type="button" class="practice-btn ghost" popovertarget="sdNo">@(new Words("Decline", "اعتذار"))</button>
+            </div>
+            <div class="sd-pop" id="sdNo" popover>
+              <form method="post" action="@Url.Action("AnswerFollowUp")">@Html.AntiForgeryToken()<input type="hidden" name="thread" value="@open.Thread"><input type="hidden" name="accept" value="false">
+                <h2>@(new Words("Decline this follow-up?", "الاعتذار عن هذه المتابعة؟"))</h2>
+                <p>@(new Words("The family can still book sessions with you.", "يمكن للعائلة أن تحجز جلسات معك رغم ذلك."))</p>
+                <div><button type="button" class="practice-btn ghost" popovertarget="sdNo" popovertargetaction="hide">@(new Words("Go back", "رجوع"))</button><button class="practice-btn danger danger-button">@(new Words("Decline", "اعتذار"))</button></div>
+              </form>
+            </div>
+          </section>
+        }
+        else
+        {
+          <section class="sd-card" aria-labelledby="sdEnd">
+            <h2 id="sdEnd">@(open.Status == "declined" ? new Words("You declined this request", "اعتذرت عن هذا الطلب") : new Words("The family stopped the follow-up", "أوقفت العائلة المتابعة"))</h2>
+            <p>@(new Words("The conversation stays here to read. The family can ask again.", "تبقى المحادثة للقراءة. يمكن للعائلة أن تطلب المتابعة من جديد."))</p>
+          </section>
+        }
       </div>
     }
   </div>

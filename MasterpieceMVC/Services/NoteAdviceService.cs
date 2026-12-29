@@ -34,8 +34,10 @@ public partial class NoteAdviceService(ApplicationDbContext db, FamilyService fa
         var arabic = lang == "ar";
         var language = arabic ? "ar" : "en";
         var words = Words(note);
-        if (await assistant.IsEmergencyAsync(words) || Danger().IsMatch(Plain(words)))
-            return new AiToolsService.Outcome(200, null, new JsonObject { ["urgent"] = true });
+        // A rule of the team answers with its own text. The built-in words get the page's short "call 911".
+        if (Danger().IsMatch(Plain(words))) return new AiToolsService.Outcome(200, null, new JsonObject { ["urgent"] = true });
+        if (await assistant.RuleForAsync(words, note.Child, ct) is { } rule)
+            return new AiToolsService.Outcome(200, null, new JsonObject { ["urgent"] = rule.Emergency, ["rule"] = rule.RuleId == null ? "" : rule.Text });
 
         // The same note, with nothing new written on it, keeps its answer.
         var saved = await db.NoteReplies.Include(r => r.Activity).FirstOrDefaultAsync(r => r.ObservationId == note.ObservationId && r.Language == language, ct);

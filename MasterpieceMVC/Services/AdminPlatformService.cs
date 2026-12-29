@@ -44,15 +44,15 @@ public record Period(string Key, DateOnly? From, DateOnly? To)
 }
 
 /// <summary>What the period chooser needs (Views/Admin/_DeskPeriod.cshtml).</summary>
-public record PeriodPicker(string Action, string? View, string? Search, Period Period);
+public record PeriodPicker(string Action, string? View, string? Search, Period Period, string? Show = null);
 
 /// <summary>"I sent the money" (Views/Admin/_DeskSettle.cshtml).</summary>
-public record DeskSettle(string Box, bool Refund, string To, decimal Sum, List<SessionPay> Sessions, string? Back);
+public record DeskSettle(string Box, string To, SessionPay Session, string? Back);
 public record MonthChart(string Id, Words Title, List<MonthBar> Months, bool Money);
 public record ShareChart(string Id, Words Title, Words About, List<Share> Parts, string? More);
 
 public record Visit(string Id, DateTime Start, int Minutes, string SpecialistId, string Specialist, Words Specialty, string Child, string ParentId, string Parent, bool Online, decimal Price,
-    string Status, bool Declined, bool Paid)
+    string Status, bool Declined, bool Paid, string SpecialistAccount)
 {
     public DateTime End => Start.AddMinutes(Minutes);
     public Words Place => Online ? new("Online", "عن بُعد") : new("In person", "حضوري");
@@ -82,37 +82,44 @@ public record SessionPay(Visit Visit, decimal Amount, decimal Commission, decima
         "refund_pending" => (new("Refund to send", "استرجاع بانتظارك"), "act"),
         "refunded" => (new("Refunded", "أُعيد المبلغ"), "off"),
         _ when Payout == "transferred" => (new("Transferred", "حُوّل"), "ok"),
-        _ when TransferDue => (new("Transfer to send", "تحويل بانتظارك"), "act"),
+        _ when TransferDue => (new("In the monthly transfer", "ضمن التحويل الشهري"), "wait"),
         _ => (new("Held until the session", "محفوظ حتى الجلسة"), "wait")
     };
 }
-public record DueTransfer(string SpecialistId, string Name, List<SessionPay> Sessions) { public decimal Sum => Sessions.Sum(s => s.Net); }
 public record PlanRow(string FamilyId, string Owner, string Plan, DateOnly Start, DateOnly? End, Words State, string Tone, decimal Paid, DateTime? PaidAt, string? Reference);
 public record MonthBar(DateOnly Month, decimal Value);
 public record FinanceModel(string View, string? Search, Period Period, decimal Income, decimal FromSessions, decimal FromPlans, decimal FamiliesPaid, decimal Owed, List<MonthBar> Months,
-    List<SessionPay> Refunds, List<DueTransfer> Transfers, List<SessionPay> Sessions, List<PlanRow> Plans, int SessionCount, int PlanCount, decimal Rate, bool More)
+    List<SessionPay> Refunds, PayoutsModel Payouts, List<SessionPay> Sessions, List<PlanRow> Plans, int SessionCount, int PlanCount, decimal Rate, bool More)
 {
-    public int Todo => Refunds.Count + Transfers.Count;
+    public int Todo => Refunds.Count + Payouts.Todo;
 }
 
-public record VisitRecordModel(Visit Visit, DateTime AskedAt, Words? EndedBy, DateTime? EndedAt, SessionPay? Pay, bool ReportSent, int? Stars, string? FamilyId);
+public record VisitRecordModel(Visit Visit, DateTime AskedAt, Words? EndedBy, DateTime? EndedAt, SessionPay? Pay, bool ReportSent, int? Stars, string? FamilyId, string? TeamReason);
 
 public record TeamRow(string Id, string AccountId, string Name, string Email, Words Specialty, decimal Fee, int Held, int Ahead, double? Stars, int Reviews, bool Working, bool AccountActive)
 {
     public string Initials => StaffNavViewComponent.Initials(Name);
 }
 public record TeamModel(string View, string? Search, List<TeamRow> List, int Working, int Suspended, int Applying);
-public record TeamMemberModel(TeamRow Row, ApplicationModel File, string? WhySuspended);
+public record TeamMemberModel(TeamRow Row, ApplicationModel File, string? WhySuspended, List<SpecialistPost> Posts, bool HasCover);
 
-public record Measure(Words Name, Words Value, Words? Was, int Way);
+public record Measure(string Key, Words Name, Words Value, Words? Was, int Way);
 public record Share(Words Name, int Count);
-public record ReportsModel(Period Period, List<Measure> Measures, List<MonthBar> Sessions, List<MonthBar> Income, List<Share> Outcomes, List<Share> Places, List<Share> Specialties, List<Share> Applications, List<Share> Now);
+/// <summary>One day (or month) on which the number grew: where it stands, how much came, and the total so far.</summary>
+public record GrowthStep(DateOnly Day, double X, decimal Added, decimal Total);
+/// <summary>How one number grew inside the dates, drawn as steps (Views/Admin/_DeskGrowth.cshtml). X and Y go from 0 to 100.</summary>
+public record Growth(List<GrowthStep> Steps, List<(double X, Words Text)> Days, decimal Top, decimal Gap, bool ByMonth, bool Money)
+{
+    public double Y(decimal n) => 100 - (double)(n / Top) * 100;
+    public Words Say(decimal n) => Money ? Words.Money(n) : new(n.ToString("0"), n.ToString("0"));
+}
+public record ReportsModel(Period Period, string Show, List<Measure> Measures, Growth Growth, List<Share> Path, List<Share> Outcomes, List<Share> Places, List<Share> Specialties, List<Share> Applications, List<Share> Now);
 
 /// <summary>
 /// What the administrator sees of the platform's work: the specialists' team, every session, the money, and the numbers over time.
 /// Read from the database; drawn in Razor. No page here reads a child's health record, a session note or a report's text.
 /// </summary>
-public class AdminPlatformService(ApplicationDbContext db, SpecialistDirectory directory, AdminDeskService desk)
+public class AdminPlatformService(ApplicationDbContext db, SpecialistDirectory directory, AdminDeskService desk, PayoutService payouts)
 {
     public const int PageSize = 50;
     private static DateTime Local(DateTime utc) => DateTime.SpecifyKind(utc, DateTimeKind.Utc).ToLocalTime();
@@ -126,7 +133,7 @@ public class AdminPlatformService(ApplicationDbContext db, SpecialistDirectory d
         var data = SpecialistDirectory.ParseObject(b.DataJson);
         var minutes = data["durationMinutes"] is System.Text.Json.Nodes.JsonValue v && v.TryGetValue<int>(out var m) ? m : 60;
         return new(b.ClientId, b.SessionDate.ToDateTime(b.SessionTime), minutes, b.Specialist.ClientId, b.Specialist.User.FullName, new(b.Specialist.Specialty.NameEn, b.Specialist.Specialty.NameAr),
-            b.Child.Name, b.UserId, b.User.FullName, b.ConsultationType == "online", b.Price, b.Status, data["declinedAt"] != null, b.Payments.Any(p => p.Status == "paid"));
+            b.Child.Name, b.UserId, b.User.FullName, b.ConsultationType == "online", b.Price, b.Status, data["declinedAt"] != null, b.Payments.Any(p => p.Status == "paid"), b.Specialist.UserId);
     }
 
     private IQueryable<Booking> Rows() => db.Bookings.AsNoTracking().AsSplitQuery().Include(b => b.Child).Include(b => b.User).Include(b => b.Payments)
@@ -153,10 +160,10 @@ public class AdminPlatformService(ApplicationDbContext db, SpecialistDirectory d
         var data = SpecialistDirectory.ParseObject(b.DataJson);
         DateTime? At(string key) => DateTime.TryParse(data[key]?.ToString(), CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var at) ? Local(at) : null;
         var visit = Card(b);
-        var by = b.Status != BookingService.Cancelled ? null : visit.Declined || data["cancelledBy"]?.ToString() == "specialist" ? new Words("The specialist", "الأخصائي") : new Words("The family", "العائلة");
+        var by = b.Status != BookingService.Cancelled ? null : data["cancelledBy"]?.ToString() == "admin" ? new Words("The RAFIQ team", "فريق رفيق") : visit.Declined || data["cancelledBy"]?.ToString() == "specialist" ? new Words("The specialist", "الأخصائي") : new Words("The family", "العائلة");
         return new(visit, Local(b.CreatedAt), by, b.Status == BookingService.Cancelled ? At("cancelledAt") ?? At("declinedAt") : null,
             b.Payments.Where(p => p.Status != "failed").OrderByDescending(p => p.PaidAt).Select(p => Pay(p, visit)).FirstOrDefault(), b.Report is { Status: "submitted" }, b.Review?.Rating,
-            FamilyService.FamilyClientId(b.Child.Family));
+            FamilyService.FamilyClientId(b.Child.Family), data["cancelledBy"]?.ToString() == "admin" ? data["cancelReason"]?.ToString() : null);
     }
 
     // ================= money =================
@@ -177,13 +184,13 @@ public class AdminPlatformService(ApplicationDbContext db, SpecialistDirectory d
     public async Task<FinanceModel> FinanceAsync(string? view, string? search, Period period, bool everything)
     {
         search = Clean(search);
-        view = view switch { "sessions" or "plans" => view, _ => "todo" };
-        var payments = await db.Payments.AsNoTracking().Where(p => p.Status != "failed").ToListAsync();
+                var payments = await db.Payments.AsNoTracking().Where(p => p.Status != "failed").ToListAsync();
         var visits = (await Rows().Where(b => b.Payments.Any()).ToListAsync()).ToDictionary(b => b.BookingId, Card);
         var sessions = payments.Where(p => p.BookingId != null && visits.ContainsKey(p.BookingId.Value)).Select(p => Pay(p, visits[p.BookingId!.Value])).OrderByDescending(p => p.PaidAt).ToList();
-        var transfers = sessions.Where(s => s.TransferDue).GroupBy(s => s.Visit.SpecialistId)
-            .Select(g => new DueTransfer(g.Key, g.First().Visit.Specialist, g.OrderBy(s => s.Visit.Start).ToList())).OrderBy(t => t.Sessions[0].Visit.Start).ToList();
+        var transfers = await payouts.AdminAsync();
 
+        // Without a chosen list the page opens on what waits, or on the payments when nothing does.
+        view = view is "sessions" or "plans" or "todo" ? view : transfers.Open.Count + transfers.Next.Count > 0 || sessions.Any(s => s.RefundDue) ? "todo" : "sessions";
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var plans = (await db.Subscriptions.AsNoTracking().AsSplitQuery().Include(s => s.Plan).Include(s => s.Family).ThenInclude(f => f.User).Include(s => s.Payments).Where(s => s.Plan.MonthlyPrice > 0).OrderByDescending(s => s.StartDate).ThenByDescending(s => s.SubscriptionId).ToListAsync())
             .Select(s =>
@@ -205,8 +212,34 @@ public class AdminPlatformService(ApplicationDbContext db, SpecialistDirectory d
         }
         var more = !everything && (view == "sessions" ? shownSessions.Count : view == "plans" ? shownPlans.Count : 0) > PageSize;
         return new(view, search, period, inside.Sum(Mine), inside.Where(p => p.SubscriptionId == null).Sum(p => p.Commission), inside.Where(p => p.SubscriptionId != null).Sum(p => p.Amount), inside.Sum(p => p.Amount),
-            transfers.Sum(t => t.Sum), ByMonth(m => kept.Where(p => Same(p.PaidAt, m)).Sum(Mine)), sessions.Where(s => s.RefundDue).OrderBy(s => s.PaidAt).ToList(), transfers,
+            sessions.Where(s => s.TransferDue).Sum(s => s.Net), ByMonth(m => kept.Where(p => Same(p.PaidAt, m)).Sum(Mine)), sessions.Where(s => s.RefundDue).OrderBy(s => s.PaidAt).ToList(), transfers,
             more ? shownSessions.Take(PageSize).ToList() : shownSessions, more ? shownPlans.Take(PageSize).ToList() : shownPlans, sessionCount, planCount, await directory.CommissionRateAsync(), more);
+    }
+
+    /// <summary>The total so far, day by day. Long periods are counted by month.</summary>
+    private static Growth Grow(Period period, IEnumerable<(DateTime At, decimal Much)> events, bool money)
+    {
+        var inside = events.Where(e => e.Much > 0 && period.Holds(e.At)).Select(e => (Day: DateOnly.FromDateTime(e.At), e.Much)).ToList();
+        var to = period.To ?? DateOnly.FromDateTime(DateTime.Now);
+        var from = period.From ?? inside.Select(e => e.Day).Append(to.AddDays(-27)).Min();
+        if (inside.Count > 0 && inside.Max(e => e.Day) is var last && last > to) to = last;
+        var byMonth = to.DayNumber - from.DayNumber > 92;
+        if (byMonth) { from = new(from.Year, from.Month, 1); to = new(to.Year, to.Month, 1); }
+        double X(DateOnly d) => to == from ? 100 : (d.DayNumber - from.DayNumber) * 100.0 / (to.DayNumber - from.DayNumber);
+
+        var total = 0m;
+        var steps = inside.GroupBy(e => byMonth ? new DateOnly(e.Day.Year, e.Day.Month, 1) : e.Day).OrderBy(g => g.Key)
+            .Select(g => new GrowthStep(g.Key, X(g.Key), g.Sum(e => e.Much), total += g.Sum(e => e.Much))).ToList();
+
+        // Whole, round numbers beside the lines: never more than five of them.
+        var gap = 1m;
+        for (var i = 0; total / gap > 4; i++) gap = (i % 3 == 0 ? 2m : i % 3 == 1 ? 5m : 10m) * (decimal)Math.Pow(10, i / 3);
+        var top = Math.Max(gap, Math.Ceiling(total / gap) * gap);
+
+        var parts = Math.Min(4, byMonth ? (to.Year - from.Year) * 12 + to.Month - from.Month : to.DayNumber - from.DayNumber);
+        var days = Enumerable.Range(0, parts + 1).Select(i => parts == 0 ? to : byMonth ? from.AddMonths(i * ((to.Year - from.Year) * 12 + to.Month - from.Month) / parts) : from.AddDays(i * (to.DayNumber - from.DayNumber) / parts))
+            .Select(d => (X(d), Words.Date(d, byMonth ? "MMM yyyy" : "d MMM"))).ToList();
+        return new(steps, days, top, gap, byMonth, money);
     }
 
     /// <summary>RAFIQ's share of the sessions paid from now on. Payments already made keep the share they were made with.</summary>
@@ -252,12 +285,13 @@ public class AdminPlatformService(ApplicationDbContext db, SpecialistDirectory d
     public async Task<TeamMemberModel?> TeamMemberAsync(string? id)
     {
         if (string.IsNullOrEmpty(id) || await directory.Query().AsNoTracking().FirstOrDefaultAsync(s => s.ClientId == id && (s.VerificationStatus == "approved" || s.VerificationStatus == "suspended")) is not { } s) return null;
-        return new((await TeamRowsAsync(id))[0], desk.Details(s), s.VerificationStatus == "suspended" ? SpecialistDirectory.ParseObject(s.ReviewJson)["suspensionReason"]?.ToString() : null);
+        return new((await TeamRowsAsync(id))[0], desk.Details(s), s.VerificationStatus == "suspended" ? SpecialistDirectory.ParseObject(s.ReviewJson)["suspensionReason"]?.ToString() : null,
+            await db.SpecialistPosts.AsNoTracking().Where(p => p.SpecialistId == s.SpecialistId).OrderByDescending(p => p.CreatedAt).ToListAsync(), SpecialistLookService.Read(s).CoverFile != null);
     }
 
     // ================= numbers over time =================
 
-    public async Task<ReportsModel> ReportsAsync(Period period)
+    public async Task<ReportsModel> ReportsAsync(Period period, string? show = null)
     {
         var staff = await (from r in db.UserRoles join role in db.Roles on r.RoleId equals role.Id where role.Name == AppRoles.Admin select r.UserId).ToListAsync();
         var people = (await db.Users.AsNoTracking().Select(u => new { u.Id, u.CreatedAt, Specialist = u.Specialist != null }).ToListAsync()).Where(u => !staff.Contains(u.Id)).Select(u => (At: Local(u.CreatedAt), u.Specialist)).ToList();
@@ -268,27 +302,45 @@ public class AdminPlatformService(ApplicationDbContext db, SpecialistDirectory d
         var held = visits.Where(v => v.Status == BookingService.Completed).ToList();
 
         var before = period.Before;
-        Measure Of(Words name, Func<Period, decimal> count, bool money = false)
+        Measure Of(string key, Words name, Func<Period, decimal> count, bool money = false)
         {
             Words Say(decimal n) => money ? Words.Money(n) : new(n.ToString("0"), n.ToString("0"));
             var now = count(period);
             var was = before == null ? (decimal?)null : count(before);
-            return new(name, Say(now), was is { } w ? Say(w) : null, was is { } x ? now.CompareTo(x) : 0);
+            return new(key, name, Say(now), was is { } w ? Say(w) : null, was is { } x ? now.CompareTo(x) : 0);
         }
         var inside = visits.Where(v => period.Holds(v.Start)).ToList();
         var heldInside = inside.Where(v => v.Status == BookingService.Completed).ToList();
         var joined = specialists.Where(s => period.Holds(s.At)).ToList();
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        show = show is "held" or "income" or "applications" or "reports" ? show : "accounts";
+        IEnumerable<(DateTime At, decimal Much)> events = show switch
+        {
+            "held" => held.Select(v => (v.Start, 1m)),
+            "income" => paid.Select(p => (Local(p.PaidAt!.Value), Mine(p))),
+            "applications" => specialists.Select(s => (s.At, 1m)),
+            "reports" => reports.Select(at => (at, 1m)),
+            _ => people.Select(u => (u.At, 1m))
+        };
+        // From joining to the first session: families, each step inside the one before.
+        var withChild = await db.Children.Where(c => c.ArchivedAt == null).Select(c => c.FamilyId).Distinct().CountAsync();
+        var asked = await db.Bookings.Select(b => b.Child.FamilyId).Distinct().CountAsync();
+        var met = await db.Bookings.Where(b => b.Status == BookingService.Completed).Select(b => b.Child.FamilyId).Distinct().CountAsync();
+        var families = await db.Families.CountAsync();
 
-        return new(period,
+        return new(period, show,
         [
-            Of(new("Sessions held", "جلسات تمّت"), p => held.Count(v => p.Holds(v.Start))),
-            Of(new("RAFIQ's income", "دخل رفيق"), p => paid.Where(x => p.Holds(Local(x.PaidAt!.Value))).Sum(Mine), true),
-            Of(new("New parents", "أهل جدد"), p => people.Count(u => !u.Specialist && p.Holds(u.At))),
-            Of(new("Specialist applications", "طلبات أخصائيين"), p => specialists.Count(s => p.Holds(s.At))),
-            Of(new("Reports sent to families", "تقارير وصلت العائلات"), p => reports.Count(r => p.Holds(r)))
+            Of("accounts", new("New accounts", "حسابات جديدة"), p => people.Count(u => p.Holds(u.At))),
+            Of("held", new("Sessions held", "جلسات تمّت"), p => held.Count(v => p.Holds(v.Start))),
+            Of("income", new("RAFIQ's income", "دخل رفيق"), p => paid.Where(x => p.Holds(Local(x.PaidAt!.Value))).Sum(Mine), true),
+            Of("applications", new("Specialist applications", "طلبات أخصائيين"), p => specialists.Count(s => p.Holds(s.At))),
+            Of("reports", new("Reports sent to families", "تقارير وصلت العائلات"), p => reports.Count(r => p.Holds(r)))
         ],
-            ByMonth(m => held.Count(v => v.Start.Year == m.Year && v.Start.Month == m.Month)), ByMonth(m => paid.Where(p => Same(p.PaidAt, m)).Sum(Mine)),
+            Grow(period, events, show == "income"),
+            [
+                new(new("Joined RAFIQ", "انضمت إلى رفيق"), families), new(new("Added a child", "أضافت طفلها"), withChild),
+                new(new("Asked for a session", "طلبت جلسة"), asked), new(new("Met a specialist", "قابلت أخصائيًا"), met)
+            ],
             [
                 new(new("Finished", "انتهت"), heldInside.Count), new(new("Confirmed", "مؤكدة"), inside.Count(v => v.IsOpen && !v.IsLate && v.Paid)),
                 new(new("Waiting for an answer or payment", "بانتظار رد أو دفع"), inside.Count(v => v.IsOpen && !v.IsLate && !v.Paid)),
@@ -301,7 +353,7 @@ public class AdminPlatformService(ApplicationDbContext db, SpecialistDirectory d
                 new(new("Changes requested", "طُلب تعديل"), joined.Count(s => s.Status == "needs_changes")), new(new("Rejected", "مرفوض"), joined.Count(s => s.Status == "rejected")), new(new("Suspended", "موقوف"), joined.Count(s => s.Status == "suspended"))
             ],
             [
-                new(new("Approved specialists", "أخصائيون معتمدون"), specialists.Count(s => s.Status == "approved")), new(new("Families", "عائلات"), await db.Families.CountAsync()),
+                new(new("Approved specialists", "أخصائيون معتمدون"), specialists.Count(s => s.Status == "approved")), new(new("Families", "عائلات"), families),
                 new(new("Children", "أطفال"), await db.Children.CountAsync(c => c.ArchivedAt == null)),
                 new(new("Families on Plus", "عائلات على Plus"), await db.Subscriptions.Where(s => s.Status == "active" && s.Plan.MonthlyPrice > 0 && (s.EndDate == null || s.EndDate >= today)).Select(s => s.FamilyId).Distinct().CountAsync()),
                 new(new("Topics Rafiq knows", "مواضيع يعرفها رفيق"), await db.AiKnowledgeEntries.CountAsync(k => k.IsActive))

@@ -88,11 +88,12 @@ document.addEventListener('DOMContentLoaded', () => {
     let stars = 0, busy = false; const status = line(), row = el('div', 'ap-stars'), area = el('textarea'); area.rows = 3; area.maxLength = 1000; area.dir = 'auto'; area.placeholder = say('A few words, if you like', 'كم كلمة، إذا حابين'); area.setAttribute('aria-label', area.placeholder); row.setAttribute('role', 'group'); row.setAttribute('aria-label', say('Stars', 'النجوم'));
     const paint = () => [...row.children].forEach((x, i) => { x.classList.toggle('is-on', i < stars); x.setAttribute('aria-pressed', String(i + 1 === stars)); });
     for (let i = 1; i <= 5; i++) { const x = button('ap-star', '★', () => { stars = i; paint(); }); x.setAttribute('aria-label', say(i + ' out of 5', i + ' من 5')); row.append(x); } paint();
+    const named = el('input'), nameBox = el('label', 'ap-named'); named.type = 'checkbox'; nameBox.append(named, say(' Show my name (otherwise it is anonymous)', ' اظهروا اسمي (بدونها بيكون مجهول)'));
     const send = button('screen-flow-primary', say('Send', 'ابعتوا'), async () => {
       if (!stars) { status.textContent = say('Choose the stars first.', 'اختاروا النجوم أول.'); row.firstChild.focus(); return; } busy = send.disabled = true; status.textContent = say('Sending…', 'عم ينبعت…');
-      try { await change(b, 'review', { rating: stars, comment: area.value }); busy = false; said = say('Thank you. Your rating was sent.', 'شكرًا، وصل تقييمكم.'); d.close(); draw(); root.querySelector('.ap-said')?.focus(); } catch (error) { busy = send.disabled = false; status.textContent = error.message; }
+      try { await change(b, 'review', { rating: stars, comment: area.value, showName: named.checked }); busy = false; said = say('Thank you. Your rating was sent.', 'شكرًا، وصل تقييمكم.'); d.close(); draw(); root.querySelector('.ap-said')?.focus(); } catch (error) { busy = send.disabled = false; status.textContent = error.message; }
     });
-    const d = S.dialog(say('How was the session?', 'كيف كانت الجلسة؟'), [row, area, el('p', '', say('It appears on the specialist’s page.', 'بيظهر على صفحة المختص.')), actionsBox(send), status], () => busy);
+    const d = S.dialog(say('How was the session?', 'كيف كانت الجلسة؟'), [row, area, el('p', '', say('Families see it on the specialist’s page. Please leave children’s names out.', 'بيشوفوه الأهل على صفحة المختص. ما تكتبوا أسماء أطفال.')), nameBox, actionsBox(send), status], () => busy);
   }
   function calendar(b) {
     const start = A.startOf(b.date, b.time), end = new Date(start.getTime() + (Number(b.durationMinutes) || 60) * 60000), stamp = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''), clean = x => String(x).replace(/([\\;,])/g, '\\$1');

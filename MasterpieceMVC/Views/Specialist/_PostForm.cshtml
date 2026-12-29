@@ -1,0 +1,42 @@
+@using MasterpieceMVC.Services
+@model MyPosts
+@{ var (f, open) = (Model.Form, Model.Editing); }
+@* The box a specialist writes in, at the top of their own profile. Closed, it is one line. *@
+<details class="po-new" id="write" open="@Model.Open">
+  <summary>
+    @if (Model.Photo != null) { <img src="@Model.Photo" alt="" referrerpolicy="no-referrer"> } else { <i aria-hidden="true">@MasterpieceMVC.ViewComponents.StaffNavViewComponent.Initials(Model.Name)</i> }
+    <span>@(open == null ? new Words("What do you want to tell families?", "ماذا تريد أن تقول للعائلات؟") : new Words("Change the post", "تعديل المنشور"))</span>
+    <b>@(new Words("New post", "منشور جديد"))</b>
+  </summary>
+  <form class="sd-write" method="post" action="@Url.Action("Posts")" enctype="multipart/form-data" data-keep>@Html.AntiForgeryToken()
+    <input type="hidden" name="Id" value="@f.Id">
+    <fieldset><legend>@(new Words("Kind", "النوع"))</legend>
+      @foreach (var t in SpecialistPostService.Types) { <label class="sd-chip"><input type="radio" name="Type" value="@t.Key" checked="@(f.Type == t.Key)" required>@t.Name</label> }
+    </fieldset>
+    <div class="sd-field"><label for="poTitle">@(new Words("Title", "العنوان"))</label><input id="poTitle" name="Title" value="@f.Title" required minlength="3" maxlength="@SpecialistPostService.MaxTitle" dir="auto"></div>
+    <div class="sd-field"><label for="poText">@(new Words("The post", "نص المنشور"))</label><textarea id="poText" name="Text" rows="5" required minlength="10" maxlength="@SpecialistPostService.MaxText" dir="auto">@f.Text</textarea></div>
+    <div class="sd-field po-video"><label for="poVideo">@(new Words("Video link", "رابط الفيديو"))</label><input id="poVideo" type="url" name="Video" value="@f.Video" maxlength="500" placeholder="https://" dir="ltr"></div>
+    <div class="sd-field">
+      <label for="poPicture">@(new Words("Picture (optional)", "صورة (اختياري)"))</label>
+      <p id="poPictureHelp">@(new Words("PNG, JPEG or WebP, up to 4 MB. Without one, the title gets a drawn cover.", "PNG أو JPEG أو WebP، حتى 4 ميجابايت. بلا صورة، يظهر العنوان على غلاف مرسوم."))</p>
+      <input id="poPicture" type="file" name="Picture" accept="image/png,image/jpeg,image/webp" aria-describedby="poPictureHelp">
+      @if (open?.MediaUrl != null) { <label class="sd-tick"><input type="checkbox" name="RemovePicture" value="true" checked="@f.RemovePicture">@(new Words("Remove the saved picture", "احذف الصورة المحفوظة"))</label> }
+    </div>
+    <details class="po-look" open="@(!string.IsNullOrEmpty(f.Colour) || !string.IsNullOrEmpty(f.Figure))">
+      <summary>@(new Words("Colour and drawing of the cover", "لون الغلاف ورسمته"))</summary>
+      <fieldset><legend>@(new Words("Colour", "اللون"))</legend>
+        <label class="sd-chip"><input type="radio" name="Colour" value="" checked="@(string.IsNullOrEmpty(f.Colour))">@(new Words("Automatic", "تلقائي"))</label>
+        @foreach (var c in SpecialistLookService.Colours) { <label class="sd-chip po-tone"><input type="radio" name="Colour" value="@c.Key" checked="@(f.Colour == c.Key)"><i style="background:@c.Back" aria-hidden="true"></i>@c.Name</label> }
+      </fieldset>
+      <fieldset><legend>@(new Words("The baby", "الطفل"))</legend>
+        <label class="sd-chip"><input type="radio" name="Figure" value="" checked="@(string.IsNullOrEmpty(f.Figure))">@(new Words("Automatic", "تلقائي"))</label>
+        @foreach (var (key, title) in SpecialistLookService.Figures) { <label class="sd-chip @(key == "none" ? null : "po-figure")"><input type="radio" name="Figure" value="@key" checked="@(f.Figure == key)" aria-label="@title.English / @title.Arabic">@if (key == "none") { @title } else { <img src="/shared/figures/@(key).webp" alt=""> }</label> }
+      </fieldset>
+    </details>
+    <label class="sd-tick"><input type="checkbox" name="Safe" value="true" required checked="@f.Safe">@(new Words("No child can be recognised here: no name, face or health details.", "لا يدل المنشور على أي طفل: لا اسم ولا وجه ولا تفاصيل صحية."))</label>
+    <div class="sd-acts">
+      <button class="practice-btn primary">@(open == null ? new Words("Share the post", "انشر") : new Words("Save the changes", "احفظ التعديل"))</button>
+      @if (open != null) { <a class="practice-btn ghost" href="/Specialist/Posts#post-@open.ClientId">@(new Words("Cancel", "إلغاء"))</a> }
+    </div>
+  </form>
+</details>

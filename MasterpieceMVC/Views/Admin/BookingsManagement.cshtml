@@ -19,10 +19,12 @@
   <header class="topbar">
     <div class="topbar-left" data-no-translate>
       <h1>@(new Words("Bookings", "المواعيد"))</h1>
-      <p>@(new Words("Every session on RAFIQ. What is said in a session stays between the family and the specialist.", "كل الجلسات على رفيق. ما يُقال في الجلسة يبقى بين العائلة والأخصائي."))</p>
+      <p>@(new Words("What is said in a session stays private.", "ما يُقال في الجلسة يبقى خاصًا."))</p>
+    </div>
+    <div class="ah-tools">
+      @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
     </div>
   </header>
-  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
   <div class="page-body sd" data-no-translate>
     <partial name="_DayNote" />
@@ -30,9 +32,9 @@
       <nav class="sd-filter" aria-label="Lists / القوائم">
         @foreach (var f in filters) { <a class="@(f.Key == "late" && f.Count > 0 ? "ad-alert" : null)" href="@Url.Action("BookingsManagement", new { view = f.Key, q = Model.Search })" aria-current="@(f.Key == Model.View ? "true" : null)">@f.Name <b>@f.Count</b></a> }
       </nav>
-      <form class="sd-search" method="get" action="@Url.Action("BookingsManagement")" role="search"><input type="hidden" name="view" value="@Model.View"><label for="adFind">@(new Words("Specialist, parent or child", "أخصائي أو وليّ أمر أو طفل"))</label><input type="search" id="adFind" name="q" value="@Model.Search" maxlength="60" autocomplete="off"><button class="practice-btn ghost">@(new Words("Search", "بحث"))</button></form>
+      <form class="sd-search" method="get" action="@Url.Action("BookingsManagement")" role="search"><input type="hidden" name="view" value="@Model.View"><label for="adFind">@(new Words("Specialist, parent or child", "أخصائي أو وليّ أمر أو طفل"))</label><input type="search" placeholder="·" id="adFind" name="q" value="@Model.Search" maxlength="60" autocomplete="off"><button class="practice-btn ghost">@(new Words("Search", "بحث"))</button></form>
     </div>
-    @if (Model.View == "late" && Model.List.Count > 0) { <p class="ad-lead">@(new Words("The time of these sessions passed without an answer, a payment or an ending. Write to the specialist or the family.", "مضى وقت هذه الجلسات بلا رد أو دفع أو إنهاء. تواصل مع الأخصائي أو العائلة."))</p> }
+    @if (Model.View == "late" && Model.List.Count > 0) { <p class="ad-lead">@(new Words("The time of these sessions passed without an answer, a payment or an ending. Write to them, or cancel the session.", "مضى وقت هذه الجلسات بلا رد أو دفع أو إنهاء. راسلهم أو ألغِ الجلسة."))</p> }
 
     @if (Model.List.Count == 0)
     {
@@ -47,22 +49,33 @@
       @foreach (var day in Model.List.GroupBy(v => DateOnly.FromDateTime(v.Start)))
       {
         <section class="ad-day">
-          <h2>@Words.Day(day.Key)@if (day.Key.Year != DateTime.Now.Year) {<text> @day.Key.Year</text>}</h2>
+          <h2 class="@(day.Key == DateOnly.FromDateTime(DateTime.Now) ? "is-today" : null)"><strong>@day.Key.Day</strong><span>@Words.Date(day.Key, day.Key.Year == DateTime.Now.Year ? "MMMM" : "MMM yyyy")<small>@(day.Key == DateOnly.FromDateTime(DateTime.Now) ? new Words("Today", "اليوم") : Words.Date(day.Key, "dddd"))</small></span></h2>
           <div class="sd-card ad-list ad-visits">
             <ul>
               @foreach (var v in day)
               {
-                <li><a href="@Url.Action("BookingRecord", new { id = v.Id })">
+                <li class="ad-row"><a href="@Url.Action("BookingRecord", new { id = v.Id })">
                   <span class="sd-time">@Words.Time(TimeOnly.FromDateTime(v.Start))</span>
+                  <span class="sd-face" aria-hidden="true">@MasterpieceMVC.ViewComponents.StaffNavViewComponent.Initials(v.Specialist)</span>
                   <span class="sd-who"><strong data-user-content>@v.Specialist</strong><small>@(new Words("with", "مع")) <span data-user-content>@v.Parent</span></small></span>
                   <span class="ad-place">@v.Place<small>@Words.Money(v.Price)</small></span>
                   <span class="ad-marks"><b data-tone="@v.State.Tone">@v.State.Text</b></span>
-                </a></li>
+                </a><button type="button" class="ad-dots" popovertarget="do-@v.Id" aria-label="Actions / الإجراءات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></li>
               }
             </ul>
           </div>
         </section>
       }
+    }
+    @foreach (var v in Model.List)
+    {
+      <div class="ad-menu" id="do-@v.Id" popover>
+        <p><strong>@Words.Date(DateOnly.FromDateTime(v.Start), "d MMMM") · @Words.Time(TimeOnly.FromDateTime(v.Start))</strong></p>
+        <a href="@Url.Action("BookingRecord", new { id = v.Id })"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 14.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"/></svg>@(new Words("Open the session", "افتح الجلسة"))</a>
+        <a href="@Url.Action("UserAccount", "Admin", new { id = v.ParentId, open = "write" }, null, null, "act")"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>@(new Words("Write to the family", "راسل العائلة"))</a>
+        <a href="@Url.Action("UserAccount", "Admin", new { id = v.SpecialistAccount, open = "write" }, null, null, "act")"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>@(new Words("Write to the specialist", "راسل الأخصائي"))</a>
+        @if (v.IsOpen) { <a class="is-risky" href="@Url.Action("BookingRecord", "Admin", new { id = v.Id, open = "cancel" }, null, null, "act")"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.800 5.800l12.400 12.400"/></svg>@(new Words("Cancel the session", "ألغِ الجلسة"))</a> }
+      </div>
     }
     @if (Model.More) { <p class="sd-older"><a class="practice-btn ghost" href="@Url.Action("BookingsManagement", new { view = Model.View, q = Model.Search, all = true })">@(new Words("Show all", "اعرض الكل"))</a></p> }
   </div>

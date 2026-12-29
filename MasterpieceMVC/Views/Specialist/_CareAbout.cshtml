@@ -1,0 +1,19 @@
+@using MasterpieceMVC.Services
+@model CareAbout
+@* The child beside a conversation or a follow-up. *@
+<section class="sw-about" aria-labelledby="swChild">
+  <span class="sd-face" aria-hidden="true" data-user-content>@Model.Child[..1]</span>
+  <h2 id="swChild" data-user-content>@Model.Child</h2>
+  <p>@Model.Age</p>
+  <partial name="_SessionParent" model="Model.Parent" />
+  <dl>
+    @if (Model is { Status: "active", Since: { } since }) { <div><dt>@(new Words("You follow since", "تتابعه منذ"))</dt><dd>@Words.Date(DateOnly.FromDateTime(since), "d MMMM yyyy")</dd></div> }
+    @if (Model.Next is { } next) { <div><dt>@(new Words("Next session", "الجلسة القادمة"))</dt><dd><a href="@Url.Action("BookingDetails", new { booking = next.Id })">@Words.Date(next.Date, "d MMMM"), @Words.Time(TimeOnly.FromDateTime(next.Start))</a></dd></div> }
+    @if (Model.Last is { } last) { <div><dt>@(new Words("Last session", "آخر جلسة"))</dt><dd><a href="@Url.Action("ReportForm", new { booking = last.Id })">@Words.Date(last.Date, "d MMMM") · @(last.State == SessionState.Done ? new Words("report", "التقرير") : new Words("write the report", "اكتب التقرير"))</a></dd></div> }
+  </dl>
+  @if (Model.OnMessages)
+  {
+    if (Model.Status == "active") { <a class="sw-about-go" href="@Url.Action("FollowUp", new Dictionary<string, string?> { ["case"] = Model.Thread })">@(new Words("Notes from home", "ملاحظات البيت"))@if (Model.ToReview > 0) {<b>@Model.ToReview</b>}</a> }
+  }
+  else { <a class="sw-about-go" href="@Url.Action("Messages", new { thread = Model.Thread })">@(Model.Status == "active" ? new Words("Write to the family", "راسل العائلة") : new Words("Open the conversation", "افتح المحادثة"))</a> }
+</section>

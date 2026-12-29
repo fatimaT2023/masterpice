@@ -22,8 +22,8 @@
       <h1>@(new Words("Availability", "أوقات العمل"))</h1>
       <p>@(new Words("The hours families can book with you.", "الأوقات التي يمكن للعائلات الحجز فيها."))</p>
     </div>
+    <div class="ah-tools">@await Component.InvokeAsync("StaffNav", new { view = "Tabs" })</div>
   </header>
-  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
   <div class="page-body sd" data-no-translate>
     <partial name="_DayNote" />

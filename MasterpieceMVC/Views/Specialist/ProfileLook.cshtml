@@ -1,0 +1,73 @@
+@using MasterpieceMVC.Services
+@model LookModel
+@{
+    Layout = "_Layout";
+    ViewData["HtmlAttributes"] = @" lang=""en""";
+    ViewData["BodyAttributes"] = @" class=""parent-cycle-video specialist-video""";
+    var f = Model.Form;
+}
+@section Head {
+<partial name="_DayHead" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@@9..144,500..700,0..100&family=El+Messiri:wght@@500;600;700&display=swap">
+<link rel="stylesheet" href="/specialist/specialist-family.css" asp-append-version="true">
+<link rel="stylesheet" href="/specialist/specialist-own.css" asp-append-version="true">
+<link rel="stylesheet" href="/shared/specialist-profile.css" asp-append-version="true">
+<link rel="stylesheet" href="/shared/post-talk.css" asp-append-version="true">
+<title>Profile look | RAFIQ Specialist</title>
+}
+<div class="specialist-static-background" aria-hidden="true"></div>
+@await Component.InvokeAsync("StaffNav")
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left" data-no-translate>
+      <h1>@(new Words("Profile look", "شكل الملف"))</h1>
+      <p>@(new Words("Choose, watch it change, then save.", "اختر، وشاهد التغيير، ثم احفظ."))</p>
+    </div>
+    <div class="ah-tools">@await Component.InvokeAsync("StaffNav", new { view = "Tabs" })</div>
+  </header>
+
+  <div class="page-body sd" data-no-translate>
+    <partial name="_DayNote" />
+    <div class="lk">
+      <form class="sd-card sd-write lk-form" id="lookForm" method="post" action="@Url.Action("ProfileLook")" enctype="multipart/form-data" data-keep>@Html.AntiForgeryToken()
+        @foreach (var o in SpecialistLookService.Options)
+        {
+          <fieldset><legend>@o.Title</legend>
+            @foreach (var c in o.Choices)
+            {
+              <label class="sd-chip @(c.Swatch != null ? "lk-colour" : null)"><input type="radio" name="@o.Name" value="@c.Key" checked="@SpecialistLookService.Chosen(f, o, c)">@if (c.Swatch != null) { <i style="background:@c.Swatch" aria-hidden="true"></i> }@c.Name</label>
+            }
+          </fieldset>
+          if (o.Name == "Cover")
+          {
+            <div class="sd-field lk-cover">
+              <label for="lkPicture">@(new Words("Cover picture", "صورة الغلاف"))</label>
+              <p id="lkPictureHelp">@(new Words("Up to 4 MB, without a child's face. It appears after you save.", "حتى 4 ميجابايت، بلا وجه أي طفل. تظهر بعد الحفظ."))</p>
+              <input id="lkPicture" type="file" name="Picture" accept="image/png,image/jpeg,image/webp" aria-describedby="lkPictureHelp">
+              @if (f.CoverFile != null) { <label class="sd-tick"><input type="checkbox" name="RemovePicture" value="true">@(new Words("Remove the saved picture", "احذف الصورة المحفوظة"))</label> }
+            </div>
+          }
+        }
+        <div class="sd-field"><label for="lkWelcome">@(new Words("A line under your name", "عبارة تحت اسمك"))</label><input id="lkWelcome" name="Welcome" value="@f.Welcome" maxlength="90" dir="auto"></div>
+        @if (Model.Preview.Posts.Count > 1)
+        {
+          <div class="sd-field"><label for="lkPinned">@(new Words("The post that comes first", "المنشور الذي يظهر أولًا"))</label>
+            <select id="lkPinned" name="Pinned">
+              <option value="">Newest / الأحدث</option>
+              @foreach (var p in Model.Preview.Posts) { <option value="@p.ClientId" selected="@(p.ClientId == f.Pinned)">@p.Title</option> }
+            </select></div>
+        }
+        <p class="lk-fair">@(new Words("Your price and families' reviews always show, so families can choose fairly.", "يظهر سعرك وآراء الأهل دائمًا، ليختار الأهل بوضوح."))</p>
+        <div class="sd-save sd-bar"><button class="practice-btn primary">@(new Words("Save the look", "احفظ الشكل"))</button></div>
+      </form>
+
+      <section class="lk-seen" aria-labelledby="lkSeen">
+        <h2 id="lkSeen">@(new Words("What families will see", "ما ستراه العائلات"))</h2>
+        <div class="lk-page"><partial name="_SpecialistProfile" model="Model.Preview with { Preview = true }" /></div>
+      </section>
+    </div>
+  </div>
+</main>
+<partial name="_DayScripts" />
+<script src="/specialist/specialist-write.js" asp-append-version="true"></script>
+<script src="/specialist/profile-look.js" asp-append-version="true"></script>

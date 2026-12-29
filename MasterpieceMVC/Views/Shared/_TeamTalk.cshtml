@@ -1,0 +1,41 @@
+@using MasterpieceMVC.Services
+@model TeamTalkModel
+@{ var open = Model.Open; }
+@* One conversation between a specialist and the RAFIQ team. The administrator also has the list of specialists. *@
+<div data-part="note"><partial name="_DayNote" /></div>
+@if (Model.Admin && Model.Rows.Count == 0)
+{
+  <section class="sd-card sd-empty"><h2>@(new Words("No specialists yet", "لا أخصائيين بعد"))</h2><p>@(new Words("You can write to a specialist after approval.", "يمكنك مراسلة الأخصائي بعد اعتماده."))</p></section>
+}
+else
+{
+<div class="sd-card sd-talks @(Model.Admin ? Context.Request.Query.ContainsKey("who") ? "is-open" : null : "is-open tt-one")">
+  @if (Model.Admin) { <nav class="sd-people sd-inbox" data-part="inbox" aria-label="Specialists / الأخصائيون"><partial name="_TeamTalkInbox" /></nav> }
+  @if (open == null) { <section class="sd-talk sd-empty"><p>@(new Words("This specialist was not found.", "لم نجد هذا الأخصائي."))</p><a class="practice-btn ghost" asp-action="TeamMessages">@(new Words("All specialists", "كل الأخصائيين"))</a></section> }
+  else
+  {
+    <section class="sd-talk" id="sdTalk" data-from="@Url.Action("TeamMessages")" data-key="who" data-thread="@open.Id" data-care="open" aria-labelledby="sdWith">
+      <header>
+        @if (Model.Admin)
+        {
+          <a class="sd-list-back" asp-action="TeamMessages">@(new Words("All specialists", "كل الأخصائيين"))</a>
+          <div><h2 id="sdWith" data-user-content>@open.Name</h2><p>@open.Specialty</p></div>
+          <p class="sd-talk-links"><a href="@Url.Action("SpecialistRecord", new { id = open.Id })">@(new Words("Specialist's page", "صفحة الأخصائي"))</a><a href="@Url.Action("BillingManagement", new { view = "todo" })">@(new Words("Transfers", "التحويلات"))</a></p>
+        }
+        else
+        {
+          <div><h2 id="sdWith">@(new Words("RAFIQ team", "فريق رفيق"))</h2><p>@(new Words("Transfers, your account, or anything you need.", "التحويلات، حسابك، أو أي شيء تحتاجه."))</p></div>
+          <p class="sd-talk-links"><a asp-action="Earnings">@(new Words("Earnings", "الأرباح"))</a></p>
+        }
+      </header>
+      <div class="sd-log" data-part="log" role="log" tabindex="0" aria-label="Messages / الرسائل"><partial name="_TeamTalkLog" /></div>
+      <form id="sdSend" method="post" action="@Url.Action("SendTeamMessage")">@Html.AntiForgeryToken()@if (Model.Admin) { <input type="hidden" name="who" value="@open.Id"> }<input type="hidden" name="id" value="@Guid.NewGuid()">
+        <label class="sd-hear" for="sdText">@(new Words("Your message", "رسالتك"))</label>
+        @if (Model.Statement is { } st) { <span class="tt-about"><input type="hidden" name="statement" value="@st.Id">@(new Words("About the statement of " + Words.Date(st.Month, "MMMM").English, "عن كشف " + Words.Date(st.Month, "MMMM").Arabic))</span> }
+        <textarea id="sdText" name="text" rows="2" required maxlength="2000" dir="auto"></textarea>
+        <button class="practice-btn primary">@(new Words("Send", "إرسال"))</button>
+      </form>
+    </section>
+  }
+</div>
+}

@@ -20,8 +20,8 @@
       <h1>@(new Words("Settings", "الإعدادات"))</h1>
       <p>@(new Words("Your account, the bell and your password.", "حسابك والتنبيهات وكلمة السر."))</p>
     </div>
+    <div class="ah-tools">@await Component.InvokeAsync("StaffNav", new { view = "Tabs" })</div>
   </header>
-  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
   <div class="page-body sd" data-no-translate>
     <partial name="_DayNote" />

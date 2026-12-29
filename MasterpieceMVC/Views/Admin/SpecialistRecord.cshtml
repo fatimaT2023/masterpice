@@ -24,7 +24,41 @@
   <div class="page-body sd" data-no-translate>
     <partial name="_DayNote" />
     <div class="sd-pair">
-      <div class="sd-side"><partial name="_SpecialistFile" model="Model.File" /></div>
+      <div class="sd-side"><partial name="_SpecialistFile" model="Model.File" />
+        <section class="sd-card" id="posts" aria-labelledby="adPosts">
+          <h2 id="adPosts">@(new Words("Posts on the profile", "المنشورات في الملف"))</h2>
+          @if (Model.HasCover)
+          {
+            <div class="po-cover"><img src="/files/cover/@s.Id" alt=""><form method="post" action="@Url.Action("RemoveCover")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@s.Id"><button class="practice-btn ghost">@(new Words("Remove the cover picture", "أزل صورة الغلاف"))</button></form></div>
+          }
+          @if (Model.Posts.Count == 0) { <p>@(new Words("No posts yet.", "لا منشورات بعد."))</p> }
+          <ul class="po-list">
+            @foreach (var p in Model.Posts)
+            {
+              <li>
+                <partial name="_PostRow" model="p" />
+                @if (p.HiddenAt == null)
+                {
+                  <details class="sd-extra po-ask">
+                    <summary>@(new Words("Hide from families", "إخفاء عن العائلات"))</summary>
+                    <form class="sd-write" method="post" action="@Url.Action("SetPost")">@Html.AntiForgeryToken()
+                      <input type="hidden" name="id" value="@s.Id"><input type="hidden" name="post" value="@p.ClientId"><input type="hidden" name="hide" value="true">
+                      <div class="sd-field"><label for="why-@p.ClientId">@(new Words("Reason (the specialist sees it)", "السبب (يراه الأخصائي)"))</label><textarea id="why-@p.ClientId" name="reason" rows="2" required minlength="5" maxlength="500" dir="auto"></textarea></div>
+                      <div class="sd-acts"><button class="practice-btn danger-button">@(new Words("Hide the post", "أخفِ المنشور"))</button></div>
+                    </form>
+                  </details>
+                }
+                else
+                {
+                  <form class="po-ask" method="post" action="@Url.Action("SetPost")">@Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@s.Id"><input type="hidden" name="post" value="@p.ClientId"><input type="hidden" name="hide" value="false">
+                    <button class="practice-btn ghost">@(new Words("Show it again", "أعد إظهاره"))</button>
+                  </form>
+                }
+              </li>
+            }
+          </ul>
+        </section></div>
       <aside class="sd-side">
         <section class="sd-card" aria-labelledby="adWork">
           <h2 id="adWork">@(new Words("Work on RAFIQ", "العمل على رفيق"))</h2>

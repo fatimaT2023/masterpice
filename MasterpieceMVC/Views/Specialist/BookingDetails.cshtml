@@ -10,6 +10,7 @@
 @section Head {
 <partial name="_DayHead" />
 <link rel="stylesheet" href="/specialist/specialist-family.css" asp-append-version="true">
+<link rel="stylesheet" href="/specialist/specialist-work.css" asp-append-version="true">
 <title>Appointment | RAFIQ Specialist</title>
 }
 <div class="specialist-static-background" aria-hidden="true"></div>
@@ -21,8 +22,8 @@
       <p>@(new Words("What the family needs, and what to do now.", "ما تحتاجه العائلة، وما عليك الآن."))</p>
     </div>
     <a class="sd-up" asp-action="SpecialistBookings" data-no-translate>@(new Words("All bookings", "كل المواعيد"))</a>
+    <div class="ah-tools">@await Component.InvokeAsync("StaffNav", new { view = "Tabs" })</div>
   </header>
-  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
   <div class="page-body sd" data-no-translate>
     <partial name="_DayNote" />
@@ -142,6 +143,8 @@
         <section class="sd-card" aria-labelledby="sdFacts">
           <h2 id="sdFacts">@(new Words("Booking", "الحجز"))</h2>
           <dl class="sd-facts">
+            @if (s.AskedBy != null) { <div><dt>@(new Words("Asked by", "صاحب الطلب"))</dt><dd><partial name="_SessionParent" model="s.AskedBy" /></dd></div> }
+            @if (s.PaidBy != null) { <div><dt>@(new Words("Paid by", "صاحب الدفع"))</dt><dd><partial name="_SessionParent" model="s.PaidBy" /></dd></div> }
             <div><dt>@(new Words("Fee", "الرسوم"))</dt><dd>@Model.Price</dd></div>
             <div><dt>@(new Words("Payment", "الدفع"))</dt><dd>@Model.Payment</dd></div>
             <div><dt>@(new Words("Reference", "رقم الحجز"))</dt><dd class="sd-ref" title="@s.Id">@s.Id</dd></div>

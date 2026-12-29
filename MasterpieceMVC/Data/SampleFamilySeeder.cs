@@ -39,9 +39,11 @@ public class SampleFamilySeeder
     {
         var family = await db.Families.FirstAsync(f => f.UserId == mother.Id);
         var specialist = await db.Specialists.FirstAsync(s => s.UserId == specialistUser.Id);
+        await PostsAsync(db, specialist, root);
         if (await db.Children.AnyAsync(c => c.FamilyId == family.FamilyId))
         {
             await KeepCurrentAsync(db, family, specialist);
+            await TalkAsync(db, specialist, mother);
             return;
         }
         var seeder = new SampleFamilySeeder(db, mother, family, specialist, root,
@@ -49,7 +51,63 @@ public class SampleFamilySeeder
         // All or nothing: a half-filled family is never left behind.
         await using var transaction = await db.Database.BeginTransactionAsync();
         await seeder.FillAsync(commissionRate / 100);
+        await TalkAsync(db, specialist, mother);
         await transaction.CommitAsync();
+    }
+
+    // The sample mother talks with the sample specialist under two sample posts, once.
+    private static async Task TalkAsync(ApplicationDbContext db, Specialist specialist, ApplicationUser mother)
+    {
+        var posts = await db.SpecialistPosts.Where(p => p.SpecialistId == specialist.SpecialistId).ToListAsync();
+        var (words, turn) = (posts.FirstOrDefault(p => p.Title == "كيف نشجّع أول كلمات؟"), posts.FirstOrDefault(p => p.Title == "لعبة الدور"));
+        if (words == null || turn == null || await db.PostComments.AnyAsync(c => c.Post.SpecialistId == specialist.SpecialistId) || await db.PostReactions.AnyAsync(r => r.Post.SpecialistId == specialist.SpecialistId)) return;
+        var born = await db.Children.Where(c => c.Family.UserId == mother.Id).OrderBy(c => c.ChildId).Select(c => (DateOnly?)c.DateOfBirth).FirstOrDefaultAsync();
+        PostComment Say(SpecialistPost post, ApplicationUser? parent, double hours, string text, bool named, PostComment? under = null)
+        {
+            var c = new PostComment { ClientId = Guid.NewGuid().ToString("N"), Post = post, UserId = parent?.Id ?? specialist.UserId, Body = text, ShowName = named, ChildBorn = parent == null ? null : born, Parent = under, CreatedAt = post.CreatedAt.AddHours(hours) };
+            db.PostComments.Add(c);
+            return c;
+        }
+        var question = Say(words, mother, 4, "كم مرة باليوم لازم نعيد الكلمة؟", false);
+        Say(words, null, 7, "مش لازم عدد معيّن. وقت الأكل واللعب بكفي، المهم تكون بدون ضغط.", true, question);
+        Say(turn, mother, 20, "لعبناها مبارح بالكرة، وصار يستنى دوره. شكرًا!", true);
+        db.PostReactions.AddRange(new[] { words, turn }.Select(p => new PostReaction { Post = p, UserId = mother.Id, Kind = "like" }));
+        db.PostReactions.Add(new PostReaction { Post = words, UserId = mother.Id, Kind = "save" });
+        await db.SaveChangesAsync();
+    }
+
+    // Posts on the profile of the sample specialist, only while there are none.
+    private static async Task PostsAsync(ApplicationDbContext db, Specialist specialist, string root)
+    {
+        if (await db.SpecialistPosts.AnyAsync(p => p.SpecialistId == specialist.SpecialistId)) return;
+        (int Days, string Type, string Colour, string Figure, string Title, string Text)[] posts =
+        [
+            (2, "tip", "blue", "wave", "كيف نشجّع أول كلمات؟", "لما طفلكم يأشّر على إشي، قولوا اسمه بكلمة وحدة واضحة: «مي»، «كرة».\nاستنّوا كم ثانية قبل ما تعطوه إياه. هالوقت الصغير بيعطيه فرصة يحاول.\nأي محاولة بتستاهل ابتسامة، حتى لو الكلمة مش كاملة."),
+            (6, "activity", "plum", "girl", "نقرأ سوا قبل النوم", "اختاروا كتاب صوره كبيرة، وخلّوا الطفل يقلّب الصفحات.\nاحكوا عن الصورة بدل ما تقرؤوا كل النص: «وين القطة؟»، «شو عم تعمل؟»\nخمس دقايق كل ليلة بتكفي."),
+            (11, "question", "butter", "look", "متى نفحص السمع؟", "السمع والكلام مربوطين ببعض. إذا قلقانين من كلام طفلكم، أو حاسين إنه ما بينتبه للأصوات، اطلبوا من الدكتور فحص سمع.\nالفحص بسيط، وبيساعدنا نعرف من وين نبلّش."),
+            (15, "activity", "mint", "smile", "كلمات من المطبخ", "المطبخ مليان كلمات: كاسة، ملعقة، مي، تفاح.\nسمّوا الإشي وأنتم بتمسكوه، وخلّوا الطفل يناولكم إياه.\nاختاروا ثلاث كلمات بس، وعيدوها كل يوم."),
+            (20, "tip", "green", "crawl", "خمس دقايق بدون شاشة", "اختاروا وقت ثابت باليوم، وسكّروا التلفزيون والموبايل.\nاقعدوا على الأرض بمستوى الطفل، وخلّوه هو يختار اللعبة.\nاحكوا عن اللي عم يعمله بجمل قصيرة."),
+            (26, "activity", "peach", "peek", "لعبة الدور", "دحرجوا الكرة لبعض وقولوا: «دوري»، وبعدين «دورك».\nهاللعبة البسيطة بتعلّم الطفل يستنى ويرد، وهاد أساس الحكي مع الناس.")
+        ];
+        var morning = DateTime.Today.AddHours(10).ToUniversalTime();
+        db.SpecialistPosts.AddRange(posts.Select(p => new SpecialistPost
+        {
+            ClientId = Guid.NewGuid().ToString("N"), SpecialistId = specialist.SpecialistId, PostType = p.Type, Colour = p.Colour, Figure = p.Figure, Title = p.Title, Caption = p.Text, CreatedAt = morning.AddDays(-p.Days)
+        }));
+        // One with a real photo (its source is in wwwroot/home/assets/moments/SOURCE.md).
+        var photo = Path.Combine(root, "wwwroot", "home", "assets", "moments", "together.jpg");
+        if (File.Exists(photo))
+        {
+            var folder = Directory.CreateDirectory(Path.Combine(root, "App_Data", "posts", specialist.SpecialistId.ToString()));
+            var name = Guid.NewGuid().ToString("N") + ".jpg";
+            File.Copy(photo, Path.Combine(folder.FullName, name));
+            db.SpecialistPosts.Add(new SpecialistPost
+            {
+                ClientId = Guid.NewGuid().ToString("N"), SpecialistId = specialist.SpecialistId, PostType = "activity", Title = "نبني برج سوا", MediaUrl = name, CreatedAt = morning.AddDays(-31),
+                Caption = "حطّوا مكعب وقولوا «دورك»، واستنّوا الطفل يحط مكعب ثاني.\nعدّوا سوا، وسمّوا الألوان وأنتم عم تبنوا.\nولما يوقع البرج، اضحكوا وابنوا من جديد."
+            });
+        }
+        await db.SaveChangesAsync();
     }
 
     // The coming appointments and the plan stay in the future, however late the site is shown.
@@ -87,7 +145,7 @@ public class SampleFamilySeeder
     {
         var plus = await db.Plans.FirstAsync(p => p.Name == "Plus");
         var subscription = new Subscription { FamilyId = family.FamilyId, PlanId = plus.PlanId, Status = "active", StartDate = today.AddDays(-12), EndDate = today.AddDays(-12).AddMonths(1) };
-        db.Payments.Add(new Payment { Subscription = subscription, UserId = mother.Id, Amount = plus.MonthlyPrice, Currency = "JOD", Status = "paid", PaidAt = now.AddDays(-12), Reference = "SAMPLE-PLAN-1" });
+        db.Payments.Add(new Payment { Subscription = subscription, UserId = mother.Id, Amount = 14.18m, Currency = "JOD", Status = "paid", PaidAt = now.AddDays(-12), Reference = "SAMPLE-PLAN-1" });
         var member = await db.FamilyMembers.FirstOrDefaultAsync(m => m.FamilyId == family.FamilyId && m.UserId == mother.Id);
         if (member != null) member.Relationship = "mother";
 

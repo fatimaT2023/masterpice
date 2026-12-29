@@ -16,7 +16,7 @@
 @media(max-width:560px){.specialist-video :is(.content-card,.schedule-card,.settings-card,.form-panel,.profile-card){border-radius:20px}}
 
 /* Quiet, static workspace background across the specialist cycle. */
-html body.specialist-video{--specialist-workspace-background:radial-gradient(ellipse at 8% 12%,rgba(152,216,207,.28),transparent 52%),radial-gradient(ellipse at 96% 80%,rgba(199,186,232,.24),transparent 52%),linear-gradient(150deg,#f8fafb,#f2f6f7);background:#f5f7f8;isolation:isolate}
+html body.specialist-video{--specialist-workspace-background:radial-gradient(ellipse at 4% 14%,rgba(134,214,194,.5),transparent 46%),radial-gradient(ellipse at 97% 86%,rgba(186,170,232,.42),transparent 48%),radial-gradient(ellipse at 99% 22%,rgba(255,190,166,.4),transparent 36%),radial-gradient(ellipse at 2% 92%,rgba(160,204,240,.4),transparent 42%),linear-gradient(150deg,#f8fafb,#f2f6f7);background:#f5f7f8;isolation:isolate}
 body.specialist-video>.specialist-static-background{
  position:fixed;inset:0;z-index:-1;pointer-events:none;
  background:var(--specialist-workspace-background);

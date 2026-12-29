@@ -1,5 +1,5 @@
 /* "My child" page. Same glass, fonts and child colours as the parent home. */
-.profile-tidy{--cp:var(--child-theme-accent,#28675f);--cp-rgb:var(--child-theme-rgb,40,103,95);--cp-ink:color-mix(in srgb,var(--cp) 38%,#16211f);--cp-muted:color-mix(in srgb,var(--cp) 30%,#55605e)}
+.profile-tidy{--cp:var(--child-theme-accent,#1f6c59);--cp-rgb:var(--child-theme-rgb,40,103,95);--cp-ink:color-mix(in srgb,var(--cp) 38%,#16211f);--cp-muted:color-mix(in srgb,var(--cp) 30%,#55605e)}
 .profile-tidy main.main-content{display:block!important;padding-bottom:40px!important}
 .profile-tidy main .parent-records-tabs{margin:0 0 18px!important}
 .profile-tidy #profileContent{display:grid;gap:18px!important}

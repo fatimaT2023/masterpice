@@ -38,9 +38,9 @@
         <h1>@(plan ? T("Your family is on Plus", "عيلتكم صارت على Plus") : T("Paid. Your appointment is confirmed", "اندفع، وموعدكم تأكد"))</h1>
         <p>@(plan ? T("Thank you. Everything is open now.", "شكرًا إلكم. كل إشي انفتح.") : T("Thank you. The specialist can see it now.", "شكرًا إلكم. المختص بيشوف هالشي هلأ."))</p>
         <dl class="bk-rows">
-          <div><dt>@T("Paid", "المبلغ")</dt><dd>@T(Number(Model.Payment!.Amount) + " JOD", Number(Model.Payment.Amount) + " دينار")</dd></div>
+          @if (!plan) { <div><dt>@T("Paid", "المبلغ")</dt><dd>@T(Number(Model.Payment!.Amount) + " JOD", Number(Model.Payment.Amount) + " دينار")</dd></div> }
           <div><dt>@T("With", "عن طريق")</dt><dd>@T("PayPal, trial payment", "PayPal، دفع تجريبي")</dd></div>
-          <div><dt>@T("In dollars", "بالدولار")</dt><dd dir="ltr">$@Number(Model.Attempt?.ChargedAmount, "0.00")</dd></div>
+          <div><dt>@(plan ? T("Paid", "المبلغ") : T("In dollars", "بالدولار"))</dt><dd dir="ltr">$@Number(Model.Attempt?.ChargedAmount, "0.00")</dd></div>
           <div><dt>@T("Payment number", "رقم الدفعة")</dt><dd dir="ltr">@Model.Payment.Reference</dd></div>
         </dl>
         <div class="bk-actions">

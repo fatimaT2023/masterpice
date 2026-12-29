@@ -27,8 +27,8 @@ public static partial class DarkCss
         var request = context.Request;
         var path = request.Path.Value ?? "";
         var colour = SiteColours.Current;
-        // dark.css is written for dark mode already; it only follows the colours of the site.
-        var dark = (IsDark(request) || request.Query["m"] == "dark") && !path.EndsWith("/dark.css", StringComparison.OrdinalIgnoreCase);
+        // dark.css is written for dark mode already, and a *.scene.css file draws its own day and night; it only follows the colours of the site.
+        var dark = (IsDark(request) || request.Query["m"] == "dark") && !path.EndsWith("/dark.css", StringComparison.OrdinalIgnoreCase) && !path.EndsWith(".scene.css", StringComparison.OrdinalIgnoreCase);
         if (!HttpMethods.IsGet(request.Method) || !path.EndsWith(".css", StringComparison.OrdinalIgnoreCase)
             || path.StartsWith("/lib/", StringComparison.OrdinalIgnoreCase) || !(dark || colour.Hue != null)
             || app.Environment.WebRootFileProvider.GetFileInfo(path) is not { Exists: true } file)

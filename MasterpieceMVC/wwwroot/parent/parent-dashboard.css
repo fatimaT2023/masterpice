@@ -11,8 +11,8 @@
   --line: #F3E5CB;
   --line-strong: #E6D1A8;
 
-  --sage: var(--theme-primary,#0b7a75);
-  --sage-deep: var(--theme-primary-deep,#075e5a);
+  --sage: var(--theme-primary,#0b7d68);
+  --sage-deep: var(--theme-primary-deep,#0a5f4f);
   --on-sage: #FFFFFF;
   --sage-tint: var(--theme-primary-tint,#d4f3ea);
 
@@ -759,7 +759,7 @@ button {
   background: var(--sage-deep);
 
   box-shadow:
-    0 12px 25px rgba(7,94,90,.18);
+    0 12px 25px rgba(10,95,79,.18);
 }
 
 .primary-button:hover {

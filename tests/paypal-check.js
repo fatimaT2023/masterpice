@@ -96,7 +96,7 @@ async function signUp(name, email, role) { const c = client(), tk = await c.toke
     r = await pay('subscription', FAM, p1, 'bad'); check('needs the form token', r.status === 400, r.status);
     r = await pay('subscription', FAM, p2, O); check('another family cannot pay for this plan', r.status === 200 && !orders.size, r.status);
     r = await pay('subscription', FAM); let id = order(r), o = orders.get(id);
-    check('5 JOD is asked as 7.05 dollars and the family goes to PayPal', r.status === 302 && r.headers.get('location').startsWith(GATE + '/checkoutnow') && o?.unit.amount.value === '7.05' && o.unit.amount.currency_code === 'USD', JSON.stringify(o));
+    check('Plus is asked as 20 dollars and the family goes to PayPal', r.status === 302 && r.headers.get('location').startsWith(GATE + '/checkoutnow') && o?.unit.amount.value === '20.00' && o.unit.amount.currency_code === 'USD', JSON.stringify(o));
     check('PayPal is told nothing about the family', !/d7p|Karma|D7p/i.test(JSON.stringify(o.unit)), JSON.stringify(o.unit));
     r = await p1.req('/Parent/PayPalReturn?token=' + id); check('coming back without approving pays nothing', (await text(r)).includes('not approved') && paid() === 0);
     const back = await approve({ headers: new Headers({ location: GATE + '/checkoutnow?token=' + id }) });
@@ -104,7 +104,7 @@ async function signUp(name, email, role) { const c = client(), tk = await c.toke
     r = await p2.req(back); check("another parent cannot finish someone's payment", (await text(r)).includes('did not go through') && paid() === 0 && !o.taken);
     const both = await Promise.all([p1.req(back), p1.req(back)]), pages = await Promise.all(both.map(text));
     check('Plus paid once, though the address opened twice at once', pages.every(x => x.includes('Your family is on Plus') && x.includes('عيلتكم صارت على Plus')) && paid() === 1 && count(`Subscriptions s join Families f on f.FamilyId=s.FamilyId where f.UserId='${P1}'`) === 1, paid() + pages.map(x => (x.match(/<h1>.*/) || [])[0]));
-    check('saved as PayPal, in dinars, with the dollars kept', count(`Payments where UserId='${P1}' and Method='paypal' and Amount=5 and Currency='JOD' and Reference='PAY${id}'`) === 1 && count(`PaymentAttempts where MessageId='${id}' and Status='completed' and ChargedAmount=7.05 and ChargedCurrency='USD' and PaymentId is not null`) === 1);
+    check('saved as PayPal, in dinars, with the dollars kept', count(`Payments where UserId='${P1}' and Method='paypal' and Amount=14.18 and Currency='JOD' and Reference='PAY${id}'`) === 1 && count(`PaymentAttempts where MessageId='${id}' and Status='completed' and ChargedAmount=20 and ChargedCurrency='USD' and PaymentId is not null`) === 1);
     r = await p1.req(back); check('reloading shows the same receipt', (await text(r)).includes('PAY' + id) && paid() === 1);
     r = await pay('subscription', FAM); check('no second Plus payment while active', r.status === 200 && (await text(r)).includes('already has an active'));
 

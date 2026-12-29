@@ -25,10 +25,10 @@
     return { ...paid, messageId: started.messageId, instructionId: started.instructionId, environment: started.environment };
   }
   // The second way to pay: a copy of the form in Views/Parent/_PayPalForm.cshtml, or null when the site has no PayPal keys.
-  // The server prices it again; the dollars here are only shown.
-  function payPal(kind, target, dinars, say) {
+  // The server prices it again; the dollars here are only shown. exact: a price that is already in dollars.
+  function payPal(kind, target, dinars, say, exact) {
     const made = document.getElementById('payPalForm'); if (!made) return null;
-    const form = made.content.firstElementChild.cloneNode(true), button = form.querySelector('button'), dollars = '$' + (Math.round(dinars * made.dataset.rate / 10 + 1e-6) / 100).toFixed(2);
+    const form = made.content.firstElementChild.cloneNode(true), button = form.querySelector('button'), dollars = '$' + (exact ?? Math.round(dinars * made.dataset.rate / 10 + 1e-6) / 100).toFixed(2);
     form.elements.kind.value = kind; form.elements.target.value = target || '';
     button.textContent = say('Pay with PayPal', 'ادفعوا بـ PayPal');
     form.querySelector('small').textContent = say('PayPal takes dollars: ' + dollars, 'PayPal بياخذ بالدولار: ' + dollars);

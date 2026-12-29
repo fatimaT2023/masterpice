@@ -47,9 +47,9 @@ public partial class StaffAssistantService(ApplicationDbContext db, BookingServi
     private static readonly (string Intent, string Means)[] AdminIntents =
     [
         ("overview", "what needs attention, platform numbers, how many users"), ("pending_specialists", "specialists waiting for approval, approve or reject a specialist"),
-        ("tickets", "open support requests"), ("refunds", "refunds that are due"), ("payouts", "transfers due to specialists"),
+        ("tickets", "open support requests"), ("refunds", "refunds that are due"), ("payouts", "monthly transfers due to specialists"),
         ("revenue", "revenue, income, commission earned"), ("today", "today's appointments"), ("find_person", "look up a user or specialist"),
-        ("payout", "ACTION: mark a specialist transfer as done"), ("refund", "ACTION: mark a refund as done"),
+        ("payout", "send the monthly transfers to specialists"), ("refund", "ACTION: mark a refund as done"),
         ("suspend", "ACTION: suspend a specialist"), ("reactivate", "ACTION: reactivate a suspended specialist"),
         ("activate_account", "ACTION: activate a deactivated user account"), ("deactivate_account", "ACTION: deactivate a user account"),
         ("commission", "ACTION: change the commission percentage"), ("ticket_reply", "ACTION: reply to a support request"),
@@ -307,7 +307,7 @@ public partial class StaffAssistantService(ApplicationDbContext db, BookingServi
                 var waiting = await db.Specialists.CountAsync(s => s.VerificationStatus == "pending");
                 var tickets = await db.SupportTickets.CountAsync(t => t.Status != "resolved");
                 var refunds = await db.Payments.CountAsync(p => p.Status == "refund_pending");
-                var payouts = await db.Payments.CountAsync(p => p.Status == "paid" && p.PayoutStatus == "pending");
+                var payouts = await db.PayoutStatements.CountAsync(s => s.Status == "ready" || s.Status == "failed");
                 var links = new List<Link>();
                 if (waiting > 0) links.Add(P("specialist-approvals"));
                 if (tickets > 0) links.Add(P("support-requests"));
@@ -357,26 +357,30 @@ public partial class StaffAssistantService(ApplicationDbContext db, BookingServi
                 return list.Count == 0 ? Say(r.T($"No account matches “{r.Who}”. Try the e-mail or the name as it was registered.", $"ما في حساب مطابق لـ «{r.Who}». جرّبوا الإيميل أو الاسم متل ما انسجّل."), P("users-management"))
                     : Say(r.T("I found:", "لقيت:") + Lines(list.Take(Shown).Select(u => u.FullName + " — " + u.Email + " · " + r.T(u.Status == "inactive" ? "inactive" : "active", u.Status == "inactive" ? "موقوف" : "فعّال"))) + More(list.Count, r), P("users-management"));
             }
-            case "payouts" or "payout" or "refunds" or "refund":
+            case "payouts" or "payout":
             {
-                var refund = r.Intent.StartsWith("refund");
+                var due = await db.PayoutStatements.AsNoTracking().Where(s => s.Status == "ready" || s.Status == "failed").OrderBy(s => s.Month).Select(s => new { s.Specialist.User.FullName, s.Amount }).ToListAsync();
+                return due.Count == 0 ? Say(r.T("No monthly transfer is waiting for you.", "ما في تحويلات شهرية بتستناكم."), P("billing-management"))
+                    : Say(r.T("Monthly transfers to send. Open Finance to send them with PayPal:", "تحويلات شهرية لازم تنبعت. افتحوا المالية لتبعتوها عن طريق PayPal:") + Lines(due.Take(Shown).Select(s => s.FullName + " — " + Money(s.Amount, r))) + More(due.Count, r), P("billing-management"));
+            }
+            case "refunds" or "refund":
+            {
                 var list = await db.Payments.AsNoTracking().Include(p => p.User).Include(p => p.Booking!).ThenInclude(b => b.Specialist).ThenInclude(s => s.User)
-                    .Where(p => p.BookingId != null && (refund ? p.Status == "refund_pending" : p.Status == "paid" && p.PayoutStatus == "pending" && p.Booking!.Status == BookingService.Completed))
+                    .Where(p => p.BookingId != null && p.Status == "refund_pending")
                     .OrderBy(p => p.PaidAt).ToListAsync();
-                if (list.Count == 0) return Say(refund ? r.T("No refund is due.", "ما في استرجاعات مستحقة.") : r.T("No transfer is due to a specialist.", "ما في تحويلات مستحقة للمختصين."), P("billing-management"));
-                string Name(Payment p) => refund ? p.User.FullName : p.Booking!.Specialist.User.FullName;
+                if (list.Count == 0) return Say(r.T("No refund is due.", "ما في استرجاعات مستحقة."), P("billing-management"));
+                string Name(Payment p) => p.User.FullName;
                 var (found, note) = Match(list, r, Name);
                 if (found.Count == 0) return NoMatch(r, P("billing-management"));
-                return new Answer(200, note + (refund ? r.T("Refunds due. This only records a refund you already sent:", "استرجاعات مستحقة. الزر بيسجّل بس إنكم رجّعتوا المبلغ:")
-                        : r.T("Transfers due. This only records a transfer you already sent:", "تحويلات مستحقة. الزر بيسجّل بس إنكم حوّلتوا المبلغ:")) + More(found.Count, r),
+                return new Answer(200, note + r.T("Refunds due. This only records a refund you already sent:", "استرجاعات مستحقة. الزر بيسجّل بس إنكم رجّعتوا المبلغ:") + More(found.Count, r),
                     found.Take(Shown).Select(p =>
                     {
-                        var amount = Money(refund ? p.Amount : p.SpecialistNet, r);
-                        var change = new JsonObject { ["id"] = p.Booking!.ClientId, ["sessionPayment"] = refund ? new JsonObject { ["status"] = "refunded" } : new JsonObject { ["payoutStatus"] = "transferred" } };
+                        var amount = Money(p.Amount, r);
+                        var change = new JsonObject { ["id"] = p.Booking!.ClientId, ["sessionPayment"] = new JsonObject { ["status"] = "refunded" } };
                         return new Card(Name(p) + " — " + amount, r.T("Session on ", "جلسة ") + Day(p.Booking.SessionDate, r) + "\n" + p.Reference,
                         [
-                            new CardAction(refund ? r.T("Record refund", "سجّل الاسترجاع") : r.T("Record transfer", "سجّل التحويل"), "/admin/data/booking", new() { ["json"] = change.ToJsonString() },
-                                refund ? r.T($"Refund of {amount} recorded.", $"انسجّل استرجاع {amount}.") : r.T($"Transfer of {amount} recorded.", $"انسجّل تحويل {amount}."))
+                            new CardAction(r.T("Record refund", "سجّل الاسترجاع"), "/admin/data/booking", new() { ["json"] = change.ToJsonString() },
+                                r.T($"Refund of {amount} recorded.", $"انسجّل استرجاع {amount}."))
                         ]);
                     }).ToList(), [P("billing-management")]);
             }

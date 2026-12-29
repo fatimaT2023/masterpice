@@ -96,7 +96,7 @@
   accept:{by:'specialist',from:['pending']},reject:{by:'specialist',from:['pending']},propose:{by:'specialist',from:['pending','accepted']},complete:{by:'specialist',from:['accepted']},
   cancel:{by:'parent',from:['pending','accepted','reschedule_proposed']},acceptProposal:{by:'parent',from:['reschedule_proposed']},declineProposal:{by:'parent',from:['reschedule_proposed']},pay:{by:'parent',from:['accepted']},review:{by:'parent',from:['completed']}
  };
- function act(id,action,{actor,specialistId=null,childIds=null,reason='',date=null,time=null,note='',payment=null,rating=null,comment=''}={},storage=RafiqData){
+ function act(id,action,{actor,specialistId=null,childIds=null,reason='',date=null,time=null,note='',payment=null,rating=null,comment='',showName=false}={},storage=RafiqData){
   const rule=allowed[action];if(!rule)throw err('Unknown action.','إجراء غير معروف.');
   if(actor!==rule.by)throw err('This action is not available for your role.','هالإجراء مش متاح لدوركم.');
   const rows=read(storage),b=rows.find(x=>x.id===id);if(!b)throw err('This appointment was not found. Reload and try again.','ما لقينا الموعد. حدّثوا الصفحة وجرّبوا.');
@@ -113,7 +113,7 @@
   if(action==='acceptProposal'){const pr=b.proposal;validateSlot(pr.date,pr.time);b.date=pr.date;b.dateLabel=pr.date;b.time=pr.time;b.status='confirmed';b.acceptedAt=at;b.proposal={...pr,acceptedAt:at};if(b.sessionPayment&&b.sessionPayment.status==='pending')b.sessionPayment.status='due';Object.assign(entry,{date:pr.date,time:pr.time});}
   if(action==='declineProposal'){b.status='cancelled';b.cancelledBy='parent';b.cancelledAt=at;b.cancelReason='Declined the proposed time';b.proposal={...b.proposal,declinedAt:at};if(b.sessionPayment&&!isPaid(b)){b.sessionPayment.status='not_charged';b.sessionPayment.payoutStatus='not_due';}}
   if(action==='pay'){if(!payment||payment.status!=='paid')throw err('The demo payment was not completed.','الدفع التجريبي ما اكتمل.');b.sessionPayment={...(b.sessionPayment||{}),...payment,status:'paid',payoutStatus:'held'};b.paidAt=at;}
-  if(action==='review'){if(b.review)throw err('You already rated this session.','قيّمتوا هالجلسة من قبل.');const stars=Number(rating);if(!Number.isInteger(stars)||stars<1||stars>5)throw err('Choose a rating from 1 to 5 stars.','اختاروا تقييم من ١ لـ ٥ نجوم.','rating');const words=String(comment||'').trim();if(words.length>1000)throw err('Keep the comment under 1000 characters.','خلّوا التعليق أقل من ١٠٠٠ حرف.','comment');b.review={rating:stars,comment:words,createdAt:at};}
+  if(action==='review'){if(b.review)throw err('You already rated this session.','قيّمتوا هالجلسة من قبل.');const stars=Number(rating);if(!Number.isInteger(stars)||stars<1||stars>5)throw err('Choose a rating from 1 to 5 stars.','اختاروا تقييم من ١ لـ ٥ نجوم.','rating');const words=String(comment||'').trim();if(words.length>1000)throw err('Keep the comment under 1000 characters.','خلّوا التعليق أقل من ١٠٠٠ حرف.','comment');b.review={rating:stars,comment:words,showName:showName===true,createdAt:at};}
   b.updatedAt=at;b.history.push(entry);write(rows,storage);
   const who=b.specialistName||'The specialist',child=b.childName||'';
   const messages={

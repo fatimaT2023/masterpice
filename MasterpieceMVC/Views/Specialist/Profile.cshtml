@@ -6,125 +6,170 @@
     ViewData["BodyAttributes"] = @" class=""parent-cycle-video specialist-video""";
     var (me, f) = (Model.Me, Model.Form);
     var online = f.Types.Contains("online"); var inPerson = f.Types.Contains("in-person");
+    var (photo, parts) = (Model.Page.Photo, Model.Page.Parts);
+    Words title;
     // The saved certificates and room for two more.
     var certificates = f.Certificates.Concat([new(), new()]).Take(SpecialistPracticeService.MaxCertificates).ToList();
+}
+@functions {
+    static Microsoft.AspNetCore.Html.IHtmlContent Edit(bool done) => new Microsoft.AspNetCore.Html.HtmlContentBuilder()
+        .AppendHtml("<span class=\"pd-edit\">").AppendHtml(done ? new Words("Edit", "عدّل") : new Words("Add", "أضف")).AppendHtml("</span><span class=\"pd-shut\">").AppendHtml(new Words("Close", "أغلق")).AppendHtml("</span>");
 }
 @section Head {
 <partial name="_DayHead" />
 <link rel="stylesheet" href="/specialist/specialist-family.css" asp-append-version="true">
 <link rel="stylesheet" href="/specialist/specialist-own.css" asp-append-version="true">
-<title>Public profile | RAFIQ Specialist</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@@9..144,500..700,0..100&family=El+Messiri:wght@@500;600;700&display=swap">
+<link rel="stylesheet" href="/shared/specialist-profile.css" asp-append-version="true">
+<link rel="stylesheet" href="/shared/post-talk.css" asp-append-version="true">
+<title>Profile details | RAFIQ Specialist</title>
 }
 <div class="specialist-static-background" aria-hidden="true"></div>
 @await Component.InvokeAsync("StaffNav")
 <main class="main-content">
   <header class="topbar">
     <div class="topbar-left" data-no-translate>
-      <h1>@(new Words("Public profile", "الملف العام"))</h1>
-      <p>@(new Words("What families read before they choose you.", "ما تقرأه العائلات قبل أن تختارك."))</p>
+      <h1>@(new Words("Profile details", "بيانات الملف"))</h1>
+      <p>@(new Words("Press a line to change it, then save.", "اضغط على أي سطر لتعديله، ثم احفظ."))</p>
     </div>
+    <div class="ah-tools">@await Component.InvokeAsync("StaffNav", new { view = "Tabs" })</div>
   </header>
-  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
   <div class="page-body sd" data-no-translate>
     <partial name="_DayNote" />
-    <form class="sd-pair sd-own" method="post" enctype="multipart/form-data" data-keep>@Html.AntiForgeryToken()
-      <div class="sd-side">
-        <section class="sd-card sd-write" aria-labelledby="sdAbout">
-          <h2 id="sdAbout">@(new Words("About you", "عنك"))</h2>
-          <div class="sd-field">
-            <label for="sdBio">@(new Words("Introduce yourself", "عرّف بنفسك"))</label>
+    @{ var look = Model.Page.Look; }
+    <div class="pp-room po-page"><div class="pp" data-colour="@look.Colour" data-cover="@look.Cover" data-shape="@look.Shape" data-place="side">
+      <partial name="_ProfileCard" model="Model.Page" />
+      <div class="pd">
+      <form method="post" enctype="multipart/form-data" data-keep>@Html.AntiForgeryToken()
+        <section class="sd-card" aria-labelledby="pdYou">
+          <h2 id="pdYou">@(new Words("About you", "عنك"))</h2>
+          @{ title = new Words("Your photo", "صورتك"); }
+          <details class="pd-row @(parts["photo"] ? "is-done" : null)" id="pd-photo" open="@Model.Again">
+            <summary>@if (photo != null) { <img src="@photo" alt="" referrerpolicy="no-referrer"> } else { <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z"/></svg></i> }<span><strong>@title</strong><small>@(photo != null ? new Words("Families see it on your profile", "تراها العائلات في ملفك") : new Words("A face families can trust", "وجه تطمئن له العائلات"))</small></span><em>@Edit(parts["photo"])</em></summary>
+            <div class="pd-in">
+              <div class="sd-field"><label class="pt-hide" for="sdUpload">@title</label><p id="sdUploadHelp">@(new Words("PNG, JPEG or WebP, up to 500 KB.", "PNG أو JPEG أو WebP، حتى 500 كيلوبايت."))</p>
+            <input id="sdUpload" type="file" name="Upload" accept="image/png,image/jpeg,image/webp" aria-describedby="sdUploadHelp">
+              @if (photo?.StartsWith("data:") == true) { <label class="sd-tick"><input type="checkbox" name="RemovePhoto" value="true" checked="@f.RemovePhoto">@(new Words("Remove the photo I uploaded", "احذف الصورة التي رفعتها"))</label> }</div>
+              <div class="sd-field"><label for="sdPhotoLink">@(new Words("Or a link to a photo", "أو رابط صورة"))</label><input id="sdPhotoLink" type="url" name="Photo" value="@f.Photo" maxlength="1500" placeholder="https://" dir="ltr"></div>
+            </div>
+          </details>
+          @{ title = new Words("Introduce yourself", "عرّف بنفسك"); }
+          <details class="pd-row @(parts["bio"] ? "is-done" : null)" id="pd-bio" open="@Model.Again">
+            <summary><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20a8 8 0 0 1 16 0"/></svg></i><span><strong>@title</strong><small><bdi data-user-content>@f.Bio</bdi></small></span><em>@Edit(parts["bio"])</em></summary>
+            <div class="pd-in">
+              <div class="sd-field"><label class="pt-hide" for="sdBio">@(new Words("Introduce yourself", "عرّف بنفسك"))</label>
             <p id="sdBioHelp">@(new Words("Your experience and who you help. From 40 to 1200 characters.", "خبرتك ومن تساعد. من 40 إلى 1200 حرف."))</p>
-            <textarea id="sdBio" name="Bio" rows="5" required minlength="40" maxlength="1200" dir="auto" aria-describedby="sdBioHelp">@f.Bio</textarea>
-          </div>
-          <div class="sd-duo">
+            <textarea id="sdBio" name="Bio" rows="5" required minlength="40" maxlength="1200" dir="auto" aria-describedby="sdBioHelp">@f.Bio</textarea></div>
+            </div>
+          </details>
+          @{ title = new Words("Experience and price", "الخبرة والسعر"); }
+          <details class="pd-row @(parts["price"] ? "is-done" : null)" id="pd-price" open="@Model.Again">
+            <summary><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h18v11H3zM12 15a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM6 10v5M18 10v5"/></svg></i><span><strong>@title</strong><small>@Words.Years(f.Experience ?? 0) · @(f.Fee?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)) @(new Words("JOD a session", "دينار للجلسة"))</small></span><em>@Edit(parts["price"])</em></summary>
+            <div class="pd-in">
+              <div class="sd-duo">
             <div class="sd-field"><label for="sdYears">@(new Words("Years of experience", "سنوات الخبرة"))</label><input id="sdYears" type="number" name="Experience" value="@f.Experience" min="0" max="60" required></div>
             <div class="sd-field"><label for="sdFee">@(new Words("Fee for one session", "سعر الجلسة الواحدة"))</label><span class="sd-unit"><input id="sdFee" type="number" name="Fee" value="@f.Fee?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" min="1" max="500" step="0.01" required><span>@(new Words("JOD", "دينار"))</span></span></div>
           </div>
-          <div class="sd-duo">
-            <fieldset><legend>@(new Words("Sessions", "الجلسات"))</legend>
+            </div>
+          </details>
+          @{ title = new Words("A short video", "فيديو قصير"); }
+          <details class="pd-row is-done" id="pd-video" open="@Model.Again">
+            <summary><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h11v12H4zM15 10l5-3v10l-5-3z"/></svg></i><span><strong>@title</strong><small>@if (f.Video != null) { <bdi data-user-content>@f.Video</bdi> } else { @(new Words("Optional: say hello to families", "اختياري: سلّم على العائلات")) }</small></span><em>@Edit(f.Video != null)</em></summary>
+            <div class="pd-in">
+              <div class="sd-field"><label for="sdVideo">@(new Words("A short video link", "رابط فيديو قصير"))</label><input id="sdVideo" type="url" name="Video" value="@f.Video" maxlength="1500" placeholder="https://" dir="ltr"></div>
+            </div>
+          </details>
+        </section>
+
+        <section class="sd-card" aria-labelledby="pdWork">
+          <h2 id="pdWork">@(new Words("How you work", "طريقة عملك"))</h2>
+          @{ title = new Words("Sessions", "الجلسات"); }
+          <details class="pd-row @(parts["sessions"] ? "is-done" : null)" id="pd-sessions" open="@Model.Again">
+            <summary><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg></i><span><strong>@title</strong><small>@if (online) { @(new Words("Online", "عن بُعد")) <text> · </text> } @if (inPerson) { @(new Words("In person", "حضوري")) <text> · </text> } @if (f.AgeGroups != null || f.Duration != null) { <bdi data-user-content>@(string.Join(" · ", new[] { f.AgeGroups, f.Duration }.OfType<string>()))</bdi> } else { @(new Words("add the ages and the length", "أضف الأعمار والمدة")) }</small></span><em>@Edit(parts["sessions"])</em></summary>
+            <div class="pd-in">
+              <div class="sd-duo">
+<fieldset><legend>@(new Words("Sessions", "الجلسات"))</legend>
               <label class="sd-chip"><input type="checkbox" name="Types" value="online" checked="@online">@(new Words("Online", "عن بُعد"))</label>
               <label class="sd-chip"><input type="checkbox" name="Types" value="in-person" checked="@inPerson">@(new Words("In person", "حضوري"))</label>
             </fieldset>
-            <fieldset><legend>@(new Words("Languages", "اللغات"))</legend>
+<fieldset><legend>@(new Words("Languages", "اللغات"))</legend>
               <label class="sd-chip"><input type="checkbox" name="Languages" value="ar" checked="@f.Languages.Contains("ar")">@(new Words("Arabic", "العربية"))</label>
               <label class="sd-chip"><input type="checkbox" name="Languages" value="en" checked="@f.Languages.Contains("en")">@(new Words("English", "الإنجليزية"))</label>
             </fieldset>
-          </div>
-        </section>
-
-        <section class="sd-card sd-write" aria-labelledby="sdWork">
-          <h2 id="sdWork">@(new Words("How you work with families", "طريقة عملك مع العائلات"))</h2>
-          <div class="sd-field"><label for="sdApproach">@(new Words("With children and parents", "مع الأطفال والأهل"))</label><textarea id="sdApproach" name="Approach" rows="3" maxlength="1500" dir="auto">@f.Approach</textarea></div>
-          <div class="sd-field"><label for="sdFirst">@(new Words("What happens in the first session", "ما يحدث في الجلسة الأولى"))</label><textarea id="sdFirst" name="FirstSession" rows="3" maxlength="1500" dir="auto">@f.FirstSession</textarea></div>
-          <div class="sd-duo">
-            <div class="sd-field"><label for="sdAges">@(new Words("Ages you work with", "الأعمار التي تعمل معها"))</label><input id="sdAges" name="AgeGroups" value="@f.AgeGroups" maxlength="200" dir="auto"></div>
-            <div class="sd-field"><label for="sdLength">@(new Words("Session length", "مدة الجلسة"))</label><input id="sdLength" name="Duration" value="@f.Duration" maxlength="200" dir="auto"></div>
-          </div>
-          <div class="sd-field"><label for="sdPlace">@(new Words("Your clinic and its place", "عيادتك ومكانها"))</label><input id="sdPlace" name="Clinic" value="@f.Clinic" maxlength="300" dir="auto"></div>
-          <div class="sd-field"><label for="sdCancel">@(new Words("If the family needs to cancel", "إذا احتاجت العائلة إلى الإلغاء"))</label><textarea id="sdCancel" name="Cancellation" rows="2" maxlength="1500" dir="auto">@f.Cancellation</textarea></div>
-        </section>
-
-        <section class="sd-card sd-write" aria-labelledby="sdMedia">
-          <h2 id="sdMedia">@(new Words("Photo, video and certificates", "الصورة والفيديو والشهادات"))</h2>
-          <div class="sd-field">
-            <label for="sdUpload">@(new Words("Your photo", "صورتك"))</label>
-            <p id="sdUploadHelp">@(new Words("PNG, JPEG or WebP, up to 500 KB.", "PNG أو JPEG أو WebP، حتى 500 كيلوبايت."))</p>
-            <input id="sdUpload" type="file" name="Upload" accept="image/png,image/jpeg,image/webp" aria-describedby="sdUploadHelp">
-            @if (Model.Photo?.StartsWith("data:") == true) { <label class="sd-tick"><input type="checkbox" name="RemovePhoto" value="true" checked="@f.RemovePhoto">@(new Words("Remove the photo I uploaded", "احذف الصورة التي رفعتها"))</label> }
-          </div>
-          <div class="sd-duo">
-            <div class="sd-field"><label for="sdPhotoLink">@(new Words("Or a link to a photo", "أو رابط صورة"))</label><input id="sdPhotoLink" type="url" name="Photo" value="@f.Photo" maxlength="1500" placeholder="https://" dir="ltr"></div>
-            <div class="sd-field"><label for="sdVideo">@(new Words("A short video link", "رابط فيديو قصير"))</label><input id="sdVideo" type="url" name="Video" value="@f.Video" maxlength="1500" placeholder="https://" dir="ltr"></div>
-          </div>
-          <details class="sd-extra" open="@(f.Certificates.Count > 0)">
-            <summary>@(new Words("Certificates families can open", "شهادات يمكن للعائلات فتحها"))</summary>
-            <p>@(new Words("A title and a public link for each. To remove one, clear both.", "عنوان ورابط عام لكل شهادة. لحذف شهادة امسح الاثنين."))</p>
-            @for (var i = 0; i < certificates.Count; i++)
-            {
-              var c = certificates[i];
-              <div class="sd-duo" role="group" aria-label="Certificate @(i + 1) / شهادة @(i + 1)">
-                <div class="sd-field"><label for="sdCert@(i)">@(new Words("Title", "العنوان"))</label><input id="sdCert@(i)" name="Certificates[@i].Title" value="@c.Title" maxlength="160" dir="auto"></div>
-                <div class="sd-field"><label for="sdCertLink@(i)">@(new Words("Link", "الرابط"))</label><input id="sdCertLink@(i)" name="Certificates[@i].Url" value="@c.Url" placeholder="https://" dir="ltr"></div>
+</div>
+              <div class="sd-duo">
+                <div class="sd-field"><label for="sdAges">@(new Words("Ages you work with", "الأعمار التي تعمل معها"))</label><input id="sdAges" name="AgeGroups" value="@f.AgeGroups" maxlength="200" dir="auto"></div>
+                <div class="sd-field"><label for="sdLength">@(new Words("Session length", "مدة الجلسة"))</label><input id="sdLength" name="Duration" value="@f.Duration" maxlength="200" dir="auto"></div>
               </div>
-            }
+              <div class="sd-field"><label for="sdPlace">@(new Words("Your clinic and its place", "عيادتك ومكانها"))</label><input id="sdPlace" name="Clinic" value="@f.Clinic" maxlength="300" dir="auto"></div>
+            </div>
+          </details>
+          @{ title = new Words("With children and parents", "مع الأطفال والأهل"); }
+          <details class="pd-row @(parts["approach"] ? "is-done" : null)" id="pd-approach" open="@Model.Again">
+            <summary><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.500A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.500C20 15 12 20 12 20z"/></svg></i><span><strong>@title</strong><small>@if (f.Approach != null) { <bdi data-user-content>@f.Approach</bdi> } else { @(new Words("Nothing written yet", "لا شيء بعد")) }</small></span><em>@Edit(parts["approach"])</em></summary>
+            <div class="pd-in">
+              <div class="sd-field"><label class="pt-hide" for="sdApproach">@title</label><p id="sdApproachHelp">@(new Words("How do you play, talk and share the work with the family?", "كيف تلعب وتتكلم وتشارك العائلة؟"))</p><textarea id="sdApproach" name="Approach" rows="4" maxlength="1500" dir="auto" aria-describedby="sdApproachHelp">@f.Approach</textarea></div>
+            </div>
+          </details>
+          @{ title = new Words("The first session", "الجلسة الأولى"); }
+          <details class="pd-row @(parts["first"] ? "is-done" : null)" id="pd-first" open="@Model.Again">
+            <summary><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"/></svg></i><span><strong>@title</strong><small>@if (f.FirstSession != null) { <bdi data-user-content>@f.FirstSession</bdi> } else { @(new Words("Nothing written yet", "لا شيء بعد")) }</small></span><em>@Edit(parts["first"])</em></summary>
+            <div class="pd-in">
+              <div class="sd-field"><label class="pt-hide" for="sdFirst">@title</label><p id="sdFirstHelp">@(new Words("What happens, and what should the family bring?", "ماذا يحدث، وماذا تُحضر العائلة؟"))</p><textarea id="sdFirst" name="FirstSession" rows="4" maxlength="1500" dir="auto" aria-describedby="sdFirstHelp">@f.FirstSession</textarea></div>
+            </div>
+          </details>
+          @{ title = new Words("Changing or cancelling", "تغيير الموعد أو إلغاؤه"); }
+          <details class="pd-row @(parts["cancel"] ? "is-done" : null)" id="pd-cancel" open="@Model.Again">
+            <summary><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.200M4 4v4h4M12 8v4l3 2"/></svg></i><span><strong>@title</strong><small>@if (f.Cancellation != null) { <bdi data-user-content>@f.Cancellation</bdi> } else { @(new Words("Nothing written yet", "لا شيء بعد")) }</small></span><em>@Edit(parts["cancel"])</em></summary>
+            <div class="pd-in">
+              <div class="sd-field"><label class="pt-hide" for="sdCancel">@title</label><p id="sdCancelHelp">@(new Words("For example: tell me a day before.", "مثلًا: أخبرني قبل يوم."))</p><textarea id="sdCancel" name="Cancellation" rows="3" maxlength="1500" dir="auto" aria-describedby="sdCancelHelp">@f.Cancellation</textarea></div>
+            </div>
           </details>
         </section>
-        <div class="sd-save sd-bar"><button class="practice-btn primary">@(new Words("Save the profile", "احفظ الملف"))</button></div>
-      </div>
 
-      <aside class="sd-side">
-        <section class="sd-card sd-seen" aria-labelledby="sdSeen">
-          <h2 id="sdSeen">@(new Words("What families see now", "ما تراه العائلات الآن"))</h2>
-          @if (Model.Photo != null) { <img src="@Model.Photo" alt="" width="96" height="96" referrerpolicy="no-referrer"> }
-          else { <span class="sd-face" aria-hidden="true" data-user-content>@MasterpieceMVC.ViewComponents.StaffNavViewComponent.Initials(me.User.FullName)</span> }
-          <h3 data-user-content>@me.User.FullName</h3>
-          <p>@(new Words(me.Specialty.NameEn, me.Specialty.NameAr))</p>
-          @if (Model.Reviews > 0) { <p class="sd-stars"><b>★ @Model.Rating.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)</b> · @(new Words("Reviews: " + Model.Reviews, "التقييمات: " + Model.Reviews))</p> }
-          <p class="sd-words" data-user-content>@me.Bio</p>
-          <dl class="sd-facts">
-            <div><dt>@(new Words("Experience", "الخبرة"))</dt><dd>@Words.Years(me.ExperienceYears)</dd></div>
-            <div><dt>@(new Words("One session", "الجلسة الواحدة"))</dt><dd>@me.SessionFee.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) @(new Words("JOD", "دينار"))</dd></div>
-            <div><dt>@(new Words("Sessions", "الجلسات"))</dt><dd>@(me.OffersOnline && me.OffersInPerson ? new Words("Online and in person", "عن بُعد وحضوري") : me.OffersOnline ? new Words("Online", "عن بُعد") : new Words("In person", "حضوري"))</dd></div>
-          </dl>
-          @if (Model.Missing.Count > 0)
-          {
-            <h3>@(new Words("Families would also like to read", "تحب العائلات أن تقرأ أيضًا"))</h3>
-            <ul class="sd-lack">@foreach (var m in Model.Missing) { <li>@m</li> }</ul>
-          }
-        </section>
-        <section class="sd-card" aria-labelledby="sdChecked">
-          <h2 id="sdChecked">@(new Words("Checked by Rafiq", "تحقق منها رفيق"))</h2>
-          <dl class="sd-facts">
+        <section class="sd-card" aria-labelledby="pdProof">
+          <h2 id="pdProof">@(new Words("Certificates", "الشهادات"))</h2>
+          @{ title = new Words("Certificates families can open", "شهادات يمكن للعائلات فتحها"); }
+          <details class="pd-row @(parts["papers"] ? "is-done" : null)" id="pd-papers" open="@Model.Again">
+            <summary><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/></svg></i><span><strong>@title</strong><small>@(f.Certificates.Count(c => !c.IsEmpty) is > 0 and var n ? new Words("Added: " + n, "المضافة: " + n) : new Words("A picture or a link", "صورة أو رابط"))</small></span><em>@Edit(parts["papers"])</em></summary>
+            <div class="pd-in">
+              <p>@(new Words("A title for each, with a picture (up to 4 MB) or a public link. Cover your national number first.", "عنوان لكل شهادة، مع صورة (حتى 4 ميجابايت) أو رابط عام. غطِّ رقمك الوطني أولًا."))</p>
+              @for (var i = 0; i < certificates.Count; i++)
+            {
+              var c = certificates[i];
+              <div class="sd-duo pd-paper" role="group" aria-label="Certificate @(i + 1) / شهادة @(i + 1)">
+                <div class="sd-field"><label for="sdCert@(i)">@(new Words("Title", "العنوان"))</label><input id="sdCert@(i)" name="Certificates[@i].Title" value="@c.Title" maxlength="160" dir="auto"></div>
+                @if (PublicProfileModel.IsCertificatePicture(c.Url))
+                {
+                  <div class="sd-field sd-cert"><input type="hidden" name="Certificates[@i].Url" value="@c.Url"><img src="@c.Url" alt=""><label class="sd-tick"><input type="checkbox" name="Certificates[@i].Remove" value="true">@(new Words("Remove", "احذفها"))</label></div>
+                }
+                else
+                {
+                  <div class="sd-field"><label for="sdCertLink@(i)">@(new Words("Link", "الرابط"))</label><input id="sdCertLink@(i)" name="Certificates[@i].Url" value="@c.Url" placeholder="https://" dir="ltr"></div>
+                  <div class="sd-field sd-cert-file"><label for="sdCertFile@(i)">@(new Words("Or a picture", "أو صورة"))</label><input id="sdCertFile@(i)" type="file" name="Certificates[@i].File" accept="image/png,image/jpeg,image/webp"></div>
+                }
+              </div>
+            }
+            </div>
+          </details>
+          <details class="pd-row is-done" id="pd-checked">
+            <summary><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.500 8-7 10-3.500-2-7-5-7-10V6zM9 12l2 2 4-4"/></svg></i><span><strong>@(new Words("Checked by Rafiq", "تحقق منها رفيق"))</strong><small><bdi data-user-content>@me.Qualification</bdi></small></span><em><span class="pd-edit">@(new Words("View", "اعرض"))</span><span class="pd-shut">@(new Words("Close", "أغلق"))</span></em></summary>
+            <div class="pd-in">
+              <dl class="sd-facts">
             <div><dt>@(new Words("Qualification", "المؤهل"))</dt><dd data-user-content>@me.Qualification</dd></div>
             <div><dt>@(new Words("License number", "رقم الترخيص"))</dt><dd data-user-content>@me.LicenseNumber</dd></div>
             @if (me.ApprovedAt is { } since) { <div><dt>@(new Words("Approved on", "تاريخ الاعتماد"))</dt><dd>@Words.Date(DateOnly.FromDateTime(since), "d MMMM yyyy")</dd></div> }
           </dl>
-          <p>@(new Words("To change your name, specialty or license, write to the Help Center.", "لتغيير الاسم أو التخصص أو الترخيص، راسل مركز المساعدة."))</p>
-          <div class="sd-acts"><a class="practice-btn ghost" asp-controller="Public" asp-action="HelpCenter" asp-route-from="specialist">@(new Words("Help Center", "مركز المساعدة"))</a></div>
+              <p>@(new Words("To change your name, specialty or license, write to the Help Center.", "لتغيير الاسم أو التخصص أو الترخيص، راسل مركز المساعدة."))</p>
+              <div><a class="practice-btn ghost" asp-controller="Specialist" asp-action="HelpCenter">@(new Words("Help Center", "مركز المساعدة"))</a></div>
+            </div>
+          </details>
         </section>
-      </aside>
-    </form>
+        <div class="sd-save sd-bar"><button class="practice-btn primary">@(new Words("Save the profile", "احفظ الملف"))</button><p>@(new Words("You have changes that are not saved.", "لديك تغييرات لم تُحفظ."))</p></div>
+      </form>
+      </div>
+    </div></div>
   </div>
 </main>
 <partial name="_DayScripts" />

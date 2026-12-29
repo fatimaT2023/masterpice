@@ -1,0 +1,118 @@
+@using MasterpieceMVC.Services
+@model PayoutsModel
+@{
+    var n = 0;
+    var ready = Model.Ready;
+    var month = Words.Date(DateOnly.FromDateTime(DateTime.Now), "MMMM");
+    string Usd(decimal d) => "$" + d.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+}
+@* The monthly transfer to specialists (PayoutService). Every button is a form to AdminController.Payout. *@
+<section class="po" aria-labelledby="poTitle">
+  <header>
+    <div><h2 id="poTitle">@(new Words("Monthly transfers", "التحويلات الشهرية"))</h2><p>@PayoutService.Rule</p></div>
+    @if (Model.PayPal && ready.Count > 1) { <button type="button" class="practice-btn primary" popovertarget="poAll">@(new Words($"Send all {ready.Count}", $"حوّل للكل ({ready.Count})"))</button> }
+  </header>
+  @if (!Model.PayPal) { <p class="sd-note is-problem">@(new Words("PayPal is not set up on this computer, so transfers can only be recorded.", "PayPal غير مُعدّ على هذا الجهاز، فيمكن تسجيل التحويلات فقط.")) </p> }
+
+  @if (Model.Open.Count > 0)
+  {
+    <div class="ad-due">
+      @foreach (var s in Model.Open)
+      {
+        var box = "po" + n++;
+        <section class="sd-card po-card">
+          <p class="ad-kind"><b data-tone="@s.State.Tone">@s.State.Text</b></p>
+          <h2 data-user-content>@s.Name</h2>
+          <p class="po-sum"><strong class="ad-amount">@Words.Money(s.Amount)</strong> <span dir="ltr">≈ @Usd(s.Dollars)</span></p>
+          <p class="po-to">@if (s.PayPalEmail != null) { <span data-user-content dir="ltr">@s.PayPalEmail</span> } else { @(new Words("No PayPal email yet", "لا بريد PayPal بعد")) }</p>
+          @if (s.Why != null) { <p class="po-why">@s.Why</p> }
+          @if (s.Unclaimed) { <p class="po-why">@(new Words("PayPal has no account with this email. Take the money back, ask the specialist to correct the email, then send it again.", "لا يوجد حساب PayPal بهذا البريد. أرجع المبلغ، واطلب من الأخصائي تصحيح البريد، ثم أرسله من جديد."))</p> }
+          <details class="po-lines"><summary>@s.MonthName · @Words.Sessions(s.Lines.Count)</summary>
+            <ul>@foreach (var l in s.Lines) { <li><a href="@Url.Action("BookingRecord", new { id = l.BookingId })">@Words.Date(l.Date, "d MMMM")</a><span>@Words.Money(l.Net)</span></li> }</ul>
+          </details>
+          <div class="po-do">
+            @if (s.Status == "sending")
+            {
+              @if (s.Unclaimed) { <form method="post" action="@Url.Action("Payout")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@s.Id"><button class="practice-btn primary" name="what" value="back">@(new Words("Take it back", "أرجع المبلغ"))</button></form> }
+              <form method="post" action="@Url.Action("Payout")">@Html.AntiForgeryToken()<button class="practice-btn ghost" name="what" value="look">@(new Words("Check with PayPal", "اسأل PayPal"))</button></form>
+            }
+            else if (s.Answer == "question")
+            {
+              <a class="practice-btn primary" href="@Url.Action("TeamMessages", new { who = s.SpecialistId, statement = s.Id })">@(new Words("Read and answer", "اقرأ وأجب"))</a>
+              <form method="post" action="@Url.Action("Payout")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@s.Id"><button class="practice-btn ghost" name="what" value="settled">@(new Words("It is settled", "انحلّت"))</button></form>
+            }
+            else
+            {
+              @if (Model.PayPal && s.CanSend) { <button type="button" class="practice-btn primary" popovertarget="@box">@(s.Status == "failed" ? new Words("Try again", "حاول مرة أخرى") : new Words("Send with PayPal", "حوّل عبر PayPal"))</button> }
+              <a class="practice-btn ghost" href="@Url.Action("TeamMessages", new { who = s.SpecialistId, statement = s.Id })">@(new Words("Write", "راسله"))</a>
+            }
+          </div>
+          @if (s.Open && s.Answer != "question") { <button type="button" class="po-other" popovertarget="@(box)o">@(new Words("I sent it another way", "حوّلته بطريقة أخرى"))</button> }
+        </section>
+        @if (s.CanSend)
+        {
+          <div class="sd-pop" id="@box" popover>
+            <form method="post" action="@Url.Action("Payout")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@s.Id">
+              <h2>@(new Words("Send this transfer?", "هل ترسل هذا التحويل؟"))</h2>
+              <p class="ad-sum"><strong dir="ltr">@Usd(s.Dollars)</strong> @(new Words("to", "إلى")) <span data-user-content>@s.Name</span></p>
+              <p><span data-user-content dir="ltr">@s.PayPalEmail</span></p>
+              @if (s.Answer != "approved") { <p class="po-why">@(new Words("The specialist has not approved the statement yet.", "لم يوافق الأخصائي على الكشف بعد."))</p> }
+              <p>@(new Words("PayPal sends it from RAFIQ's account. It cannot be undone here.", "يرسله PayPal من حساب رفيق. لا يمكن التراجع عنه من هنا."))</p>
+              <div><button type="button" class="practice-btn ghost" popovertarget="@box" popovertargetaction="hide">@(new Words("Not yet", "ليس بعد"))</button><button class="practice-btn primary" name="what" value="send">@(new Words("Yes, send it", "نعم، أرسله"))</button></div>
+            </form>
+          </div>
+        }
+        @if (s.Open && s.Answer != "question")
+        {
+          <div class="sd-pop" id="@(box)o" popover>
+            <form method="post" action="@Url.Action("Payout")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@s.Id">
+              <h2>@(new Words("Did you send the money?", "هل أرسلت المبلغ؟"))</h2>
+              <p class="ad-sum"><strong>@Words.Money(s.Amount)</strong> @(new Words("to", "إلى")) <span data-user-content>@s.Name</span></p>
+              <p>@(new Words("For a specialist without PayPal. Send it from the bank first, then record it here. A record cannot be undone.", "للأخصائي الذي ليس لديه PayPal. أرسله من البنك أولًا ثم سجّله هنا. لا يمكن التراجع عن التسجيل."))</p>
+              <div><button type="button" class="practice-btn ghost" popovertarget="@(box)o" popovertargetaction="hide">@(new Words("Not yet", "ليس بعد"))</button><button class="practice-btn primary" name="what" value="outside">@(new Words("Yes, I sent it", "نعم، أرسلته"))</button></div>
+            </form>
+          </div>
+        }
+      }
+    </div>
+  }
+
+  <div class="po-two">
+    <section class="sd-card">
+      <h2>@(new Words("Adding up for the next transfer", "يتجمّع للتحويل القادم"))</h2>
+      @if (Model.Next.Count == 0) { <p>@(new Words("Finished sessions are added here until the month ends.", "تُضاف هنا الجلسات المنتهية حتى نهاية الشهر.")) </p> }
+      else
+      {
+        <ul class="po-list">@foreach (var p in Model.Next) { <li><span><strong data-user-content>@p.Name</strong><small>@Words.Sessions(p.Count)</small></span><b>@Words.Money(p.Sum)</b></li> }</ul>
+        <button type="button" class="practice-btn ghost" popovertarget="poClose">@(new Words($"Close {month.English} now", $"أغلق {month.Arabic} الآن"))</button>
+      }
+    </section>
+    <section class="sd-card">
+      <h2>@(new Words("Sent", "ما أُرسل"))</h2>
+      @if (Model.Paid.Count == 0) { <p>@(new Words("Transfers that arrived stay here.", "تبقى هنا التحويلات التي وصلت.")) </p> }
+      else
+      {
+        <ul class="po-list">@foreach (var p in Model.Paid) { <li><span><strong data-user-content>@p.Name</strong><small><bdi>@p.MonthName</bdi> · <bdi>@(p.Method == "paypal" ? new Words("PayPal", "PayPal") : new Words("Another way", "بطريقة أخرى"))</bdi>@if (p.PaidAt is { } at) {<text> · <bdi>@Words.Date(DateOnly.FromDateTime(at), "d MMMM")</bdi></text>}</small></span><b>@Words.Money(p.Amount)</b></li> }</ul>
+      }
+    </section>
+  </div>
+
+  <div class="sd-pop" id="poClose" popover>
+    <form method="post" action="@Url.Action("Payout")">@Html.AntiForgeryToken()
+      <h2>@(new Words($"Close {month.English} early?", $"هل تغلق {month.Arabic} مبكرًا؟"))</h2>
+      <p>@(new Words("The statements are made alone when the month ends. If you make them now, sessions finished later this month go with the next one.", "تُجهَّز الكشوف وحدها في نهاية الشهر. إن جهّزتها الآن، تنتقل الجلسات التي تنتهي لاحقًا هذا الشهر إلى الكشف التالي."))</p>
+      <div><button type="button" class="practice-btn ghost" popovertarget="poClose" popovertargetaction="hide">@(new Words("Wait", "انتظر"))</button><button class="practice-btn primary" name="what" value="close">@(new Words("Make the statements", "جهّز الكشوف"))</button></div>
+    </form>
+  </div>
+  @if (ready.Count > 1)
+  {
+    <div class="sd-pop" id="poAll" popover>
+      <form method="post" action="@Url.Action("Payout")">@Html.AntiForgeryToken()
+        <h2>@(new Words($"Send {ready.Count} transfers?", $"هل ترسل {ready.Count} تحويلات؟"))</h2>
+        <p class="ad-sum"><strong dir="ltr">@Usd(ready.Sum(s => s.Dollars))</strong></p>
+        <ul class="po-list">@foreach (var p in ready) { <li><span><strong data-user-content>@p.Name</strong><small>@(p.Answer == "approved" ? new Words("Approved", "وافق") : new Words("Not approved yet", "لم يوافق بعد"))</small></span><b dir="ltr">@Usd(p.Dollars)</b></li> }</ul>
+        <div><button type="button" class="practice-btn ghost" popovertarget="poAll" popovertargetaction="hide">@(new Words("Not yet", "ليس بعد"))</button><button class="practice-btn primary" name="what" value="all">@(new Words("Yes, send them", "نعم، أرسلها"))</button></div>
+      </form>
+    </div>
+  }
+</section>

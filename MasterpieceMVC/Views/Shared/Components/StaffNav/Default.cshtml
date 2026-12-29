@@ -4,12 +4,9 @@
 @functions {
     static Microsoft.AspNetCore.Html.IHtmlContent Icon(string path) => new Microsoft.AspNetCore.Html.HtmlString("<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"" + path + "\"/></svg>");
 }
-@{
-    var account = Model.Page == Model.SettingsPage;
-}
 @* The side bar of the specialist and admin pages. Pages and words: Services/StaffMenu.cs. Look: shared/staff-nav.css. *@
 <link rel="stylesheet" href="/shared/staff-nav.css" asp-append-version="true">
-<div class="sn" id="staffNav" data-no-translate>
+<div class="sn sn-glass" id="staffNav" data-no-translate>
   <nav class="sn-rail" aria-label="@(Model.IsAdmin ? "Admin" : "Specialist")">
     <a class="sn-logo" asp-controller="Home" asp-action="Index" aria-label="RAFIQ"><partial name="_Logo" /></a>
     <ul>
@@ -35,27 +32,9 @@
           </div>
         </li>
       }
-      <li data-area="account" class="sn-account @(account ? "is-current" : null)">
-        <a class="sn-icon" href="@Url.Action(Model.SettingsPage, Model.Controller)" aria-expanded="false" aria-controls="sn-account">
-          <span class="sn-face" aria-hidden="true">@Model.Initials</span>
-          <span class="sn-word"><span class="sn-en">Account</span><span class="sn-ar">حسابي</span></span>
-        </a>
-        <div class="sn-panel" id="sn-account">
-          <div class="sn-person">
-            <span class="sn-face" aria-hidden="true">@Model.Initials</span>
-            <span><strong data-user-content>@Model.Name</strong><small>@if (Model.IsAdmin) {<span class="sn-en">Administrator</span><span class="sn-ar">مدير المنصة</span>} else {<span class="sn-en">@Model.SpecialtyEnglish</span><span class="sn-ar">@Model.SpecialtyArabic</span>}</small></span>
-          </div>
-          <a class="sn-link" href="@Url.Action(Model.SettingsPage, Model.Controller)" aria-current="@(account ? "page" : null)">@Icon(StaffMenu.Settings)<strong><span class="sn-en">Settings</span><span class="sn-ar">الإعدادات</span></strong></a>
-          @if (!Model.IsAdmin)
-          {
-            <a class="sn-link" asp-controller="Public" asp-action="HelpCenter" asp-route-from="specialist">@Icon(StaffMenu.Help)<strong><span class="sn-en">Help Center</span><span class="sn-ar">مركز المساعدة</span></strong></a>
-          }
-          <div class="sn-languages" role="group" aria-label="Language / اللغة"><button type="button" lang="ar" data-sn-language="ar">العربية</button><button type="button" lang="en" data-sn-language="en">English</button></div>
-          <button type="button" class="sn-link sn-leave" id="snLeave">@Icon(StaffMenu.Leave)<strong><span class="sn-en">Log out</span><span class="sn-ar">تسجيل الخروج</span></strong></button>
-        </div>
-      </li>
     </ul>
   </nav>
+  <partial name="Components/StaffNav/Bar" model="Model" />
   <div class="sn-shade" hidden></div>
   <dialog class="sn-dialog" id="snDialog" aria-labelledby="snDialogTitle">
     <form method="dialog">

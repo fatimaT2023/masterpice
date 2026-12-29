@@ -17,7 +17,7 @@ public static partial class UrgentWords
     }
 
     // One spelling for letters people write in different ways, without vowel marks.
-    private static string Plain(string text) => Marks().Replace(text.ToLowerInvariant(), "")
+    internal static string Plain(string text) => Marks().Replace(text.ToLowerInvariant(), "")
         .Replace('أ', 'ا').Replace('إ', 'ا').Replace('آ', 'ا').Replace('ى', 'ي').Replace('ة', 'ه').Replace('’', '\'').Replace('‘', '\'');
 
     [GeneratedRegex(@"[\u064B-\u0652\u0640]")]

@@ -1,0 +1,44 @@
+@using MasterpieceMVC.Services
+@using MasterpieceMVC.ViewComponents
+@model StaffNavModel
+@functions {
+    static Microsoft.AspNetCore.Html.IHtmlContent Icon(string path) => new Microsoft.AspNetCore.Html.HtmlString("<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"" + path + "\"/></svg>");
+}
+@{
+    var news = Model.News ?? [];
+    var waiting = news.Count(n => n.Waits);
+    var place = Model.Current?.Pages.FirstOrDefault(p => p.Holds(Model.Page));
+}
+@* The top bar of the specialist and admin pages: notifications, light or dark, profile and log out. The two boxes open by themselves (popover), without a script. *@
+<header class="sn-bar">
+  <p class="sn-where">
+    @if (Model.Current is { } area) { <span>@(new Words(area.English, area.Arabic))</span> }
+    <strong>@(Model.Page == "HelpCenter" ? new Words("Help Center", "مركز المساعدة") : place == null ? new Words("Settings", "الإعدادات") : new Words(place.English, place.Arabic))</strong>
+  </p>
+  <button type="button" class="sn-tool" popovertarget="snNews" aria-label="@(waiting == 0 ? "Notifications / الإشعارات" : $"Notifications / الإشعارات: {waiting}")">@Icon("M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4")<b class="sn-count" hidden="@(waiting == 0)">@StaffNavModel.Short(waiting)</b></button>
+  <span class="sn-mode" data-mode-place></span>
+  <button type="button" class="sn-me" popovertarget="snMe"><span class="sn-face" aria-hidden="true">@Model.Initials</span><span class="sn-name" data-user-content>@Model.Name</span></button>
+  <button type="button" class="sn-tool sn-out" data-sn-leave>@Icon(StaffMenu.Leave)<span>@(new Words("Log out", "خروج"))</span></button>
+</header>
+<div class="sn-pop" id="snNews" popover>
+  <h2>@(new Words("Notifications", "الإشعارات"))</h2>
+  @if (news.Count == 0) { <p class="sn-none">@(new Words("Nothing new.", "لا جديد."))</p> }
+  @foreach (var group in news.GroupBy(n => n.Waits))
+  {
+    <h3>@(group.Key ? new Words("Waiting for you", "بانتظارك") : Model.IsAdmin ? new Words("Joined this week", "انضموا هذا الأسبوع") : new Words("Good to know", "للعلم"))</h3>
+    @foreach (var n in group)
+    {
+      <a class="sn-link" href="@Url.Action(n.Action, Model.Controller, n.Route)">@Icon(n.Icon)<span><strong>@n.Title</strong><small><span data-user-content>@n.Detail</span>@if (n.At is { } at) { <text> · </text>@Words.Day(DateOnly.FromDateTime(at)) }</small></span></a>
+    }
+  }
+</div>
+<div class="sn-pop sn-pop-me" id="snMe" popover>
+  <div class="sn-person"><span class="sn-face" aria-hidden="true">@Model.Initials</span><span><strong data-user-content>@Model.Name</strong><small>@(Model.IsAdmin ? new Words("Administrator", "مدير المنصة") : new Words(Model.SpecialtyEnglish ?? "", Model.SpecialtyArabic ?? ""))</small></span></div>
+  <a class="sn-link" href="@Url.Action(Model.SettingsPage, Model.Controller)">@Icon(StaffMenu.Settings)<strong>@(new Words("Settings", "الإعدادات"))</strong></a>
+  @if (!Model.IsAdmin)
+  {
+    <a class="sn-link" href="@Url.Action("Posts", Model.Controller)">@Icon(StaffMenu.Badge)<strong>@(new Words("My profile", "ملفي العام"))</strong></a>
+    <a class="sn-link" asp-controller="Specialist" asp-action="HelpCenter">@Icon(StaffMenu.Help)<strong>@(new Words("Help Center", "مركز المساعدة"))</strong></a>
+  }
+  <div class="sn-languages" role="group" aria-label="Language / اللغة"><button type="button" lang="ar" data-sn-language="ar">العربية</button><button type="button" lang="en" data-sn-language="en">English</button></div>
+</div>

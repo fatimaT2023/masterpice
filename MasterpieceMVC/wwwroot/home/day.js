@@ -1,4 +1,4 @@
-/* A day with RAFIQ: scrolling moves the sun across the sky behind the room and into night (the sky is drawn by Views/Home/_DaySky.cshtml).
+/* A day with RAFIQ, all of it moved by the scroll: scrolling moves the sun across the sky behind the room and into night (the sky is drawn by Views/Home/_DaySky.cshtml).
    Three moments appear on the way, and at night the baby from the top of the page comes back, sleepy. */
 (() => {
 'use strict';
@@ -44,41 +44,43 @@ let sky, live = $('.dy-live'), scale = .75, slow = 0;
 const flat = () => { sky = null; section.classList.add('is-flat'); };
 live.addEventListener('webglcontextlost', flat);
 
-let raf = 0, active = false, last = 0, now = 0, fig = null, blinkAt = 3, p = null;
+let raf = 0, active = false, last = 0, now = 0, fig = null, blinkAt = 3, p = null, movedAt = -9;
 function frame(t) {
   raf = 0; if (!active || document.hidden) { last = 0; p = null; video.pause(); return; }
   if (sky === undefined && !(sky = makeSky(live))) flat();
   const gap = last ? t - last : 16, dt = Math.min(.05, gap / 1000); last = t; now += dt;
   if (gap > 26 && gap < 200) { if (++slow > 24 && scale > .4) { scale -= .1; slow = 0; } } else if (slow) slow -= .5;   // slower computers get a softer sky, not a jumpy one
   const at = -section.getBoundingClientRect().top / Math.max(1, section.offsetHeight - stage.offsetHeight);
-  p = p === null || Math.abs(at - p) > .6 ? at : p + (at - p) * (1 - Math.exp(-Math.min(.1, gap / 1000) * 9));          // the sun glides after the scroll
+  p = p === null || Math.abs(at - p) > .6 ? at : p + (at - p) * (1 - Math.exp(-Math.min(.1, gap / 1000) * 14));         // the scroll, with the jumps of a mouse wheel rounded off
   const ar = document.documentElement.lang === 'ar', way = ar ? -1 : 1;
   const shown = smooth((at + .09) / .11) * (1 - smooth((at - .92) / .08));                                             // the light comes up in the room, and morning returns as you leave
   const n = smooth((p - .61) / .05) * smooth(shown * 1.8 - .5);
   if (sky) { if (shown > 0 || live.dataset.on) sky(scale, now, clamp(p), way, parseFloat(getComputedStyle(stage).getPropertyValue('--floor')) / 100 || .3, shown); live.dataset.on = shown > 0 ? '1' : ''; }
   else { warm.style.opacity = String(shown * (1 - n)); night.style.opacity = String(n); }
-  section.style.setProperty('--n', n.toFixed(3)); section.classList.toggle('is-night', n > .5);
+  section.style.setProperty('--n', n.toFixed(3)); section.style.setProperty('--day', shown.toFixed(3)); section.classList.toggle('is-night', n > .5);
   const show = [band(p, .03, .24), band(p, .34, .53), band(p, .72, 1.4)];
   moments.forEach((m, i) => {
     const o = show[i]; m.style.opacity = String(o); m.classList.toggle('is-on', o > .6); m.inert = o < .6;
     m.querySelector('.dy-card').style.translate = `0 ${((1 - o) * 26).toFixed(1)}px`;
   });
-  photo.style.translate = `0 ${((1 - show[1]) * -60).toFixed(1)}px`; photo.style.rotate = `${(way * (1 - show[1]) * -10 + Math.sin(now * .9) * .8).toFixed(2)}deg`;
-  if (show[1] > .05) { if (video.paused) video.play().catch(() => {}); } else if (!video.paused) video.pause();
+  photo.style.translate = `0 ${((1 - show[1]) * -60).toFixed(1)}px`; photo.style.rotate = `${(way * (1 - show[1]) * -10 + Math.sin(p * 40) * 1.6).toFixed(2)}deg`;
+  const moving = Math.abs(at - p) > .0004; if (moving) movedAt = now;                                                   // the children in the photo play while the page moves
+  if (show[1] > .05 && now - movedAt < .25) { if (video.paused) video.play().catch(() => {}); } else if (!video.paused) video.pause();
   const fin = smooth((p - .8) / .06); end.style.opacity = String(fin); end.classList.toggle('is-on', fin > .6); end.inert = fin < .6;
   if (fig && show[2] > .01) {
-    // sleepy: eyes half closed; every few seconds they close, the head drops a little, then he stirs
-    const c = (now % 6.5) / 6.5, doze = c < .55 ? smooth((c - .2) / .3) : 1 - smooth((c - .75) / .12);
-    let blink = .5 + doze * .5; const b = now - blinkAt;
-    if (doze < .3 && b > 0) blink = Math.max(blink, b < .1 ? 1 : 0); if (b > 4) blinkAt = now + 2 + (now * 7 % 3);
+    // sleepy: as you scroll he rocks from side to side, his eyes close and his head drops
+    const doze = smooth((p - .76) / .2), rock = Math.sin((p - .72) * 42) * (1 - doze * .35);
+    let blink = .25 + doze * .75; const b = now - blinkAt;
+    if (doze < .6 && b > 0) blink = Math.max(blink, b < .1 ? 1 : 0); if (b > 4) blinkAt = now + 2 + (now * 7 % 3);
+    section.style.setProperty('--z', (Math.max(0, p - .7) * 22).toFixed(3));
     const breath = .5 + .5 * Math.sin(now * 1.3);
-    fig.draw({ roll: way * (.06 + doze * .12), gazeX: 0, gazeY: 2 + doze * 2, blink, hair: Math.sin(now * .8) * .2, breath, laugh: 0,
-      bodyX: 0, bodyY: doze * 3, bodyRoll: 0, squash: doze * .01, arm: -.95, hand: 0, phase: 0, gait: 0, dir: 1, headX: way * doze * 6, headY: doze * 10 });
+    fig.draw({ roll: way * doze * .12 + rock * .1, gazeX: 0, gazeY: 2 + doze * 2, blink, hair: -rock * .5, breath, laugh: 0,
+      bodyX: 0, bodyY: doze * 3, bodyRoll: rock * .035, squash: doze * .01, arm: -.95, hand: 0, phase: 0, gait: 0, dir: 1, headX: way * doze * 6 + rock * 12, headY: doze * 10 });
   }
   raf = requestAnimationFrame(frame);
 }
 const run = () => { if (!raf && active) raf = requestAnimationFrame(frame); };
-new IntersectionObserver(e => { active = e[0].isIntersecting; run(); }, { rootMargin: '30% 0px' }).observe(section);
+new IntersectionObserver(e => { active = e[0].isIntersecting; if (!active) section.classList.remove('is-night'); run(); }, { rootMargin: '30% 0px' }).observe(section);
 document.addEventListener('visibilitychange', () => { last = 0; run(); });
 addEventListener('resize', () => fig && fig.resize(), { passive: true });
 end.inert = true;

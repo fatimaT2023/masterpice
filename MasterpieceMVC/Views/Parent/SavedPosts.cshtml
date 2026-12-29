@@ -1,0 +1,24 @@
+@using MasterpieceMVC.Services
+@model List<PostCard>
+@{
+    Layout = "_Layout";
+    ViewData["HtmlAttributes"] = @" lang=""en""";
+    ViewData["BodyAttributes"] = @" class=""parent-cycle-video""";
+}
+@section Head {
+<title>Saved posts | RAFIQ</title><partial name="_ProfileHead" />
+}
+<div class="parent-static-background" aria-hidden="true"></div><div id="parentSidebarMount"></div><script src="parent-sidebar.js"></script><main class="main-content child-records" id="specialistPage" data-no-translate>
+  <div class="pp-room"><div class="pp pp-kept" data-posts="full">
+    <h1>@(new Words("Saved posts", "المنشورات المحفوظة"))</h1>
+    @if (Model.Count == 0)
+    {
+      <section class="pp-box"><p>@(new Words("Press “Save” under a post, and it waits for you here.", "اكبسوا «احفظوا» تحت أي منشور، وبتلاقوه هون."))</p><a class="screen-flow-primary" href="Specialists">@(new Words("Find a specialist", "لاقوا مختص"))</a></section>
+    }
+    <ul class="pp-feed">@foreach (var card in Model) { <li class="pp-one"><partial name="_PostCard" model="card" /></li> }</ul>
+  </div></div>
+</main>
+<partial name="_ProfileScripts" />
+@section DocumentEnd {
+
+}

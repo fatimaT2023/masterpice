@@ -36,6 +36,28 @@ public class FamilyService(ApplicationDbContext db)
         await db.Families.AnyAsync(f => f.FamilyId == familyId && f.UserId == userId) ||
         await db.FamilyMembers.AnyAsync(m => m.FamilyId == familyId && m.UserId == userId);
 
+    /// <summary>The invited person accepts or declines. Accepting makes them a caregiver of the family. The caller saves.</summary>
+    public async Task AnswerInvitationAsync(FamilyInvitation invitation, ApplicationUser me, bool accept)
+    {
+        invitation.Status = accept ? "accepted" : "declined";
+        invitation.RespondedAt = DateTime.UtcNow;
+        if (!accept) return;
+        invitation.AcceptedUserId = me.Id;
+        if (!await db.FamilyMembers.AnyAsync(m => m.FamilyId == invitation.FamilyId && m.UserId == me.Id) && !db.FamilyMembers.Local.Any(m => m.FamilyId == invitation.FamilyId && m.UserId == me.Id))
+            db.FamilyMembers.Add(new FamilyMember { FamilyId = invitation.FamilyId, UserId = me.Id, Relationship = invitation.Relationship, MemberRole = "caregiver" });
+    }
+
+    /// <summary>The invitation of a link, with the ones sent in the same e-mail (one for each child).</summary>
+    public async Task<List<FamilyInvitation>> InvitationsAsync(string? token)
+    {
+        if (string.IsNullOrEmpty(token) || token.Length > 64) return [];
+        var first = await db.FamilyInvitations.AsNoTracking().FirstOrDefaultAsync(i => i.Token == token);
+        if (first == null) return [];
+        return await db.FamilyInvitations.Include(i => i.Child).Include(i => i.Family).Include(i => i.InvitedBy)
+            .Where(i => i.Token == token || (first.GroupId != null && i.GroupId == first.GroupId && i.Email == first.Email && i.InvitedByUserId == first.InvitedByUserId))
+            .OrderBy(i => i.InvitationId).ToListAsync();
+    }
+
     // Children this user may open: every child of a family they own, plus children shared with them by an accepted invitation.
     public IQueryable<Child> AccessibleChildren(string userId) =>
         db.Children.Where(c =>

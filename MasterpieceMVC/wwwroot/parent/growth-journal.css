@@ -85,3 +85,6 @@ html[dir=rtl] #growthSelection{padding:10px 20px 10px 12px}
  .gj-area{padding:12px 14px 6px}
  #growthSelection{border-radius:24px;padding:14px 18px}
 }
+.gj-area li .gj-own{display:inline-block;padding:1px 9px;border-radius:99px;background:rgba(var(--cp-rgb),.1);font-size:12.5px;font-weight:600;white-space:nowrap}
+
+.gj-rule{white-space:pre-line}

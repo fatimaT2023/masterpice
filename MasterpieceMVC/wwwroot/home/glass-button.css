@@ -10,7 +10,7 @@
 
 /* ---------- tones ---------- */
 .glass-button{--glass-tint:transparent;--glass-ink:#123f38;--glass-shine:.5;--glass-sheen:.2;--glass-drop:.1;--glass-edge:0,0,0}
-.glass-button.is-deep{--glass-tint:rgba(13,70,62,.96);--glass-ink:#fff;--glass-shine:.2;--glass-sheen:.09}
+.glass-button.is-deep{--glass-tint:rgba(15,98,82,.96);--glass-ink:#fff;--glass-shine:.2;--glass-sheen:.09}
 .glass-button.is-mint{--glass-tint:rgba(189,235,214,.94);--glass-drop:.05}
 .glass-button.is-night{--glass-tint:rgba(255,255,255,.06);--glass-ink:#fff;--glass-shine:.2;--glass-edge:255,255,255}
 
@@ -25,7 +25,7 @@
   -webkit-backdrop-filter:blur(clamp(1px,.125em,4px));backdrop-filter:blur(clamp(1px,.125em,4px));transition:all var(--glass-time) var(--glass-ease)}
 .glass-wrap .glass-button:hover{transform:scale(.975);-webkit-backdrop-filter:blur(.01em);backdrop-filter:blur(.01em);
   box-shadow:inset 0 .125em .125em rgba(0,0,0,.05),inset 0 -.125em .125em rgba(255,255,255,var(--glass-shine)),0 .15em .05em -.1em rgba(0,0,0,.25),0 0 .05em .1em inset rgba(255,255,255,var(--glass-shine)),0 0 0 0 #fff}
-.glass-wrap .glass-button:focus-visible{outline:3px solid #0b7a75;outline-offset:4px}
+.glass-wrap .glass-button:focus-visible{outline:3px solid #0b7d68;outline-offset:4px}
 .glass-wrap .glass-button:is(.is-mint,.is-night):focus-visible{outline-color:#ffb59e}
 
 .glass-label{position:relative;display:block;padding:.875em 1.5em;user-select:none;-webkit-user-select:none;letter-spacing:-.02em;font-weight:600;text-shadow:0 .25em .05em rgba(0,0,0,var(--glass-drop));transition:all var(--glass-time) var(--glass-ease)}

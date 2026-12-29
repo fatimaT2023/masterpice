@@ -2,7 +2,7 @@
 html body.parent-cycle-video{
  --parent-glass:rgba(255,255,255,.48);
  --parent-glass-border:rgba(255,255,255,.82);
- --child-theme-accent:#28675f;
+ --child-theme-accent:#1f6c59;
  --child-theme-rgb:40,103,95;
  --child-theme-tint:#f0f7f3;
  --child-theme-border:#d5e4dc;
@@ -40,7 +40,7 @@ html body.parent-cycle-video :is(.today-shortcuts a,.child-info,.booking-summary
 }
 html body.parent-cycle-video :is(input:not([type=radio]):not([type=checkbox]):not([type=range]):not([type=hidden]),select,textarea){background:rgba(255,255,255,.65);border-color:#35596630;color:var(--ink,#163e3b)}
 html body.parent-cycle-video :is(input,select,textarea):focus{background:rgba(255,255,255,.9)}
-body.parent-cycle-video .today-priority{border-inline-start:4px solid var(--theme-primary,#0b7a75)}
+body.parent-cycle-video .today-priority{border-inline-start:4px solid var(--theme-primary,#0b7d68)}
 /* The small support workspaces use the same selected-child wallpaper and glass. */
 .family-page.parent-cycle-video{--fj-green:var(--child-theme-accent);--fj-line:var(--child-theme-border)}
 .family-page.parent-cycle-video :is(.sj-card,.start-card,.start-inline,.av-hero,.av-service,.av-day,.av-follow,.av-more,.av-passport-card){background:var(--parent-glass);border-color:var(--parent-glass-border);backdrop-filter:blur(16px) saturate(120%);-webkit-backdrop-filter:blur(16px) saturate(120%);box-shadow:0 12px 36px #35596612,inset 0 1px 0 #ffffffb3}

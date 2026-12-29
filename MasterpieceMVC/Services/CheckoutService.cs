@@ -54,7 +54,7 @@ public class CheckoutService(
             if (error != null) return (error, attempt, "");
             var plus = await db.Plans.FirstAsync(p => p.Name == "Plus", ct);
             attempt.FamilyId = family!.FamilyId;
-            attempt.Amount = plus.MonthlyPrice;
+            attempt.Amount = PayPalService.ToDinars(plus.MonthlyPrice, config);
             attempt.Currency = "JOD";
             note = "RAFIQ Plus monthly plan";
         }
@@ -134,7 +134,9 @@ public class CheckoutService(
         var (problem, attempt, note) = await PrepareAsync(me, kind, target, PayPal, ct);
         if (problem != null) return (problem, null);
         if (attempt.Currency != "JOD") return (Outcome.Bad("PayPal is only ready for prices in dinars."), null);
-        attempt.ChargedAmount = PayPalService.ToDollars(attempt.Amount, config);
+        attempt.ChargedAmount = attempt.Kind == Subscription
+            ? await db.Plans.Where(p => p.Name == "Plus").Select(p => p.MonthlyPrice).FirstAsync(ct)   // already in dollars
+            : PayPalService.ToDollars(attempt.Amount, config);
         attempt.ChargedCurrency = PayPalService.Currency;
         db.PaymentAttempts.Add(attempt);
         try

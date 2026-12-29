@@ -1,0 +1,29 @@
+/* RAFIQ opening: the round window of the child's room. The sun rises behind the parent and child of the logo, then the light opens
+   and the room is there, with its window in the same place. It draws itself from the first moment, without waiting for a script;
+   loader.js only says when to open. A *.scene.css file draws its own night too (DarkCss.cs). */
+@property --rq-open{syntax:"<length-percentage>";inherits:false;initial-value:-90px}
+.rq-loader{display:none}
+/* the page is not locked with overflow:hidden: that would stop the scroll timelines, and the room behind would be missing when the light opens */
+html.rq-loading:not(.rq-open) :is(.hero-copy *,.hero-character-intro,.navbar){animation-play-state:paused}
+html.rq-loading .rq-loader{--rq-x:calc(50% - var(--room-high)*.0039);--rq-y:calc(var(--feet) - var(--room-high)*(var(--on-rug) - .499));--rq-size:calc(var(--room-high)*.356);
+  display:block;position:fixed;inset:0;z-index:100;overflow:clip;background:radial-gradient(circle at var(--rq-x) var(--rq-y),#eef7ec,#cfe6d2 46vmax,#bcdcc3 80vmax);animation:rq-away .4s 6s forwards}
+.rq-window{position:absolute;left:var(--rq-x);top:var(--rq-y);width:var(--rq-size);aspect-ratio:1;translate:-50% -50%;box-sizing:border-box;border:calc(var(--rq-size)*.045) solid #d09a6c;border-radius:50%;overflow:clip;background:linear-gradient(#8dbcf2 10%,#cfe0f6 48%,#ffdcc6 82%);box-shadow:0 0 0 calc(var(--rq-size)*.012) #b97f52,0 30px 60px -20px rgba(110,72,40,.45)}
+.rq-window::before,.rq-sun{content:'';position:absolute;border-radius:50%}
+.rq-window::before{inset:0;background:linear-gradient(#7d86c4,#d9a9bd 55%,#ffc2a0);animation:rq-away 1.5s ease-in-out forwards}
+.rq-sun{left:63%;top:38%;width:120%;aspect-ratio:1;margin:-60% 0 0 -60%;background:radial-gradient(circle,#fffdf0 0 15%,rgba(255,240,176,.85) 17%,rgba(255,232,170,.4) 38%,transparent 66%);animation:rq-rise 1.7s cubic-bezier(.2,.7,.2,1) both}
+.rq-window .rq-logo{position:absolute;left:23%;bottom:-3%;width:54%;height:auto;display:block}
+.rq-window .rq-child{transform-box:fill-box;transform-origin:50% 100%;animation:rq-peek .7s .45s cubic-bezier(.3,1.5,.5,1) both}
+.rq-brand{position:absolute;left:0;right:0;top:calc(var(--rq-y) + var(--rq-size)*.5 + 3.2svh);text-align:center;animation:rq-word .7s .35s cubic-bezier(.2,.8,.2,1) both}
+.rq-word{font-size:clamp(38px,6.4svh,60px);line-height:1.2}
+:is(html.rq-ar .rq-word:not([lang]),html:not(.rq-ar) .rq-word[lang]){display:none}
+:is(#rq,html.rq-ar) .rq-brand .rq-word[lang]{font-family:'El Messiri','Noto Sans Arabic',sans-serif!important;letter-spacing:0!important}
+html .rq-loader.is-leaving{-webkit-mask:radial-gradient(circle at var(--rq-x) var(--rq-y),transparent var(--rq-open),#000 calc(var(--rq-open) + 90px));mask:radial-gradient(circle at var(--rq-x) var(--rq-y),transparent var(--rq-open),#000 calc(var(--rq-open) + 90px));animation:rq-open .95s cubic-bezier(.55,0,.35,1) forwards}
+html[data-mode=dark] .rq-loader{background:radial-gradient(circle at var(--rq-x) var(--rq-y),#4a5688,#2f3c69 46vmax,#26335c 80vmax)!important}
+html[data-mode=dark] .rq-window{border-color:#8d6a5c;background:linear-gradient(#0f1b45,#2c3c7a 55%,#56619c);box-shadow:0 0 0 calc(var(--rq-size)*.012) #6d5150,0 30px 60px -20px #0b1230}
+html[data-mode=dark] .rq-window::before{background:#0d1638}
+html[data-mode=dark] .rq-sun{left:70%;top:30%;background:radial-gradient(circle,#fffbe8 0 12%,rgba(255,246,214,.3) 13%,rgba(255,246,214,.12) 34%,transparent 60%)}
+@keyframes rq-rise{from{transform:translateY(62%) scale(.8)}}
+@keyframes rq-peek{from{transform:translateY(60%) scale(.8)}}
+@keyframes rq-word{from{opacity:0;transform:translateY(14px)}}
+@keyframes rq-open{to{--rq-open:125vmax}}
+@keyframes rq-away{to{opacity:0;visibility:hidden}}

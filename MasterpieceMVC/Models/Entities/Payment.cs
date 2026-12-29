@@ -31,6 +31,10 @@ public class Payment
     public string? Method { get; set; }                      // cliq (JoPACC) or paypal; null = older demo payment
     public DateTime? TransferredAt { get; set; }
     public DateTime? RefundedAt { get; set; }
+    /// <summary>The monthly statement this session's money is sent with.</summary>
+    public int? PayoutStatementId { get; set; }
+    [ForeignKey(nameof(PayoutStatementId))]
+    public PayoutStatement? PayoutStatement { get; set; }
 
     public int? BookingId { get; set; }
     [ForeignKey(nameof(BookingId))]

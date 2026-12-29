@@ -18,8 +18,10 @@
       <h1>@(new Words("Specialists", "الأخصائيون"))</h1>
       <p>@(new Words("The approved team that families can book.", "الفريق المعتمد الذي تحجز معه العائلات."))</p>
     </div>
+    <div class="ah-tools">
+      @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
+    </div>
   </header>
-  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
   <div class="page-body sd" data-no-translate>
     <partial name="_DayNote" />
@@ -27,7 +29,7 @@
       <nav class="sd-filter" aria-label="Lists / القوائم">
         @foreach (var f in filters) { <a href="@Url.Action("SpecialistsManagement", new { view = f.Key, q = Model.Search })" aria-current="@(f.Key == Model.View ? "true" : null)">@f.Name <b>@f.Count</b></a> }
       </nav>
-      <form class="sd-search" method="get" action="@Url.Action("SpecialistsManagement")" role="search"><input type="hidden" name="view" value="@Model.View"><label for="adFind">@(new Words("Name or specialty", "الاسم أو التخصص"))</label><input type="search" id="adFind" name="q" value="@Model.Search" maxlength="60" autocomplete="off"><button class="practice-btn ghost">@(new Words("Search", "بحث"))</button></form>
+      <form class="sd-search" method="get" action="@Url.Action("SpecialistsManagement")" role="search"><input type="hidden" name="view" value="@Model.View"><label for="adFind">@(new Words("Name or specialty", "الاسم أو التخصص"))</label><input type="search" placeholder="·" id="adFind" name="q" value="@Model.Search" maxlength="60" autocomplete="off"><button class="practice-btn ghost">@(new Words("Search", "بحث"))</button></form>
     </div>
 
     @if (Model.List.Count == 0)

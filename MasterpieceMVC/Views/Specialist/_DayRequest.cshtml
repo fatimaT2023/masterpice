@@ -6,7 +6,10 @@
   <span class="sd-face" aria-hidden="true" data-user-content>@Model.Initial</span>
   <div class="sd-what">
     <h3><a href="@Url.Action("BookingDetails", new { booking = Model.Id })" data-user-content>@Model.Child</a></h3>
-    <p class="sd-when">@Words.Day(Model.Date) · @Words.Time(Model.Time) · @Model.Place</p>
+    @if (Model.AskedBy != null) { <partial name="_SessionParent" model="Model.AskedBy" /> }
+  </div>
+  <p class="sw-slot @(late ? "is-late" : null)"><strong>@Words.Time(Model.Time)</strong><span>@Words.Day(Model.Date)</span><span>@Model.Place</span></p>
+  <div class="sw-said">
     @if (Model.Reason != null) { <p class="sd-reason" data-user-content>@Model.Reason</p> }
     @if (late) { <p class="sd-late">@(new Words("This time has passed. Suggest another one.", "مضى هذا الوقت. اقترح وقتًا آخر."))</p> }
   </div>

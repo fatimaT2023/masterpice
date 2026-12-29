@@ -24,22 +24,24 @@
       <h1>@(new Words("Users", "المستخدمون"))</h1>
       <p>@(new Words("Accounts and families. Children's records stay with their families.", "الحسابات والعائلات. سجلات الأطفال تبقى عند عائلاتهم."))</p>
     </div>
-    <button type="button" class="practice-btn primary" data-no-translate popovertarget="invite">@(new Words("Invite a parent", "دعوة وليّ أمر"))</button>
+    <div class="ah-tools">
+      <button type="button" class="practice-btn primary" data-no-translate popovertarget="invite">@(new Words("Invite people", "دعوة أشخاص"))</button>
+      @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
+    </div>
   </header>
-  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
   <div class="page-body sd" data-no-translate>
     <partial name="_DayNote" />
     <div class="sd-tools">
       <nav class="sd-filter" aria-label="Lists / القوائم">
-        @foreach (var f in filters) { <a class="@(f.Key == "care" && f.Count > 0 ? "ad-alert" : null)" href="@Url.Action("UsersManagement", new { view = f.Key, q = f.Key == "log" ? null : Model.Search })" aria-current="@(f.Key == Model.View ? "true" : null)">@f.Name @if (f.Count != null) { <b>@f.Count</b> }</a> }
+        @foreach (var f in filters.Where(f => f.Key != "care" || f.Count > 0 || Model.View == "care")) { <a class="@(f.Key == "care" && f.Count > 0 ? "ad-alert" : null)" href="@Url.Action("UsersManagement", new { view = f.Key, q = f.Key == "log" ? null : Model.Search })" aria-current="@(f.Key == Model.View ? "true" : null)">@f.Name @if (f.Count != null) { <b>@f.Count</b> }</a> }
       </nav>
       @if (Model.View != "log")
       {
         <form class="sd-search" method="get" action="@Url.Action("UsersManagement")" role="search">
           <input type="hidden" name="view" value="@Model.View">
           <label for="adFind">@(kin ? new Words("Name, child or email", "اسم أو طفل أو بريد") : new Words("Name, email or phone", "اسم أو بريد أو هاتف"))</label>
-          <input type="search" id="adFind" name="q" value="@Model.Search" maxlength="60" autocomplete="off">
+          <input type="search" id="adFind" name="q" value="@Model.Search" placeholder="·" maxlength="60" autocomplete="off">
           <button class="practice-btn ghost">@(new Words("Search", "بحث"))</button>
         </form>
       }
@@ -75,16 +77,32 @@
         <ul>
           @foreach (var p in Model.People)
           {
-            <li><a href="@Url.Action("UserAccount", new { id = p.Id })">
+            <li class="ad-row"><a href="@Url.Action("UserAccount", new { id = p.Id })">
               <span class="sd-face" aria-hidden="true">@MasterpieceMVC.ViewComponents.StaffNavViewComponent.Initials(p.Name)</span>
               <span class="sd-who"><strong data-user-content>@p.Name</strong><small dir="ltr">@p.Email</small></span>
               <span class="ad-place">@(p.IsSpecialist ? new Words("Specialist", "أخصائي") : new Words("Parent", "وليّ أمر"))@if (p.Place != null) { <small>@p.Place</small> }</span>
               <span class="ad-since"><small>@(new Words("Since", "منذ")) @Words.Date(DateOnly.FromDateTime(p.Joined), "d MMM yyyy")</small></span>
               <span class="ad-marks">@if (!p.Active) { <b data-tone="off">@(new Words("Deactivated", "موقوف"))</b> }</span>
-            </a></li>
+            </a><button type="button" class="ad-dots" popovertarget="do-@p.Id" aria-label="Actions / الإجراءات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></li>
           }
         </ul>
       </section>
+      @* What can be done with each account. The questions that need an answer are on the account's own page. *@
+      @foreach (var p in Model.People)
+      {
+        <div class="ad-menu" id="do-@p.Id" popover>
+          <p><strong data-user-content>@p.Name</strong></p>
+          <a href="@Url.Action("UserAccount", new { id = p.Id })"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 14.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"/></svg>@(new Words("Open the account", "افتح الحساب"))</a>
+          <a href="@Url.Action("UserAccount", "Admin", new { id = p.Id, open = "write" }, null, null, "act")"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>@(new Words("Write an email", "راسله بالبريد"))</a>
+          @if (p.Active)
+          {
+            <a href="@Url.Action("UserAccount", "Admin", new { id = p.Id, open = "password" }, null, null, "act")"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3M12 14.500v2"/></svg>@(new Words("Send a password link", "أرسل رابط كلمة السر"))</a>
+            <a href="@Url.Action("UserAccount", "Admin", new { id = p.Id, open = "stop" }, null, null, "act")"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.800 5.800l12.400 12.400"/></svg>@(new Words("Deactivate", "أوقف الحساب"))</a>
+          }
+          else { <a href="@Url.Action("UserAccount", "Admin", new { id = p.Id, open = "stop" }, null, null, "act")"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.500 12.200l2.500 2.500 4.700-5.200"/></svg>@(new Words("Reactivate", "أعد تفعيله"))</a> }
+          <a class="is-risky" href="@Url.Action("UserAccount", "Admin", new { id = p.Id, open = "delete" }, null, null, "act")"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>@(new Words("Delete", "احذف الحساب"))</a>
+        </div>
+      }
     }
     @if (Model.More) { <p class="sd-older"><a class="practice-btn ghost" href="@Url.Action("UsersManagement", new { view = Model.View, q = Model.Search, all = true })">@(new Words("Show all", "اعرض الكل"))</a></p> }
     <partial name="_DeskInvite" />

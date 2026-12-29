@@ -18,8 +18,8 @@
   --line: #F3E5CB;
   --line-strong: #E6D1A8;
   /* Brand: deep teal */
-  --sage: var(--theme-primary,#0b7a75);
-  --sage-deep: var(--theme-primary-deep,#075e5a);
+  --sage: var(--theme-primary,#0b7d68);
+  --sage-deep: var(--theme-primary-deep,#0a5f4f);
   --on-sage: #FFFFFF;
   --sage-tint: var(--theme-primary-tint,#d4f3ea);
   /* Accents (balanced, none saturated to rainbow level) */
@@ -35,7 +35,7 @@
   --warn-bg: #FFE7A3; --warn-ink: #6E4A00;
   --crit-bg: #FFDCCB; --crit-ink: #A63A17;
   /* Dark teal band for the closing section */
-  --cta-bg: var(--theme-primary-deep,#075e5a);  --cta-ink: #FFF8EC;
+  --cta-bg: var(--theme-primary-deep,#0a5f4f);  --cta-ink: #FFF8EC;
   --shadow-sm: 0 1px 2px rgba(15, 47, 46, .05), 0 8px 22px rgba(15, 47, 46, .06);
   --shadow-md: 0 2px 4px rgba(15, 47, 46, .05), 0 24px 54px rgba(15, 47, 46, .13);
   --glass: rgba(var(--theme-background-rgb,255,250,240), .82);

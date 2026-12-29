@@ -10,7 +10,7 @@
   const p = (en, ar) => ({ en, ar });
   const NEW_2025 = '2025-01-01';
   // months: age in months when due (school doses use years via months)
-  const visits = [
+  let visits = [
     { id: 'birth', months: 0, label: p('First month', 'الشهر الأول'), doses: [
       { key: 'bcg', name: p('BCG (tuberculosis)', 'السل (BCG)') } ] },
     { id: 'm2', months: 2, label: p('2 months', 'عمر شهرين'), doses: [
@@ -46,6 +46,16 @@
       { key: 'td10', name: p('Tetanus–diphtheria (Td)', 'الكزاز والخناق (Td)') } ] }
   ];
 
+  // The administrator can add, change or turn off doses (Content page): the list of the database takes the place of the one above.
+  let list = [];
+  try { list = JSON.parse(RafiqData.getItem('rafiqVaccines') || '[]'); } catch { /* the list above stays */ }
+  const ageLabel = m => m >= 12 && m % 12 === 0 ? p(m === 12 ? '1 year' : m / 12 + ' years', m === 12 ? 'سنة' : m === 24 ? 'سنتين' : m / 12 + (m <= 120 ? ' سنين' : ' سنة'))
+    : p(m + (m === 1 ? ' month' : ' months'), m === 1 ? 'شهر' : m === 2 ? 'شهرين' : m + (m <= 10 ? ' أشهر' : ' شهر'));
+  if (list.length) visits = [...new Set(list.map(d => d.months))].sort((a, b) => a - b).map(months => ({
+    ...(visits.find(v => v.months === months) || { id: 'age' + months, months, label: ageLabel(months) }),
+    doses: list.filter(d => d.months === months).map(d => ({ key: d.key, name: p(d.en, d.ar), note: d.noteEn ? p(d.noteEn, d.noteAr) : undefined, from: d.from, off: d.off }))
+  }));
+
   const ar = () => document.documentElement.lang !== 'en';
   // The same digits as the rest of the page in both languages.
   const t = v => String(v && typeof v === 'object' ? v[ar() ? 'ar' : 'en'] : v).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
@@ -65,7 +75,7 @@
     const byKey = new Map(records.filter(r => r.scheduleKey).map(r => [r.scheduleKey, r]));
     const ageMonths = (() => { const a = window.RafiqSetup?.ageFromBirth?.(c.dateOfBirth, today); return a ? a.totalMonths : 0; })();
     return visits.map(v => {
-      const doses = v.doses.filter(d => !d.from || c.dateOfBirth >= d.from).map(d => ({ ...d, record: byKey.get(d.key) || null }));
+      const doses = v.doses.filter(d => byKey.has(d.key) || !d.off && (!d.from || c.dateOfBirth >= d.from)).map(d => ({ ...d, record: byKey.get(d.key) || null }));
       const due = addMonths(c.dateOfBirth, v.months);
       const doneCount = doses.filter(d => d.record).length;
       const days = Math.round((due - today) / 86400000);
@@ -98,7 +108,7 @@
     for (const v of visitsPlan) {
       const step = button('vx-step is-' + v.status, undefined, () => { chosen = v.id; render(); document.querySelector('.vx-step[aria-pressed=true]')?.focus({ preventScroll: true }); });
       step.setAttribute('aria-pressed', String(v === current)); step.setAttribute('aria-label', t(v.label) + ': ' + t(statusText[v.status]));
-      step.append(make('span', 'vx-dot', v.status === 'done' ? '✓' : ''), make('span', '', t(short[v.id])));
+      step.append(make('span', 'vx-dot', v.status === 'done' ? '✓' : ''), make('span', '', t(short[v.id] || v.label)));
       steps.append(step);
     }
     host.replaceChildren(head, steps, visit(c, current), foot());

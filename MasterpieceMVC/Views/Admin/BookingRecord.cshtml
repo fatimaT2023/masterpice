@@ -17,32 +17,60 @@
 <main class="main-content">
   <header class="topbar">
     <div class="topbar-left" data-no-translate>
-      <h1>@Words.Date(DateOnly.FromDateTime(v.Start), "d MMMM yyyy")</h1>
-      <p>@Words.Time(TimeOnly.FromDateTime(v.Start)) · @v.Place</p>
+      <h1>@(new Words("Session", "الجلسة"))</h1>
+      <p>@(new Words("Its notes and reports stay with the family and the specialist.", "ملاحظاتها وتقاريرها تبقى بين العائلة والأخصائي."))</p>
     </div>
     <a class="sd-up" asp-action="BookingsManagement" data-no-translate>@(new Words("All bookings", "كل المواعيد"))</a>
   </header>
 
-  <div class="page-body sd" data-no-translate>
+  <div class="page-body sd ac" data-no-translate>
     <partial name="_DayNote" />
-    <div class="sd-pair">
-      <section class="sd-card" aria-labelledby="adVisit">
-        <header class="ad-person ad-two-parts"><h2 id="adVisit">@(new Words("Session", "الجلسة"))</h2><b data-tone="@v.State.Tone">@v.State.Text</b></header>
-        <dl class="sd-facts">
-          <div><dt>@(new Words("Specialist", "الأخصائي"))</dt><dd><a href="@Url.Action("SpecialistRecord", new { id = v.SpecialistId })" data-user-content>@v.Specialist</a><small>@v.Specialty</small></dd></div>
-          <div><dt>@(new Words("Parent", "وليّ الأمر"))</dt><dd><a href="@Url.Action("UserAccount", new { id = v.ParentId })" data-user-content>@v.Parent</a></dd></div>
-          <div><dt>@(new Words("Child", "الطفل"))</dt><dd><a href="@Url.Action("UserFamily", new { id = Model.FamilyId })" data-user-content>@v.Child</a></dd></div>
-          <div><dt>@(new Words("Length", "المدة"))</dt><dd>@(new Words(v.Minutes + " minutes", v.Minutes + " دقيقة"))</dd></div>
-          <div><dt>@(new Words("Booked on", "تاريخ الحجز"))</dt><dd>@On(Model.AskedAt)</dd></div>
-          @if (Model.EndedBy != null) { <div><dt>@(new Words("Cancelled by", "ألغاها"))</dt><dd>@Model.EndedBy@if (Model.EndedAt is { } gone) { <small>@On(gone)</small> }</dd></div> }
-          @if (v.Status == BookingService.Completed) { <div><dt>@(new Words("Report to the family", "تقرير للعائلة"))</dt><dd>@(Model.ReportSent ? new Words("Sent", "أُرسل") : new Words("Not sent yet", "لم يُرسل بعد"))</dd></div> }
-          @if (Model.Stars is { } stars) { <div><dt>@(new Words("The family's rating", "تقييم العائلة"))</dt><dd>@(new Words(stars + " of 5", stars + " من 5"))</dd></div> }
-          <div><dt>@(new Words("Booking number", "رقم الموعد"))</dt><dd dir="ltr">@v.Id</dd></div>
-        </dl>
-        <p class="sd-small">@(new Words("Notes and reports of a session are not shown to the team.", "ملاحظات الجلسات وتقاريرها لا تظهر للفريق."))</p>
+
+    @* When, who and how it stands *@
+    <section class="ac-who" aria-labelledby="adVisit">
+      <span class="ac-face" aria-hidden="true">@v.Start.Day</span>
+      <div class="ac-name">
+        <h2 id="adVisit">@Words.Date(DateOnly.FromDateTime(v.Start), "d MMMM yyyy")</h2>
+        <p>@Words.Time(TimeOnly.FromDateTime(v.Start)) · @(new Words(v.Minutes + " minutes", v.Minutes + " دقيقة")) · @v.Place</p>
+      </div>
+      <b class="ac-state @(v.State.Tone is "act" or "off" ? "is-off" : null)">@v.State.Text</b>
+      <dl>
+        <div><dt>@(new Words("Booked on", "تاريخ الحجز"))</dt><dd>@On(Model.AskedAt)</dd></div>
+        @if (Model.EndedBy != null) { <div><dt>@(new Words("Cancelled by", "ألغاها"))</dt><dd>@Model.EndedBy@if (Model.EndedAt is { } gone) {<text> · @On(gone)</text>}</dd></div> }
+        @if (v.Status == BookingService.Completed) { <div><dt>@(new Words("Report to the family", "تقرير للعائلة"))</dt><dd>@(Model.ReportSent ? new Words("Sent", "أُرسل") : new Words("Not sent yet", "لم يُرسل بعد"))</dd></div> }
+        @if (Model.Stars is { } stars) { <div><dt>@(new Words("The family's rating", "تقييم العائلة"))</dt><dd>@(new Words(stars + " of 5", stars + " من 5"))</dd></div> }
+        <div><dt>@(new Words("Booking number", "رقم الموعد"))</dt><dd dir="ltr">@v.Id</dd></div>
+      </dl>
+      @if (Model.TeamReason != null) { <p class="ac-why">@(new Words("Reason:", "السبب:")) <span data-user-content>@Model.TeamReason</span></p> }
+      <nav>
+        <a href="@Url.Action("SpecialistRecord", new { id = v.SpecialistId })"><small>@v.Specialty</small><strong data-user-content>@v.Specialist</strong></a>
+        <a href="@Url.Action("UserAccount", new { id = v.ParentId })"><small>@(new Words("Parent", "وليّ الأمر"))</small><strong data-user-content>@v.Parent</strong></a>
+        <a href="@Url.Action("UserFamily", new { id = Model.FamilyId })"><small>@(new Words("Child", "الطفل"))</small><strong data-user-content>@v.Child</strong></a>
+      </nav>
+    </section>
+
+    <div class="ac-two">
+      <section id="act" aria-labelledby="adActs">
+        <h2 id="adActs">@(new Words("What you can do", "ماذا يمكنك أن تفعل"))</h2>
+        <div class="ac-acts">
+          <a class="ac-do ac-go" href="@Url.Action("UserAccount", "Admin", new { id = v.ParentId, open = "write" }, null, null, "act")"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg></i><span><strong>@(new Words("Write to the family", "راسل العائلة"))</strong><small data-user-content>@v.Parent</small></span></a>
+          <a class="ac-do ac-go" href="@Url.Action("UserAccount", "Admin", new { id = v.SpecialistAccount, open = "write" }, null, null, "act")"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg></i><span><strong>@(new Words("Write to the specialist", "راسل الأخصائي"))</strong><small data-user-content>@v.Specialist</small></span></a>
+          @if (v.IsOpen)
+          {
+            <details class="ac-do is-risky" open="@(ViewData["Open"] as string == "cancel")">
+              <summary><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.800 5.800l12.400 12.400"/></svg></i><span><strong>@(new Words("Cancel the session", "ألغِ الجلسة"))</strong><small>@(new Words("The family and the specialist are told", "تُبلَّغ العائلة والأخصائي"))</small></span></summary>
+              <div class="ac-body">
+                <form class="sd-write" method="post" action="@Url.Action("CancelSession")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@v.Id">
+                  <p>@(v.Paid ? new Words($"The family paid {Words.Money(v.Price).English}. All of it goes back to them, and it will wait for you in Finance.", $"دفعت العائلة {Words.Money(v.Price).Arabic}. يعود المبلغ كاملًا إليها، وستجده بانتظارك في المالية.") : new Words("Nothing was paid, so there is nothing to return.", "لم يُدفع شيء، فلا مبلغ يُعاد.")) @(new Words("This cannot be undone.", "لا يمكن التراجع عن هذا."))</p>
+                  <div class="sd-field"><label for="acReason">@(new Words("Reason (both of them read it)", "السبب (يقرؤه الطرفان)"))</label><textarea id="acReason" name="reason" rows="3" required minlength="5" maxlength="400" dir="auto"></textarea></div>
+                  <button class="practice-btn danger-button">@(new Words("Cancel the session", "ألغِ الجلسة"))</button>
+                </form>
+              </div>
+            </details>
+          }
+        </div>
       </section>
-      <aside class="sd-side">
-        <section class="sd-card" aria-labelledby="adPay">
+      <aside aria-labelledby="adPay">
           @if (pay == null)
           {
             <h2 id="adPay">@(new Words("Payment", "الدفع"))</h2>
@@ -63,9 +91,9 @@
               @if (pay.ReturnedAt is { } back) { <div><dt>@(new Words("Refunded on", "تاريخ الاسترجاع"))</dt><dd>@On(back)</dd></div> }
               @if (pay.Reference != null) { <div><dt>@(new Words("Reference", "المرجع"))</dt><dd dir="ltr">@pay.Reference</dd></div> }
             </dl>
-            @if (pay.RefundDue || pay.TransferDue) { @await Html.PartialAsync("_DeskSettle", new DeskSettle("settle", pay.RefundDue, pay.RefundDue ? v.Parent : v.Specialist, pay.RefundDue ? pay.Amount : pay.Net, [pay], v.Id)) }
+            @if (pay.RefundDue) { @await Html.PartialAsync("_DeskSettle", new DeskSettle("settle", v.Parent, pay, v.Id)) }
+            @if (pay.TransferDue) { <p class="ad-hint">@PayoutService.Rule <a href="@Url.Action("BillingManagement", new { view = "todo" })">@(new Words("Open Finance", "افتح المالية"))</a></p> }
           }
-        </section>
       </aside>
     </div>
   </div>

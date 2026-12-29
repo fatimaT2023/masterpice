@@ -1,6 +1,6 @@
 /* Parent home. The colours are the child's own (parent-background.css); headings use the main site's fonts.
    Order: greeting with the live child and one next step, the journey as a thin line, today and coming up, this week. */
-.hm{--hm-accent:var(--child-theme-accent,#28675f);--hm-rgb:var(--child-theme-rgb,40,103,95);--hm-tint:var(--child-theme-tint,#eef6f3);--hm-line:var(--child-theme-border,#d6e6e0);
+.hm{--hm-accent:var(--child-theme-accent,#1f6c59);--hm-rgb:var(--child-theme-rgb,40,103,95);--hm-tint:var(--child-theme-tint,#eef6f3);--hm-line:var(--child-theme-border,#d6e6e0);
  --hm-ink:color-mix(in srgb,var(--hm-accent) 38%,#16211f);--hm-muted:color-mix(in srgb,var(--hm-accent) 30%,#55605e);
  --hm-glass:linear-gradient(150deg,rgba(255,255,255,.72),rgba(255,255,255,.42));
  display:grid;gap:18px;max-width:1180px;margin:0 auto;padding-block:6px 36px;color:var(--hm-ink);font-family:"Figtree","Noto Sans Arabic","Segoe UI",system-ui,sans-serif}

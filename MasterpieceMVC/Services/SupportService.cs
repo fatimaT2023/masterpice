@@ -10,7 +10,7 @@ namespace MasterpieceMVC.Services;
 // The owner, the requester's role, every author and every time are set here from the signed-in account,
 // never from what the browser sends. A requester sees and answers only their own requests; the admin sees all.
 // Visitors who are not signed in use the public WhatsApp link instead.
-public partial class SupportService(ApplicationDbContext db, NotificationService notices)
+public partial class SupportService(ApplicationDbContext db, NotificationService notices, EmailService email)
 {
     public static readonly string[] Categories = ["account", "booking", "profile", "technical", "other"];
     public static readonly string[] Statuses = ["new", "in_progress", "resolved"];
@@ -102,7 +102,14 @@ public partial class SupportService(ApplicationDbContext db, NotificationService
         ticket.UpdatedAt = now;
         if (asAdmin && ticket.Status == "new") ticket.Status = "in_progress";
         await db.SaveChangesAsync();
-        if (asAdmin) await NotifyAsync(ticket, "Reply from RAFIQ support", "The support team replied to your request: " + ticket.Subject);
+        if (asAdmin)
+        {
+            await NotifyAsync(ticket, "Reply from RAFIQ support", "The support team replied to your request: " + ticket.Subject);
+            // The answer itself stays on the site; the email only says that it is there.
+            var to = await db.Users.Where(u => u.Id == ticket.UserId && u.Status == "active").Select(u => u.Email).FirstOrDefaultAsync();
+            email.Queue(to, "ردّ من فريق رفيق · RAFIQ support replied", $"ردّ فريق الدعم على طلبك: {ticket.Subject}", $"The support team replied to your request: {ticket.Subject}",
+                "افتح الردّ", "Read the reply", "/Public/HelpCenter?from=" + (ticket.RequesterRole == "specialist" ? "specialist" : "parent"));
+        }
         return new Result(200, null, ToClient(ticket));
     }
 

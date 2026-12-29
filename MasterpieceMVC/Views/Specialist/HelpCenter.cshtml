@@ -1,0 +1,18 @@
+@{
+    Layout = "_Layout";
+    ViewData["HtmlAttributes"] = @" lang=""en""";
+    ViewData["BodyAttributes"] = @" class=""parent-cycle-video specialist-video""";
+}
+@section Head {
+<partial name="_DayHead" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@@9..144,500..700,0..100&family=El+Messiri:wght@@500;600;700&display=swap">
+<link rel="stylesheet" href="/public/help-center.css" asp-append-version="true">
+<link rel="stylesheet" href="/shared/support-portal.css" asp-append-version="true">
+<link rel="stylesheet" href="/public/help-redesign.css" asp-append-version="true">
+<link rel="stylesheet" href="/public/help-member.css" asp-append-version="true">
+<title>Help Center | RAFIQ Specialist</title>
+}
+<div class="specialist-static-background" aria-hidden="true"></div>
+@await Component.InvokeAsync("StaffNav")
+<main class="main-content"><div class="hc-page hc-member"><partial name="_HelpBody" /></div></main>
+<partial name="_HelpScripts" />

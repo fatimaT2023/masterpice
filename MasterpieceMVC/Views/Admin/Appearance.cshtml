@@ -18,28 +18,39 @@
       <h1>@(new Words("Appearance", "المظهر"))</h1>
       <p>@(new Words("The colours of the site, for everyone.", "ألوان الموقع، للجميع."))</p>
     </div>
+    <div class="ah-tools">
+      @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
+    </div>
   </header>
-  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
   <div class="page-body sd" data-no-translate>
     <partial name="_DayNote" />
+    <section class="ad-now" aria-labelledby="adNow">
+      <div><p>@(new Words("In use now", "مستخدم الآن"))</p><h2 id="adNow">@Model.Name</h2><p>@Model.Feel</p></div>
+      <ul aria-hidden="true">@foreach (var hex in new[] { "#0f5c4d", "#0b7d68", "#7fc4b1", "#cfe8e1" }) { <li style="background:@C(Model, hex)"></li> }<li style="background:#ffb59e"></li></ul>
+    </section>
+    <h2 class="ad-pick">@(new Words("Choose the colours", "اختر الألوان"))</h2>
     <div class="ad-colours">
       @foreach (var c in SiteColours.All)
       {
         var on = c.Key == Model.Key;
         <section class="sd-card @(on ? "is-on" : null)" aria-labelledby="c-@c.Key">
-          <div class="ad-mini" aria-hidden="true" style="--m1:@C(c, "#123f38");--m2:@C(c, "#0f5b52");--m3:@C(c, "#cfe8e1");--m4:@C(c, "#eef7f4");--m5:#fff;--m6:#ffb59e"><i></i><div><span></span><span></span><p></p><p></p><b></b></div></div>
-          <h2 id="c-@c.Key">@c.Name</h2>
-          <p>@c.Feel</p>
+          <div class="ad-page" aria-hidden="true" style="--m1:@C(c, "#0f5c4d");--m2:@C(c, "#0b7d68");--m3:@C(c, "#cfe8e1");--m4:@C(c, "#e3f3ee")">
+            <nav><i></i><s></s><s></s><s></s><b></b></nav>
+            <div><h3></h3><h3></h3><p></p><b></b></div>
+            <figure><i></i></figure>
+            <footer><span></span><span></span><span></span></footer>
+          </div>
+          <div class="ad-colour"><div><h2 id="c-@c.Key">@c.Name</h2><p>@c.Feel</p></div>
           @if (on) { <p class="ad-used"><b data-tone="ok">@(new Words("In use now", "مستخدم الآن"))</b></p> }
-          else { <form method="post" action="@Url.Action("SetColours")">@Html.AntiForgeryToken()<button class="practice-btn ghost" name="key" value="@c.Key">@(new Words("Use these colours", "استخدم هذه الألوان"))</button></form> }
+          else { <form method="post" action="@Url.Action("SetColours")">@Html.AntiForgeryToken()<button class="practice-btn ghost" name="key" value="@c.Key" aria-describedby="c-@c.Key">@(new Words("Use", "استخدمها"))</button></form> }</div>
         </section>
       }
     </div>
-    <section class="sd-card ad-about-colours">
-      <h2>@(new Words("What changes", "ما الذي يتغيّر"))</h2>
-      <p>@(new Words("The public pages, the specialists' pages and this workspace change at once. You can change back any time.", "تتغيّر فورًا الصفحات العامة وصفحات الأخصائيين وهذه المساحة. يمكنك الرجوع في أي وقت."))</p>
-      <p>@(new Words("The parents' pages keep the colour of their child, and pictures keep theirs. Light or dark is each person's own choice, with the sun and moon button.", "تبقى صفحات الأهل بلون طفلهم، والصور بألوانها. الفاتح والداكن اختيار كل شخص، من زر الشمس والقمر."))</p>
+    <section class="ad-notes" aria-label="What changes / ما الذي يتغيّر">
+      <div><h3>@(new Words("Changes at once", "يتغيّر فورًا"))</h3><p>@(new Words("The public pages, the specialists' pages and this workspace. You can change back any time.", "الصفحات العامة وصفحات الأخصائيين وهذه المساحة. يمكنك الرجوع في أي وقت."))</p></div>
+      <div><h3>@(new Words("Stays the same", "يبقى كما هو"))</h3><p>@(new Words("The parents' pages keep the colour of their child, and pictures keep theirs.", "صفحات الأهل بلون طفلهم، والصور بألوانها."))</p></div>
+      <div><h3>@(new Words("Each person's choice", "اختيار كل شخص"))</h3><p>@(new Words("Light or dark, with the sun and moon button.", "الفاتح أو الداكن، من زر الشمس والقمر."))</p></div>
     </section>
   </div>
 </main>

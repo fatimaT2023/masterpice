@@ -32,6 +32,9 @@ public partial class ConcernCoachService(ApplicationDbContext db, FamilyService 
         text = AiToolsService.Clip(text, 1200);
         if (text.Length < 2) return AiToolsService.Outcome.Bad("Write what you noticed first.");
         if (!tools.Use(me.Id, "concern", DailyUses)) return AiToolsService.Outcome.Busy;
+        // A rule of the team comes before the model. After an urgent one the page makes no AI plan.
+        if (await assistant.RuleForAsync(text, child, ct) is { } rule)
+            return new AiToolsService.Outcome(200, null, new JsonObject { ["urgent"] = rule.Emergency, ["rule"] = rule.RuleId == null ? "" : rule.Text });
 
         var arabic = lang == "ar";
         var system = $"""

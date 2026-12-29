@@ -1,0 +1,183 @@
+@using MasterpieceMVC.Services
+@using Inv = System.Globalization.CultureInfo
+@model PublicProfileModel
+@{
+    // The profile of a specialist, for families and as a preview on the specialist's own page.
+    // The look is chosen by the specialist: every choice is a data- attribute here and a rule in wwwroot/shared/specialist-profile.css.
+    var (who, look) = (Model.Who, Model.Look);
+    var (name, id) = (who.User.FullName, Uri.EscapeDataString(who.ClientId));
+    var kinds = SpecialistPostService.Types.Where(t => Model.Posts.Any(p => SpecialistPostService.TypeOf(p).Key == t.Key)).ToList();
+    // The last posts widen so the large first one never leaves a hole.
+    var last = (Model.Posts.Count + 1) % 3;
+    var full = look.Posts == "full";
+    var own = Model.Mine != null; // the specialist on their own profile
+    (string Key, Words Name)[] parts = [("posts", new("Posts", "المنشورات")), ("about", new("About", "نبذة")), ("papers", new("Certificates and video", "الشهادات والفيديو")), ("reviews", new("Reviews", "آراء الأهل"))];
+    var open = parts.Any(x => x.Key == Context.Request.Query["part"]) ? Context.Request.Query["part"].ToString() : !own && parts.Any(x => x.Key == look.First) ? look.First : "posts";
+    if (Context.Request.Query["part"].Count == 0 && !Model.Preview && !own && Model.Posts.Count == 0 && open == "posts") { open = "about"; }
+    static string Cover((PostColour Colour, string? Figure) c) => $"--c:{c.Colour.Back};--post-ink:{c.Colour.Ink};--round:{c.Colour.Round}";
+}
+<div class="pp-room"@(Model.Preview ? " inert" : null)>
+<div class="pp" data-colour="@look.Colour" data-cover="@look.Cover" data-shape="@look.Shape" data-place="@look.Place" data-posts="@look.Posts" data-tiles="@look.Tiles" data-own="@(own ? "true" : null)">
+
+  <partial name="_ProfileCard" />
+
+  <div class="pp-main">
+  <partial name="_DayNote" />
+  @* The parts of the profile: plain HTML and CSS, no script. *@
+  <fieldset class="pp-parts">
+    <legend>@(new Words("Parts of the profile", "أقسام الملف"))</legend>
+    @foreach (var (key, title) in parts) { <label><input type="radio" name="ppPart" id="part-@key" value="@key" checked="@(key == open)" autocomplete="off">@title @if (key == "reviews" && Model.Reviews.Count > 0) { <b>@Model.Reviews.Count</b> }</label> }
+  </fieldset>
+
+  <section class="pp-posts" data-part="posts" aria-labelledby="ppPosts">
+    @if (own) { <partial name="~/Views/Specialist/_PostForm.cshtml" model="Model.Mine" /> }
+    <header>
+      <h2 id="ppPosts">@(new Words("Posts", "المنشورات"))</h2>
+      @if (kinds.Count > 1)
+      {
+        @* The filter is plain HTML and CSS: no script. *@
+        <fieldset class="pp-kinds">
+          <legend>@(new Words("Kind of post", "نوع المنشور"))</legend>
+          <label><input type="radio" name="ppKind" value="all" checked autocomplete="off">@(new Words("All", "الكل"))</label>
+          @foreach (var k in kinds) { <label><input type="radio" name="ppKind" value="@k.Key" autocomplete="off">@k.Name</label> }
+        </fieldset>
+      }
+      @if (!Model.Preview && !own) { <a class="pp-saved" href="/Parent/SavedPosts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg>@(new Words("Saved posts", "المحفوظة"))</a> }
+    </header>
+    @if (Model.Posts.Count == 0 && own) { <p class="pp-empty">@(new Words("Your first post appears here.", "يظهر منشورك الأول هنا."))</p> }
+    else if (Model.Posts.Count == 0) { <p class="pp-empty">@(new Words("No posts yet. New ones appear here.", "لسا ما في منشورات. أول ما ينزل إشي بتلاقوه هون."))</p> }
+    @* The preview has both, so the specialist can try them. *@
+    @if (full || Model.Preview)
+    {
+      <ul class="pp-feed">
+        @foreach (var p in Model.Posts) { <li id="post-@p.ClientId" class="pp-one" data-kind="@SpecialistPostService.TypeOf(p).Key" data-post="@p.ClientId"><partial name="_PostCard" model="Model.Card(p)" /></li> }
+      </ul>
+    }
+    @if (!full || Model.Preview)
+    {
+    <ul class="pp-grid" data-last="@last" data-even="@(Model.Posts.Count % 2 == 0)">
+      @foreach (var p in Model.Posts)
+      {
+        var type = SpecialistPostService.TypeOf(p); var cover = SpecialistLookService.CoverOf(p);
+        <li data-kind="@type.Key" data-post="@p.ClientId">
+          <button type="button" class="pp-post @(p.MediaUrl != null ? "has-photo" : null)" style="@Cover(cover)" popovertarget="post-@p.ClientId">
+            <span class="pp-by"><i aria-hidden="true">@MasterpieceMVC.ViewComponents.StaffNavViewComponent.Initials(name)</i><span><b data-user-content>@name</b><small>@Words.Day(DateOnly.FromDateTime(p.CreatedAt.ToLocalTime()))</small></span></span>
+            <span class="pp-art" aria-hidden="true">@if (p.MediaUrl != null) { <img src="/files/post/@p.ClientId" alt="" loading="lazy"> } else if (cover.Figure != null) { <img src="/shared/figures/@(cover.Figure).webp" alt="" loading="lazy"> }</span>
+            <span class="pp-words"><em>@type.Name</em>@if (own && Model.Talk[p.PostId].New > 0) { <em class="pt-new">@(new Words("New", "جديد")) @Model.Talk[p.PostId].New</em> }@if (own && p.HiddenAt != null) { <em class="pt-new">@(new Words("Hidden", "مخفي"))</em> }<strong data-user-content dir="auto">@p.Title</strong><span class="pp-text" data-user-content dir="auto">@p.Caption</span><span class="pp-go">@(new Words("Read the post", "اقرؤوا البوست"))</span></span>
+          </button>
+        </li>
+      }
+    </ul>
+    }
+  </section>
+
+  <section class="pp-box" data-part="about" aria-labelledby="ppAbout">
+    <h2 id="ppAbout">@(new Words("About", "نبذة"))</h2>
+    @if (!string.IsNullOrWhiteSpace(who.Bio)) { <p class="pp-long" data-user-content dir="auto">@who.Bio</p> }
+    <dl class="pp-facts">
+      <div><dt>@(new Words("Sessions", "الجلسات"))</dt><dd>@(who.OffersOnline && who.OffersInPerson ? new Words("Online or in the clinic", "أونلاين أو بالعيادة") : who.OffersOnline ? new Words("Online", "أونلاين") : new Words("In the clinic", "بالعيادة"))</dd></div>
+      @foreach (var (title, said) in new (Words, string?)[] { (new("Ages", "الأعمار"), Model.Said("ageGroups")), (new("Session length", "مدة الجلسة"), Model.Said("duration")), (new("Clinic", "العيادة"), Model.Said("clinic")) })
+      {
+        if (said != null) { <div><dt>@title</dt><dd data-user-content dir="auto">@said</dd></div> }
+      }
+    </dl>
+    @foreach (var (title, said) in new (Words, string?)[] { (new("With children and parents", "مع الأطفال والأهل"), Model.Said("approach")), (new("The first session", "أول جلسة"), Model.Said("firstSession")), (new("Changing or cancelling", "تغيير الموعد أو إلغاؤه"), Model.Said("cancellation")) })
+    {
+      if (said != null) { <h3>@title</h3><p class="pp-long" data-user-content dir="auto">@said</p> }
+    }
+    <h3>@(new Words("How booking works", "كيف بصير الحجز"))</h3>
+    <ol class="pp-steps">
+      <li>@(new Words("Choose a time and send a request.", "اختاروا وقت وابعتوا طلب."))</li>
+      <li>@(new Words("You get a reply: accepted, or another time.", "بيوصلكم الرد: موافقة، أو وقت ثاني."))</li>
+      <li>@(new Words("You pay with CliQ or PayPal, then meet.", "بتدفعوا بكليك أو PayPal، وبعدها بتلتقوا."))</li>
+    </ol>
+  </section>
+
+  <section class="pp-box" data-part="papers" aria-labelledby="ppPapers">
+    <h2 id="ppPapers">@(new Words("Certificates and video", "الشهادات والفيديو"))</h2>
+    <dl class="pp-facts">
+      @foreach (var (title, said) in new (Words, string?)[] { (new("Qualification", "المؤهل"), who.Qualification), (new("Licence number", "رقم الرخصة"), who.LicenseNumber) })
+      {
+        if (!string.IsNullOrWhiteSpace(said)) { <div><dt>@title</dt><dd data-user-content dir="auto">@said</dd></div> }
+      }
+    </dl>
+    <p class="pp-seal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.500 8-7 10-3.500-2-7-5-7-10V6zM9 12l2 2 4-4"/></svg>@(new Words("Rafiq's team reviewed the qualification and licence before approving this specialist.", "فريق رفيق راجع المؤهل والرخصة قبل ما يعتمد هالمختص."))</p>
+    @{ var papers = Model.Certificates.ToList(); }
+    @if (papers.Count > 0)
+    {
+      <ul class="pp-papers">
+        @for (var i = 0; i < papers.Count; i++)
+        {
+          var (title, url) = papers[i];
+          <li>@if (PublicProfileModel.IsCertificatePicture(url))
+          {
+            <button type="button" popovertarget="paper-@i"><img src="@url" alt="" loading="lazy"><span data-user-content dir="auto">@title</span></button>
+            if (!Model.Preview) { <figure class="pp-window" id="paper-@i" popover role="dialog" aria-label="@title"><button type="button" class="pp-close" popovertarget="paper-@i" popovertargetaction="hide" aria-label="Close / إغلاق">×</button><img src="@url" alt="@title" loading="lazy"></figure> }
+          }
+          else
+          {
+            <a href="@url" target="_blank" rel="noopener noreferrer"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8.500 8h7M8.500 12h7M8.500 16h4"/></svg></i><span data-user-content dir="auto">@title</span></a>
+          }</li>
+        }
+      </ul>
+    }
+    else { <p class="pp-none">@(new Words("No pictures of certificates were added yet.", "لسا ما انضافت صور شهادات."))</p> }
+    @if (SpecialistPracticeService.IsPublicLink(Model.Said("video"))) { <a class="screen-flow-primary" href="@Model.Said("video")" target="_blank" rel="noopener noreferrer">@(new Words("Watch the introduction video", "شوفوا الفيديو التعريفي"))</a> }
+  </section>
+
+  <section class="pp-box" data-part="reviews" aria-labelledby="ppReviews">
+    <h2 id="ppReviews">@(new Words("What families say", "شو حكوا الأهل"))</h2>
+    @if (Model.Reviews.Count > 0)
+    {
+      <div class="pp-sum">
+        <p><b>@Model.Rating.ToString("0.0", Inv.InvariantCulture)</b><span class="pp-stars" aria-hidden="true">★★★★★</span><small>@(new Words(Model.Reviews.Count == 1 ? "1 review" : Model.Reviews.Count + " reviews", Model.Reviews.Count == 1 ? "تقييم واحد" : "عدد التقييمات: " + Model.Reviews.Count))</small></p>
+        <ul>
+          @for (var stars = 5; stars > 0; stars--) { var n = Model.Reviews.Count(r => r.Rating == stars); <li><span>@stars ★</span><meter min="0" max="@Model.Reviews.Count" value="@n">@n</meter><span>@n</span></li> }
+        </ul>
+      </div>
+    }
+    @foreach (var w in Model.Waiting)
+    {
+      <form class="pp-rate" method="post" action="/Parent/Review">@Html.AntiForgeryToken()
+        <input type="hidden" name="specialist" value="@who.ClientId"><input type="hidden" name="booking" value="@w.Booking">
+        <h3>@(new Words("How was the session?", "كيف كانت الجلسة؟"))</h3>
+        <p><span data-user-content>@w.Child</span> · @Words.Date(w.On, "d MMMM")</p>
+        <fieldset class="pp-give"><legend>@(new Words("Stars", "النجوم"))</legend>@for (var i = 1; i <= 5; i++) { <label><input type="radio" name="stars" value="@i" required><span class="pt-hide">@i</span><i aria-hidden="true">★</i></label> }</fieldset>
+        <label class="pt-hide" for="say-@w.Booking">@(new Words("A few words, if you like", "كم كلمة، إذا حابين"))</label>
+        <textarea id="say-@w.Booking" name="text" rows="3" maxlength="1000" dir="auto" placeholder="كم كلمة، إذا حابين / A few words, if you like"></textarea>
+        <fieldset class="pt-as"><legend>@(new Words("Show me as", "اظهروني"))</legend>
+          <label><input type="radio" name="named" value="false" checked>@(new Words("Anonymous", "مجهول"))</label>
+          <label><input type="radio" name="named" value="true">@(new Words("By my name", "باسمي"))</label>
+        </fieldset>
+        <button class="screen-flow-primary">@(new Words("Send the review", "ابعتوا التقييم"))</button>
+      </form>
+    }
+    @if (Model.Reviews.Count == 0) { <p class="pp-none">@(new Words("No reviews yet. Only families who finished a session can write one.", "لسا ما في آراء. بس الأهل اللي خلّصوا جلسة بيقدروا يكتبوا."))</p> }
+    else
+    {
+      <ul class="pp-said">
+        @foreach (var r in Model.Reviews)
+        {
+          <li>
+            <p class="pp-from">@if (r.Name != null) { <b data-user-content>@r.Name</b> <span>@r.From</span> } else { <b>@r.From</b> }</p>
+            <p><span class="pp-stars" role="img" aria-label="@r.Rating / 5">@(new string('★', r.Rating))<i>@(new string('★', 5 - r.Rating))</i></span> @Words.Date(r.On, "MMMM yyyy") · @(new Words("After a session on Rafiq", "بعد جلسة على رفيق"))</p>
+            @if (!string.IsNullOrWhiteSpace(r.Comment)) { <blockquote data-user-content dir="auto">@r.Comment</blockquote> }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+  </div>
+
+  @if (!Model.Preview && !full)
+  {
+    @foreach (var p in Model.Posts)
+    {
+      <article class="pp-window pp-one" id="post-@p.ClientId" popover role="dialog" aria-labelledby="title-@p.ClientId">
+        <button type="button" class="pp-close" popovertarget="post-@p.ClientId" popovertargetaction="hide" aria-label="Close / إغلاق">×</button>
+        <partial name="_PostCard" model="Model.Card(p)" />
+      </article>
+    }
+  }
+</div>
+</div>

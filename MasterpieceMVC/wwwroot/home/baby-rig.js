@@ -39,8 +39,8 @@ const POSES = {
 };
 // Diagonal crawl: a hand and the opposite knee move almost together. reach = picture pixels each side of rest.
 const LIMBS = {
-  armL: { phase: 0, reach: 46, lift: 52, shadow: [490, 1308, 135, 17] }, armR: { phase: .5, reach: 46, lift: 52, shadow: [905, 1304, 145, 17] },
-  legR: { phase: .08, reach: 34, lift: 16, shadow: [700, 1222, 110, 13] }, legL: { phase: .58, reach: 34, lift: 16, shadow: [215, 1212, 160, 13] }
+  armL: { phase: 0, reach: 46, lift: 20, shadow: [490, 1308, 135, 17] }, armR: { phase: .5, reach: 46, lift: 20, shadow: [905, 1304, 145, 17] },
+  legR: { phase: .08, reach: 34, lift: 8, shadow: [700, 1222, 110, 13] }, legL: { phase: .58, reach: 34, lift: 8, shadow: [215, 1212, 160, 13] }
 };
 const SWING = .4;                                // share of a cycle a limb spends in the air
 const STRIDE = 2 * LIMBS.armL.reach / (1 - SWING);   // distance covered per cycle, so planted hands do not slide

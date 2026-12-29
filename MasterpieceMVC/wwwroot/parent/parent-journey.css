@@ -4,14 +4,14 @@
    ============================================================ */
 
 :root {
-  --child-theme-accent: #0b7a75;
-  --child-theme-accent-soft: rgba(11, 122, 117, 0.1);
-  --child-theme-glow: rgba(11, 122, 117, 0.16);
+  --child-theme-accent: #0b7d68;
+  --child-theme-accent-soft: rgba(11,125,104, 0.1);
+  --child-theme-glow: rgba(11,125,104, 0.16);
   --child-card-bg: rgba(255, 255, 255, 0.72);
   --child-card-border: rgba(255, 255, 255, 0.88);
   --child-badge-bg: rgba(212, 243, 234, 0.88);
-  --child-badge-text: #075e5a;
-  --child-badge-border: rgba(11, 122, 117, 0.22);
+  --child-badge-text: #0a5f4f;
+  --child-badge-border: rgba(11,125,104, 0.22);
 }
 
 html[data-child-appearance="girl"] {

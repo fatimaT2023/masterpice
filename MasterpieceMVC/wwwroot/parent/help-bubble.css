@@ -1,5 +1,5 @@
 /* "Ask Rafiq": the one floating helper, in the child's colour. The parts are written under .rh so that a page's own button style never reaches them. */
-.rh{--rh:var(--child-theme-accent,#28675f);--rh-rgb:var(--child-theme-rgb,40,103,95);--rh-tint:var(--child-theme-tint,#eef8f4);position:fixed;z-index:60;bottom:18px;inset-inline-end:18px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;font-family:inherit;color:#1f3b40}
+.rh{--rh:var(--child-theme-accent,#1f6c59);--rh-rgb:var(--child-theme-rgb,40,103,95);--rh-tint:var(--child-theme-tint,#eef8f4);position:fixed;z-index:60;bottom:18px;inset-inline-end:18px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;font-family:inherit;color:#1f3b40}
 .rh .rh-fab{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding-block:0;padding-inline:8px 18px;border:0;border-radius:999px;background:var(--rh);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 10px 24px rgba(var(--rh-rgb),.35)}
 .rh .rh-fab:hover{filter:brightness(1.08)}
 .rh .rh-fab:focus-visible{outline:3px solid rgba(var(--rh-rgb),.4);outline-offset:3px}
@@ -42,7 +42,7 @@
 .ai-quick-chip:hover{background:#fdf0f4}
 .ai-quick-chip:focus-visible{outline:2px solid #c0466b;outline-offset:2px}
 /* What Rafiq prepared: a card to check and confirm (Views/Parent/_RafiqCard.cshtml) */
-.ra{--ra:var(--child-theme-accent,#28675f);--ra-rgb:var(--child-theme-rgb,40,103,95);--ra-tint:var(--child-theme-tint,#eef8f4);display:grid;gap:12px;justify-items:start;max-width:560px;margin-bottom:14px;color:#1f3b40}
+.ra{--ra:var(--child-theme-accent,#1f6c59);--ra-rgb:var(--child-theme-rgb,40,103,95);--ra-tint:var(--child-theme-tint,#eef8f4);display:grid;gap:12px;justify-items:start;max-width:560px;margin-bottom:14px;color:#1f3b40}
 .ra .ra-card{display:grid;gap:10px;box-sizing:border-box;width:100%;margin:0;padding:16px;border:1px solid rgba(var(--ra-rgb),.2);border-radius:20px;background:#fff;font-size:15px;line-height:1.6;text-align:start}
 .ra .ra-card strong{font-size:17px}
 .ra .ra-card p{margin:0;font-size:14.5px;color:#4d6164}

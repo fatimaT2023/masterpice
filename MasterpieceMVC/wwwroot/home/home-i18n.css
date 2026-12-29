@@ -22,9 +22,9 @@
   background: transparent;
   color: #244c43;
 }
-.home-language button[aria-pressed=true] { background: #123f38; color: #fffaf0; }
-.home-language button:focus-visible { outline: 2px solid #0b7a75; outline-offset: 3px; }
-.rafiq-home .desktop-nav .nav-help { padding-inline: 12px; border: 1px solid #0b7a7530; border-radius: 999px; background: #e4efdf70; color: #1b5a49; white-space: nowrap; }
+.home-language button[aria-pressed=true] { background: #0f5c4d; color: #fffaf0; }
+.home-language button:focus-visible { outline: 2px solid #0b7d68; outline-offset: 3px; }
+.rafiq-home .desktop-nav .nav-help { padding-inline: 12px; border: 1px solid #0b7d6830; border-radius: 999px; background: #e4efdf70; color: #1b5a49; white-space: nowrap; }
 @media(min-width:1051px) and (max-width:1200px) {
   .rafiq-home .desktop-nav { display: none; }
   .rafiq-home .menu-button { display: flex; }

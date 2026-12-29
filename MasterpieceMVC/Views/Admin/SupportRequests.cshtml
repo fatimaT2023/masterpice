@@ -20,8 +20,10 @@
       <h1>@(new Words("Support", "الدعم"))</h1>
       <p>@(new Words("Questions from parents and specialists.", "أسئلة الأهل والأخصائيين."))</p>
     </div>
+    <div class="ah-tools">
+      @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
+    </div>
   </header>
-  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
   <div class="page-body sd" data-no-translate>
     <partial name="_DayNote" />
@@ -33,7 +35,7 @@
       <form class="sd-search" method="get" action="@Url.Action("SupportRequests")" role="search">
         <input type="hidden" name="filter" value="@Model.Filter">
         <label for="adFind">@(new Words("Name or subject", "الاسم أو الموضوع"))</label>
-        <input type="search" id="adFind" name="q" value="@Model.Search" maxlength="60" autocomplete="off">
+        <input type="search" placeholder="·" id="adFind" name="q" value="@Model.Search" maxlength="60" autocomplete="off">
         <button class="practice-btn ghost">@(new Words("Search", "بحث"))</button>
       </form>
     </div>
@@ -48,7 +50,7 @@
     }
     else
     {
-      <div class="sd-card sd-talks @(chosen ? "is-open" : null)">
+      <div class="sd-card sd-talks ad-desk @(chosen ? "is-open" : null)">
         <nav class="sd-people sd-inbox" aria-label="Requests / الطلبات">
           @foreach (var t in Model.List)
           {
@@ -64,11 +66,18 @@
           <section class="sd-talk" aria-labelledby="adSubject">
             <header>
               <a class="sd-list-back" href="@Url.Action("SupportRequests", new { filter = Model.Filter })">@(new Words("All requests", "كل الطلبات"))</a>
+              <span class="sd-face" aria-hidden="true">@MasterpieceMVC.ViewComponents.StaffNavViewComponent.Initials(open.Name)</span>
               <div class="ad-subject"><h2 id="adSubject" data-user-content>@open.Subject</h2>
-                <p><span data-user-content>@open.Name</span> · @open.From · @open.About · <a href="mailto:@open.Email" dir="ltr">@open.Email</a></p></div>
+                <p><span data-user-content>@open.Name</span> · @open.From · @open.About</p></div>
+              <button type="button" class="ad-dots" popovertarget="adTicket" aria-label="Actions / الإجراءات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+              <div class="ad-menu" id="adTicket" popover>
+                <p><strong data-user-content>@open.Name</strong></p>
+                <a href="@Url.Action("UserAccount", new { id = open.AccountId })"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20c.8-3.600 3.800-5.500 7.500-5.500s6.700 1.900 7.500 5.500"/></svg>@(new Words("Open the account", "افتح الحساب"))</a>
+                <a href="@Url.Action("UserAccount", "Admin", new { id = open.AccountId, open = "write" }, null, null, "act")"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>@(new Words("Write an email", "راسله بالبريد"))</a>
+              </div>
               <form method="post" action="@Url.Action("SetTicket")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@open.Id">
                 @if (open.Status == "resolved") { <button class="practice-btn ghost" name="status" value="in_progress">@(new Words("Open again", "افتحه من جديد"))</button> }
-                else { <button class="practice-btn ghost" name="status" value="resolved">@(new Words("Mark as solved", "علّمه محلولًا"))</button> }
+                else { <button class="practice-btn ghost" name="status" value="resolved">@(new Words("Mark solved", "تمّ الحل"))</button> }
               </form>
             </header>
             <div class="sd-log ad-talk" role="log" tabindex="0" aria-label="Messages / الرسائل">
@@ -83,9 +92,9 @@
             else
             {
               <form method="post" action="@Url.Action("ReplyTicket")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@open.Id">
-                <label class="sd-hear" for="adText">@(new Words("Your reply", "ردّك"))</label>
-                <textarea id="adText" name="text" rows="2" required maxlength="4000" dir="auto">@TempData["Reply"]</textarea>
-                <button class="practice-btn primary">@(new Words("Send", "إرسال"))</button>
+                <label for="adText">@(new Words("Write your reply. They get a notice.", "اكتب ردّك. سيصل إشعار بذلك."))</label>
+                <textarea id="adText" name="text" rows="3" placeholder="·" required maxlength="4000" dir="auto">@TempData["Reply"]</textarea>
+                <div><button class="practice-btn ghost" name="solve" value="true">@(new Words("Send and solve", "أرسل وأغلق الطلب"))</button><button class="practice-btn primary">@(new Words("Send", "إرسال"))</button></div>
               </form>
             }
           </section>

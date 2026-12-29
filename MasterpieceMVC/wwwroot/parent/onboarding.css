@@ -11,8 +11,8 @@
   --line: #F3E5CB;
   --line-strong: #E6D1A8;
 
-  --sage: var(--theme-primary,#0b7a75);
-  --sage-deep: var(--theme-primary-deep,#075e5a);
+  --sage: var(--theme-primary,#0b7d68);
+  --sage-deep: var(--theme-primary-deep,#0a5f4f);
   --on-sage: #FFFFFF;
   --sage-tint: var(--theme-primary-tint,#d4f3ea);
 
@@ -873,7 +873,7 @@ select:focus {
   font-weight: 700;
 
   box-shadow:
-    0 12px 24px rgba(7, 94, 90, .18);
+    0 12px 24px rgba(10,95,79, .18);
 
   transition:
     transform .2s var(--ease),
@@ -887,7 +887,7 @@ select:focus {
   background: var(--sage);
 
   box-shadow:
-    0 16px 30px rgba(7, 94, 90, .24);
+    0 16px 30px rgba(10,95,79, .24);
 }
 
 .primary-button:disabled {

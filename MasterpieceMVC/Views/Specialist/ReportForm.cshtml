@@ -11,6 +11,7 @@
 @section Head {
 <partial name="_DayHead" />
 <link rel="stylesheet" href="/specialist/specialist-family.css" asp-append-version="true">
+<link rel="stylesheet" href="/specialist/specialist-work.css" asp-append-version="true">
 <title>Session report | RAFIQ Specialist</title>
 }
 <div class="specialist-static-background" aria-hidden="true"></div>
@@ -22,8 +23,8 @@
       <p>@(new Words("Written by you, read by the family.", "تكتبه أنت وتقرأه العائلة."))</p>
     </div>
     <a class="sd-up" asp-action="SpecialistBookings" data-no-translate>@(new Words("All bookings", "كل المواعيد"))</a>
+    <div class="ah-tools">@await Component.InvokeAsync("StaffNav", new { view = "Tabs" })</div>
   </header>
-  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
   <div class="page-body sd" data-no-translate>
     <partial name="_DayNote" />
@@ -32,7 +33,8 @@
     {
       <div class="sd-pair">
         <article class="sd-card sd-paper">
-          <header><h2>@(new Words("Your report", "تقريرك"))</h2><p>@(new Words("Sent", "أُرسل")) @Words.Date(DateOnly.FromDateTime(sent), "d MMMM yyyy")</p></header>
+          <header><h2>@(new Words("Your report", "تقريرك"))</h2><p>@(new Words("Sent", "أُرسل")) @Words.Date(DateOnly.FromDateTime(sent), "d MMMM yyyy")</p>
+            <a class="practice-btn ghost" href="@Url.Action("Index", "ReportPaper", new { booking = s.Id })">@(new Words("Print or PDF", "طباعة أو PDF"))</a></header>
           <partial name="_ReportPaper" />
         </article>
         <div class="sd-side">
@@ -59,9 +61,9 @@
     }
     else
     {
-      <div class="sd-pair">
+      <div class="sd-pair sw-report">
         <form class="sd-card sd-write" method="post" action="@Url.Action("SaveReport")" data-keep>@Html.AntiForgeryToken()<input type="hidden" name="id" value="@s.Id">
-          <details class="sd-ai" id="sdAi" data-booking="@s.Id" open="@(!Model.HasDraft)">
+          <details class="sd-ai" id="sdAi" data-booking="@s.Id">
             <summary>@(new Words("Let AI draft it from your notes", "اترك الذكاء الاصطناعي يجهّز المسودة من ملاحظاتك"))</summary>
             <p>@(new Words("It only arranges what you wrote. You review every part.", "يرتّب ما كتبته فقط، وأنت تراجع كل جزء."))</p>
             <label for="sdAiNotes">@(new Words("Your notes", "ملاحظاتك"))</label>
@@ -70,6 +72,7 @@
             <p role="status" data-status></p>
           </details>
 
+          <div class="sw-parts">
           <div class="sd-field">
             <label for="sdSummary">@(new Words("Summary", "الملخص"))</label>
             <p id="sdSummaryHelp">@(new Words("What you talked about and your general impression.", "ما تحدثتم عنه وانطباعك العام."))</p>
@@ -84,12 +87,13 @@
             <label for="sdRecommendations">@(new Words("To try at home", "للتجربة في البيت"))</label>
             <p id="sdRecommendationsHelp">@(new Words("One idea on each line. The family marks what it tried, and you see it here.", "فكرة في كل سطر. تعلّم العائلة ما جرّبته، وتراه هنا."))</p>
             <textarea id="sdRecommendations" name="Recommendations" rows="5" maxlength="2200" required dir="auto" aria-describedby="sdRecommendationsHelp">@r.Recommendations</textarea>
-            <p class="sd-ideas">@foreach (var idea in Model.Ideas) { <button type="button" data-idea-en="@idea.English" data-idea-ar="@idea.Arabic">+ @idea</button> }</p>
+            <details class="sw-ideas"><summary>@(new Words("Ready ideas", "أفكار جاهزة"))</summary><p class="sd-ideas">@foreach (var idea in Model.Ideas) { <button type="button" data-idea-en="@idea.English" data-idea-ar="@idea.Arabic">+ @idea</button> }</p></details>
           </div>
           <div class="sd-field">
             <label for="sdFollowUp">@(new Words("What comes next", "ما التالي"))</label>
             <p id="sdFollowUpHelp">@(new Words("Is another visit needed, and when?", "هل يحتاج زيارة أخرى، ومتى؟"))</p>
             <textarea id="sdFollowUp" name="FollowUp" rows="3" maxlength="1000" required dir="auto" aria-describedby="sdFollowUpHelp">@r.FollowUp</textarea>
+          </div>
           </div>
 
           <details class="sd-extra" open="@(r.Areas.Count + r.Activities.Count > 0 || !string.IsNullOrWhiteSpace(r.NextSteps + r.SpecialistNote))">
@@ -113,28 +117,23 @@
           </div>
         </form>
 
+        @if (s.Reason != null || Model.Questions != null || notes.Length > 0 || Model.Home.Count > 0)
+        {
         <div class="sd-side">
+          @if (s.Reason != null || Model.Questions != null || notes.Length > 0)
+          {
           <section class="sd-card">
-            <h2>@(new Words("Your session notes", "ملاحظات الجلسة"))</h2>
-            @if (notes.Length == 0) { <p class="sd-clear">@(new Words("You did not write notes for this session.", "لم تكتب ملاحظات لهذه الجلسة."))</p> }
-            else
+            @if (s.Reason != null) { <h2>@(new Words("What the family asked", "ما طلبته العائلة"))</h2><p class="sd-words" data-user-content>@s.Reason</p> }
+            @if (Model.Questions != null) { <h3>@(new Words("Their questions for you", "أسئلتهم لك"))</h3><p class="sd-words" data-user-content>@Model.Questions</p> }
+            @foreach (var (name, text) in new[] { (new Words("Your session notes", "ملاحظات الجلسة"), Model.Note?.Notes), (new Words("What you noticed", "ما لاحظته"), Model.Note?.Observations), (new Words("Ideas for the next step", "أفكار للخطوة التالية"), Model.Note?.NextSteps) })
             {
-              foreach (var (name, text) in new[] { (new Words("Notes", "ملاحظات"), Model.Note?.Notes), (new Words("What you noticed", "ما لاحظته"), Model.Note?.Observations), (new Words("Ideas for the next step", "أفكار للخطوة التالية"), Model.Note?.NextSteps) })
-              {
-                if (!string.IsNullOrWhiteSpace(text)) { <h3>@name</h3><p class="sd-words" data-user-content>@text</p> }
-              }
+              if (!string.IsNullOrWhiteSpace(text)) { <h3>@name</h3><p class="sd-words" data-user-content>@text</p> }
             }
           </section>
-          @if (s.Reason != null || Model.Questions != null)
-          {
-            <section class="sd-card">
-              <h2>@(new Words("What the family asked", "ما طلبته العائلة"))</h2>
-              @if (s.Reason != null) { <p class="sd-words" data-user-content>@s.Reason</p> }
-              @if (Model.Questions != null) { <h3>@(new Words("Their questions for you", "أسئلتهم لك"))</h3><p class="sd-words" data-user-content>@Model.Questions</p> }
-            </section>
           }
           <partial name="_FromHome" />
         </div>
+        }
       </div>
     }
   </div>

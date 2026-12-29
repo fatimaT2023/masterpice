@@ -1,15 +1,35 @@
+@using System.Globalization
 @using MasterpieceMVC.Services
 @model DashboardModel
 @{
     Layout = "_Layout";
     ViewData["HtmlAttributes"] = @" lang=""en""";
     ViewData["BodyAttributes"] = @" class=""parent-cycle-video specialist-video specialist-dashboard-page""";
-    var next = Model.Next;
-    var nextIsToday = next != null && next.Date == DateOnly.FromDateTime(DateTime.Now);
-    var busiest = Math.Max(1, Model.Week.Max(d => d.Count));
+    var now = DateTime.Now;
+    var today = DateOnly.FromDateTime(now);
+    var (kind, step) = Model.Step;
+    // A name needs at least 12% of the line; a session drawn wider than its time moves its neighbour to the next lane.
+    var least = (Model.Hours.Last - Model.Hours.First) * 0.12;
+    var lanes = DayLanes.Of(Model.Today, s => s.Start, s => s.Start.AddHours(Math.Max(s.Minutes / 60.0, least)));
+    string At(double hour) => Model.At(hour).ToString("0.##", CultureInfo.InvariantCulture) + "%";
+    string Wide(double from, double to, double least) => Math.Max(least, Model.At(to) - Model.At(from)).ToString("0.##", CultureInfo.InvariantCulture) + "%";
+    double Hour(DateTime t) => t.TimeOfDay.TotalHours;
+
+    // Everything else that waits, one line each. What the green panel already asks for is left out.
+    var tasks = new List<(string Url, string Icon, Words Name, string Child, Words About)>();
+    foreach (var s in Model.ToClose.Where(s => s != step)) { tasks.Add((Url.Action("BookingDetails", new { booking = s.Id })!, StaffMenu.Clock, new("Did the session take place?", "هل تمّت الجلسة؟"), s.Child, Words.Day(s.Date))); }
+    foreach (var s in Model.Requests.Where(s => s != step)) { tasks.Add((Url.Action("BookingDetails", new { booking = s.Id })!, StaffMenu.Check, s.State == SessionState.RequestLate ? new("Suggest another time", "اقترح وقتًا آخر") : new("Answer the request", "رُدّ على الطلب"), s.Child, Words.Day(s.Date))); }
+    foreach (var s in Model.ReportsDue.Where(s => s != step)) { tasks.Add((Url.Action("ReportForm", new { booking = s.Id })!, StaffMenu.Book, new("Write the report", "اكتب التقرير"), s.Child, Words.Day(s.Date))); }
+    if (Model.Unread > 0) { tasks.Insert(Math.Min(2, tasks.Count), (Url.Action("Messages")!, StaffMenu.Message, Model.Unread == 1 ? new("A new message", "رسالة جديدة") : new($"{Model.Unread} new messages", $"رسائل جديدة: {Model.Unread}"), Model.UnreadChild ?? "", new("Open messages", "افتح الرسائل"))); }
+    if (Model.FollowUps > 0) { tasks.Insert(Math.Min(2, tasks.Count), (Url.Action("FollowUp")!, StaffMenu.Heart, new("Asks for ongoing follow-up", "طلب متابعة مستمرة"), "", Words.Requests(Model.FollowUps))); }
+}
+@functions {
+    static Microsoft.AspNetCore.Html.IHtmlContent Icon(string path) => new Microsoft.AspNetCore.Html.HtmlString("<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"" + path + "\"/></svg>");
 }
 @section Head {
 <partial name="_DayHead" />
+<link rel="stylesheet" href="/admin/admin-home.css" asp-append-version="true">
+<link rel="stylesheet" href="/specialist/specialist-work.css" asp-append-version="true">
 <title>Dashboard | RAFIQ Specialist</title>
 }
 <div class="specialist-static-background" aria-hidden="true"></div>
@@ -20,58 +40,131 @@
       <h1>@Model.Greeting<span class="sn-en">, </span><span class="sn-ar">، </span><span data-user-content>@Model.FirstName</span></h1>
       <p>@Words.Date(DateOnly.FromDateTime(DateTime.Now)) · @(Model.Today.Count == 0 ? new Words("no sessions today", "لا جلسات اليوم") : new Words(Words.Sessions(Model.Today.Count).English + " today", Words.Sessions(Model.Today.Count).Arabic + " اليوم"))</p>
     </div>
+    <div class="ah-tools">@await Component.InvokeAsync("StaffNav", new { view = "Tabs" })</div>
   </header>
-  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
-  <div class="page-body sd sd-home" data-no-translate>
+  <div class="page-body sd ah" data-no-translate>
     <partial name="_DayNote" />
 
-    <div class="sd-side">
-    @* The session to prepare for *@
-    <section class="sd-next" aria-labelledby="sdNext">
-      @if (next == null)
+    @* The next step: one thing, with its button *@
+    <section class="sw-step" aria-labelledby="swStep">
+      @if (step == null)
       {
-        <p class="sd-soon">@(new Words("Your diary is free", "جدولك فارغ"))</p>
-        <h2 id="sdNext">@(new Words("No sessions booked yet", "لا جلسات محجوزة بعد"))</h2>
+        <p class="sw-tag">@(new Words("Your diary is free", "جدولك فارغ"))</p>
+        <h2 id="swStep">@(new Words("Nothing is waiting", "لا شيء بانتظارك"))</h2>
         <p>@(new Words("Families book from your working hours. Keep them up to date.", "تحجز العائلات من أوقات عملك. أبقِها محدّثة."))</p>
-        <div class="sd-go"><a class="practice-btn sd-light" asp-action="Availability">@(new Words("Check working hours", "راجع أوقات العمل"))</a></div>
+        <div class="sw-go"><a class="sw-main" asp-action="Availability">@(new Words("Check working hours", "راجع أوقات العمل"))</a></div>
       }
       else
       {
-        var wait = next.Start - DateTime.Now;
-        <p class="sd-soon">
-          @(wait <= TimeSpan.Zero ? new Words("Happening now", "الآن")
-            : wait.TotalMinutes < 60 ? new Words($"Starts in {Math.Ceiling(wait.TotalMinutes)} min", $"تبدأ بعد {Math.Ceiling(wait.TotalMinutes)} دقيقة")
-            : nextIsToday ? new Words("Next session, today", "الجلسة القادمة، اليوم")
-            : new Words("Next session", "الجلسة القادمة"))
+        var wait = step.Start - now;
+        var soon = Words.Minutes((int)Math.Ceiling(wait.TotalMinutes));
+        var late = step.State == SessionState.RequestLate;
+        <p class="sw-tag">
+          @(kind switch
+          {
+              "close" => new Words("Did the session take place?", "هل تمّت الجلسة؟"),
+              "request" => late ? new Words("The time of this request has passed", "مضى وقت هذا الطلب") : new Words("New request", "طلب جديد"),
+              "report" => new Words("Report to write", "تقرير بانتظارك"),
+              _ => wait <= TimeSpan.Zero ? new Words("Happening now", "الآن") : wait.TotalMinutes < 60 ? new Words("Starts in " + soon.English, "تبدأ بعد " + soon.Arabic) : new Words("Next session", "الجلسة القادمة")
+          })
         </p>
-        <h2 id="sdNext"><span data-user-content>@next.Child</span></h2>
-        <p class="sd-clock">@if (!nextIsToday) {@Words.Day(next.Date)<text> · </text>}@Words.Time(next.Time) · @next.Place · @next.Minutes @(new Words("min", "دقيقة"))</p>
-        @if (next.Reason != null) { <blockquote data-user-content>@next.Reason</blockquote> }
-        @if (next.State == SessionState.Unpaid) { <p class="sd-unpaid">@(new Words("The family has not paid yet. The session is confirmed after payment.", "لم تدفع العائلة بعد. تتثبّت الجلسة بعد الدفع.")) </p> }
-        <div class="sd-go">
-          @if (next.CanJoin) { <a class="practice-btn sd-light" href="@Url.Action("Index", "Meeting", new { booking = next.Id })">@(new Words("Join the session", "ادخل الجلسة"))</a> }
-          <a class="@(next.CanJoin ? "sd-quiet" : "practice-btn sd-light")" href="@Url.Action("BookingDetails", new { booking = next.Id })">@(new Words("Prepare for the session", "استعد للجلسة"))</a>
-          @if (next.CanJoin == false) { <a class="sd-quiet" asp-action="Messages">@(new Words("Message the family", "راسل العائلة"))</a> }
+        <h2 id="swStep" data-user-content>@step.Child</h2>
+        @if (step.AskedBy != null) { <partial name="_SessionParent" model="step.AskedBy" /> }
+        <p class="sw-when">@Words.Day(step.Date) · @Words.Time(step.Time) · @step.Place</p>
+        @if (step.Reason != null) { <p class="sw-why" data-user-content>@step.Reason</p> }
+        @if (step.State == SessionState.Unpaid) { <p class="sw-why">@(new Words("The family has not paid yet. The session is confirmed after payment.", "لم تدفع العائلة بعد. تتثبّت الجلسة بعد الدفع."))</p> }
+        <div class="sw-go">
+          @if (kind == "session")
+          {
+            if (step.CanJoin) { <a class="sw-main" href="@Url.Action("Index", "Meeting", new { booking = step.Id })">@(new Words("Join the session", "ادخل الجلسة"))</a> }
+            <a class="@(step.CanJoin ? null : "sw-main")" href="@Url.Action("BookingDetails", new { booking = step.Id })">@(new Words("Prepare for the session", "استعد للجلسة"))</a>
+          }
+          else if (kind == "close")
+          {
+            <form method="post" action="@Url.Action("CompleteSession")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@step.Id"><button class="sw-main">@(new Words("Yes, write report", "نعم، اكتب التقرير"))</button></form>
+            <a href="@Url.Action("BookingDetails", new { booking = step.Id })">@(new Words("Open the booking", "افتح الموعد"))</a>
+          }
+          else if (kind == "report")
+          {
+            <a class="sw-main" href="@Url.Action("ReportForm", new { booking = step.Id })">@(new Words("Write the report", "اكتب التقرير"))</a>
+          }
+          else
+          {
+            if (late) { <a class="sw-main" href="@Url.Action("BookingDetails", new { booking = step.Id })">@(new Words("Suggest a time", "اقترح وقتًا"))</a> }
+            else
+            {
+              <form method="post" action="@Url.Action("AnswerRequest")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@step.Id"><input type="hidden" name="accept" value="true"><input type="hidden" name="back" value="SpecialistDashboard"><button class="sw-main">@(new Words("Accept", "قبول"))</button></form>
+              <a href="@Url.Action("BookingDetails", new { booking = step.Id })">@(new Words("Read the request", "اقرأ الطلب"))</a>
+            }
+            <button type="button" popovertarget="decline-@step.Id">@(new Words("Decline", "اعتذار"))</button>
+          }
         </div>
       }
     </section>
+    @if (kind == "request") { <partial name="_DayDecline" model="step" /> }
 
-    <section class="sd-card sd-today" aria-labelledby="sdToday">
-      <header><h2 id="sdToday">@(new Words("Today", "اليوم"))</h2><a asp-action="Schedule">@(new Words("Open the week", "افتح الأسبوع"))</a></header>
-      @if (Model.Today.Count == 0)
-      {
-        <p class="sd-clear">@(new Words("No sessions today. A good time for reports and messages.", "لا جلسات اليوم. وقت مناسب للتقارير والرسائل."))</p>
-      }
-      @foreach (var s in Model.Today) { <partial name="_DaySession" model="s" /> }
+    @* Today on a line of hours *@
+    <section class="ah-card ah-today sw-today" aria-labelledby="swToday">
+      <header><h2 id="swToday">@(new Words("Today", "اليوم"))<span>@(Model.Today.Count > 0 ? Words.Sessions(Model.Today.Count) : Model.From == null ? new Words("day off", "يوم عطلة") : new Words("no sessions", "لا جلسات"))</span></h2><a asp-action="Schedule">@(new Words("Open the week", "افتح الأسبوع"))</a></header>
+      <div class="ah-line" style="--lanes:@Math.Max(1, lanes.Select(l => l.Lane + 1).DefaultIfEmpty(1).Max())">
+        @if (Model.From is { } from && Model.To is { } to) { <i class="sw-open" aria-hidden="true" style="inset-inline-start:@At(from.ToTimeSpan().TotalHours);width:@Wide(from.ToTimeSpan().TotalHours, to.ToTimeSpan().TotalHours, 0)"></i> }
+        @for (var h = Model.Hours.First; h <= Model.Hours.Last; h++)
+        {
+          <i class="ah-hour" aria-hidden="true" style="inset-inline-start:@At(h)"><span>@(h % 12 == 0 ? 12 : h % 12)<small>@(h % 24 < 12 ? new Words(" am", " ص") : new Words(" pm", " م"))</small></span></i>
+        }
+        @if (Hour(now) >= Model.Hours.First && Hour(now) <= Model.Hours.Last) { <i class="ah-now" aria-hidden="true" style="inset-inline-start:@At(Hour(now))"><span>@now.ToString("h:mm", CultureInfo.InvariantCulture)</span></i> }
+        <ul>
+          @foreach (var (s, lane) in lanes)
+          {
+            <li style="--at:@At(Hour(s.Start));--wide:@Wide(Hour(s.Start), Hour(s.Start) + s.Minutes / 60.0, 12);--lane:@lane"><a class="@(s == Model.Next ? "is-next" : null)" data-tone="@s.Tone" href="@Url.Action(s.State == SessionState.ReportDue ? "ReportForm" : "BookingDetails", new { booking = s.Id })"><time>@Words.Time(s.Time)</time><strong data-user-content>@s.Child</strong><small>@s.Status</small><em>@s.Place</em></a></li>
+          }
+        </ul>
+      </div>
+      @if (Model.From != null) { <p class="sw-key">@(new Words("The light band is your working hours.", "الشريط الفاتح هو أوقات عملك."))</p> }
+    </section>
+
+    @* What only the specialist can move forward *@
+    <section class="ah-card ah-tasks sw-tasks" aria-labelledby="swTasks">
+      <header><h2 id="swTasks">@(kind is "close" or "request" or "report" ? new Words("After that", "بعدها") : new Words("Waiting for you", "بانتظارك"))@if (tasks.Count > 0) {<span>@tasks.Count</span>}</h2>@if (tasks.Count == 0) { <span class="ah-clear">@Icon("M5 12.500l4.500 4.500L19 7.500")@(new Words("All clear", "كل شيء منجز"))</span> }</header>
+      @if (tasks.Count == 0) { <p class="ah-quiet">@(new Words("New requests, reports and messages appear here.", "تظهر هنا الطلبات والتقارير والرسائل الجديدة."))</p> }
+      <ul>
+        @foreach (var t in tasks.Take(5))
+        {
+          <li><a href="@t.Url"><i>@Icon(t.Icon)</i><span><strong>@t.Name</strong><small><span data-user-content>@t.Child</span>@(t.Child == "" ? "" : " · ")@t.About</small></span><em aria-hidden="true">›</em></a></li>
+        }
+      </ul>
+      @if (tasks.Count > 5) { <a class="sw-all" asp-action="SpecialistBookings">@(new Words("See all bookings", "شاهد كل المواعيد"))</a> }
+    </section>
+
+    <section class="ah-card sw-ahead" aria-labelledby="swAhead">
+      <header><h2 id="swAhead">@(new Words("The next 7 days", "الأيام السبعة القادمة"))</h2></header>
+      <ol>
+        @foreach (var (d, count) in Model.Week)
+        {
+          <li><a class="@(d == today ? "is-today" : null)" asp-action="Schedule" asp-route-week="@BookingService.DateText(d)"><span>@Words.Date(d, "ddd")</span><strong>@d.Day</strong><b class="@(count == 0 ? "is-empty" : null)">@(count == 0 ? "–" : count)</b></a></li>
+        }
+      </ol>
+      <dl>
+        <div><dt>@(new Words("Sessions this month", "جلسات هذا الشهر"))</dt><dd>@Model.MonthSessions</dd></div>
+        <div><dt>@(new Words("Your earnings this month", "أرباحك هذا الشهر"))</dt><dd><a asp-action="Earnings">@Model.MonthNet.ToString("0.##", CultureInfo.InvariantCulture) <small>@(new Words(Model.Currency, Model.Currency == "JOD" ? "د.أ" : Model.Currency))</small></a></dd></div>
+      </dl>
     </section>
 
     @if (Model.Families.Count > 0)
     {
-      <section class="sd-card sd-families" aria-labelledby="sdFamilies">
+      <section class="ah-card sd-families" aria-labelledby="sdFamilies">
         <header><h2 id="sdFamilies">@(new Words("Your families", "عائلاتك"))</h2><p>@(new Words("From the first request to what they tried at home", "من أول طلب إلى ما جرّبوه في البيت"))</p></header>
+        @foreach (var home in Model.Families.GroupBy(f => f.FamilyId))
+        {
+        var parent = home.First().Parent;
+        <div class="sw-family">
+        <header>
+          <span class="sd-face" aria-hidden="true">@MasterpieceMVC.ViewComponents.StaffNavViewComponent.Initials(parent?.Name ?? "?")</span>
+          <p><strong data-user-content>@parent?.Name</strong><small>@parent?.Kin · @Words.Families(home.Count())</small></p>
+        </header>
         <ul>
-          @foreach (var f in Model.Families)
+          @foreach (var f in home)
           {
             var steps = new[] { (new Words("Request", "الطلب"), f.Accepted), (new Words("Session", "الجلسة"), f.Met), (new Words("Report", "التقرير"), f.Reported), (new Words("At home", "في البيت"), f.Tried) };
             var current = Array.FindIndex(steps, s => !s.Item2);
@@ -79,7 +172,7 @@
               <a href="@Url.Action(f.Open.State == SessionState.ReportDue ? "ReportForm" : "BookingDetails", new { booking = f.Open.Id })">
                 <span class="sd-face" aria-hidden="true" data-user-content>@f.Open.Initial</span>
                 <span class="sd-who"><strong data-user-content>@f.Child</strong>
-                  @if (f.HomeNote != null) { <small class="sd-said" data-user-content>“@f.HomeNote”</small> } else { <small>@f.Open.Status</small> }</span>
+                  @if (f.HomeNote != null) { <small class="sd-said" data-user-content>“@f.HomeNote”</small> } else { <small>@f.Open.Status@if (f.Open.PaidBy is { } payer) {<text> · </text>@(payer.Id == parent?.Id ? new Words("Paid", "مدفوعة") : new Words("Paid by " + payer.Name, "دفع: " + payer.Name))}</small> }</span>
                 <ol class="sd-steps">
                   @for (var i = 0; i < steps.Length; i++) { <li class="@(steps[i].Item2 ? "is-done" : i == current ? "is-here" : null)">@steps[i].Item1</li> }
                 </ol>
@@ -87,57 +180,10 @@
             </li>
           }
         </ul>
+        </div>
+        }
       </section>
     }
-    </div>
-
-    <div class="sd-side">
-    @* What only the specialist can move forward *@
-    <section class="sd-card sd-waiting" aria-labelledby="sdWaiting">
-      <h2 id="sdWaiting">@(new Words("Waiting for you", "بانتظارك"))</h2>
-      @if (Model.NothingWaiting)
-      {
-        <p class="sd-clear">@(new Words("You are up to date. New requests and messages appear here.", "أنهيت كل شيء. تظهر هنا الطلبات والرسائل الجديدة."))</p>
-      }
-      @foreach (var r in Model.Requests.Take(2)) { <partial name="_DayRequest" model="r" /> }
-      @if (Model.Requests.Count > 2)
-      {
-        <a class="sd-more" asp-action="SpecialistBookings" asp-route-filter="requested">@(new Words($"See all {Model.Requests.Count} requests", $"كل الطلبات ({Model.Requests.Count})"))</a>
-      }
-      <ul class="sd-tasks">
-        @foreach (var s in Model.ToClose.Take(2))
-        {
-          <li><a href="@Url.Action("SpecialistBookings")"><strong>@(new Words("Did the session take place?", "هل تمّت الجلسة؟"))</strong><small><span data-user-content>@s.Child</span> · @Words.Day(s.Date)</small></a></li>
-        }
-        @foreach (var s in Model.ReportsDue.Take(3))
-        {
-          <li><a href="@Url.Action("ReportForm", new { booking = s.Id })"><strong>@(new Words("Write the report", "اكتب التقرير"))</strong><small><span data-user-content>@s.Child</span> · @Words.Day(s.Date)</small></a></li>
-        }
-        @if (Model.Unread > 0)
-        {
-          <li><a asp-action="Messages"><strong>@(Model.Unread == 1 ? new Words("A new message", "رسالة جديدة") : new Words($"{Model.Unread} new messages", $"رسائل جديدة: {Model.Unread}"))</strong><small>@(new Words("About", "عن")) <span data-user-content>@Model.UnreadChild</span></small></a></li>
-        }
-        @if (Model.FollowUps > 0)
-        {
-          <li><a asp-action="FollowUp"><strong>@(new Words("A family asks for ongoing follow-up", "عائلة تطلب متابعة مستمرة"))</strong><small>@Words.Requests(Model.FollowUps)</small></a></li>
-        }
-      </ul>
-    </section>
-
-    <section class="sd-card sd-ahead" aria-labelledby="sdAhead">
-      <h2 id="sdAhead">@(new Words("The next 7 days", "الأيام السبعة القادمة"))</h2>
-      <ol class="sd-bars">
-        @foreach (var (d, count) in Model.Week)
-        {
-          <li><a asp-action="Schedule" asp-route-week="@BookingService.DateText(d)"><b>@(count == 0 ? "" : count)</b><i style="height:@(count == 0 ? 6 : 14 + 58 * count / busiest)px" class="@(count == 0 ? "is-empty" : null)"></i><span>@Words.Date(d, "ddd")</span><small>@d.Day</small></a></li>
-        }
-      </ol>
-      <dl class="sd-month">
-        <div><dt>@(new Words("Sessions this month", "جلسات هذا الشهر"))</dt><dd>@Model.MonthSessions</dd></div>
-        <div><dt>@(new Words("Your earnings this month", "أرباحك هذا الشهر"))</dt><dd><a asp-action="Earnings">@Model.MonthNet.ToString("0.##") @(new Words(Model.Currency, Model.Currency == "JOD" ? "د.أ" : Model.Currency))</a></dd></div>
-      </dl>
-    </section>
-    </div>
   </div>
 </main>
 <partial name="_DayScripts" />

@@ -94,5 +94,35 @@ body.rafiq-home {
   outline-color: var(--chapter-accent);
 }
 #labs .rf-feature :is(a, button, input, select):focus-visible,
-#parents .pd-dashboard :is(a, button, input, select):focus-visible { outline-color: #0b7a75; }
+#parents .pd-dashboard :is(a, button, input, select):focus-visible { outline-color: #0b7d68; }
 
+/* ---------- Calm chapters ----------
+   After the ages, one soft colour stands behind each chapter (.studio-room::after in hero-scene.css) and changes on the way to the next.
+   CSS only (scroll-driven animation): without a "from", an animation starts at the colour of the chapter before it. Dark mode keeps one night blue. */
+@property --room-sky{syntax:"<color>";inherits:true;initial-value:#fffaee}
+@property --room-low{syntax:"<color>";inherits:true;initial-value:#fffdf8}
+@supports (timeline-scope:--a){
+.rafiq-home #studio{view-timeline:--at-studio}
+.rafiq-home #labs{view-timeline:--at-labs}
+.rafiq-home #process{view-timeline:--at-process}
+.rafiq-home #parents{view-timeline:--at-parents}
+.rafiq-home #openings{view-timeline:--at-openings}
+.rafiq-home #safety{view-timeline:--at-safety}
+.rafiq-home #plans{view-timeline:--at-plans}
+.rafiq-home #faq{view-timeline:--at-faq}
+html:not([data-mode=dark]) .rafiq-home .studio-room{
+  animation:chapter-studio linear forwards,chapter-labs linear forwards,chapter-process linear forwards,chapter-parents linear forwards,chapter-openings linear forwards,chapter-safety linear forwards,chapter-plans linear forwards,chapter-faq linear forwards;
+  animation-timeline:--at-studio,--at-labs,--at-process,--at-parents,--at-openings,--at-safety,--at-plans,--at-faq;
+  animation-range:entry 10% entry 90%;
+}
+}
+@keyframes chapter-studio{to{--room-sky:#ffeadf;--room-low:#fffaf5}}
+@keyframes chapter-labs{to{--room-sky:#dcf3ec;--room-low:#f6fcfa}}
+@keyframes chapter-process{to{--room-sky:#fff0c4;--room-low:#fffbee}}
+@keyframes chapter-parents{to{--room-sky:#ffe6de;--room-low:#fff8f4}}
+@keyframes chapter-openings{to{--room-sky:#e0eefc;--room-low:#f8fbff}}
+@keyframes chapter-safety{to{--room-sky:#dcf4e6;--room-low:#f7fcf8}}
+@keyframes chapter-plans{to{--room-sky:#ffe9dc;--room-low:#fffaf5}}
+@keyframes chapter-faq{to{--room-sky:#fff2cc;--room-low:#fffcf1}}
+/* small grey words need more ink on a coloured background */
+html:not([data-mode=dark]) .rafiq-home :is(#labs .ph-rail li,#safety .sf-rules li,#plans .pr-head p,#plans .pr-note){color:#2f4f48}

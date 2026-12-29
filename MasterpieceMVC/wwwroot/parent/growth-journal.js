@@ -79,6 +79,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (waiting.has(at)) { box.classList.add('is-waiting'); box.append(el('p', '', say('Rafiq is reading what you wrote…', 'رفيق عم يقرأ اللي كتبتوه…'))); return box; }
     if (failed.has(at)) { box.append(el('p', '', say('Your note is saved, but Rafiq could not answer now.', 'ملاحظتكم محفوظة، بس رفيق ما قدر يرد هلّق.')), button('gj-link', say('Try again', 'جرّبوا مرة ثانية'), () => ask(note))); return box; }
     if (!got) return null;
+    // A rule written by the Rafiq team.
+    if (got.rule) {
+      box.classList.toggle('is-urgent', got.urgent === true); box.append(el('p', 'gj-rule', got.rule));
+      if (!got.urgent) { const a = el('a', 'gj-way', say('Talk to a specialist', 'احكوا مع مختص')); a.href = 'Specialists?child=' + encodeURIComponent(child.id); box.append(a); }
+      return box;
+    }
     if (got.urgent) { box.classList.add('is-urgent'); box.append(el('p', '', say('If this is happening now, call 911 or go to the nearest hospital.', 'إذا هالإشي عم بيصير هلّق، اتصلوا بـ 911 أو روحوا لأقرب مستشفى.'))); return box; }
     if (got.reply) box.append(el('p', '', got.reply));
     if (got.pattern) box.append(el('p', 'gj-pattern', got.pattern));

@@ -1,20 +1,35 @@
 @using MasterpieceMVC.Services
 @inject EmailService Mail
-@* "Invite a parent": the site sends the email (AdminPeopleService.InviteAsync). Opened by popovertarget="invite". *@
-<div class="sd-pop" id="invite" popover>
-  <form method="post" action="@Url.Action("InviteParent")">@Html.AntiForgeryToken()
-    <h2>@(new Words("Invite a parent", "دعوة وليّ أمر"))</h2>
-    @if (Mail.Ready)
-    {
-      <p>@(new Words("They get an email with a link and choose their own password.", "تصله رسالة فيها رابط، ويختار كلمة السر بنفسه."))</p>
-      <div class="sd-field"><label for="adName">@(new Words("Name", "الاسم"))</label><input id="adName" name="name" required maxlength="100" autocomplete="off" dir="auto"></div>
-      <div class="sd-field"><label for="adMail">@(new Words("Email", "البريد الإلكتروني"))</label><input id="adMail" name="email" type="email" required maxlength="254" autocomplete="off" dir="ltr"></div>
-      <div class="ad-two"><button type="button" class="practice-btn ghost" popovertarget="invite" popovertargetaction="hide">@(new Words("Cancel", "إلغاء"))</button><button class="practice-btn primary">@(new Words("Send the invitation", "أرسل الدعوة"))</button></div>
-    }
-    else
-    {
-      <p>@(new Words("The site's email is not set up, so it cannot send invitations. Parents can sign up from the home page.", "بريد الموقع غير مُعدّ، فلا يمكنه إرسال الدعوات. يستطيع الأهل التسجيل من الصفحة الرئيسية."))</p>
-      <div class="ad-two"><button type="button" class="practice-btn ghost" popovertarget="invite" popovertargetaction="hide">@(new Words("Close", "إغلاق"))</button></div>
-    }
-  </form>
+@* "Invite people", one or many, parents or specialists: the site sends the email (AdminPeopleService.InviteAsync). Opened by popovertarget="invite". *@
+<div class="sd-pop ad-invite" id="invite" popover>
+  <header>
+    <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg></i>
+    <h2>@(new Words("Invite people", "دعوة أشخاص"))</h2>
+    <p>@(Mail.Ready ? new Words("One person or many. RAFIQ sends the emails for you.", "شخص واحد أو أكثر. رفيق يرسل الرسائل عنك.") : new Words("The site's email is not set up, so it cannot send invitations. Parents can sign up from the home page.", "بريد الموقع غير مُعدّ، فلا يمكنه إرسال الدعوات. يستطيع الأهل التسجيل من الصفحة الرئيسية."))</p>
+    <button type="button" popovertarget="invite" popovertargetaction="hide" aria-label="Close / إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+  @if (Mail.Ready)
+  {
+    <form method="post" action="@Url.Action("Invite")">@Html.AntiForgeryToken()
+      <fieldset>
+        <legend>@(new Words("Who are they?", "من هم؟"))</legend>
+        <label><input type="radio" name="role" value="parent" checked><span>@(new Words("Parents", "أولياء أمور"))</span></label>
+        <label><input type="radio" name="role" value="specialist"><span>@(new Words("Specialists", "أخصائيون"))</span></label>
+      </fieldset>
+      <label for="adList">@(new Words("Emails", "عناوين البريد"))</label>
+      <p id="adHow">@(new Words("One on each line. You can add the name before it.", "كل بريد في سطر. يمكنك كتابة الاسم قبله."))</p>
+      <textarea id="adList" name="list" rows="4" required maxlength="6000" dir="ltr" autocomplete="off" spellcheck="false" aria-describedby="adHow"></textarea>
+      <ol class="for-parent">
+        <li>@(new Words("They get an email with a link", "تصلهم رسالة فيها رابط"))</li>
+        <li>@(new Words("They choose their own password", "يختارون كلمة السر بأنفسهم"))</li>
+        <li>@(new Words("They add their child and start", "يضيفون طفلهم ويبدؤون"))</li>
+      </ol>
+      <ol class="for-specialist">
+        <li>@(new Words("They get an email with a link", "تصلهم رسالة فيها رابط"))</li>
+        <li>@(new Words("They complete their profile and documents", "يكملون ملفهم ويرفقون وثائقهم"))</li>
+        <li>@(new Words("You review them in Approvals", "تراجعهم في طلبات الاعتماد"))</li>
+      </ol>
+      <button class="practice-btn primary">@(new Words("Send", "أرسل"))</button>
+    </form>
+  }
 </div>

@@ -30,8 +30,10 @@
       <h1>@(new Words("Approvals", "طلبات الاعتماد"))</h1>
       <p>@(new Words("Check who wants to join before families can book.", "تحقّق ممن يريد الانضمام قبل أن تحجز معه العائلات."))</p>
     </div>
+    <div class="ah-tools">
+      @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
+    </div>
   </header>
-  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
   <div class="page-body sd" data-no-translate>
     <partial name="_DayNote" />
@@ -42,7 +44,7 @@
       <form class="sd-search" method="get" action="@Url.Action("SpecialistApprovals")" role="search">
         <input type="hidden" name="filter" value="@Model.Filter">
         <label for="adFind">@(new Words("Name or specialty", "الاسم أو التخصص"))</label>
-        <input type="search" id="adFind" name="q" value="@Model.Search" maxlength="60" autocomplete="off">
+        <input type="search" placeholder="·" id="adFind" name="q" value="@Model.Search" maxlength="60" autocomplete="off">
         <button class="practice-btn ghost">@(new Words("Search", "بحث"))</button>
       </form>
     </div>

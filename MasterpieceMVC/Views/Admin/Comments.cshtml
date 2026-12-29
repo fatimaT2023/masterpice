@@ -1,0 +1,89 @@
+@using MasterpieceMVC.Services
+@model AdminCommentsModel
+@{
+    Layout = "_Layout";
+    ViewData["HtmlAttributes"] = @" lang=""en""";
+    ViewData["BodyAttributes"] = @" class=""admin-video""";
+    var filters = new (string Key, Words Name, int Count)[] { ("reported", new("Reported", "عليها بلاغ"), Model.Reported), ("all", new("All", "الكل"), Model.All), ("hidden", new("Hidden", "مخفية"), Model.Hidden) };
+}
+@section Head {
+<partial name="_DeskHead" />
+<link rel="stylesheet" href="/specialist/specialist-own.css" asp-append-version="true">
+<title>Comments | RAFIQ Admin</title>
+}
+<div class="admin-static-background" aria-hidden="true"></div>
+@await Component.InvokeAsync("StaffNav")
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left" data-no-translate>
+      <h1>@(new Words("Comments", "التعليقات"))</h1>
+      <p>@(new Words("What families write under specialists' posts.", "ما تكتبه العائلات تحت منشورات الأخصائيين."))</p>
+    </div>
+    <div class="ah-tools">
+      @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
+    </div>
+  </header>
+
+  <div class="page-body sd" data-no-translate>
+    <partial name="_DayNote" />
+    <div class="sd-tools"><nav class="sd-filter" aria-label="Lists / القوائم">
+      @foreach (var f in filters) { <a class="@(f.Key == "reported" && f.Count > 0 ? "ad-alert" : null)" href="@Url.Action("Comments", new { view = f.Key, q = Model.Search })" aria-current="@(f.Key == Model.View ? "true" : null)">@f.Name <b>@f.Count</b></a> }
+    </nav>
+      <form class="sd-search" method="get" action="@Url.Action("Comments")" role="search"><input type="hidden" name="view" value="@Model.View"><label for="adFind">@(new Words("Name, word or post", "اسم أو كلمة أو منشور"))</label><input type="search" placeholder="·" id="adFind" name="q" value="@Model.Search" maxlength="60" autocomplete="off"><button class="practice-btn ghost">@(new Words("Search", "بحث"))</button></form>
+    </div>
+    @if (Model.List.Count == 0)
+    {
+      <section class="sd-card sd-empty"><h2>@(Model.Search != null ? new Words("Nothing matches in this list", "لا نتائج في هذه القائمة") : Model.View == "reported" ? new Words("No reports", "لا بلاغات") : Model.View == "hidden" ? new Words("Nothing is hidden", "لا تعليقات مخفية") : new Words("No comments yet", "لا تعليقات بعد"))</h2><p>@(Model.Search != null ? new Words("The numbers above show the lists that have results.", "الأرقام في الأعلى تبيّن القوائم التي فيها نتائج.") : Model.View == "reported" ? new Words("A comment someone reports appears here.", "يظهر هنا أي تعليق يصل عليه بلاغ.") : Model.View == "hidden" ? new Words("Comments you hide move here, and you can show them again.", "تنتقل إلى هنا التعليقات التي تخفيها، ويمكنك إعادة إظهارها.") : new Words("Comments appear here as families write them.", "تظهر التعليقات هنا حين تكتبها العائلات."))</p>
+        @if (Model.Search != null) { <a class="practice-btn ghost" href="@Url.Action("Comments", new { view = Model.View })">@(new Words("Clear the search", "امسح البحث"))</a> }</section>
+    }
+    else
+    {
+      <ul class="ad-talks">
+        @foreach (var (c, reports) in Model.List)
+        {
+          var author = c.UserId == c.Post.Specialist.UserId;
+          <li class="@(reports > 0 && c.HiddenAt == null ? "is-flagged" : null)">
+            <header>
+              <span class="sd-face" aria-hidden="true">@MasterpieceMVC.ViewComponents.StaffNavViewComponent.Initials(c.User.FullName)</span>
+              <p><strong data-user-content>@c.User.FullName</strong><small>@(author ? new Words("Specialist", "أخصائي") : c.ShowName ? new Words("Parent", "وليّ أمر") : new Words("Parent, anonymous for families", "وليّ أمر، مجهول عند العائلات")) · @Words.Date(DateOnly.FromDateTime(c.CreatedAt.ToLocalTime()), "d MMMM yyyy")</small></p>
+              <button type="button" class="ad-dots" popovertarget="do-@c.ClientId" aria-label="Actions / الإجراءات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+            </header>
+            <blockquote><p data-user-content dir="auto">@c.Body</p></blockquote>
+            <p class="ad-under">@(new Words("Under", "تحت")) <a href="@Url.Action("SpecialistRecord", "Admin", new { id = c.Post.Specialist.ClientId }, null, null, "posts")" data-user-content>@c.Post.Title</a>@if (!author) {<text> · <span data-user-content>@c.Post.Specialist.User.FullName</span></text>}</p>
+            @if (c.HiddenAt != null)
+            {
+              <p class="ad-hid">@(new Words("Hidden:", "مخفي:")) <span data-user-content>@c.HiddenReason</span></p>
+              <form class="ad-two" method="post" action="@Url.Action("SetComment")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@c.ClientId"><input type="hidden" name="hide" value="false"><input type="hidden" name="view" value="@Model.View"><button class="practice-btn ghost">@(new Words("Show it again", "أعد إظهاره"))</button></form>
+            }
+            else if (reports > 0)
+            {
+              <footer>
+                <b class="ad-flag">@(new Words(reports == 1 ? "1 report" : reports + " reports", "البلاغات: " + reports))</b>
+                <form method="post" action="@Url.Action("SetComment")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@c.ClientId"><input type="hidden" name="hide" value="false"><input type="hidden" name="view" value="@Model.View"><button class="practice-btn ghost">@(new Words("It is fine", "لا مشكلة"))</button></form>
+                <button type="button" class="practice-btn danger-button" popovertarget="hide-@c.ClientId">@(new Words("Hide", "أخفه"))</button>
+              </footer>
+            }
+            <div class="ad-menu" id="do-@c.ClientId" popover>
+              <p><strong data-user-content>@c.User.FullName</strong></p>
+              <a href="@Url.Action("UserAccount", new { id = c.UserId })"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20c.8-3.600 3.800-5.500 7.500-5.500s6.700 1.900 7.500 5.500"/></svg>@(new Words("Open the account", "افتح الحساب"))</a>
+              <a href="@Url.Action("UserAccount", "Admin", new { id = c.UserId, open = "write" }, null, null, "act")"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>@(new Words("Write an email", "راسله بالبريد"))</a>
+              @if (c.HiddenAt == null) { <button type="button" class="is-risky" popovertarget="hide-@c.ClientId"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M9.900 5.800A9.600 9.600 0 0 1 12 5.500c6 0 9.500 6.500 9.500 6.500a17 17 0 0 1-2.700 3.400M6.200 7.600A16.500 16.500 0 0 0 2.500 12S6 18.500 12 18.500c1.500 0 2.800-.4 4-1M10 10.200a2.500 2.500 0 0 0 3.700 3.500"/></svg>@(new Words("Hide the comment", "أخفِ التعليق"))</button> }
+            </div>
+            @if (c.HiddenAt == null)
+            {
+              <div class="sd-pop" id="hide-@c.ClientId" popover>
+                <form method="post" action="@Url.Action("SetComment")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@c.ClientId"><input type="hidden" name="hide" value="true"><input type="hidden" name="view" value="@Model.View">
+                  <h2>@(new Words("Hide this comment?", "إخفاء هذا التعليق؟"))</h2>
+                  <p>@(new Words("Nobody sees it any more. You can show it again later.", "لن يراه أحد. ويمكنك إظهاره من جديد لاحقًا."))</p>
+                  <div class="sd-field"><label for="why-@c.ClientId">@(new Words("Reason (the writer sees it)", "السبب (يراه الكاتب)"))</label><textarea id="why-@c.ClientId" name="reason" rows="3" required minlength="5" maxlength="400" dir="auto"></textarea></div>
+                  <div class="ad-two"><button type="button" class="practice-btn ghost" popovertarget="hide-@c.ClientId" popovertargetaction="hide">@(new Words("Cancel", "إلغاء"))</button><button class="practice-btn danger-button">@(new Words("Hide", "أخفه"))</button></div>
+                </form>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</main>
+<partial name="_DeskScripts" />

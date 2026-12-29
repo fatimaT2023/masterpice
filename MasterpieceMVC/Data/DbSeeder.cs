@@ -67,13 +67,15 @@ public static class DbSeeder
                 new SupportArea { AreaKey = "learning", NameEn = "Learning and attention", NameAr = "التعلم والانتباه" });
         }
 
-        // Matches shared/membership.js: Free = 1 child / 3 AI messages a day, Plus = 5 JOD, 5 children / 30.
+        // Matches shared/membership.js: Free = 1 child / 3 AI messages a day, Plus = 20 US dollars, 5 children / 30.
         if (!await db.Plans.AnyAsync())
         {
             db.Plans.AddRange(
                 new Plan { Name = "Free", MonthlyPrice = 0m, MaxChildren = 1, DailyActivities = 3 },
-                new Plan { Name = "Plus", MonthlyPrice = 5m, MaxChildren = 5, DailyActivities = 30 });
+                new Plan { Name = "Plus", MonthlyPrice = 20m, MaxChildren = 5, DailyActivities = 30 });
         }
+        // The first price was 5. Families that already paid keep their month.
+        else await db.Plans.Where(p => p.Name == "Plus" && p.MonthlyPrice == 5m).ExecuteUpdateAsync(s => s.SetProperty(p => p.MonthlyPrice, 20m));
 
         await db.SaveChangesAsync();
     }
@@ -87,26 +89,36 @@ public static class DbSeeder
             System.Text.Json.JsonSerializer.Deserialize<List<System.Text.Json.JsonElement>>(
                 File.ReadAllText(Path.Combine(root, "Data", "SeedData", name))) ?? [];
         static string Str(System.Text.Json.JsonElement e, string key) => e.GetProperty(key).GetString() ?? "";
+        static string? Maybe(System.Text.Json.JsonElement e, string key) => e.TryGetProperty(key, out var v) ? v.GetString() : null;
         static int Int(System.Text.Json.JsonElement e, string key) => e.GetProperty(key).GetInt32();
 
         var milestones = await db.Milestones.ToDictionaryAsync(m => m.MilestoneKey);
         foreach (var m in Read(root, "milestones.json"))
         {
             if (!milestones.TryGetValue(Str(m, "key"), out var row)) db.Milestones.Add(row = new Milestone { MilestoneKey = Str(m, "key") });
+            // They belong to the administrator after the first start (Content page).
+            if (row.MilestoneId != 0) continue;
             row.AgeMonths = Int(m, "age"); row.Area = Str(m, "area");
-            // The words belong to the administrator after the first start (Content page).
-            if (row.MilestoneId == 0) { row.TextEn = Str(m, "en"); row.TextAr = Str(m, "ar"); }
+            row.TextEn = Str(m, "en"); row.TextAr = Str(m, "ar");
         }
         var vaccines = await db.Vaccines.ToDictionaryAsync(v => v.ScheduleKey);
         foreach (var v in Read(root, "vaccines.json"))
         {
             if (!vaccines.TryGetValue(Str(v, "key"), out var row)) db.Vaccines.Add(row = new Vaccine { ScheduleKey = Str(v, "key") });
+            if (row.NoteEn == null)
+            {
+                (row.NoteEn, row.NoteAr) = (Maybe(v, "noteEn") ?? "", Maybe(v, "noteAr") ?? "");
+                row.BornFrom = Maybe(v, "from") is { } day ? DateOnly.Parse(day) : null;
+            }
+            if (row.VaccineId != 0) continue;
             row.NameEn = Str(v, "en"); row.NameAr = Str(v, "ar"); row.DueAgeMonths = Int(v, "months"); row.DoseNumber = Int(v, "dose");
         }
         var activities = await db.Activities.ToDictionaryAsync(a => a.ActivityKey);
         foreach (var a in Read(root, "activities.json"))
         {
             if (!activities.TryGetValue(Str(a, "key"), out var row)) db.Activities.Add(row = new Activity { ActivityKey = Str(a, "key") });
+            if (row.HowEn == null) (row.HowEn, row.HowAr, row.Skill) = (Str(a, "howEn"), Str(a, "howAr"), Str(a, "skill"));
+            if (row.ActivityId != 0) continue;
             row.TitleEn = Str(a, "en"); row.TitleAr = Str(a, "ar"); row.MinAgeMonths = Int(a, "min"); row.MaxAgeMonths = Int(a, "max");
         }
         await db.SaveChangesAsync();

@@ -1,0 +1,27 @@
+@using MasterpieceMVC.Services
+@model TeamTalkModel
+@{
+    Layout = "_Layout";
+    ViewData["HtmlAttributes"] = @" lang=""en""";
+    ViewData["BodyAttributes"] = @" class=""admin-video""";
+}
+@section Head {
+<partial name="_DeskHead" />
+<link rel="stylesheet" href="/shared/payouts.css" asp-append-version="true">
+<title>Specialist messages | RAFIQ Admin</title>
+}
+<div class="admin-static-background" aria-hidden="true"></div>
+@await Component.InvokeAsync("StaffNav")
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left" data-no-translate>
+      <h1>@(new Words("Specialist messages", "رسائل الأخصائيين"))</h1>
+      <p>@(new Words("Your team talks with each specialist here.", "يتواصل فريقك هنا مع كل أخصائي."))</p>
+    </div>
+    <div class="ah-tools">@await Component.InvokeAsync("StaffNav", new { view = "Tabs" })</div>
+  </header>
+
+  <div class="page-body sd" data-no-translate><partial name="_TeamTalk" /></div>
+</main>
+<partial name="_DeskScripts" />
+<script src="/specialist/specialist-messages.js" asp-append-version="true"></script>

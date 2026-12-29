@@ -1,0 +1,56 @@
+@using MasterpieceMVC.Services
+@model EarningsModel
+@{
+    string Usd(decimal d) => "$" + d.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+    var open = Model.Statements.Where(s => s.Status != "paid").ToList();
+    var paid = Model.Statements.Where(s => s.Status == "paid").ToList();
+}
+@* The monthly statement, where its money goes, and the transfers that arrived (PayoutService). *@
+<div class="po-two po-mine">
+  <div class="po-stack">
+  @if (open.Count == 0)
+  {
+    <section class="sd-card"><h2>@(new Words("Your monthly statement", "كشفك الشهري"))</h2><p>@PayoutService.Rule</p><p>@(new Words("Your statement appears here when the month ends. You check it before the money is sent.", "يظهر كشفك هنا عند نهاية الشهر. تراجعه قبل إرسال المبلغ."))</p></section>
+  }
+  @foreach (var s in open)
+  {
+    <section class="sd-card po-card">
+      <p class="ad-kind"><b data-tone="@(s.State.Tone)">@(s.Status switch { "sending" => s.State.Text, "failed" => new Words("The transfer did not go through", "لم يتم التحويل"), _ => s.Answer switch { "approved" => new Words("Approved, the transfer comes next", "وافقت عليه، والتحويل قادم"), "question" => new Words("The team is reading your question", "الفريق يراجع ملاحظتك"), _ => new Words("Check it, please", "بانتظار مراجعتك") } })</b></p>
+      <h2>@(new Words("Statement of " + s.MonthName.English, "كشف " + s.MonthName.Arabic))</h2>
+      <p class="po-sum"><strong class="ad-amount">@Words.Money(s.Amount)</strong> <span dir="ltr">≈ @Usd(s.Dollars)</span></p>
+      <ul class="po-list">@foreach (var l in s.Lines) { <li><span><a href="@Url.Action("BookingDetails", new { booking = l.BookingId })" data-user-content>@l.Child</a><small>@Words.Date(l.Date, "d MMMM")</small></span><b>@Words.Money(l.Net)</b></li> }</ul>
+      @if (s.Status == "failed") { <p class="po-why">@(new Words("Check that your PayPal email is right. The team will send it again.", "تأكد أن بريدك في PayPal صحيح. سيرسله الفريق مرة أخرى."))</p> }
+      @if (s.Detail == "UNCLAIMED") { <p class="po-why">@(new Words("PayPal has no account with the email you gave. Correct it here, and the team will send the money again.", "لا يوجد حساب PayPal بالبريد الذي أضفته. صحّحه هنا، وسيرسل الفريق المبلغ من جديد."))</p> }
+      @if (s.Open)
+      {
+        <div class="po-do">
+          @if (s.Answer != "approved") { <form method="post" action="@Url.Action("ApproveStatement")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@s.Id"><button class="practice-btn primary">@(new Words("Approve", "موافق"))</button></form> }
+          <a class="practice-btn ghost" href="@Url.Action("TeamMessages", new { statement = s.Id })">@(s.Answer == "question" ? new Words("Open the messages", "افتح الرسائل") : new Words("I have a question", "عندي ملاحظة"))</a>
+        </div>
+      }
+    </section>
+  }
+  </div>
+  <div class="po-stack">
+  <section class="sd-card">
+    <h2>@(new Words("Where the money goes", "أين تصل أرباحك"))</h2>
+    @if (Model.PayPalEmail != null) { <p class="po-to"><small>PayPal</small> <strong data-user-content dir="ltr">@Model.PayPalEmail</strong></p> }
+    else { <p>@(new Words("Add the email of your PayPal account to receive your transfers.", "أضف بريد حسابك في PayPal لتصلك التحويلات."))</p> }
+    <button type="button" class="practice-btn @(Model.PayPalEmail == null ? "primary" : "ghost")" popovertarget="poMail">@(Model.PayPalEmail == null ? new Words("Add my PayPal email", "أضف بريد PayPal") : new Words("Change it", "غيّره"))</button>
+    <div class="sd-pop" id="poMail" popover>
+      <form method="post" action="@Url.Action("SavePayPal")">@Html.AntiForgeryToken()
+        <h2>@(new Words("Your PayPal email", "بريدك في PayPal"))</h2>
+        <p>@(new Words("Your monthly transfers go to this account. We never ask for its password.", "تصل تحويلاتك الشهرية إلى هذا الحساب. لا نطلب كلمة سره أبدًا."))</p>
+        <div class="sd-field"><label for="poAddress">@(new Words("Email", "البريد الإلكتروني"))</label><input type="email" id="poAddress" name="address" value="@Model.PayPalEmail" required maxlength="127" autocomplete="email" dir="ltr"></div>
+        <div class="ad-two"><button type="button" class="practice-btn ghost" popovertarget="poMail" popovertargetaction="hide">@(new Words("Cancel", "إلغاء"))</button><button class="practice-btn primary">@(new Words("Save", "حفظ"))</button></div>
+      </form>
+    </div>
+  </section>
+  @if (paid.Count > 0)
+  {
+    <section class="sd-card"><h2>@(new Words("Transfers you received", "تحويلات وصلتك"))</h2>
+      <ul class="po-list">@foreach (var p in paid.Take(12)) { <li><span><strong>@p.MonthName</strong><small>@if (p.PaidAt is { } at) { @Words.Date(DateOnly.FromDateTime(at), "d MMMM") }@if (p.Reference != null) { <text> · </text><span dir="ltr">@p.Reference</span> }</small></span><b>@Words.Money(p.Amount)</b></li> }</ul>
+    </section>
+  }
+  </div>
+</div>

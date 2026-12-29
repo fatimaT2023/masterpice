@@ -1,6 +1,6 @@
 /* Browser-local family entitlements. No real charges or automatic renewal. */
 (()=>{'use strict';
- const config={price:5,currency:'JOD',freeChildren:1,plusChildren:5,freeAI:3,plusAI:30};
+ const config={price:20,dinars:14.18,freeChildren:1,plusChildren:5,freeAI:3,plusAI:30};
  const read=(key,fallback)=>{const value=JSON.parse(RafiqData.getItem(key)||'null');return value??fallback;};
  const owner=()=>RafiqData.identity('rafiqParentUserId')||'legacy-browser';
  const familyId=()=>window.RafiqFamily?.currentFamilyId()||'family_'+owner();

@@ -1,0 +1,6 @@
+@* A real picture of a page of the site, in the language of the visitor (assets/screens). Model: its name, for example "phone-child". *@
+@model string
+@foreach (var lang in new[] { "ar", "en" })
+{
+    <img class="shot" lang="@lang" src="/home/assets/screens/@(Model)-@(lang).webp" asp-append-version="true" alt="" loading="lazy" decoding="async">
+}

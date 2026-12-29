@@ -24,13 +24,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const d = S.dialog(stop ? say('Stop renewing Plus?', 'نوقف تجديد Plus؟') : say('Renew Plus?', 'نجدد Plus؟'), [el('p', '', stop ? say('Your family keeps Plus until ' + until + '. All records stay saved.', 'Plus بيضل معكم لحد ' + until + '. وكل السجلات بتضل محفوظة.') : say('Your plan will be marked to renew after ' + until + '.', 'خطتكم بتنحسب للتجديد بعد ' + until + '.')), actions]);
   }
   function upgrade() {
-    sessionStorage.setItem('rafiqSelectedPlan', JSON.stringify({ id: 'plus', name: 'RAFIQ Plus', price: M.config.price, currency: 'JOD', familyId: M.familyId(), billing: 'monthly' })); location.href = 'Payment';
+    sessionStorage.setItem('rafiqSelectedPlan', JSON.stringify({ id: 'plus', name: 'RAFIQ Plus', price: M.config.price, currency: 'USD', familyId: M.familyId(), billing: 'monthly' })); location.href = 'Payment';
   }
 
   function card(plus, state, until) {
     const mine = plus === state.active, box = el('section', 'cr-card pl-card' + (plus ? ' is-plus' : '')), name = el('div', 'pl-name'), price = el('div', 'pl-price'), list = el('ul', 'pl-list'), c = M.config;
     name.append(el('h2', '', plus ? say('Plus', 'Plus') : say('Free', 'المجاني'))); if (mine) name.append(el('span', 'ap-pill is-good', say('Your plan', 'خطتكم')));
-    price.append(el('strong', '', String(plus ? c.price : 0)), el('span', '', say('JOD a month, for the whole family', 'دينار بالشهر، لكل العيلة')));
+    price.append(el('strong', '', '$' + (plus ? c.price : 0)), el('span', '', say('a month, for the whole family', 'بالشهر، لكل العيلة')));
     const lines = plus
       ? [say('Up to ' + c.plusChildren + ' children', 'لحد ' + c.plusChildren + ' أطفال'), say('The daily activity, and more for the same age', 'النشاط اليومي، وأنشطة أكتر لنفس العمر'), say(c.plusAI + ' questions a day for Rafiq', c.plusAI + ' سؤال باليوم لرفيق'), say('Reminders on the home page', 'تذكيرات على الصفحة الرئيسية')]
       : [say('One child', 'طفل واحد'), say('One activity a day', 'نشاط واحد باليوم'), say(c.freeAI + ' questions a day for Rafiq', c.freeAI + ' أسئلة باليوم لرفيق')];

@@ -329,6 +329,16 @@ public partial class BookingService(ApplicationDbContext db, FamilyService famil
 
     // ================= parent =================
 
+    /// <summary>The review of a finished session, from the specialist's page.</summary>
+    /// <returns>What is wrong, or null when it was saved.</returns>
+    public async Task<Words?> ReviewAsync(ApplicationUser me, string? booking, int stars, string? text, bool showName)
+    {
+        if (stars is < 1 or > 5) return new("Choose the stars first.", "اختاروا النجوم أول.");
+        if (!await db.Bookings.AnyAsync(b => b.ClientId == booking && b.Status == Completed && b.Review == null)) return new("This session was already reviewed.", "هالجلسة إلها تقييم من قبل.");
+        var result = await ParentSaveAsync(me, new JsonObject { ["id"] = booking, ["review"] = new JsonObject { ["rating"] = stars, ["comment"] = text, ["showName"] = showName } });
+        return result == Result.Ok ? null : new("The review was not saved. Try again.", "ما انحفظ التقييم. جربوا مرة ثانية.");
+    }
+
     public async Task<Result> ParentSaveAsync(ApplicationUser me, JsonObject input)
     {
         var clientId = Str(input, "id");
@@ -388,7 +398,8 @@ public partial class BookingService(ApplicationDbContext db, FamilyService famil
             if (review["rating"] is not JsonValue rv || !rv.TryGetValue<int>(out var rating) || rating is < 1 or > 5)
                 return Result.Bad("Choose a rating from 1 to 5 stars.");
             var comment = Clip(Str(review, "comment"), 1000);
-            db.Reviews.Add(new Review { BookingId = b.BookingId, Rating = rating, Comment = comment.Length == 0 ? null : comment, CreatedAt = DateTime.UtcNow });
+            db.Reviews.Add(new Review { BookingId = b.BookingId, Rating = rating, Comment = comment.Length == 0 ? null : comment, UserId = me.Id,
+                ShowName = review["showName"] is JsonValue named && named.TryGetValue<bool>(out var show) && show, CreatedAt = DateTime.UtcNow });
             Log(data, "parent", "review");
             return await SaveAsync(b, data);
         }
@@ -457,9 +468,11 @@ public partial class BookingService(ApplicationDbContext db, FamilyService famil
                 var to = await db.Users.Where(u => u.Id == b.UserId && u.Status == "active").Select(u => u.Email).FirstOrDefaultAsync();
                 var arTime = b.SessionTime.ToString("h:mm", Inv) + (b.SessionTime.Hour < 12 ? " صباحًا" : " مساءً");
                 email.Queue(to, "تأكد موعدكم · Your RAFIQ appointment is confirmed",
-                    $"تأكدت جلستكم مع {b.Specialist.User.FullName} يوم {b.SessionDate.ToString("d/M/yyyy", Inv)} الساعة {arTime}. افتحوا مواعيدكم لتشوفوا التفاصيل والدفع.",
-                    $"{b.Specialist.User.FullName} confirmed your session on {b.SessionDate.ToString("d MMMM yyyy", Inv)} at {TimeText(b.SessionTime)}. Open your appointments for the details and payment.",
-                    "مواعيدي", "My appointments", "/Parent/Bookings");
+                    "جلستكم تأكدت. افتحوا مواعيدكم لتشوفوا التفاصيل والدفع.",
+                    "Your session is confirmed. Open your appointments for the details and payment.",
+                    "مواعيدي", "My appointments", "/Parent/Bookings", null, true,
+                    (new("Specialist", "الأخصائي"), new(b.Specialist.User.FullName, b.Specialist.User.FullName)), (new("Day", "اليوم"), Words.Date(b.SessionDate, "dddd d MMMM yyyy")),
+                    (new("Time", "الساعة"), new(TimeText(b.SessionTime), arTime)), (new("Session", "الجلسة"), b.ConsultationType == "online" ? new("Online", "أونلاين") : new("In person", "حضوري")));
             }
             return saved;
         }
@@ -553,36 +566,71 @@ public partial class BookingService(ApplicationDbContext db, FamilyService famil
 
     // ================= admin =================
 
+    /// <summary>The team cancels a session that is still open. A paid one goes to the refunds, and both sides are told why.</summary>
+    public async Task<(bool Ok, Words Text)> AdminCancelAsync(ApplicationUser admin, string? id, string? reason)
+    {
+        if (await Query().FirstOrDefaultAsync(x => x.ClientId == id) is not { } b) return (false, new("This session no longer exists.", "هذه الجلسة لم تعد موجودة."));
+        if (!Live.Contains(b.Status)) return (false, new("This session is already finished or cancelled.", "هذه الجلسة انتهت أو أُلغيت من قبل."));
+        reason = reason?.ReplaceLineEndings(" ").Trim() ?? "";
+        if (reason.Length is < 5 or > 400) return (false, new("Write the reason, from 5 to 400 characters.", "اكتب السبب، من 5 إلى 400 حرف."));
+        var (data, now) = (SpecialistDirectory.ParseObject(b.DataJson), DateTime.UtcNow.ToString("o"));
+        b.Status = Cancelled;
+        data["cancelledBy"] = "admin";
+        data["cancelledAt"] = now;
+        data["cancelReason"] = reason;
+        var paid = PaymentOf(b) is { Status: "paid" } p ? p : null;
+        if (paid != null) { paid.Status = "refund_pending"; paid.PayoutStatus = "blocked"; }
+        Log(data, "admin", "cancel", new JsonObject { ["reason"] = reason });
+        db.AdminActions.Add(new AdminAction { UserId = admin.Id, TargetUserId = b.UserId, SpecialistId = b.SpecialistId, ActionType = "session-cancelled", Reason = reason, DetailsJson = new JsonObject { ["bookingId"] = b.ClientId }.ToJsonString() });
+        var (doctor, day) = (b.Specialist.User.FullName, DateText(b.SessionDate));
+        b.DataJson = data.ToJsonString();
+        b.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        await notices.ForChildAsync(b.Child, "cancelled", "Appointment cancelled", $"The RAFIQ team cancelled the session with {doctor} on {day}. Reason: {reason}", "Bookings", null);
+
+        var (when, whenAr) = ($"{b.SessionDate.ToString("d MMMM yyyy", Inv)} at {TimeText(b.SessionTime)}", $"{b.SessionDate.ToString("d/M/yyyy", Inv)} الساعة {b.SessionTime.ToString("h:mm", Inv)}{(b.SessionTime.Hour < 12 ? " صباحًا" : " مساءً")}");
+        var parent = await db.Users.Where(u => u.Id == b.UserId).Select(u => u.FullName).FirstOrDefaultAsync();
+        var people = await db.Users.Where(u => (u.Id == b.UserId || u.Id == b.Specialist.UserId) && u.Status == "active").Select(u => new { u.Id, u.Email }).ToListAsync();
+        foreach (var to in people)
+        {
+            var family = to.Id == b.UserId;
+            email.Queue(to.Email, "أُلغيت الجلسة · A RAFIQ session was cancelled",
+                $"ألغى فريق رفيق هذه الجلسة.{(family && paid != null ? " سيُعاد المبلغ كاملًا." : "")}",
+                $"The RAFIQ team cancelled this session.{(family && paid != null ? " The full price will be returned." : "")}",
+                "المواعيد", "Appointments", family ? "/Parent/Bookings" : "/Specialist/SpecialistBookings", null, false,
+                (new("With", "مع"), new((family ? doctor : parent) ?? "", (family ? doctor : parent) ?? "")), (new("When", "الموعد"), new(when, whenAr)), (new("Reason", "السبب"), new(reason, reason)));
+        }
+        return (true, paid == null ? new("The session is cancelled. The family has a notice.", "أُلغيت الجلسة، ووصل إشعار للعائلة.")
+            : new($"The session is cancelled. {Words.Money(paid.Amount).English} now waits in Finance to be returned.", $"أُلغيت الجلسة. {Words.Money(paid.Amount).Arabic} بانتظار إعادتها، في صفحة المالية."));
+    }
+
     public async Task<Result> AdminSaveAsync(ApplicationUser admin, JsonObject input)
     {
         if (!await db.Bookings.AnyAsync(b => b.ClientId == Str(input, "id"))) return Result.NotFound;
         var sent = input["sessionPayment"] as JsonObject;
-        if (Str(sent ?? [], "payoutStatus") == "transferred") await SettleAsync(admin, [Str(input, "id")!], refund: false);
-        else if (Str(sent ?? [], "status") == "refunded") await SettleAsync(admin, [Str(input, "id")!], refund: true);
+        if (Str(sent ?? [], "status") == "refunded") await RefundAsync(admin, [Str(input, "id")!]);
         return Result.Ok;
     }
 
     /// <summary>
-    /// Records money an administrator already sent: the specialist's part of finished sessions, or the full price of a cancelled one.
-    /// Sessions that are not waiting for it are left as they are. Returns how many were recorded, and their sum.
+    /// Records the full price of cancelled sessions, already sent back to the family by an administrator.
+    /// Sessions that are not waiting for it are left as they are. Returns how many were recorded, and their sum. (Specialists: PayoutService.)
     /// </summary>
-    public async Task<(int Count, decimal Sum)> SettleAsync(ApplicationUser admin, IReadOnlyCollection<string> clientIds, bool refund)
+    public async Task<(int Count, decimal Sum)> RefundAsync(ApplicationUser admin, IReadOnlyCollection<string> clientIds)
     {
         var (count, sum, now) = (0, 0m, DateTime.UtcNow);
         foreach (var b in await Query().Where(x => clientIds.Contains(x.ClientId)).ToListAsync())
         {
             if (PaymentOf(b) is not { } p) continue;
-            if (refund ? p.Status != "refund_pending" : p.PayoutStatus != "pending" || p.Status != "paid" || b.Status != Completed) continue;
-            if (refund) { p.Status = "refunded"; p.PayoutStatus = "void"; p.RefundedAt = now; }
-            else { p.PayoutStatus = "transferred"; p.TransferredAt = now; }
-            var amount = refund ? p.Amount : p.SpecialistNet;
+            if (p.Status != "refund_pending") continue;
+            p.Status = "refunded"; p.PayoutStatus = "void"; p.RefundedAt = now;
             db.AdminActions.Add(new AdminAction
             {
-                UserId = admin.Id, TargetUserId = refund ? p.UserId : b.Specialist.UserId, ActionType = refund ? "payment-refunded" : "payout-transferred", Reason = b.ClientId, CreatedAt = now,
-                DetailsJson = new JsonObject { ["bookingId"] = b.ClientId, ["amount"] = amount }.ToJsonString()
+                UserId = admin.Id, TargetUserId = p.UserId, ActionType = "payment-refunded", Reason = b.ClientId, CreatedAt = now,
+                DetailsJson = new JsonObject { ["bookingId"] = b.ClientId, ["amount"] = p.Amount }.ToJsonString()
             });
             count++;
-            sum += amount;
+            sum += p.Amount;
         }
         if (count > 0) await db.SaveChangesAsync();
         return (count, sum);

@@ -4,7 +4,9 @@
   const form = document.querySelector('form[data-keep]'); if (!form) return;
   const get = id => document.getElementById(id), arabic = () => document.documentElement.lang === 'ar', say = (en, ar) => arabic() ? ar : en;
   let changed = false;
-  form.addEventListener('input', () => { changed = true; });
+  form.addEventListener('input', () => { changed = true; form.dataset.changed = ''; });
+  // A field with a problem inside a closed part: open the part, so the browser can show it.
+  form.addEventListener('invalid', event => { const part = event.target.closest('details:not([open])'); if (part) part.open = true; }, true);
   form.addEventListener('submit', () => { changed = false; });
   window.addEventListener('beforeunload', event => { if (changed) event.preventDefault(); });
 

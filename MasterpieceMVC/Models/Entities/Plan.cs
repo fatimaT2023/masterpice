@@ -12,6 +12,7 @@ public class Plan
     [MaxLength(100)]
     public string Name { get; set; } = string.Empty;
     [Column(TypeName = "decimal(10,2)")]
+    /// <summary>In US dollars. CliQ takes the same amount in dinars (PayPalService.ToDinars).</summary>
     public decimal MonthlyPrice { get; set; }
     public int MaxChildren { get; set; }
     public int DailyActivities { get; set; }

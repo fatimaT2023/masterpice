@@ -38,12 +38,11 @@ html[data-mode=dark] .sn-link[aria-current]{background:#23564d!important;color:#
 html[data-mode=dark] .sn-link[aria-current] small{color:#c4dcd5!important}
 
 /* The specialist's day (specialist-day.css) */
-html[data-mode=dark] .sd-next .sd-soon{background:#ffb59e!important;color:#4a1b0c!important}
-html[data-mode=dark] .sd a.sd-light{background:#e6f2ee!important;color:#123f38!important}
-html[data-mode=dark] .sd-bars i.is-empty{background:#3d5753!important}
+html[data-mode=dark] .sw-tag,html[data-mode=dark] .sw-ahead li b:not(.is-empty){background:#ffb59e!important;color:#4a1b0c!important}
+html[data-mode=dark] .sw-go .sw-main{background:#e6f2ee!important;color:#123f38!important}
+html[data-mode=dark] .sd .sw-tones>span[data-tone]{background:none!important;color:#c4dcd5!important}
 html[data-mode=dark] .sd-col.is-today h3 b,html[data-mode=dark] .sd-filter a[aria-current]{background:#bfe6d8!important;color:#123f38!important}
 html[data-mode=dark] .sd :is(b,span,a)[data-tone=ok]{background:#1d5a50!important;color:#e3f5ef!important}
-html[data-mode=dark] .sd .sd-key>span{background:none!important}
 
 /* One family at a time (specialist-family.css) */
 html[data-mode=dark] .sd-visit .sd-face{background:#ffb59e!important;color:#4a1b0c!important}
@@ -61,10 +60,83 @@ html[data-mode=dark] .sd-stars b{color:#ffb59e!important}
 html[data-mode=dark] .sd input[type=time]{color-scheme:dark}
 
 /* The administrator's day (admin-desk.css) */
-html[data-mode=dark] .ad-counts a>b{background:#ff9f84!important;color:#4a1b0c!important}
 html[data-mode=dark] .sd .sd-filter a.ad-alert:not([aria-current]){background:#5a3326!important;color:#ffd9cc!important;border-color:#a8654e!important}
 html[data-mode=dark] :is(.ad-months i,.ad-shares i i){background:#3fae9f!important}
 html[data-mode=dark] .ad-months i.is-empty{background:#4d6661!important}
 html[data-mode=dark] .ad-shares div>i{background:#2c4743!important}
 html[data-mode=dark] .ad-stars i{color:#ffb59e!important}
 html[data-mode=dark] .sd input[type=date]{color-scheme:dark}
+
+/* chosen cards (shared/choices.css): a light ring */
+html[data-mode=dark] body :is(#choices,.gender-card :checked+.choice-content,.disc-tile[aria-pressed=true],.disc-area[aria-pressed=true],.gd-tile[aria-pressed=true],.cn-area[aria-pressed=true],.sx-icon[aria-pressed=true],.wl-area:has(:checked),.fu-check:has(:checked),.role-card[aria-pressed=true],.role-card.selected,.specialist-setup-page .choice-card:has(:checked)){border-color:rgba(255,255,255,.7)!important;--ch-shine:.14;--ch-sheen:.08}
+
+/* The hero's room at bedtime (home/hero-scene.css): blue night light on the walls, moon and stars in the window, the tent lights on */
+html[data-mode=dark] .hs-wall::after{background:linear-gradient(180deg,#26345f,#39487c 55%,#4a4a72 76%,#3b3b60);mix-blend-mode:multiply;-webkit-mask:radial-gradient(circle at 49.74% 49.9%,transparent 10.9cqw,#000 11cqw);mask:radial-gradient(circle at 49.74% 49.9%,transparent 10.9cqw,#000 11cqw)}
+html[data-mode=dark] .hs-leaf{border-color:#3f3f63!important;background:linear-gradient(#3f3f63 0 0) 50% 50%/100% .85cqw no-repeat,linear-gradient(115deg,transparent 30%,rgba(190,206,255,.1) 31% 42%,transparent 43%)!important}
+html[data-mode=dark] .sky-world{background:url(/home/assets/hero/room/stars.svg) 50% 0/cover,linear-gradient(180deg,#0f1b45,#22346f 45%,#3b4a88 72%,#56619c)!important}
+html[data-mode=dark] .sw-sun{left:45.5%;top:41%;width:26vmin;margin:-13vmin 0 0 -13vmin;background:radial-gradient(circle,#fffbe8 0 20%,rgba(255,246,214,.4) 22%,rgba(190,206,255,.16) 40%,transparent 68%)!important}
+html[data-mode=dark] :is(.sw-cloud,.cd-world i){filter:grayscale(1) brightness(.52) sepia(1) hue-rotate(188deg) saturate(1.5)}
+html[data-mode=dark] .hs-glow{background:radial-gradient(circle,rgba(170,194,255,.34),rgba(150,178,255,.13) 34%,transparent 66%)!important}
+html[data-mode=dark] .hs-hang{filter:brightness(.55) saturate(.8)}
+html[data-mode=dark] .hero-front{filter:brightness(.4) saturate(.75)}
+html[data-mode=dark] .hs-dust{--dust:.6;opacity:.6}
+html[data-mode=dark] .hero-scroll .hero-character-depth{filter:brightness(.9) saturate(.92)}
+html[data-mode=dark] .hero-scroll .studio-light{background:radial-gradient(56% 26% at 50% 16%,rgba(12,20,46,.42),transparent 72%)!important}
+html[data-mode=dark] .hero-scroll .floor-shadow{background:radial-gradient(ellipse at 50% 38%,rgba(10,10,28,.72),rgba(12,12,30,.35) 52%,transparent 72%)!important}
+html[data-mode=dark] .hs-wall::before{opacity:1}
+html[data-mode=dark] .cloud-dive::after{background:radial-gradient(circle at 50% 48%,#8fa3dd 0,#4a5ea8 45%,#25346f)!important}
+html[data-mode=dark] .growth-age::before{background:radial-gradient(closest-side,rgba(8,8,26,.75),rgba(10,10,30,.35) 55%,transparent)!important}
+html[data-mode=dark] .rafiq-home .studio-room::before{background:radial-gradient(circle at 50% 48%,#dfe7ff 0 6%,rgba(120,146,226,.8) 26%,rgba(56,78,150,.5) 50%,transparent 72%)!important}
+html[data-mode=dark] .rafiq-home .studio-room::after{background:linear-gradient(180deg,#16224a,#1f2d5c)!important}
+html[data-mode=dark] :is(.tg-words,#journey .growth-copy h2,#journey .growth-entry-copy p){color:#f2f5ff!important}html[data-mode=dark] :is(.tg-words p,#journey .growth-copy>p){color:#d3deef!important}
+html[data-mode=dark] .tg-baby{filter:brightness(.9) saturate(.92)}html[data-mode=dark] #journey .character-track{filter:brightness(.92)}
+html[data-mode=dark] #journey .growth-timeline{background:rgba(20,32,70,.5)!important}
+html[data-mode=dark] #journey .growth-timeline button{color:#c9d6ee!important}
+html[data-mode=dark] #journey .growth-timeline button[aria-current]{color:#9fe0d4!important}
+html[data-mode=dark] :is(#journey .growth-bottom span,#safety .sf-rules li:not(.is-on)){background:rgba(18,30,66,.62)!important;box-shadow:none}
+html[data-mode=dark] #journey :is(.growth-bottom,.growth-topline){color:#d3deef!important}
+@media(max-width:860px){html[data-mode=dark] #journey .growth-timeline{background:none!important}}
+html[data-mode=dark] #labs .ph-rail li{color:#d3deef!important}
+
+/* new specialist: the step they are on stays peach */
+html[data-mode=dark] :is(.jn-rail,.jn-after) .is-now i{border-color:#ffb59e!important;background:#ffb59e!important;color:#4a1b0c!important}
+html[data-mode=dark] .jn-rail .is-done i{border-color:#bfe6d8!important;background:#bfe6d8!important}html[data-mode=dark] .jn-rail .is-done i::before{border-color:#0f5c4d!important}
+
+/* administrator: the soft colours behind the glass stay quiet in the dark */
+html[data-mode=dark] body.admin-video>.admin-static-background{opacity:.5}
+
+/* administrator's dashboard and reports: the colours that carry a number keep their meaning */
+html[data-mode=dark] .ah .ah-split i[data-kind=held]{background:#8fd3bf!important}
+html[data-mode=dark] .ah dl [data-kind=held] dt::before{background:#8fd3bf!important}
+html[data-mode=dark] .ah .ah-split i[data-kind=due]{background:#ffd98a!important}
+html[data-mode=dark] .ah dl [data-kind=due] dt::before{background:#ffd98a!important}
+html[data-mode=dark] .ah .ah-split i[data-kind=sent]{background:#fff!important}
+html[data-mode=dark] .ah dl [data-kind=sent] dt::before{background:#fff!important}
+html[data-mode=dark] .ah .ah-split i[data-kind=ours]{background:#ffb59e!important}
+html[data-mode=dark] .ah dl [data-kind=ours] dt::before{background:#ffb59e!important}
+html[data-mode=dark] .ah-tasks li a:not(.is-quiet) b{background:#ff9f84!important;color:#4a1b0c!important}
+html[data-mode=dark] .ah-now{border-color:#ff9f84!important}html[data-mode=dark] .ah-now>span{background:#ff9f84!important;color:#3d1307!important}
+html[data-mode=dark] .ah-line li a.is-next:not([data-tone=wait]){background:#bfe6d8!important;color:#23594d!important}
+html[data-mode=dark] .ah-line li a.is-next:not([data-tone=wait]) :is(strong,.sn-en,.sn-ar){color:#123f38!important}
+html[data-mode=dark] .ah-numbers a[aria-current]{background:rgba(255,255,255,.12)!important}
+html[data-mode=dark] .ah-growth:has(#ahDates) .sd-filter :is(a[aria-current],.ad-dates[aria-pressed=true]){background:#bfe6d8!important;color:#123f38!important}
+html[data-mode=dark] .ah-path li:nth-child(1) path{fill:#1f8a74!important}html[data-mode=dark] .ah-path li:nth-child(2) path{fill:#4fae97!important}
+html[data-mode=dark] .ah-path li:nth-child(3) path{fill:#9ad8c6!important}html[data-mode=dark] .ah-path li:nth-child(4) path{fill:#ffb59e!important}
+html[data-mode=dark] .sd :is(#ad,.sd-filter) :is(a[aria-current],.ad-dates[aria-pressed=true]){background:#bfe6d8!important;color:#123f38!important}
+html[data-mode=dark] .sd :is(#ad,.sd-filter) a[aria-current] :is(b,span){color:#123f38!important}
+html[data-mode=dark] .ad-invite header i{background:#ffb59e!important;color:#4a1b0c!important}
+html[data-mode=dark] .ad-invite fieldset :checked+span{background:#bfe6d8!important;color:#123f38!important}html[data-mode=dark] .ad-invite fieldset :checked+span *{color:#123f38!important}
+html[data-mode=dark] .ac-face{background:#ffb59e!important;color:#4a1b0c!important}
+html[data-mode=dark] .sd :is(#ad,.fi) .sd-filter :is(a[aria-current],.ad-dates[aria-pressed=true]){background:#bfe6d8!important;color:#123f38!important}html[data-mode=dark] .sd :is(#ad,.fi) .sd-filter :is(a[aria-current],.ad-dates[aria-pressed=true]) *{color:#123f38!important}
+/* The switches and the small pictures of the site on the admin pages */
+html[data-mode=dark] .ad-switch i::after{background:#f2fbf8!important}
+html[data-mode=dark] .ad-switch[aria-checked=false] i{background:#4d6a63!important}
+html[data-mode=dark] .ad-now li{border-color:#f2fbf8!important}
+html[data-mode=dark] .ad-page{background:linear-gradient(150deg,var(--m4),#fff 45%,#fdeee8)!important}
+html[data-mode=dark] .ad-page nav{background:rgba(255,255,255,.8)!important}
+html[data-mode=dark] .ad-page figure i{background:#ffb59e!important}
+html[data-mode=dark] .ad-page footer span{background:#fff!important}
+html[data-mode=dark] .ad-page footer span:nth-child(2){background:var(--m2)!important}
+
+html[data-mode=dark] .sw-about .sd-face{background:#ffb59e!important;color:#4a1b0c!important}
+html[data-mode=dark] .sd .sw-about a.sw-about-go{background:#eaf6f1!important;color:#123f38!important}

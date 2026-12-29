@@ -3,10 +3,10 @@
 .rafiq-home #studio.qa-story{position:relative;height:300svh;padding:0;background:transparent!important;color:#123f38;z-index:2}
 .qa-stage{position:sticky;top:0;height:100svh;overflow:clip}
 .qa-head{position:absolute;left:0;right:0;top:clamp(92px,14svh,140px);text-align:center;z-index:4;padding:0 20px}
-.qa-eyebrow{margin:0 0 14px;font-size:11px;font-weight:700;letter-spacing:.16em;color:#0b6b61}
+.qa-eyebrow{margin:0 0 14px;font-size:11px;font-weight:700;letter-spacing:.16em;color:#0b6a58}
 #studio .qa-title{margin:0;font-family:'Fraunces',Georgia,serif!important;font-variation-settings:'SOFT' 100;font-size:clamp(34px,min(4.4vw,7.4svh),74px);font-weight:600;line-height:1.06;letter-spacing:-.03em;color:#123f38}
 #studio .qa-title span{display:block}
-#studio .qa-title em{font-style:italic;font-weight:500;color:#0b7a75}
+#studio .qa-title em{font-style:italic;font-weight:500;color:#0b7d68}
 .qa-l2{opacity:0}
 
 .qa-bubbles{position:absolute;inset:0;z-index:3;pointer-events:none}
@@ -19,12 +19,12 @@
 .qa-card{position:absolute;left:50%;top:var(--mid,58%);zoom:var(--fit,1);width:min(460px,90vw);padding:clamp(22px,3.4svh,32px) clamp(22px,2.4vw,34px);border-radius:28px;background:#fff;box-shadow:0 40px 80px -30px rgba(18,50,45,0.28),0 0 0 1px rgba(18,63,56,.06);z-index:5;opacity:0;transform:translate(-50%,-50%) scale(.85);pointer-events:none}
 .qa-card.is-on{pointer-events:auto}
 .qa-card::before{content:'';position:absolute;inset:-18px;border-radius:40px;border:2px solid rgba(255,255,255,.9);opacity:var(--ring,0);transform:scale(calc(1 + (1 - var(--ring,0)) * .2));pointer-events:none}
-.qa-label{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:6px 12px;border-radius:999px;background:#e6f4f1;color:#0b6b61;font-size:11px;font-weight:700;letter-spacing:.12em}
-.qa-label::before{content:'';width:7px;height:7px;border-radius:50%;background:#0b7a75}
+.qa-label{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:6px 12px;border-radius:999px;background:#e6f4f1;color:#0b6a58;font-size:11px;font-weight:700;letter-spacing:.12em}
+.qa-label::before{content:'';width:7px;height:7px;border-radius:50%;background:#0b7d68}
 #studio .qa-card h3{margin:0 0 16px;font-family:'Fraunces',Georgia,serif!important;font-variation-settings:'SOFT' 100;font-size:clamp(22px,min(2vw,3.8svh),30px);font-weight:600;line-height:1.15;color:#123f38}
 .qa-steps{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:clamp(8px,1.4svh,12px)}
 .qa-steps li{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.4;color:#36524c}
-.qa-steps b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0b7a75;color:#fff;font-size:13px}
+.qa-steps b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0b7d68;color:#fff;font-size:13px}
 .qa-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .qa-note{margin:0;font-size:12px;color:#6a7f7a}
 

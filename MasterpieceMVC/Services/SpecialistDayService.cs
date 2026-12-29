@@ -40,6 +40,7 @@ public record Words(string English, string Arabic) : IHtmlContent
 
     /// <summary>Counts in the grammar of each language: 1 session, 2 sessions / جلسة، جلستان، 3 جلسات، 11 جلسة.</summary>
     public static Words Sessions(int n) => new(n + (n == 1 ? " session" : " sessions"), Count(n, "جلسة واحدة", "جلستان", "جلسات", "جلسة"));
+    public static Words Minutes(int n) => new(n + (n == 1 ? " minute" : " minutes"), Count(n, "دقيقة واحدة", "دقيقتين", "دقائق", "دقيقة"));
     public static Words Requests(int n) => new(n + (n == 1 ? " request" : " requests"), Count(n, "طلب واحد", "طلبان", "طلبات", "طلبًا"));
 
     public static Words Families(int n) => new(n + (n == 1 ? " child" : " children"), Count(n, "طفل واحد", "طفلان", "أطفال", "طفلًا"));
@@ -54,9 +55,10 @@ public record Words(string English, string Arabic) : IHtmlContent
     public static Words Years(int n) => n == 0 ? new("Under a year", "أقل من سنة") : new(n + (n == 1 ? " year" : " years"), Count(n, "سنة", "سنتان", "سنوات", "سنة"));
 
     /// <summary>"3 years 2 months" / "3 سنوات وشهران".</summary>
-    public static Words Age(DateOnly born)
+    /// <param name="on">The age on that day; today when it is not given.</param>
+    public static Words Age(DateOnly born, DateOnly? on = null)
     {
-        var today = DateOnly.FromDateTime(DateTime.Now);
+        var today = on ?? DateOnly.FromDateTime(DateTime.Now);
         var all = Math.Max(0, (today.Year - born.Year) * 12 + today.Month - born.Month - (today.Day < born.Day ? 1 : 0));
         var (years, months) = (all / 12, all % 12);
         string En(int n, string one) => n + " " + one + (n == 1 ? "" : "s");
@@ -72,11 +74,25 @@ public record Words(string English, string Arabic) : IHtmlContent
     };
 }
 
+/// <summary>The adult behind a booking: who asked for it, or who paid.</summary>
+public record SessionParent(string Id, string Name, Words Kin)
+{
+    public static SessionParent Of(ApplicationUser who, Family? family) => new(who.Id, who.FullName, KinName(family?.FamilyMembers.FirstOrDefault(m => m.UserId == who.Id)?.Relationship));
+
+    public static Words KinName(string? relationship) => relationship switch
+    {
+        "mother" => new("Mother", "الأم"), "father" => new("Father", "الأب"), "guardian" => new("Guardian", "وصيّ"), null or "parent" => new("Parent", "وليّ أمر"), _ => new("Family member", "فرد من العائلة")
+    };
+}
+
 public enum SessionState { Requested, RequestLate, Proposed, Unpaid, Ready, ToClose, Missed, ReportDue, Done, Declined, Cancelled }
 
 /// <summary>One appointment as the specialist's pages show it.</summary>
 public record DaySession(string Id, string ChildId, string Child, DateTime Start, int Minutes, bool Online, string? Reason, SessionState State, decimal Net, DateTime? ProposedStart)
 {
+    public SessionParent? AskedBy { get; init; }
+    public SessionParent? PaidBy { get; init; }
+
     public DateOnly Date => DateOnly.FromDateTime(Start);
     public TimeOnly Time => TimeOnly.FromDateTime(Start);
     public DateTime End => Start.AddMinutes(Minutes);
@@ -118,11 +134,31 @@ public record DaySession(string Id, string ChildId, string Child, DateTime Start
 }
 
 /// <summary>A child and the four steps of the work with the family.</summary>
-public record DayFamily(string Child, DaySession Open, bool Accepted, bool Met, bool Reported, bool Tried, string? HomeNote);
+public record DayFamily(int FamilyId, SessionParent? Parent, string Child, DaySession Open, bool Accepted, bool Met, bool Reported, bool Tried, string? HomeNote);
 
 public record DashboardModel(Words Greeting, string FirstName, DaySession? Next, List<DaySession> Today, List<DaySession> Requests, List<DaySession> ToClose,
-    List<DaySession> ReportsDue, int Unread, string? UnreadChild, int FollowUps, (DateOnly Day, int Count)[] Week, int MonthSessions, decimal MonthNet, string Currency, List<DayFamily> Families)
+    List<DaySession> ReportsDue, int Unread, string? UnreadChild, int FollowUps, (DateOnly Day, int Count)[] Week, int MonthSessions, decimal MonthNet, string Currency, List<DayFamily> Families, TimeOnly? From, TimeOnly? To)
 {
+    /// <summary>The one thing the top of the page asks for: a session of the coming day, then what waits for an answer, then the next session.</summary>
+    public (string Kind, DaySession? Session) Step
+    {
+        get
+        {
+            if (Next is { State: not SessionState.Unpaid } && (Next.CanJoin || Next.Start <= DateTime.Now.AddHours(24))) return ("session", Next);
+            if (ToClose.Count > 0) return ("close", ToClose[0]);
+            if (Requests.Count > 0) return ("request", Requests.OrderBy(r => r.State == SessionState.RequestLate).First());
+            if (ReportsDue.Count > 0) return ("report", ReportsDue[0]);
+            return Next != null ? ("session", Next) : ("free", null);
+        }
+    }
+
+    /// <summary>The hours drawn on the line of today: the working hours and every session.</summary>
+    public (int First, int Last) Hours => (Math.Min(From?.Hour ?? 9, Today.Select(s => s.Start.Hour).DefaultIfEmpty(9).Min()),
+        Math.Max(To is { } t ? t.Hour + (t.Minute > 0 ? 1 : 0) : 17, Today.Select(s => s.End.Date > s.Start.Date ? 24 : s.End.Hour + (s.End.Minute > 0 ? 1 : 0)).DefaultIfEmpty(17).Max()));
+    /// <summary>Where an hour stands on that line, from 0 to 100.</summary>
+    public double At(double hour) => Math.Clamp(hour - Hours.First, 0, Hours.Last - Hours.First) * 100 / (Hours.Last - Hours.First);
+
+
     public bool NothingWaiting => Requests.Count + ToClose.Count + ReportsDue.Count + Unread + FollowUps == 0;
 }
 
@@ -136,6 +172,23 @@ public record ScheduleModel(DateOnly Start, ScheduleDay[] Days, int FirstHour, i
     public int Count => Days.Sum(d => d.Sessions.Count);
 }
 
+/// <summary>Sessions at the same time stand beside each other: which lane each one takes.</summary>
+public static class DayLanes
+{
+    public static List<(T Session, int Lane)> Of<T>(IEnumerable<T> sessions, Func<T, DateTime> start, Func<T, DateTime> end)
+    {
+        var ends = new List<DateTime>();
+        var list = new List<(T, int)>();
+        foreach (var s in sessions.OrderBy(start))
+        {
+            var lane = ends.FindIndex(e => e <= start(s));
+            if (lane < 0) { lane = ends.Count; ends.Add(end(s)); } else ends[lane] = end(s);
+            list.Add((s, lane));
+        }
+        return list;
+    }
+}
+
 /// <summary>What the dashboard, bookings and schedule pages of a specialist show. Read from the database; the pages are drawn in Razor.</summary>
 public class SpecialistDayService(ApplicationDbContext db)
 {
@@ -144,7 +197,8 @@ public class SpecialistDayService(ApplicationDbContext db)
     internal async Task<List<(Booking Row, DaySession Card)>> SessionsAsync(int specialistId)
     {
         var rows = await db.Bookings.AsNoTracking().AsSplitQuery().Where(b => b.SpecialistId == specialistId)
-            .Include(b => b.Child).Include(b => b.Payments).Include(b => b.Report!).ThenInclude(r => r.ReportFollowUps).ThenInclude(f => f.FollowUpResponses)
+            .Include(b => b.User).Include(b => b.Child).ThenInclude(c => c.Family).ThenInclude(f => f.FamilyMembers)
+            .Include(b => b.Payments).ThenInclude(p => p.User).Include(b => b.Report!).ThenInclude(r => r.ReportFollowUps).ThenInclude(f => f.FollowUpResponses)
             .ToListAsync();
         return rows.Select(b => (b, Card(b))).ToList();
     }
@@ -167,7 +221,13 @@ public class SpecialistDayService(ApplicationDbContext db)
         DateTime? proposed = data["proposal"] is JsonObject p && BookingService.TryDate(p["date"]?.ToString(), out var day)
             && BookingService.TryTime(p["time"]?.ToString(), out var time) ? day.ToDateTime(time) : null;
         return new(b.ClientId, b.Child.ClientId, b.Child.Name, start, minutes, b.ConsultationType == "online",
-            string.IsNullOrWhiteSpace(b.Reason) ? null : b.Reason, state, paid?.SpecialistNet ?? 0, state == SessionState.Proposed ? proposed : null);
+            string.IsNullOrWhiteSpace(b.Reason) ? null : b.Reason, state, paid?.SpecialistNet ?? 0, state == SessionState.Proposed ? proposed : null)
+        {
+            AskedBy = Parent(b.User), PaidBy = Parent(paid?.User)
+        };
+
+        // Known only when the query brought the people along.
+        SessionParent? Parent(ApplicationUser? who) => who == null ? null : SessionParent.Of(who, b.Child.Family);
     }
 
     public async Task<DashboardModel> DashboardAsync(Specialist me)
@@ -195,7 +255,7 @@ public class SpecialistDayService(ApplicationDbContext db)
             var last = mine.SelectMany(x => x.Row.Report?.ReportFollowUps ?? []).OrderByDescending(f => f.UpdatedAt).FirstOrDefault();
             // The page to open: what needs an answer, then the next session, then the latest one.
             var open = mine.FirstOrDefault(x => x.Card.Tone == "act").Card ?? mine.FirstOrDefault(x => x.Card.IsAhead).Card ?? mine[^1].Card;
-            return new DayFamily(mine[0].Card.Child, open,
+            return new DayFamily(mine[0].Row.Child.FamilyId, open.AskedBy, mine[0].Card.Child, open,
                 mine.Any(x => !x.Card.IsRequest && !x.Card.IsOff),
                 mine.Any(x => x.Row.Status == BookingService.Completed),
                 mine.Any(x => x.Card.State == SessionState.Done),
@@ -203,6 +263,7 @@ public class SpecialistDayService(ApplicationDbContext db)
                 string.IsNullOrWhiteSpace(last?.Note) ? null : last.Note);
         }).Where(f => !f.Open.IsOff).OrderBy(f => f.Open.Tone == "act" ? 0 : 1).ThenByDescending(f => f.Open.Start).Take(6).ToList();
 
+        var hours = await db.SpecialistAvailabilities.AsNoTracking().Where(a => a.SpecialistId == me.SpecialistId && a.DayOfWeek == today.DayOfWeek).ToListAsync();
         Words greeting = now.Hour < 12 ? new("Good morning", "صباح الخير") : now.Hour < 17 ? new("Good afternoon", "مساء الخير") : new("Good evening", "مساء الخير");
         return new(greeting, StaffNavViewComponent.FirstName(me.User.FullName), next,
             cards.Where(c => c.Date == today && !c.IsOff && !c.IsRequest && c.State is not (SessionState.Proposed or SessionState.Missed)).ToList(),
@@ -210,7 +271,8 @@ public class SpecialistDayService(ApplicationDbContext db)
             cards.Where(c => c.State == SessionState.ToClose && c.End <= now).ToList(),
             cards.Where(c => c.State == SessionState.ReportDue).ToList(),
             talks.Sum(t => t.Count), talks.FirstOrDefault().Name, followUps, week,
-            month.Count, month.Sum(x => x.Card.Net), string.IsNullOrEmpty(me.Currency) ? "JOD" : me.Currency, families);
+            month.Count, month.Sum(x => x.Card.Net), string.IsNullOrEmpty(me.Currency) ? "JOD" : me.Currency, families,
+            hours.Count == 0 ? null : hours.Min(h => h.StartTime), hours.Count == 0 ? null : hours.Max(h => h.EndTime));
     }
 
     public const int PageSize = 30;
@@ -221,7 +283,7 @@ public class SpecialistDayService(ApplicationDbContext db)
         filter = filter is "requested" or "completed" or "cancelled" ? filter : "upcoming";
         search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
         var cards = (await SessionsAsync(me.SpecialistId)).Select(x => x.Card)
-            .Where(c => search == null || c.Child.Contains(search, StringComparison.CurrentCultureIgnoreCase) || (c.Reason ?? "").Contains(search, StringComparison.CurrentCultureIgnoreCase))
+            .Where(c => search == null || c.Child.Contains(search, StringComparison.CurrentCultureIgnoreCase) || (c.AskedBy?.Name ?? "").Contains(search, StringComparison.CurrentCultureIgnoreCase) || (c.Reason ?? "").Contains(search, StringComparison.CurrentCultureIgnoreCase))
             .OrderBy(c => c.Start).ToList();
         var requests = cards.Where(c => c.IsRequest).ToList();
         var list = filter switch

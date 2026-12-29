@@ -1,35 +1,24 @@
 /* The specialist's own practice: public profile, working hours, earnings and settings.
    Used with specialist-day.css and specialist-family.css. */
 .sd :is(.sd-field,.sd-workday) input:not([type=file],[type=checkbox]){width:100%;min-height:48px;padding:0 16px;border:1px solid #b9cec8;border-radius:14px;background:#fbfdfc;color:inherit;font:inherit;font-size:16px}
-.sd .sd-field input:focus{border-color:#0f5b52}
+.sd .sd-field input:focus{border-color:#0f5c4d}
 html[lang=ar] .sd .sd-field input[dir=ltr]{text-align:right}
 .sd-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:end}
 .sd-duo:has(fieldset){align-items:start}
+.sd-extra .sd-duo{margin-top:14px}
+.sd-extra>p{color:var(--soft)}
 .sd-duo fieldset>legend,.sd-legend{font-size:16.5px;font-weight:700}
 .sd-unit{position:relative;display:block}
 .sd-unit>span{position:absolute;inset-inline-end:16px;top:50%;translate:0 -50%;color:var(--soft);pointer-events:none}
 .sd .sd-unit>input{padding-inline-end:70px!important}
-.sd-own .sd-side{align-content:start}
-.sd-own>aside{position:sticky;top:20px}
 .sd .sd-bar{margin:0;padding:14px 24px;border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 30px rgba(18,63,56,.1)}
 .sd-field input[type=file]{width:100%;padding:10px;border:1px dashed #8fb5aa;border-radius:16px;color:var(--soft);font:inherit;font-size:15px}
-.sd-field input[type=file]::file-selector-button{min-height:40px;margin-inline-end:14px;padding:0 18px;border:1px solid #b9cec8;border-radius:12px;background:#fff;color:#0f5b52;font:inherit;font-weight:600;cursor:pointer}
+.sd-field input[type=file]::file-selector-button{min-height:40px;margin-inline-end:14px;padding:0 18px;border:1px solid #b9cec8;border-radius:12px;background:#fff;color:#0f5c4d;font:inherit;font-weight:600;cursor:pointer}
 .sd .sd-tick{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:500;cursor:pointer}
-.sd-tick input{width:20px;height:20px;accent-color:#0f5b52}
-.sd-extra .sd-duo{margin-top:14px}
-.sd-extra>p{color:var(--soft)}
+.sd-tick input{width:20px;height:20px;accent-color:#0f5c4d}
 
-.sd-seen{text-align:center}
-.sd-seen img,.sd-seen .sd-face{width:96px;height:96px;margin:14px auto 0;border-radius:50%;object-fit:cover;font-size:30px}
-.sd-card.sd-seen>:is(h3,p)[data-user-content]{text-align:center!important}
-.sd-seen>h3{margin-top:12px;font-size:20px}
-.sd-seen .sd-words{margin:12px 0 10px;max-height:16em;overflow:auto}
-.sd-seen dl+h3{margin-top:18px;font-size:16.5px}
-.sd-stars b{color:#a04a26}
-.sd .sd-lack{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
-.sd-lack li{padding:5px 13px;border-radius:99px;background:#ffe9e1;color:#6d2711;font-size:14px}
 .sd-facts dd[data-user-content]{min-width:0}
-:is(.sd-settings,.sd-own) h2+.sd-facts{margin-top:10px}
+.sd-settings h2+.sd-facts{margin-top:10px}
 
 /* working hours */
 .sd-hours-list{padding:0}
@@ -52,10 +41,10 @@ html[lang=ar] .sd .sd-field input[dir=ltr]{text-align:right}
 .sd-free li{padding:12px 0}
 .sd-free li+li{border-top:1px solid var(--line)}
 .sd-free p{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
-.sd-free p>span{padding:4px 12px;border-radius:10px;background:#eaf4f1;color:#0f4a42;font-size:14px}
+.sd-free p>span{padding:4px 12px;border-radius:10px;background:#eaf4f1;color:#0b4b3f;font-size:14px}
 
 /* earnings */
-.sd-money{display:grid;grid-template-columns:auto minmax(260px,1fr) minmax(300px,1fr);align-items:center;gap:24px 48px;margin-bottom:24px;padding:28px 34px;border-radius:28px;background:#123f38;color:#cfe5de}
+.sd-money{display:grid;grid-template-columns:auto minmax(260px,1fr) minmax(300px,1fr);align-items:center;gap:24px 48px;margin-bottom:24px;padding:28px 34px;border-radius:28px;background:#0f5c4d;color:#cfe5de}
 .sd-money strong{display:block;margin:2px 0;font-family:'Bricolage Grotesque','El Messiri',sans-serif;font-size:clamp(30px,3vw,42px);line-height:1.25;color:#fff;white-space:nowrap}
 .sd-money dl>div{display:flex;justify-content:space-between;gap:16px;padding:9px 0}
 .sd-money dl>div+div{border-top:1px solid rgba(255,255,255,.16)}
@@ -111,3 +100,101 @@ html[lang=ar] .sd-months li>span{min-height:3.4em;text-align:center}
  .sd-from{width:100%}
  .sd .sd-workday input[type=time]{flex:1;width:0;padding:0 10px}
 }
+
+/* posts: the specialist's list and the administrator's (Views/Shared/_PostRow.cshtml) */
+.po-row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:16px;align-items:start}
+.po-row>img,.po-icon{width:76px;height:76px;border-radius:18px;object-fit:cover}
+.po-icon{display:grid;place-items:center;overflow:hidden;background:var(--c);color:var(--post-ink)}
+.po-icon img{align-self:end;height:62px;margin-bottom:-4px}
+.po-icon svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sd .po-meta{color:var(--soft);font-size:14px}
+.po-off{margin-inline-start:6px;padding:2px 10px;border-radius:99px;background:#fde8df;color:#7d2d12;font-size:13px}
+.sd .po-text{margin-top:6px;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sd .po-why{margin-top:8px;padding:9px 14px;border-radius:14px;background:#fde8df;color:#7d2d12;font-size:14.5px}
+.po-ask{margin-top:12px;margin-inline-start:92px}
+.sd form.po-ask{margin-top:12px;margin-inline-start:92px}
+.po-two{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 18px}
+.po-delete summary{display:flex;align-items:center;gap:8px;min-height:44px;color:#9a3b20;font-weight:600;cursor:pointer}
+@media(max-width:640px){.po-row{grid-template-columns:56px minmax(0,1fr);gap:12px}.po-row>img,.po-icon{width:56px;height:56px;border-radius:14px}.po-ask,.sd form.po-ask{margin-inline-start:0}}
+.po-cover{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:12px 0}
+.po-cover img{width:220px;height:80px;border-radius:16px;object-fit:cover}
+.po-tone i,.lk-colour i{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(18,63,56,.25)}
+.po-figure{padding:4px!important;border-radius:16px!important}
+.po-figure img{display:block;height:58px;width:62px;object-fit:contain}
+.po-figure span{padding:0 10px}
+
+/* how the profile looks: choices beside a small copy of the page */
+.lk{display:grid;grid-template-columns:minmax(340px,420px) minmax(0,1fr);gap:22px;align-items:start}
+.lk .sd-write{gap:22px}
+.lk-form:not(:has([name=Cover][value=photo]:checked)) .lk-cover{display:none}
+.sd .lk-fair{color:var(--soft);font-size:14.5px}
+.sd .lk-form .sd-bar{position:sticky;bottom:12px;padding:12px;border-radius:99px}
+.lk-form .sd-bar button{width:100%}
+.lk-seen{position:sticky;top:16px;min-width:0}
+.lk-seen h2{margin-bottom:12px}
+.lk-page{position:relative;max-height:calc(100vh - 90px);overflow:auto;padding:16px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(170deg,#d6e6f2,#b8d3e9)}
+.lk-page .pp-room{zoom:.62}
+@media(max-width:1180px){.lk{grid-template-columns:minmax(0,1fr)}.lk-seen{position:static;order:-1}.lk-page{position:relative;max-height:62vh}}
+@media(max-width:640px){.lk-page{padding:10px}.lk-page .pp-room{zoom:.8}}
+@media(max-width:900px){.sd .lk-form .sd-bar{bottom:calc(92px + env(safe-area-inset-bottom))}}
+
+/* comments under a post, on the specialist's page */
+.sd-cert img{width:150px;height:96px;border-radius:14px;object-fit:cover}
+.sd-cert-file{grid-column:1/-1}
+/* the administrator's list of comments */
+.ad-said li{padding:18px 0;border-top:1px solid var(--line)}
+.ad-said li:first-child{border-top:0}
+.ad-said blockquote{margin:6px 0;font-size:17px;line-height:1.7;white-space:pre-line;overflow-wrap:anywhere}
+.ad-said p{font-size:15px;color:var(--soft)}
+.ad-said p b{color:var(--ink)}
+.ad-said .ad-flag{display:inline-block;padding:1px 12px;border-radius:99px;background:#ffe3da;color:#7a2716;font-weight:700}
+.ad-said .sd-acts{align-items:flex-start;margin-top:10px}
+/* ---------- my profile: the page families see, with the writing box ---------- */
+.po-page .pp-own{margin-top:20px}
+.po-new{margin-bottom:18px;border:1px solid #fff;border-radius:28px;background:rgba(255,255,255,.95);box-shadow:0 26px 50px -34px rgba(var(--pp-rgb),.7);scroll-margin-top:16px}
+.po-new>summary{display:flex;align-items:center;gap:13px;padding:14px 18px;font-size:16.5px;list-style:none;cursor:pointer}
+.po-new>summary::-webkit-details-marker{display:none}
+.po-new>summary :is(img,i){flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--pp);color:#fff;font-size:16px;font-style:normal;font-weight:700;object-fit:cover}
+.po-new>summary>span{flex:1;min-width:0;padding:12px 20px;border-radius:99px;background:rgba(var(--pp-rgb),.09);color:var(--pp-muted)}
+.po-new>summary:hover>span{background:rgba(var(--pp-rgb),.16)}
+.po-new>summary>b{flex:none;padding:12px 22px;border-radius:99px;background:var(--pp);color:#fff;font-size:15.5px}
+.po-new[open]>summary>b{display:none}
+.po-new[open]>summary>span{padding-inline:0;background:none;color:var(--pp-ink);font-size:19px;font-weight:700}
+.po-new summary:focus-visible{outline:3px solid rgba(var(--pp-rgb),.5);outline-offset:3px}
+.po-new form{gap:18px;padding:4px 24px 24px}
+.po-new form:not(:has([name=Type][value=video]:checked)):has(#poVideo:placeholder-shown) .po-video{display:none}
+.po-look>summary{display:inline-flex;align-items:center;min-height:44px;color:var(--pp);font-weight:700;cursor:pointer}
+.po-look fieldset{margin-bottom:14px}
+@media(min-width:1000px) and (min-height:760px){.po-page .pp[data-place=side] .pp-card{position:sticky;top:16px}}
+@media(max-width:640px){.po-new>summary>b{display:none}.po-new form{padding:4px 16px 18px}}
+.sd .po-page details>summary::before,.sd .po-page details>summary::after{content:none!important;display:none!important}
+.sd .po-page .pp-parts{margin-bottom:18px}
+html:not([lang=ar]) .sd .po-page .pp-who h1{font-family:"Fraunces",Georgia,serif}
+html[lang=ar] .sd .po-page .pp-who h1{font-family:"Fraunces","El Messiri",serif}
+/* ---------- profile details: one line for each part, opened to change it ---------- */
+.pd{min-width:0}
+.pd .sd-card{padding:12px 28px 8px}
+.pd .sd-card+.sd-card,.pd .sd-bar{margin-top:18px}
+.pd .sd-card>h2{padding:12px 0 6px;font-size:21px}
+.pd-row+.pd-row{border-top:1px solid var(--line)}
+.sd .pd-row>summary{display:grid;grid-template-columns:50px minmax(0,1fr) auto;align-items:center;gap:16px;padding:14px 0;list-style:none;cursor:pointer;text-decoration:none}
+.sd .pd-row>summary::before{content:none}
+.pd-row>summary>:is(i,img){display:grid;place-items:center;width:50px;height:50px;border-radius:17px;background:#e2f1ec;color:#0f5c4d;object-fit:cover}
+.pd-row>summary svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pd-row strong{display:block;font-size:17px;color:var(--ink)}
+.pd-row small{display:block;overflow:hidden;color:var(--soft);font-size:15px;line-height:1.5;text-overflow:ellipsis;white-space:nowrap}
+html[lang=ar] .pd-row small{text-align:right}html:not([lang=ar]) .pd-row small{text-align:left}
+.pd-row em{min-width:78px;padding:8px 18px;border-radius:99px;border:1px solid #b9cec8;color:#0f5c4d;font-size:14.5px;font-style:normal;font-weight:700;text-align:center}
+.pd-row:not(.is-done) em{border-color:#ffb59e;background:#ffe9e1;color:#6d2711}
+.pd-row:not(.is-done)>summary>i{background:#ffe9e1;color:#9a3b20}
+.pd-row>summary:hover em{border-color:currentColor}
+.pd-row em .pd-shut,.pd-row[open] em .pd-edit{display:none}.pd-row[open] em .pd-shut{display:inline}
+.pd-row[open] small{display:none}
+.pd-in{display:grid;gap:20px;padding:6px 0 26px;margin-inline-start:66px}
+.pd-in>p{color:var(--soft)}
+.pd-paper{padding:18px;border-radius:20px;background:rgba(15,106,95,.06)}
+.sd .pd .sd-bar{position:sticky;bottom:16px;z-index:2;display:flex;align-items:center;justify-content:flex-start;gap:18px}
+.pd form:not([data-changed]):not(:has(.pd-row[open])) .sd-bar{display:none}
+.pd form:not([data-changed]) .sd-bar p,.pd .sd-bar p{margin:0;color:var(--soft)}
+.pd form:not([data-changed]) .sd-bar p{display:none}
+@media(max-width:640px){.pd .sd-card{padding:8px 16px}.sd .pd-row>summary{grid-template-columns:44px minmax(0,1fr) auto;gap:12px}.pd-row>summary>:is(i,img){width:44px;height:44px;border-radius:14px}.pd-row em{min-width:0;padding:7px 13px}.pd-in{margin-inline-start:0}.sd .pd .sd-bar{bottom:calc(92px + env(safe-area-inset-bottom))}}

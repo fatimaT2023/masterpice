@@ -8,6 +8,14 @@
     var rules = m.View == "rules";
     var (t, r) = (m.Topic, m.Rule);
     var fresh = m.Edit == "new";
+    // A chosen suggestion opens the form with its title written.
+    var start = fresh ? Context.Request.Query["title"].ToString() : "";
+    if (start.Length > 120) { start = start[..120]; }
+    var topicIdeas = new Words[] { new("Screen time", "وقت الشاشة"), new("Tantrums", "نوبات الغضب"), new("Picky eating", "انتقاء الطعام"), new("Sleep", "النوم") };
+    var tries = new Words[] { new("My son swallowed a battery", "ابني بلع بطارية"), new("She cries when we turn off the TV", "بتبكي لما نطفي التلفزيون"), new("How do I help him sleep early?", "كيف أخليه ينام بدري؟") };
+    var x1 = m.Trial;
+    var (rulesOn, topicsOn) = (m.Rules.Count(x => x.On), m.Topics.Count(x => x.On));
+    var ruleIdeas = new Words[] { new("Swallowed battery", "ابتلاع بطارية"), new("Burns", "الحروق"), new("A fall on the head", "سقوط على الرأس") };
 }
 @section Head {
 <partial name="_DeskHead" />
@@ -19,17 +27,81 @@
   <header class="topbar">
     <div class="topbar-left" data-no-translate>
       <h1>@(new Words("Assistant rules", "قواعد المساعد"))</h1>
-      <p>@(new Words("What Rafiq knows, and what it answers in urgent moments.", "ما يعرفه رفيق، وما يجيب به في اللحظات العاجلة."))</p>
+      <p>@(new Words("How Rafiq thinks before it answers, and what your team tells it.", "كيف يفكّر رفيق قبل أن يجيب، وما يعلّمه له فريقك."))</p>
     </div>
-    @if (m.Edit == null)
-    {
-      <a class="practice-btn primary" data-no-translate href="@Url.Action("AiGovernance", new { view = m.View, edit = "new" })">@(rules ? new Words("New rule", "قاعدة جديدة") : new Words("New topic", "موضوع جديد"))</a>
-    }
+    <div class="ah-tools">
+      @if (m.Edit == null)
+      {
+        <a class="practice-btn primary" data-no-translate href="@Url.Action("AiGovernance", new { view = m.View, edit = "new" })">@(rules ? new Words("New rule", "قاعدة جديدة") : new Words("New topic", "موضوع جديد"))</a>
+      }
+      @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
+    </div>
   </header>
-  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
   <div class="page-body sd" data-no-translate>
     <partial name="_DayNote" />
+    @if (m.Edit == null)
+    {
+      <section class="ad-ask" aria-labelledby="adTry">
+        <div>
+          <h2 id="adTry">@(new Words("Ask Rafiq like a parent", "اسأل رفيق كأنك من الأهل"))</h2>
+          <p>@(new Words("It answers as if the child is 3 years old. Nothing is saved.", "يجيب كأن الطفل عمره 3 سنوات. لا يُحفظ شيء."))</p>
+        </div>
+        <form method="get" action="@Url.Action("AiGovernance")">
+          @if (rules) { <input type="hidden" name="view" value="rules"> }
+          <label class="sd-hear" for="adSay">@(new Words("Your sentence", "جملتك"))</label>
+          <input id="adSay" name="say" required maxlength="300" dir="auto" autocomplete="off" value="@x1?.Sentence" placeholder="ابني بلع بطارية">
+          <button class="practice-btn primary">@(new Words("Ask", "اسأل"))</button>
+        </form>
+        <p class="ad-tries">@foreach (var i in tries) { <a class="only-en" href="@Url.Action("AiGovernance", new { view = rules ? "rules" : null, say = i.English })">@i.English</a><a class="only-ar" href="@Url.Action("AiGovernance", new { view = rules ? "rules" : null, say = i.Arabic })">@i.Arabic</a> }</p>
+      </section>
+
+      <ol class="ad-path @(x1 == null ? null : "is-tried")" aria-label="How Rafiq answers / كيف يجيب رفيق">
+        <li class="@(x1 == null ? null : "is-on")">
+          <h3>@(new Words("The family writes", "تكتب العائلة"))</h3>
+          @if (x1 != null) { <p data-user-content dir="auto">@x1.Sentence</p> }
+          else { <p>@(new Words("In the chat, in a note, or in “I have a concern”.", "في المحادثة، أو في ملاحظة، أو في «عندي قلق»."))</p> }
+        </li>
+        <li class="@(x1?.Stopped == true ? "is-on is-alert" : null)">
+          <h3>@(new Words("Is it urgent?", "هل هو عاجل؟"))</h3>
+          @if (x1 == null) { <p>@(new Words("Your rules come first. Rafiq also finds them when the family uses other words.", "قواعدك أولًا. يعرفها رفيق حتى لو كتبت العائلة بكلمات أخرى."))</p> }
+          else if (x1.By == "safety") { <p>@(new Words("Yes: the built-in emergency words.", "نعم: كلمات الطوارئ الأساسية."))</p> }
+          else if (x1.By == "rule") { <p>@(x1.Meant ? new Words("Yes. Other words, same meaning as your rule:", "نعم. كلمات أخرى بنفس معنى قاعدتك:") : new Words("Yes, it has the words of your rule:", "نعم، فيها كلمات قاعدتك:")) <b data-user-content>@x1.Rule</b></p> }
+          else if (!x1.Read) { <p>@(new Words("No rule has these words. Rafiq is busy and could not check the meaning now.", "لا قاعدة فيها هذه الكلمات. رفيق مشغول ولم يستطع فحص المعنى الآن."))</p> }
+          else { <p>@(new Words("No rule fits, so Rafiq goes on.", "لا تنطبق أي قاعدة، فيكمل رفيق."))</p> }
+          <a href="@Url.Action("AiGovernance", new { view = "rules" })">@(new Words("Your rules: " + rulesOn, "قواعدك: " + rulesOn))</a>
+        </li>
+        <li class="@(x1?.Topics?.Count > 0 ? "is-on" : x1 is { Stopped: true } ? "is-skipped" : null)">
+          <h3>@(new Words("What did the team say?", "ماذا قال الفريق؟"))</h3>
+          @if (x1 == null) { <p>@(new Words("Rafiq reads your topics before its own knowledge.", "يقرأ رفيق مواضيعك قبل معرفته العامة."))</p> }
+          else if (x1.Stopped) { <p>@(new Words("Not needed.", "لا حاجة لها."))</p> }
+          else if (x1.Topics is { Count: > 0 }) { <p>@(new Words("It used:", "استخدم:")) @foreach (var n in x1.Topics) { <b data-user-content>@n</b> }</p> }
+          else if (x1.By == "none") { <p>@(new Words("Rafiq did not get this far.", "لم يصل رفيق إلى هنا."))</p> }
+          else if (x1.Topics == null) { <p>@(new Words("It read your topics, but did not say which one it used.", "قرأ مواضيعك، لكنه لم يذكر أيّها استخدم."))</p> }
+          else { <p>@(new Words("No topic about this. It used its general knowledge.", "لا موضوع عن هذا. استخدم معرفته العامة."))</p> }
+          <a href="@Url.Action("AiGovernance")">@(new Words("Your topics: " + topicsOn, "مواضيعك: " + topicsOn))</a>
+        </li>
+        <li class="@(x1 is { By: not "none" } ? "is-on" : null)">
+          <h3>@(new Words("Rafiq answers", "يجيب رفيق"))</h3>
+          @if (x1 is { Stopped: true }) { <p>@(new Words("With the ready text, word for word. The AI writes nothing here.", "بالنص الجاهز كما هو. لا يكتب الذكاء الاصطناعي شيئًا هنا."))</p> }
+          else { <p>@(new Words("Short and simple. Told never to diagnose or name a medicine.", "بكلام قصير وبسيط. تعليماته: لا تشخيص ولا أدوية."))</p> }
+        </li>
+      </ol>
+
+      @if (x1 != null)
+      {
+        <section class="sd-card ad-trial" role="status" data-by="@x1.By">
+          <p class="ad-asked" data-user-content dir="auto">@x1.Sentence</p>
+          @if (x1.Answer != null) { <blockquote data-user-content dir="auto">@x1.Answer</blockquote> }
+          else { <p>@(new Words("The AI could not answer now. Its free limit may be used up. The words of your rules still work without it. Try again later.", "لم يستطع الذكاء الاصطناعي أن يجيب الآن. ربما انتهى حدّه المجاني. كلمات قواعدك تعمل بدونه. جرّب لاحقًا."))</p> }
+          @if (x1.By == "rafiq")
+          {
+            <footer><span>@(new Words("Rafiq writes it new each time, so the words can change.", "يكتبه رفيق من جديد كل مرة، فقد تختلف الكلمات."))</span>
+              @if (x1.Topics is { Count: 0 }) { <a class="practice-btn ghost" href="@Url.Action("AiGovernance", new { edit = "new" })">@(new Words("Teach it your answer", "علّمه جوابك"))</a> }</footer>
+          }
+        </section>
+      }
+    }
     <div class="sd-tools">
       <nav class="sd-filter" aria-label="Rules / القواعد">
         <a href="@Url.Action("AiGovernance")" aria-current="@(rules ? null : "true")">@(new Words("What Rafiq knows", "ما يعرفه رفيق")) <b>@m.Topics.Count</b></a>
@@ -39,12 +111,12 @@
 
     @if (m.Edit != null)
     {
-      <section class="sd-card ad-editor" aria-labelledby="adEdit">
+      <div class="ad-write"><section class="sd-card ad-editor" aria-labelledby="adEdit">
         <h2 id="adEdit">@(rules ? (fresh ? new Words("New rule", "قاعدة جديدة") : new Words("Change the rule", "تعديل القاعدة")) : fresh ? new Words("New topic", "موضوع جديد") : new Words("Change the topic", "تعديل الموضوع"))</h2>
         @if (rules)
         {
           <form method="post" action="@Url.Action("SaveRule")">@Html.AntiForgeryToken()@if (!fresh) { <input type="hidden" name="id" value="@r!.Id"> }
-            <div class="sd-field"><label for="adName">@(new Words("Name", "الاسم"))</label><p>@(new Words("Only the team sees it.", "لا يراه إلا الفريق."))</p><input id="adName" name="title" value="@r?.Title" required maxlength="120" dir="auto" autocomplete="off"></div>
+            <div class="sd-field"><label for="adName">@(new Words("Name", "الاسم"))</label><p>@(new Words("Only the team sees it.", "لا يراه إلا الفريق."))</p><input id="adName" name="title" value="@(r?.Title ?? start)" required maxlength="120" dir="auto" autocomplete="off"></div>
             <div class="sd-field"><label for="adWords">@(new Words("Words or phrases", "الكلمات أو العبارات"))</label><p>@(new Words("One on each line, in Arabic and English. The rule answers when a parent's message has one of them.", "واحدة في كل سطر، بالعربية والإنجليزية. تجيب القاعدة عندما تكون إحداها في رسالة الأهل."))</p><textarea id="adWords" name="words" rows="4" required maxlength="2000" dir="auto">@(r == null ? "" : string.Join("\n", r.Words))</textarea></div>
             <div class="sd-field"><label for="adSays">@(new Words("What the family reads", "ما تقرؤه العائلة"))</label><p>@(new Words("Write it in Arabic and English. It is sent exactly as it is.", "اكتبه بالعربية والإنجليزية. يصل كما هو تمامًا."))</p><textarea id="adSays" name="response" rows="4" required minlength="10" maxlength="1000" dir="auto">@r?.Response</textarea></div>
             <fieldset><legend>@(new Words("How serious is it?", "ما مدى خطورتها؟"))</legend>
@@ -61,7 +133,7 @@
         else
         {
           <form method="post" action="@Url.Action("SaveTopic")">@Html.AntiForgeryToken()@if (!fresh) { <input type="hidden" name="id" value="@t!.Id"> }
-            <div class="sd-field"><label for="adName">@(new Words("Title", "العنوان"))</label><input id="adName" name="title" value="@t?.Title" required maxlength="120" dir="auto" autocomplete="off"></div>
+            <div class="sd-field"><label for="adName">@(new Words("Title", "العنوان"))</label><input id="adName" name="title" value="@(t?.Title ?? start)" required maxlength="120" dir="auto" autocomplete="off"></div>
             <div class="sd-field"><label for="adSays">@(new Words("What should Rafiq say about it?", "ماذا يقول رفيق عنه؟"))</label><p>@(new Words("Short, clear sentences, in Arabic or English. Rafiq answers in the parent's language. No diagnosis and no medicine doses.", "جمل قصيرة وواضحة، بالعربية أو الإنجليزية. يجيب رفيق بلغة الأهل. دون تشخيص ودون جرعات أدوية."))</p><textarea id="adSays" name="text" rows="5" required minlength="10" maxlength="1500" dir="auto">@t?.Content</textarea></div>
             <fieldset><legend>@(new Words("Who is it for?", "لمن هو؟"))</legend>
               @foreach (var (key, name) in new[] { ("parents", new Words("Parents", "الأهل")), ("specialists", new Words("Specialists", "الأخصائيون")), ("admins", new Words("Admins", "الإدارة")), ("all", new Words("Everyone", "الجميع")) })
@@ -75,6 +147,23 @@
           </form>
         }
       </section>
+      <aside class="ad-how">
+        <h2>@(new Words("How it works", "كيف تعمل"))</h2>
+        <ol>
+          @if (rules)
+          {
+            <li>@(new Words("A parent writes your words, or says the same thing in other words.", "يكتب أحد الأهل كلماتك، أو المعنى نفسه بكلمات أخرى."))</li>
+            <li>@(new Words("Your text is the answer, word for word. The AI does not change it.", "نصّك هو الجواب كما هو. لا يغيّره الذكاء الاصطناعي."))</li>
+            <li>@(new Words("Try a sentence after you save, to be sure.", "جرّب جملة بعد الحفظ لتتأكد."))</li>
+          }
+          else
+          {
+            <li>@(new Words("Someone asks Rafiq about this topic.", "يسأل أحدهم رفيق عن هذا الموضوع."))</li>
+            <li>@(new Words("Rafiq reads your words before its own knowledge.", "يقرأ رفيق كلماتك قبل معرفته العامة."))</li>
+            <li>@(new Words("It answers in their language, in a few sentences.", "يجيب بلغتهم في جمل قليلة."))</li>
+          }
+        </ol>
+      </aside></div>
       @if (!fresh)
       {
         <div class="sd-pop" id="adDelete" popover>
@@ -88,70 +177,100 @@
     }
     else if (!rules)
     {
-      <p class="ad-lead">@(new Words("Rafiq uses these before its own knowledge.", "يعتمد رفيق على هذه المواضيع قبل معرفته العامة."))</p>
       @if (m.ParentLetters > AssistantModel.ReadLetters) { <p class="sd-note is-problem">@(new Words("The topics for parents are too long together: Rafiq reads the oldest ones first and may miss the last. Shorten some or turn them off.", "مواضيع الأهل طويلة معًا: يقرأ رفيق الأقدم أولًا وقد لا يصل إلى الأخير. اختصر بعضها أو أوقفه."))</p> }
       @if (m.Topics.Count == 0)
       {
         <section class="sd-card sd-empty"><h2>@(new Words("No topics yet", "لا مواضيع بعد"))</h2>
           <p>@(new Words("Rafiq answers from its general knowledge now. Add what your team wants it to say, for example about screen time or tantrums.", "يجيب رفيق الآن من معرفته العامة. أضف ما يريد فريقك أن يقوله، مثل وقت الشاشة أو نوبات الغضب."))</p>
+          <p class="ad-start">@foreach (var i in topicIdeas) { <a href="@Url.Action("AiGovernance", new { edit = "new", title = i.Arabic + " · " + i.English })">@i</a> }</p>
           <a class="practice-btn primary" href="@Url.Action("AiGovernance", new { edit = "new" })">@(new Words("Write the first topic", "اكتب أول موضوع"))</a></section>
       }
       else
       {
-        <section class="sd-card ad-rules"><ul>
+        <ul class="ad-cards">
           @foreach (var x in m.Topics)
           {
-            <li class="@(x.On ? null : "is-off")"><a href="@Url.Action("AiGovernance", new { edit = x.Id })"><span><strong data-user-content dir="auto">@x.Title</strong><small data-user-content dir="auto">@x.Content</small></span><em>@x.For</em>@if (!x.On) { <b data-tone="wait">@(new Words("Off", "متوقف"))</b> }</a></li>
+            <li class="@(x.On ? null : "is-off")">
+              <header><strong data-user-content dir="auto">@x.Title</strong><button type="button" class="ad-dots" popovertarget="do-@x.Id" aria-label="Actions / الإجراءات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></header>
+              <p data-user-content dir="auto">@x.Content</p>
+              <footer><em>@x.For</em><form method="post" action="@Url.Action("SetTopic")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@x.Id"><input type="hidden" name="on" value="@(x.On ? "false" : "true")"><button class="ad-switch" role="switch" aria-checked="@(x.On ? "true" : "false")" aria-label="@x.Title"><span>@(x.On ? new Words("On", "يعمل") : new Words("Off", "متوقف"))</span><i aria-hidden="true"></i></button></form></footer>
+                <div class="ad-menu" id="do-@x.Id" popover>
+                  <p><strong data-user-content>@x.Title</strong></p>
+                  <a href="@Url.Action("AiGovernance", new { edit = x.Id })"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19zM14 6.500l3.500 3.500"/></svg>@(new Words("Change", "عدّل"))</a>
+                  <form method="post" action="@Url.Action("SetTopic")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@x.Id"><input type="hidden" name="on" value="@(x.On ? "false" : "true")"><button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v8M7 6.500a7.500 7.500 0 1 0 10 0"/></svg>@(x.On ? new Words("Turn off", "أوقف") : new Words("Turn on", "شغّل"))</button></form>
+                  <button type="button" class="is-risky" popovertarget="del-@x.Id"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>@(new Words("Delete", "احذف"))</button>
+                </div>
+                <div class="sd-pop" id="del-@x.Id" popover>
+                  <form method="post" action="@Url.Action("DeleteTopic")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@x.Id">
+                    <h2>@(new Words("Delete it for good?", "حذف نهائي؟"))</h2>
+                    <p><strong data-user-content>@x.Title</strong></p>
+                    <p>@(new Words("It cannot be brought back. You can also just turn it off.", "لا يمكن إرجاعه. يمكنك أيضًا إيقافه فقط."))</p>
+                    <div class="ad-two"><button type="button" class="practice-btn ghost" popovertarget="del-@x.Id" popovertargetaction="hide">@(new Words("Keep it", "أبقِه"))</button><button class="practice-btn danger-button">@(new Words("Yes, delete", "نعم، احذف"))</button></div>
+                  </form>
+                </div>
+            </li>
           }
-        </ul></section>
+        </ul>
       }
     }
     else
     {
-      <div class="sd-home">
         <div class="sd-side">
           @if (m.Rules.Count == 0)
           {
             <section class="sd-card sd-empty"><h2>@(new Words("No rules of your own yet", "لا قواعد خاصة بكم بعد"))</h2>
               <p>@(new Words("The built-in emergency words already work. Add a rule for something else, for example a swallowed battery.", "كلمات الطوارئ الأساسية تعمل أصلًا. أضف قاعدة لشيء آخر، مثل ابتلاع بطارية."))</p>
+          <p class="ad-start">@foreach (var i in ruleIdeas) { <a href="@Url.Action("AiGovernance", new { view = "rules", edit = "new", title = i.Arabic + " · " + i.English })">@i</a> }</p>
               <a class="practice-btn primary" href="@Url.Action("AiGovernance", new { view = "rules", edit = "new" })">@(new Words("Write the first rule", "اكتب أول قاعدة"))</a></section>
           }
           else
           {
-            <section class="sd-card ad-rules"><ul>
+            <ul class="ad-cards is-wide">
               @foreach (var x in m.Rules)
               {
-                <li class="@(x.On ? null : "is-off")"><a href="@Url.Action("AiGovernance", new { view = "rules", edit = x.Id })"><span><strong data-user-content dir="auto">@x.Title</strong><small data-user-content dir="auto">@string.Join(" · ", x.Words)</small></span>@if (x.On) { <b data-tone="@x.Level.Tone">@x.Level.Text</b> } else { <b data-tone="wait">@(new Words("Off", "متوقفة"))</b> }</a></li>
+                <li class="@(x.On ? null : "is-off")">
+                  <header><strong data-user-content dir="auto">@x.Title</strong><b data-tone="@x.Level.Tone">@x.Level.Text</b><button type="button" class="ad-dots" popovertarget="do-@x.Id" aria-label="Actions / الإجراءات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></header>
+                  <p data-user-content dir="auto">@x.Response</p>
+                  <footer><span class="ad-words">@foreach (var w in x.Words.Take(5)) { <span data-user-content dir="auto">@w</span> }@if (x.Words.Length > 5) { <span>+@(x.Words.Length - 5)</span> }</span><form method="post" action="@Url.Action("SetRule")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@x.Id"><input type="hidden" name="on" value="@(x.On ? "false" : "true")"><button class="ad-switch" role="switch" aria-checked="@(x.On ? "true" : "false")" aria-label="@x.Title"><span>@(x.On ? new Words("On", "يعمل") : new Words("Off", "متوقف"))</span><i aria-hidden="true"></i></button></form></footer>
+                <div class="ad-menu" id="do-@x.Id" popover>
+                  <p><strong data-user-content>@x.Title</strong></p>
+                  <a href="@Url.Action("AiGovernance", new { view = "rules", edit = x.Id })"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19zM14 6.500l3.500 3.500"/></svg>@(new Words("Change", "عدّل"))</a>
+                  <form method="post" action="@Url.Action("SetRule")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@x.Id"><input type="hidden" name="on" value="@(x.On ? "false" : "true")"><button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v8M7 6.500a7.500 7.500 0 1 0 10 0"/></svg>@(x.On ? new Words("Turn off", "أوقف") : new Words("Turn on", "شغّل"))</button></form>
+                  <button type="button" class="is-risky" popovertarget="del-@x.Id"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>@(new Words("Delete", "احذف"))</button>
+                </div>
+                <div class="sd-pop" id="del-@x.Id" popover>
+                  <form method="post" action="@Url.Action("DeleteRule")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@x.Id">
+                    <h2>@(new Words("Delete it for good?", "حذف نهائي؟"))</h2>
+                    <p><strong data-user-content>@x.Title</strong></p>
+                    <p>@(new Words("It cannot be brought back. You can also just turn it off.", "لا يمكن إرجاعه. يمكنك أيضًا إيقافه فقط."))</p>
+                    <div class="ad-two"><button type="button" class="practice-btn ghost" popovertarget="del-@x.Id" popovertargetaction="hide">@(new Words("Keep it", "أبقِه"))</button><button class="practice-btn danger-button">@(new Words("Yes, delete", "نعم، احذف"))</button></div>
+                  </form>
+                </div>
+                </li>
               }
-            </ul></section>
+            </ul>
           }
-          <section class="sd-card">
+          <section class="sd-card ad-always">
             <h2>@(new Words("Always on", "تعمل دائمًا"))</h2>
             <p>@(new Words("These words send the family to emergency care (911). They are part of the site and cannot be turned off.", "هذه الكلمات توجّه العائلة إلى الطوارئ (911). هي جزء من الموقع ولا يمكن إيقافها."))</p>
             <p class="ad-words">@foreach (var w in AiAssistantService.EmergencyWords) { <span dir="auto">@w</span> }</p>
           </section>
         </div>
-        <div class="sd-side">
-          <section class="sd-card" aria-labelledby="adTry">
-            <h2 id="adTry">@(new Words("Try a sentence", "جرّب جملة"))</h2>
-            <p>@(new Words("See what a parent would get. Nothing is saved.", "شاهد ما يصل للأهل. لا يُحفظ شيء."))</p>
-            <form method="get" action="@Url.Action("AiGovernance")" class="ad-try"><input type="hidden" name="view" value="rules">
-              <div class="sd-field"><label class="sd-hear" for="adSay">@(new Words("Sentence", "الجملة"))</label><textarea id="adSay" name="say" rows="3" required maxlength="300" dir="auto">@m.Trial?.Sentence</textarea></div>
-              <button class="practice-btn primary">@(new Words("Try it", "جرّب"))</button>
-            </form>
-            @if (m.Trial is { } x1)
-            {
-              <div class="ad-trial" role="status">
-                @if (x1.Stopped)
-                {
-                  <p><b data-tone="off">@(new Words("Answered by a rule", "تجيب عنها قاعدة"))</b> <strong data-user-content>@(x1.Rule)</strong>@if (x1.Rule == null) { <strong>@(new Words("Built-in emergency words", "كلمات الطوارئ الأساسية"))</strong> }</p>
-                  <blockquote data-user-content dir="auto">@x1.Answer</blockquote>
-                }
-                else { <p><b data-tone="ok">@(new Words("No rule", "لا قاعدة"))</b> @(new Words("Rafiq answers this one himself.", "يجيب رفيق عنها بنفسه."))</p> }
-              </div>
-            }
-          </section>
-        </div>
+    }
+    @if (m.Edit == null)
+    {
+      <div class="ad-facts">
+        <section class="sd-card"><h2>@(new Words("Where it works", "أين تعمل"))</h2>
+          <dl>
+            <dt>@(new Words("Your rules", "قواعدك"))</dt><dd>@(new Words("Parent chat · notes · “I have a concern”", "محادثة الأهل · الملاحظات · «عندي قلق»"))</dd>
+            <dt>@(new Words("Your topics", "مواضيعك"))</dt><dd>@(new Words("The same places, the questions before a session, and the assistants of specialists and admins", "الأماكن نفسها، وأسئلة ما قبل الجلسة، ومساعد الأخصائيين والإدارة"))</dd>
+          </dl></section>
+        <section class="sd-card"><h2>@(new Words("What Rafiq is told never to do", "ما يُمنع رفيق من فعله"))</h2>
+          <ul>
+            <li>@(new Words("Diagnose a child", "تشخيص طفل"))</li>
+            <li>@(new Words("Suggest a medicine or a dose", "اقتراح دواء أو جرعة"))</li>
+            <li>@(new Words("Tell a worried family to just wait", "أن يطلب من عائلة قلقة أن تنتظر فقط"))</li>
+          </ul></section>
       </div>
     }
   </div>

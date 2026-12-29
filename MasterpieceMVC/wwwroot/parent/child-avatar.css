@@ -1,5 +1,5 @@
 /* "Choose a photo" window: big preview beside the choices, everything visible without scrolling. */
-html body dialog.child-avatar-dialog{--av:var(--child-theme-accent,#28675f);--av-rgb:var(--child-theme-rgb,40,103,95);--av-ink:color-mix(in srgb,var(--av) 38%,#16211f);
+html body dialog.child-avatar-dialog{--av:var(--child-theme-accent,#1f6c59);--av-rgb:var(--child-theme-rgb,40,103,95);--av-ink:color-mix(in srgb,var(--av) 38%,#16211f);
  inset:0;margin:auto;width:min(720px,calc(100vw - 32px));max-width:none;height:fit-content;max-height:calc(100dvh - 24px);overflow:auto;padding:26px 28px;border:1px solid #fff;border-radius:30px;background:rgba(255,255,255,.97);box-shadow:0 40px 90px -30px rgba(var(--av-rgb),.6);color:var(--av-ink);font-family:"Figtree","Noto Sans Arabic","Segoe UI",sans-serif}
 .child-avatar-dialog::backdrop{background:rgba(var(--child-theme-rgb,40,103,95),.22);backdrop-filter:blur(8px)}
 .child-avatar-dialog *{box-sizing:border-box}

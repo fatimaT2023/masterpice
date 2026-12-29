@@ -17,6 +17,8 @@ namespace MasterpieceMVC.Data
         public DbSet<Subscription> Subscriptions => Set<Subscription>();
         public DbSet<Payment> Payments => Set<Payment>();
         public DbSet<PaymentAttempt> PaymentAttempts => Set<PaymentAttempt>();
+        public DbSet<PayoutStatement> PayoutStatements => Set<PayoutStatement>();
+        public DbSet<TeamMessage> TeamMessages => Set<TeamMessage>();
         public DbSet<Notification> Notifications => Set<Notification>();
 
         // Children
@@ -44,6 +46,8 @@ namespace MasterpieceMVC.Data
         public DbSet<SpecialistLanguage> SpecialistLanguages => Set<SpecialistLanguage>();
         public DbSet<SpecialistCredential> SpecialistCredentials => Set<SpecialistCredential>();
         public DbSet<SpecialistPost> SpecialistPosts => Set<SpecialistPost>();
+        public DbSet<PostComment> PostComments => Set<PostComment>();
+        public DbSet<PostReaction> PostReactions => Set<PostReaction>();
         public DbSet<SpecialistAvailability> SpecialistAvailabilities => Set<SpecialistAvailability>();
         public DbSet<CareConnection> CareConnections => Set<CareConnection>();
 
@@ -88,6 +92,10 @@ namespace MasterpieceMVC.Data
             builder.Entity<FamilyInvitation>().HasIndex(x => x.Email);
             builder.Entity<BillingTransfer>().HasIndex(x => x.ClientId).IsUnique();
             builder.Entity<Specialist>().HasIndex(x => x.ClientId).IsUnique();
+            builder.Entity<SpecialistPost>().HasIndex(x => x.ClientId).IsUnique();
+            builder.Entity<PostComment>().HasIndex(x => x.ClientId).IsUnique();
+            // One like, save or report from each account; for the post itself CommentId is empty, and that counts too.
+            builder.Entity<PostReaction>().HasIndex(x => new { x.PostId, x.CommentId, x.UserId, x.Kind }).IsUnique().HasFilter(null);
             builder.Entity<Booking>().HasIndex(x => x.ClientId).IsUnique();
             builder.Entity<HealthNote>().HasIndex(x => x.ClientId).IsUnique();
             builder.Entity<GrowthMeasurement>().HasIndex(x => x.ClientId).IsUnique();
@@ -121,6 +129,11 @@ namespace MasterpieceMVC.Data
             builder.Entity<AiSafetyRule>().HasIndex(x => x.ClientId).IsUnique();
             builder.Entity<PaymentAttempt>().HasIndex(x => x.MessageId).IsUnique().HasFilter("[MessageId] IS NOT NULL");
             builder.Entity<PaymentAttempt>().HasIndex(x => x.EndToEnd).IsUnique();
+
+            // One transfer a month for each specialist, and each message once.
+            builder.Entity<PayoutStatement>().HasIndex(x => new { x.SpecialistId, x.Month }).IsUnique();
+            builder.Entity<PayoutStatement>().HasIndex(x => x.ClientId).IsUnique();
+            builder.Entity<TeamMessage>().HasIndex(x => x.ClientId).IsUnique();
 
             // SQL Server rejects multiple cascade paths (e.g. Booking -> Child and Booking -> User).
             // Our tables use Restrict; Identity's own tables keep their cascade rules.

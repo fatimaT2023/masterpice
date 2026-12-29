@@ -11,7 +11,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .rafiq-home :where(a, button, input, select, summary):focus-visible {
-  outline: 3px solid var(--sage, #0b7a75);
+  outline: 3px solid var(--sage, #0b7d68);
   outline-offset: 5px;
 }
 .rafiq-home .skip-link { border-radius: 10px; }

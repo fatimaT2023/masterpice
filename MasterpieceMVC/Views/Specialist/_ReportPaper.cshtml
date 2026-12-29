@@ -8,4 +8,4 @@
 <section><h3>@(new Words("What comes next", "ما التالي"))</h3><p class="sd-words" data-user-content>@r.FollowUp</p>@if (!string.IsNullOrWhiteSpace(r.NextSteps)) { <p class="sd-words" data-user-content>@r.NextSteps</p> }</section>
 @if (!string.IsNullOrWhiteSpace(r.SpecialistNote)) { <section><h3>@(new Words("A note to the family", "كلمة للعائلة"))</h3><p class="sd-words" data-user-content>@r.SpecialistNote</p></section> }
 @if (r.Areas.Count > 0) { <section><h3>@(new Words("You talked about", "تحدثتم عن"))</h3><p class="sd-tagline">@foreach (var a in r.Areas) { <span>@SpecialistFamilyService.Name(SpecialistFamilyService.Areas, a)</span> }</p></section> }
-@if (play.Count > 0) { <section><h3>@(new Words("Games you suggest", "ألعاب تقترحها"))</h3><p class="sd-tagline">@foreach (var a in play) { <span>@a.Title</span> }</p></section> }
+@if (play.Count > 0) { <section><h3>@(new Words("Suggested games", "ألعاب مقترحة"))</h3><p class="sd-tagline">@foreach (var a in play) { <span>@a.Title</span> }</p></section> }

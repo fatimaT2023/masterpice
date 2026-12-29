@@ -10,7 +10,7 @@ namespace MasterpieceMVC.Controllers;
 
 // Private files. They live in App_Data (not wwwroot), so the only way to open one is through these checks.
 [Authorize]
-public class FilesController(ApplicationDbContext db, SpecialistDirectory directory, FamilyService families, ChildRecordService records,
+public class FilesController(ApplicationDbContext db, SpecialistDirectory directory, FamilyService families, ChildRecordService records, SpecialistPostService posts, SpecialistLookService looks,
     UserManager<Models.Entities.ApplicationUser> userManager) : Controller
 {
     // A specialist's license / qualification document: the specialist and administrators only.
@@ -42,5 +42,44 @@ public class FilesController(ApplicationDbContext db, SpecialistDirectory direct
         Response.Headers.CacheControl = "private, max-age=3600";
         Response.Headers["X-Content-Type-Options"] = "nosniff";
         return PhysicalFile(path, photo.ContentType);
+    }
+
+    // The picture of a specialist's post: every signed-in member while the post is shown, otherwise only its writer and administrators.
+    [HttpGet("/files/post/{clientId}")]
+    public async Task<IActionResult> PostPicture(string clientId)
+    {
+        var post = await db.SpecialistPosts.AsNoTracking().Include(p => p.Specialist).ThenInclude(s => s.User).FirstOrDefaultAsync(p => p.ClientId == clientId);
+        if (post == null) return NotFound();
+        var shown = post.HiddenAt == null && post.Specialist.VerificationStatus == "approved" && post.Specialist.User.Status != "inactive";
+        if (!shown && !User.IsInRole(AppRoles.Admin) && post.Specialist.UserId != userManager.GetUserId(User)) return NotFound();
+        return Picture(posts.MediaPath(post));
+    }
+
+    // The cover picture of a specialist's profile, for every signed-in member.
+    [HttpGet("/files/cover/{clientId}")]
+    public async Task<IActionResult> Cover(string clientId)
+    {
+        var s = await db.Specialists.AsNoTracking().Include(x => x.User).FirstOrDefaultAsync(x => x.ClientId == clientId);
+        if (s == null) return NotFound();
+        var shown = s.VerificationStatus == "approved" && s.User.Status != "inactive";
+        return shown || User.IsInRole(AppRoles.Admin) || s.UserId == userManager.GetUserId(User) ? Picture(looks.CoverPath(s)) : NotFound();
+    }
+
+    // A certificate the specialist put on the profile, for every signed-in member.
+    [HttpGet("/files/certificate/{clientId}/{name}")]
+    public async Task<IActionResult> Certificate(string clientId, string name)
+    {
+        var s = await db.Specialists.AsNoTracking().Include(x => x.User).FirstOrDefaultAsync(x => x.ClientId == clientId);
+        if (s == null || !(s.ProfileJson ?? "").Contains(SpecialistPracticeService.CertificateUrl(s, name), StringComparison.Ordinal)) return NotFound();
+        var shown = s.VerificationStatus == "approved" && s.User.Status != "inactive";
+        return shown || User.IsInRole(AppRoles.Admin) || s.UserId == userManager.GetUserId(User) ? Picture(posts.PicturePath(s.SpecialistId, name)) : NotFound();
+    }
+
+    private IActionResult Picture(string? path)
+    {
+        if (path == null) return NotFound();
+        Response.Headers.CacheControl = "private, max-age=300";
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        return PhysicalFile(path, Path.GetExtension(path) switch { ".png" => "image/png", ".webp" => "image/webp", _ => "image/jpeg" });
     }
 }

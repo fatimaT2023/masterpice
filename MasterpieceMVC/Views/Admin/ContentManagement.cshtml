@@ -5,6 +5,30 @@
     ViewData["HtmlAttributes"] = @" lang=""en""";
     ViewData["BodyAttributes"] = @" class=""admin-video""";
     var m = Model;
+    var name = ContentModel.AgeName(m.Age);
+    // At one age everything has the same age, so it is written only in a search and in the list of what is off.
+    var mixed = m.Search != null || m.View == "off";
+    var (skills, play, vaccines) = (mixed || m.View is "all" or "skills", mixed || m.View is "all" or "play", mixed || m.View is "all" or "vaccines");
+    var none = m.Skills.Count + m.Play.Count + m.Vaccines.Count == 0;
+    string Icon(string area) => area switch
+    {
+        "social" => "M12 20s-7.500-4.600-7.500-10A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z",
+        "language" => "M4 5h16v11h-9l-4.500 4v-4H4zM8 9.500h8M8 12.500h5",
+        "cognitive" => "M9 18h6M10 21h4M8.500 15A6.500 6.500 0 1 1 15.500 15c-.6.500-.5 1.500-.5 3H9c0-1.500.1-2.500-.5-3z",
+        _ => "M13 5.500a1.700 1.700 0 1 0 0-.1M6 20l3.500-5L9 10.500l4-2 2.500 3 3.500 1M12.500 13l2 3V20.500M9 10.500L6 12v3"
+    };
+    // On a scale from birth to 7 years.
+    string Part(int months) => (Math.Min(months, ContentModel.LastPlayMonth) * 100.0 / ContentModel.LastPlayMonth).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%";
+}
+@functions {
+    // The pencil and the switch of one row. Kind: skill, play or vaccine.
+    async Task Tools(string kind, string key, Words title, bool off, int age)
+    {
+        <a class="ad-edit" href="@Url.Action("ContentForm", new { kind, key })" aria-label="Change / تعديل: @title.English / @title.Arabic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19zM14 6.500l3.500 3.500" /></svg></a>
+        <form method="post" action="@Url.Action("SetContent")">@Html.AntiForgeryToken()<input type="hidden" name="kind" value="@kind"><input type="hidden" name="key" value="@key"><input type="hidden" name="on" value="@(off ? "true" : "false")"><input type="hidden" name="age" value="@age"><input type="hidden" name="view" value="@Model.View">
+            <button class="ad-switch" role="switch" aria-checked="@(off ? "false" : "true")" aria-label="@title.English / @title.Arabic"><i aria-hidden="true"></i></button></form>
+        await Task.CompletedTask;
+    }
 }
 @section Head {
 <partial name="_DeskHead" />
@@ -16,96 +40,126 @@
   <header class="topbar">
     <div class="topbar-left" data-no-translate>
       <h1>@(new Words("Content", "المحتوى"))</h1>
-      <p>@(new Words("What families see in the growth journal, play and health pages.", "ما تراه العائلات في سجل النمو واللعب والصحة."))</p>
+      <p>@(new Words("Choose an age to see and change what its families get.", "اختر عمرًا لترى ما يصل لعائلاته وتغيّره."))</p>
+    </div>
+    <div class="ah-tools">
+      @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
     </div>
   </header>
-  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
   <div class="page-body sd" data-no-translate>
     <partial name="_DayNote" />
+    <nav class="ad-ages is-tall" aria-label="Ages / الأعمار">
+      @foreach (var a in ContentModel.Stops)
+      {
+        <a href="@Url.Action("ContentManagement", new { age = a, view = mixed || m.View == "all" ? null : m.View })" aria-current="@(a == m.Age && !mixed ? "true" : null)"><strong>@ContentModel.AgeName(a)</strong><small>@(new Words(m.PerAge[a] + (m.PerAge[a] == 1 ? " item" : " items"), "المواد: " + m.PerAge[a]))</small></a>
+      }
+    </nav>
+
+    @if (!mixed)
+    {
+      <section class="ad-now ad-age" aria-labelledby="adAge">
+        <div><p>@(new Words("Content for the age of", "محتوى عمر"))</p><h2 id="adAge">@name</h2>
+          <p>@(m.Children == 0 ? new Words("No child on Rafiq is this age now.", "لا يوجد طفل بهذا العمر على رفيق الآن.") : new Words(m.Children == 1 ? "1 child on Rafiq is this age now." : $"{m.Children} children on Rafiq are this age now.", $"عدد الأطفال بهذا العمر على رفيق الآن: {m.Children}"))</p></div>
+        <nav aria-label="Add / إضافة">
+          @if (ContentModel.SkillAges.Contains(m.Age)) { <a href="@Url.Action("ContentForm", new { kind = "skill", age = m.Age })"><b aria-hidden="true">+</b>@(new Words("Skill", "مهارة"))</a> }
+          <a href="@Url.Action("ContentForm", new { kind = "play", age = m.Age })"><b aria-hidden="true">+</b>@(new Words("Play idea", "فكرة لعب"))</a>
+          <a href="@Url.Action("ContentForm", new { kind = "vaccine", age = m.Age })"><b aria-hidden="true">+</b>@(new Words("Vaccine", "مطعوم"))</a>
+        </nav>
+      </section>
+    }
+
     <div class="sd-tools">
       <nav class="sd-filter" aria-label="Content / المحتوى">
-        <a href="@Url.Action("ContentManagement")" aria-current="@(m.View == "skills" ? "true" : null)">@(new Words("Skills", "المهارات")) <b>@m.SkillCount</b></a>
-        <a href="@Url.Action("ContentManagement", new { view = "play" })" aria-current="@(m.View == "play" ? "true" : null)">@(new Words("Play ideas", "أفكار اللعب")) <b>@m.PlayCount</b></a>
-        <a href="@Url.Action("ContentManagement", new { view = "vaccines" })" aria-current="@(m.View == "vaccines" ? "true" : null)">@(new Words("Vaccines", "المطاعيم")) <b>@m.VaccineCount</b></a>
+        @foreach (var (key, label) in new[] { ("all", new Words("Everything", "الكل")), ("skills", new Words("Skills", "المهارات")), ("play", new Words("Play ideas", "أفكار اللعب")), ("vaccines", new Words("Vaccines", "المطاعيم")) })
+        {
+          <a href="@Url.Action("ContentManagement", new { view = key == "all" ? null : key, age = m.Age })" aria-current="@(m.View == key && m.Search == null ? "true" : null)">@label</a>
+        }
+        @if (m.OffCount > 0 || m.View == "off") { <a href="@Url.Action("ContentManagement", new { view = "off", age = m.Age })" aria-current="@(m.View == "off" ? "true" : null)">@(new Words("Turned off", "المتوقف")) <b>@m.OffCount</b></a> }
       </nav>
       <form class="sd-search" method="get" action="@Url.Action("ContentManagement")" role="search">
-        <input type="hidden" name="view" value="@m.View">
-        <label for="adFind">@(new Words("Find a word", "ابحث عن كلمة"))</label>
-        <input type="search" id="adFind" name="q" value="@m.Search" maxlength="60" autocomplete="off">
+        <label for="adFind">@(new Words("Find in all ages", "ابحث في كل الأعمار"))</label>
+        <input type="search" placeholder="·" id="adFind" name="q" value="@m.Search" maxlength="60" autocomplete="off">
         <button class="practice-btn ghost">@(new Words("Search", "بحث"))</button>
       </form>
     </div>
 
-    @if (m.Search == null && m.Ages.Length > 0)
-    {
-      <nav class="ad-ages" aria-label="Ages / الأعمار">
-        @foreach (var a in m.Ages)
-        {
-          <a href="@Url.Action("ContentManagement", new { view = m.View, age = a })" aria-current="@(a == m.Age ? "true" : null)">@(m.View == "skills" ? ContentModel.AgeName(a) : a switch { 0 => new Words("Under 1 year", "أقل من سنة"), 12 => new("1 to 2 years", "من سنة إلى سنتين"), 24 => new("2 to 4 years", "من سنتين إلى 4"), _ => new("4 to 7 years", "من 4 إلى 7 سنوات") })</a>
-        }
-      </nav>
-    }
-    @if (m.Skills.Count + m.Play.Count + m.Vaccines.Count == 0)
+    @if (mixed && none)
     {
       <section class="sd-card sd-empty">
-        <h2>@(new Words("Nothing matches your search", "لا نتائج لبحثك"))</h2>
-        <p>@(new Words("Try one short word, in Arabic or English.", "جرّب كلمة قصيرة، بالعربية أو الإنجليزية."))</p>
-        <a class="practice-btn ghost" href="@Url.Action("ContentManagement", new { view = m.View })">@(new Words("Clear the search", "امسح البحث"))</a>
+        <h2>@(m.View == "off" ? new Words("Nothing is turned off", "لا شيء متوقف") : new Words("Nothing matches your search", "لا نتائج لبحثك"))</h2>
+        <p>@(m.View == "off" ? new Words("Families see the whole library.", "ترى العائلات المكتبة كلها.") : new Words("Try one short word, in Arabic or English.", "جرّب كلمة قصيرة، بالعربية أو الإنجليزية."))</p>
+        <a class="practice-btn ghost" href="@Url.Action("ContentManagement", new { age = m.Age })">@(new Words("Back to the ages", "ارجع إلى الأعمار"))</a>
       </section>
     }
 
-    @if (m.Skills.Count > 0)
+    @if (skills && (m.Skills.Count > 0 || !mixed))
     {
-      <p class="ad-lead">@(new Words("Examples of what most children can do by this age. Change the words if families find them hard to understand; keep the meaning.", "أمثلة على ما يستطيعه معظم الأطفال في هذا العمر. غيّر الكلمات إذا كانت صعبة على العائلات، وحافظ على المعنى."))
-        <a href="https://www.cdc.gov/act-early/milestones/" target="_blank" rel="noopener">@(new Words("Source: CDC", "المصدر: CDC"))</a></p>
-      <div class="ad-skills">
-        @foreach (var area in ContentModel.Areas)
+      <section class="ad-part" aria-labelledby="adSkills">
+        <header><h2 id="adSkills">@(new Words("Skills", "المهارات")) <b>@m.Skills.Count</b></h2>
+          @if (m.Skills.Count > 0) { <a href="https://www.cdc.gov/act-early/milestones/" target="_blank" rel="noopener">@(new Words("Source of the original list: CDC", "مصدر القائمة الأصلية: CDC"))</a> }</header>
+        @if (m.Skills.Count == 0)
         {
-          var rows = m.Skills.Where(s => s.Area == area.Key).ToList();
-          if (rows.Count == 0) { continue; }
-          <section class="sd-card">
-            <h2>@area.Name</h2>
-            @foreach (var s in rows)
+          <p class="ad-none">@(ContentModel.SkillAges.Contains(m.Age) ? new Words("No skills for this age yet.", "لا مهارات لهذا العمر بعد.") : new Words("The skills lists are for 2 months to 5 years.", "قوائم المهارات من عمر شهرين إلى 5 سنوات."))</p>
+        }
+        <div class="ad-skills">
+          @foreach (var area in ContentModel.Areas)
+          {
+            var rows = m.Skills.Where(s => s.Area == area.Key).ToList();
+            if (rows.Count == 0) { continue; }
+            <section class="sd-card is-@area.Key">
+              <header><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="@Icon(area.Key)"/></svg></i><h3>@area.Name</h3></header>
+              <ul>
+                @foreach (var s in rows)
+                {
+                  <li class="ad-row @(s.Off ? "is-off" : null)"><div><strong data-user-content>@s.Text</strong>
+                    @if (mixed || s.Own || s.Changed || s.Off) { <p class="ad-tags">@if (mixed) { <span>@ContentModel.AgeName(s.Months)</span> }@if (s.Own) { <span class="is-own">@(new Words("Added by the team", "أضافها الفريق"))</span> }@if (s.Changed) { <span>@(new Words("Changed", "معدّل"))</span> }@if (s.Off) { <span class="is-stop">@(new Words("Off", "متوقف"))</span> }</p> }</div>
+                    @{ await Tools("skill", s.Key, s.Text, s.Off, m.Age); }</li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+      </section>
+    }
+
+    @if (play && (m.Play.Count > 0 || !mixed))
+    {
+      <section class="ad-part" aria-labelledby="adPlay">
+        <header><h2 id="adPlay">@(new Words("Play ideas", "أفكار اللعب")) <b>@m.Play.Count</b></h2></header>
+        @if (m.Play.Count == 0) { <p class="ad-none">@(new Words("No play ideas for this age yet.", "لا أفكار لعب لهذا العمر بعد."))</p> }
+        <ul class="ad-ideas">
+          @foreach (var p in m.Play)
+          {
+            <li class="@(p.Off ? "is-off" : null)">
+              <div class="ad-row"><div><strong data-user-content>@p.Title</strong></div>@{ await Tools("play", p.Key, p.Title, p.Off, m.Age); }</div>
+              @if (p.How != null) { <p class="ad-steps" data-user-content>@p.How</p> }
+              <div class="ad-span" style="--a:@Part(p.From);--b:@Part(p.Before)"><i aria-hidden="true"></i><small>@(new Words($"{ContentModel.AgeName(p.From).English} – {ContentModel.AgeName(p.Before).English}", $"{ContentModel.AgeName(p.From).Arabic} – {ContentModel.AgeName(p.Before).Arabic}"))</small></div>
+              <p class="ad-tags">@if (ContentModel.Goals.FirstOrDefault(g => g.Key == p.Skill).Name is { } goal) { <span>@goal</span> }@if (p.Own) { <span class="is-own">@(new Words("Added by the team", "أضافها الفريق"))</span> }@if (p.Changed) { <span>@(new Words("Changed", "معدّل"))</span> }@if (p.Off) { <span class="is-stop">@(new Words("Off", "متوقف"))</span> }@if (p.Saved > 0) { <span>@(new Words(p.Saved == 1 ? "Played once" : $"Played {p.Saved} times", $"مرات اللعب: {p.Saved}"))</span> }</p>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (vaccines && (m.Vaccines.Count > 0 || !mixed))
+    {
+      <section class="ad-part" aria-labelledby="adVaccines">
+        <header><h2 id="adVaccines">@(new Words("Vaccines", "المطاعيم")) <b>@m.Vaccines.Count</b></h2>
+          @if (m.Vaccines.Count > 0) { <span>@(new Words("Follows the schedule of the Ministry of Health", "حسب جدول وزارة الصحة"))</span> }</header>
+        @if (m.Vaccines.Count == 0) { <p class="ad-none">@(new Words("No vaccines are due at this age.", "لا مطاعيم مستحقة في هذا العمر."))</p> }
+        else
+        {
+          <ul class="sd-card ad-doses">
+            @foreach (var v in m.Vaccines)
             {
-              <details name="skill">
-                <summary><span data-user-content>@(new Words(s.English, s.Arabic))</span>@if (m.Search != null) { <small>@ContentModel.AgeName(s.Months)</small> }@if (s.Changed) { <small>@(new Words("Changed words", "كلمات معدّلة"))</small> }</summary>
-                <form method="post" action="@Url.Action("SaveSkill")">@Html.AntiForgeryToken()<input type="hidden" name="key" value="@s.Key"><input type="hidden" name="age" value="@s.Months">
-                  <div class="sd-field"><label for="ar@(s.Key)">@(new Words("In Arabic", "بالعربية"))</label><input id="ar@(s.Key)" name="arabic" value="@s.Arabic" required minlength="3" maxlength="200" dir="rtl" lang="ar" autocomplete="off"></div>
-                  <div class="sd-field"><label for="en@(s.Key)">@(new Words("In English", "بالإنجليزية"))</label><input id="en@(s.Key)" name="english" value="@s.English" required minlength="3" maxlength="200" dir="ltr" lang="en" autocomplete="off"></div>
-                  <div class="sd-acts"><button class="practice-btn primary">@(new Words("Save the words", "احفظ الكلمات"))</button>@if (s.Changed) { <button class="practice-btn ghost" name="original" value="true" formnovalidate>@(new Words("Back to the original", "ارجع للأصل"))</button> }</div>
-                </form>
-              </details>
+              <li class="ad-row @(v.Off ? "is-off" : null)"><b class="ad-moment">@ContentModel.AgeName(v.Months)</b><div><strong data-user-content>@v.Name</strong>@if (v.Note != null) { <small data-user-content>@v.Note</small> }
+                @if (v.BornFrom != null || v.Recorded > 0 || v.Own || v.Changed || v.Off) { <p class="ad-tags">@if (v.BornFrom is { } born) { <span>@(new Words("Born from " + Words.Date(born, "d MMMM yyyy").English, "لمواليد " + Words.Date(born, "d MMMM yyyy").Arabic + " وما بعد"))</span> }@if (v.Own) { <span class="is-own">@(new Words("Added by the team", "أضافه الفريق"))</span> }@if (v.Changed) { <span>@(new Words("Changed", "معدّل"))</span> }@if (v.Off) { <span class="is-stop">@(new Words("Off", "متوقف"))</span> }@if (v.Recorded > 0) { <span>@(new Words($"{v.Recorded} recorded", $"مسجّل: {v.Recorded}"))</span> }</p> }</div>
+                @{ await Tools("vaccine", v.Key, v.Name, v.Off, m.Age); }</li>
             }
-          </section>
+          </ul>
         }
-      </div>
-    }
-
-    @if (m.Play.Count > 0)
-    {
-      <p class="ad-lead">@(new Words("Pause an idea and Rafiq stops offering it. Days that families saved with it stay in their journal.", "أوقف فكرة فيتوقف رفيق عن اقتراحها. ما حفظته العائلات منها يبقى في سجلها."))
-        @if (m.PausedCount > 0) { <strong>@(new Words($"Paused now: {m.PausedCount}.", $"الموقوف الآن: {m.PausedCount}."))</strong> }</p>
-      <section class="sd-card ad-plays"><ul>
-        @foreach (var p in m.Play)
-        {
-          <li><div><strong>@p.Title</strong><small>@(new Words($"{ContentModel.AgeName(p.From).English} – {ContentModel.AgeName(p.Before).English}", $"{ContentModel.AgeName(p.From).Arabic} – {ContentModel.AgeName(p.Before).Arabic}"))@if (p.Saved > 0) { <text> · </text>@(new Words(p.Saved == 1 ? "saved once" : $"saved {p.Saved} times", $"مرات الحفظ: {p.Saved}")) }</small></div>
-            @if (p.Paused) { <b data-tone="wait">@(new Words("Paused", "موقوفة"))</b> }
-            <form method="post" action="@Url.Action("SetPlay")">@Html.AntiForgeryToken()<input type="hidden" name="key" value="@p.Key"><input type="hidden" name="age" value="@m.Age"><input type="hidden" name="pause" value="@(p.Paused ? "false" : "true")">
-              <button class="practice-btn @(p.Paused ? "primary" : "ghost")" aria-label="@(p.Paused ? "Offer again" : "Pause"): @p.Title.English">@(p.Paused ? new Words("Offer again", "أعد اقتراحها") : new Words("Pause", "أوقفها"))</button></form></li>
-        }
-      </ul></section>
-    }
-
-    @if (m.Vaccines.Count > 0)
-    {
-      <p class="ad-lead">@(new Words("The national schedule of Jordan. It is only shown here: it changes when the Ministry of Health changes it.", "جدول المطاعيم الوطني في الأردن. يُعرض هنا فقط: يتغيّر عندما تغيّره وزارة الصحة."))</p>
-      <div class="ad-shots">
-        @foreach (var g in m.Vaccines.GroupBy(v => v.Months))
-        {
-          <section class="sd-card"><h2>@ContentModel.AgeName(g.Key)</h2><ul>@foreach (var v in g) { <li><span>@v.Name</span>@if (v.Recorded > 0) { <small>@(new Words($"{v.Recorded} recorded", $"مسجّل: {v.Recorded}"))</small> }</li> }</ul></section>
-        }
-      </div>
+      </section>
     }
   </div>
 </main>

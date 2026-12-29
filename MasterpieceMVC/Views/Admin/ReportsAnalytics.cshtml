@@ -1,56 +1,90 @@
+@using System.Globalization
 @using MasterpieceMVC.Services
 @model ReportsModel
 @{
     Layout = "_Layout";
     ViewData["HtmlAttributes"] = @" lang=""en""";
     ViewData["BodyAttributes"] = @" class=""admin-video""";
-    var before = Model.Period.Before;
+    var p = Model.Period;
+    var most = Math.Max(1, Model.Path[0].Count);
+    string N(double n) => n.ToString("0.##", CultureInfo.InvariantCulture);
 }
 @section Head {
 <partial name="_DeskHead" />
+<link rel="stylesheet" href="/admin/admin-home.css" asp-append-version="true">
 <title>Reports | RAFIQ Admin</title>
 }
 <div class="admin-static-background" aria-hidden="true"></div>
 @await Component.InvokeAsync("StaffNav")
 <main class="main-content">
+  @* The head of the paper: seen only when the report is printed or saved as a PDF *@
+  <div class="ah-paper" data-no-translate>
+    <span class="ah-paper-logo" aria-hidden="true"><partial name="_Logo" /></span>
+    <p><strong>@(new Words("RAFIQ report", "تقرير رفيق"))</strong>@p.Text</p>
+    <p>@(new Words("Printed on", "طُبع في")) @Words.Date(DateOnly.FromDateTime(DateTime.Now), "d MMMM yyyy")</p>
+  </div>
   <header class="topbar">
     <div class="topbar-left" data-no-translate>
       <h1>@(new Words("Reports", "التقارير"))</h1>
       <p>@(new Words("How RAFIQ grows over time.", "كيف ينمو رفيق مع الوقت."))</p>
     </div>
+    <div class="ah-tools">
+      <button type="button" class="ah-print" data-no-translate onclick="window.print()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7z"/></svg>@(new Words("Print", "طباعة"))</button>
+      @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
+    </div>
   </header>
-  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
-  <div class="page-body sd" data-no-translate>
+  <div class="page-body sd ah" data-no-translate>
     <partial name="_DayNote" />
-    @await Html.PartialAsync("_DeskPeriod", new PeriodPicker("ReportsAnalytics", null, null, Model.Period))
 
-    <section class="sd-card" aria-labelledby="adMain">
-      <h2 id="adMain">@Model.Period.Text</h2>
-      @if (before != null) { <p class="ad-hint">@(new Words("Compared with", "بالمقارنة مع")) @before.Text</p> }
-      <dl class="ad-measures">
+    @* The five numbers of the chosen dates. Each one opens its own drawing. *@
+    <section class="ah-card ah-growth" aria-labelledby="ahDates">
+      <header>
+        <div><h2 id="ahDates">@p.Text</h2>@if (p.Before is { } before) { <p>@(new Words("Compared with", "بالمقارنة مع")) @before.Text</p> }</div>
+        @await Html.PartialAsync("_DeskPeriod", new PeriodPicker("ReportsAnalytics", null, null, p, Model.Show))
+      </header>
+      <nav class="ah-numbers" aria-label="Numbers / الأرقام">
         @foreach (var m in Model.Measures)
         {
-          <div><dt>@m.Name</dt><dd>@m.Value</dd>@if (m.Was != null) { <dd class="ad-was">@if (m.Way != 0) { <i aria-hidden="true">@(m.Way > 0 ? "▲" : "▼")</i> } @(m.Way == 0 ? new Words("same as before", "مثل السابق") : new Words("was " + m.Was.English, "كان " + m.Was.Arabic))</dd> }</div>
+          <a href="@Url.Action("ReportsAnalytics", new { show = m.Key, period = p.Key, from = p.Key == "dates" ? p.From?.ToString("yyyy-MM-dd") : null, to = p.Key == "dates" ? p.To?.ToString("yyyy-MM-dd") : null })" aria-current="@(m.Key == Model.Show ? "true" : null)">
+            <span>@m.Name</span><strong>@m.Value</strong>
+            @if (m.Was != null) { <small>@if (m.Way != 0) { <i aria-hidden="true">@(m.Way > 0 ? "▲" : "▼")</i> } @(m.Way == 0 ? new Words("same as before", "مثل السابق") : new Words("was " + m.Was.English, "كان " + m.Was.Arabic))</small> }
+          </a>
         }
-      </dl>
+      </nav>
+      <partial name="_DeskGrowth" model="Model.Growth" />
+      @if (Model.Growth.Steps.Count > 0)
+      {
+        @* On paper nobody can point at the drawing, so its numbers are written under it. *@
+        <table class="ah-steps-table" data-no-translate>
+          <thead><tr><th>@(new Words("Date", "التاريخ"))</th><th>@(new Words("Added", "الزيادة"))</th><th>@(new Words("Total so far", "المجموع حتى ذلك اليوم"))</th></tr></thead>
+          <tbody>@foreach (var s in Model.Growth.Steps) { <tr><td>@Words.Date(s.Day, Model.Growth.ByMonth ? "MMMM yyyy" : "d MMMM yyyy")</td><td>@Model.Growth.Say(s.Added)</td><td>@Model.Growth.Say(s.Total)</td></tr> }</tbody>
+        </table>
+      }
     </section>
 
-    <div class="ad-half">
-      @await Html.PartialAsync("_DeskMonths", new MonthChart("adHeld", new Words("Sessions held each month", "الجلسات التي تمّت كل شهر"), Model.Sessions, false))
-      @await Html.PartialAsync("_DeskMonths", new MonthChart("adIncome", new Words("RAFIQ's income each month", "دخل رفيق كل شهر"), Model.Income, true))
-    </div>
+    <section class="ah-card ah-path" aria-labelledby="ahPath">
+      <header><div><h2 id="ahPath">@(new Words("From joining to the first session", "من الانضمام إلى أول جلسة"))</h2><p>@(new Words("All families since RAFIQ opened", "كل العائلات منذ افتتاح رفيق"))</p></div></header>
+      <ol>
+        @for (var i = 0; i < Model.Path.Count; i++)
+        {
+          // Each shape starts as high as its own number and ends as high as the next one.
+          var a = Model.Path[i].Count * 48.0 / most; var b = (i + 1 < Model.Path.Count ? Model.Path[i + 1].Count : Model.Path[i].Count) * 48.0 / most;
+          <li><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 @N(50 - a) H70 C86 @N(50 - a) 86 @N(50 - b) 100 @N(50 - b) V @N(50 + b) C86 @N(50 + b) 86 @N(50 + a) 70 @N(50 + a) H0Z"/></svg><strong>@Model.Path[i].Count</strong><span>@Model.Path[i].Name</span></li>
+        }
+      </ol>
+    </section>
 
-    <div class="ad-half">
-      @await Html.PartialAsync("_DeskShares", new ShareChart("adEnds", new Words("What happened to the sessions", "ماذا حدث للجلسات"), new Words("Sessions planned in these dates", "الجلسات المحددة في هذه الفترة"), Model.Outcomes, "BookingsManagement"))
+    @await Html.PartialAsync("_DeskShares", new ShareChart("adEnds", new Words("What happened to the sessions", "ماذا حدث للجلسات"), new Words("Sessions planned in these dates", "الجلسات المحددة في هذه الفترة"), Model.Outcomes, "BookingsManagement"))
+    <div class="ah-three">
       @await Html.PartialAsync("_DeskShares", new ShareChart("adApply", new Words("Specialist applications", "طلبات الأخصائيين"), new Words("Sent in these dates, as they are now", "وصلت في هذه الفترة، بحالتها الآن"), Model.Applications, "SpecialistApprovals"))
-      @await Html.PartialAsync("_DeskShares", new ShareChart("adField", new Words("Sessions by specialty", "الجلسات حسب التخصص"), new Words("Finished sessions", "الجلسات المنتهية"), Model.Specialties, "SpecialistsManagement"))
+      @await Html.PartialAsync("_DeskShares", new ShareChart("adField", new Words("Sessions by specialty", "الجلسات حسب التخصص"), new Words("Finished sessions", "الجلسات المنتهية"), Model.Specialties, null))
       @await Html.PartialAsync("_DeskShares", new ShareChart("adHow", new Words("Online or in person", "عن بُعد أو حضوري"), new Words("Finished sessions", "الجلسات المنتهية"), Model.Places, null))
     </div>
 
-    <section class="sd-card" aria-labelledby="adNow">
+    <section class="ah-card ah-total" aria-labelledby="adNow">
       <h2 id="adNow">@(new Words("RAFIQ today", "رفيق اليوم"))</h2>
-      <dl class="ad-measures">@foreach (var s in Model.Now) { <div><dt>@s.Name</dt><dd>@s.Count</dd></div> }</dl>
+      <dl>@foreach (var s in Model.Now) { <div><dd>@s.Count</dd><dt>@s.Name</dt></div> }</dl>
     </section>
   </div>
 </main>

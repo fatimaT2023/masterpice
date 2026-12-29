@@ -14,7 +14,7 @@
   <span class="sd-face" aria-hidden="true" data-user-content>@s.Initial</span>
   <div class="sd-visit-who">
     <h2 data-user-content>@s.Child</h2>
-    <p>@Model.Age</p>
+    <p>@Model.Age@if (s.AskedBy != null) {<text> · </text><partial name="_SessionParent" model="s.AskedBy" />}</p>
   </div>
   <div class="sd-visit-when">
     <p>@Words.Day(s.Date)@if (Words.Day(s.Date) != Words.Date(s.Date)) {<span>, @Words.Date(s.Date, "d MMMM")</span>}</p>

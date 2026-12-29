@@ -16,12 +16,26 @@ public class PayPalService(HttpClient http, IConfiguration config, IMemoryCache 
     // Status is COMPLETED only when the money was taken; Reference is our own id, sent when the order was created.
     public record Capture(string? Id, string Status, decimal? Amount, string? Currency, string? Reference);
 
-    public class PayPalException(string message) : Exception(message);
+    /// <summary>Id is empty when PayPal has not given a number yet. Detail is PayPal's own word for the state or the refusal.</summary>
+    public record Payout(string BatchId, string Status, string? Detail, string? Reference, string? Item = null);
+
+    /// <param name="Refused">PayPal answered no, so nothing was sent. False: its answer was lost, and it may have been.</param>
+    public class PayPalException(string message, bool refused = false, string? name = null, string? batch = null) : Exception(message)
+    {
+        public bool Refused => refused;
+        public string? Name => name;
+        /// <summary>The transfer PayPal already has under the same number.</summary>
+        public string? Batch => batch;
+    }
 
     // PayPal has no Jordanian dinar, so the family is charged in dollars. The dinar is fixed to the dollar.
     public const string Currency = "USD";
     public static decimal ToDollars(decimal jod, IConfiguration config) =>
         Math.Round(jod * config.GetValue("PayPal:UsdPerJod", 1.41m), 2, MidpointRounding.AwayFromZero);
+
+    // The Plus plan is priced in dollars; CliQ and the books of the site use dinars.
+    public static decimal ToDinars(decimal dollars, IConfiguration config) =>
+        Math.Round(dollars / config.GetValue("PayPal:UsdPerJod", 1.41m), 2, MidpointRounding.AwayFromZero);
 
     // Offered only with both keys, and only against the test address: a live address is never used.
     public static bool IsReady(IConfiguration config) =>
@@ -88,6 +102,50 @@ public class PayPalService(HttpClient http, IConfiguration config, IMemoryCache 
         using var _ = await SendAsync(HttpMethod.Post, "/v2/payments/captures/" + Uri.EscapeDataString(captureId) + "/refund", new { }, "back-" + reference, ct);
     }
 
+    // ---------- money to a specialist (Payouts) ----------
+
+    /// <summary>Sends dollars to a PayPal email. The same number never sends twice, so asking again after a lost answer is safe.</summary>
+    public async Task<Payout> PayOutAsync(string number, string email, decimal dollars, string subject, string note, CancellationToken ct)
+    {
+        try { if (IsReady(config)) await TokenAsync(ct); }
+        catch (PayPalException ex) { throw new PayPalException(ex.Message, true, "NO_ACCESS"); }   // nothing was sent yet
+        var body = new
+        {
+            sender_batch_header = new { sender_batch_id = number, email_subject = subject },
+            items = new[] { new { recipient_type = "EMAIL", receiver = email, note, sender_item_id = number, amount = new { currency = Currency, value = dollars.ToString("0.00", CultureInfo.InvariantCulture) } } }
+        };
+        try
+        {
+            using var answer = await SendAsync(HttpMethod.Post, "/v1/payments/payouts", body, number, ct);
+            return Read(answer, root => new Payout(root.GetProperty("batch_header").GetProperty("payout_batch_id").GetString()!, "sending", null, null));
+        }
+        catch (PayPalException ex) when (ex.Batch != null) { return new Payout(ex.Batch, "sending", null, null); }
+    }
+
+    /// <summary>Where a transfer is now: sending, paid or failed.</summary>
+    public async Task<Payout> PayoutAsync(string batchId, CancellationToken ct)
+    {
+        using var answer = await SendAsync(HttpMethod.Get, "/v1/payments/payouts/" + Uri.EscapeDataString(batchId), null, null, ct);
+        return Read(answer, root =>
+        {
+            var batch = root.GetProperty("batch_header").GetProperty("batch_status").GetString() ?? "";
+            if (batch is "DENIED" or "CANCELED") return new Payout(batchId, "failed", batch, null);
+            if (!root.TryGetProperty("items", out var items) || items.GetArrayLength() == 0) return new Payout(batchId, "sending", batch, null);
+            var item = items[0];
+            var state = item.TryGetProperty("transaction_status", out var s) ? s.GetString() ?? "" : "";
+            var reason = item.TryGetProperty("errors", out var e) && e.ValueKind == JsonValueKind.Object && e.TryGetProperty("name", out var n) ? n.GetString() : null;
+            var reference = item.TryGetProperty("transaction_id", out var t) ? t.GetString() : null;
+            return new Payout(batchId, state == "SUCCESS" ? "paid" : state is "FAILED" or "RETURNED" or "BLOCKED" or "REFUNDED" or "REVERSED" or "DENIED" or "CANCELED" ? "failed" : "sending", state == "UNCLAIMED" ? state : reason ?? state, reference,
+                item.TryGetProperty("payout_item_id", out var i) ? i.GetString() : null);
+        });
+    }
+
+    /// <summary>Takes back a transfer nobody accepted. PayPal refuses if it was accepted in the meantime.</summary>
+    public async Task TakeBackAsync(string item, CancellationToken ct)
+    {
+        using var answer = await SendAsync(HttpMethod.Post, "/v1/payments/payouts-item/" + Uri.EscapeDataString(item) + "/cancel", new { }, null, ct);
+    }
+
     private static Capture CaptureOf(JsonElement root)
     {
         var unit = root.GetProperty("purchase_units")[0];
@@ -128,13 +186,30 @@ public class PayPalService(HttpClient http, IConfiguration config, IMemoryCache 
 
     private async Task<JsonDocument> SendAsync(HttpMethod method, string path, object? body, string? requestId, CancellationToken ct)
     {
-        if (!IsReady(config)) throw new PayPalException("PayPal is not set up on this site.");
+        if (!IsReady(config)) throw new PayPalException("PayPal is not set up on this site.", true, "NO_ACCESS");
         using var request = new HttpRequestMessage(method, path);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await TokenAsync(ct));
         request.Headers.Add("Prefer", "return=representation");
         if (requestId != null) request.Headers.Add("PayPal-Request-Id", requestId);   // the same id never makes a second payment
         if (body != null) request.Content = JsonContent.Create(body);
         return await ReadAsync(request, ct);
+    }
+
+    // A refusal has a name; a transfer sent before under the same number comes with the address of the first one.
+    private static (string? Name, string? Batch) Refusal(string text)
+    {
+        const string path = "/v1/payments/payouts/";
+        try
+        {
+            using var json = JsonDocument.Parse(text);
+            if (json.RootElement.ValueKind != JsonValueKind.Object) return (null, null);
+            var name = json.RootElement.TryGetProperty("name", out var n) || json.RootElement.TryGetProperty("error", out n) ? n.GetString() : null;
+            var links = json.RootElement.TryGetProperty("links", out var l) && l.ValueKind == JsonValueKind.Array ? l.EnumerateArray().Select(x => x.TryGetProperty("href", out var h) ? h.GetString() : null) : [];
+            var first = links.FirstOrDefault(h => h?.Contains(path, StringComparison.Ordinal) == true);
+            var batch = first == null ? null : first[(first.IndexOf(path, StringComparison.Ordinal) + path.Length)..].Split('?', '/')[0];
+            return (name?.Length > 80 ? name[..80] : name, string.IsNullOrEmpty(batch) || batch.Length > 60 ? null : batch);
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException) { return (null, null); }
     }
 
     private async Task<JsonDocument> ReadAsync(HttpRequestMessage request, CancellationToken ct)
@@ -145,7 +220,9 @@ public class PayPalService(HttpClient http, IConfiguration config, IMemoryCache 
             var text = await response.Content.ReadAsStringAsync(ct);
             if (response.IsSuccessStatusCode) return JsonDocument.Parse(text);
             logger.LogWarning("PayPal answered {Status}: {Body}", (int)response.StatusCode, text.Length > 500 ? text[..500] : text);
-            throw new PayPalException((int)response.StatusCode == 401 ? "PayPal did not accept the site's keys." : "PayPal did not accept the request.");
+            var (name, batch) = Refusal(text);
+            throw new PayPalException((int)response.StatusCode == 401 ? "PayPal did not accept the site's keys." : "PayPal did not accept the request.",
+                (int)response.StatusCode is >= 400 and < 500 and not (408 or 409 or 429), name ?? "HTTP_" + (int)response.StatusCode, batch);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {

@@ -1,0 +1,125 @@
+/* About RAFIQ, told as a story in the child's room: a day ends at night, small things pass unnoticed, a question has no answer,
+   and morning comes when somebody remembers with you. Six moments (.st-1 to .st-6) in one still room; the scroll moves all of it.
+   Files called *.scene.css are sent as they are in dark mode (DarkCss.cs): this one draws its own night. CSS only.
+   Without scroll timelines, or with reduced motion, the moments simply stand one under the other. */
+@property --st-tint{syntax:"<color>";inherits:true;initial-value:#35426f}
+.ab-page{padding-top:0!important}
+.st{position:relative;margin-inline:calc(50% - 50vw);color:#f4f6ff;--feet:86svh;--room-high:max(110svh,66.667vw);--on-rug:.79}
+.st-stage{position:relative;overflow:clip;background:#17244f}
+.st-scene,.st-scene i{position:absolute;inset:0;display:block;pointer-events:none}
+.st-room{position:absolute;height:var(--room-high);aspect-ratio:3/2;left:50%;top:calc(var(--feet) - var(--room-high)*var(--on-rug));margin-left:calc(var(--room-high)*-.75);transform-origin:49.74% 49.9%;container-type:size}
+.st-night{background:url(/home/assets/hero/room/stars.svg) 50% 40%/60% auto,radial-gradient(circle at 47% 44%,#fffbe8 0 1.8cqw,rgba(255,246,214,.3) 2cqw,transparent 6cqw),linear-gradient(#0f1b45 34%,#4a5a98 66%)}
+.st-dawn{opacity:0;background:radial-gradient(circle at 50% 58%,#fffef2 0 3cqw,rgba(255,238,178,.85) 5cqw,transparent 13cqw),linear-gradient(#8dbcf2 34%,#cfe0f6 48%,#ffdcc6 62%)}
+.st-window b{pointer-events:none}
+.st-room .st-window{inset:auto;left:38.7%;top:33.2%;width:22.1%;aspect-ratio:1;perspective:70cqw}
+.st-window b{position:absolute;top:0;bottom:0;width:50.4%;border:.55cqw solid #c9a184;background:linear-gradient(#c9a184 0 0) 50% 50%/100% .85cqw no-repeat,linear-gradient(115deg,transparent 30%,rgba(255,255,255,.2) 31% 42%,transparent 43%)}
+.st-window b:first-child{left:0;border-radius:100% 0 0 100%/50% 0 0 50%;transform-origin:0 50%}
+.st-window b:last-child{right:0;border-radius:0 100% 100% 0/0 50% 50% 0;transform-origin:100% 50%}
+.st-wall{background:url(/home/assets/hero/room/room.webp) center/100% 100%}
+.st-wall.is-tint{background:var(--st-tint);mix-blend-mode:multiply;-webkit-mask:url(/home/assets/hero/room/room.webp) center/100% 100%;mask:url(/home/assets/hero/room/room.webp) center/100% 100%}
+.st-lamp{background:radial-gradient(circle at 95.4% 60%,rgba(255,206,120,.7),rgba(255,180,90,.28) 9cqw,transparent 23cqw);mix-blend-mode:screen}
+.st-scene .st-dark{background:radial-gradient(circle at 50% 42%,#22346a,#0f1a3e)}
+.st-scene .st-light{inset:-20%;opacity:0;background:radial-gradient(circle at 50% 49%,#fffdf2 0 16%,rgba(255,249,224,.92) 34%,rgba(255,240,200,.5) 56%,transparent 76%)}
+
+.st-beat{position:relative;padding:14svh 5vw;text-align:center}
+.st-beat>*{margin-inline:auto}
+.ab-page .st :is(h1,h2){margin:0 auto;max-width:1150px;font-family:'Fraunces',Georgia,serif!important;font-variation-settings:'SOFT' 100;font-size:clamp(34px,min(5vw,8.4svh),84px);font-weight:600;line-height:1.12;letter-spacing:-.03em;color:inherit}
+.ab-page .st .st-when{margin:0 0 1.2svh!important;font-size:clamp(14px,1.1vw,17px);font-weight:600;color:#c3d0f5!important}
+.ab-page .st .st-say{margin:1.6svh auto 0!important;max-width:640px;font-size:clamp(17px,1.5vw,22px);line-height:1.6;color:#dfe6fb!important}
+.ab-page .st .st-3 .st-say{margin-top:7svh!important;font-size:clamp(24px,2.6vw,40px);color:#a3b3e2!important}
+.st ul{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:5svh auto 0;padding:0;list-style:none;text-align:start}
+.st li{box-sizing:border-box;width:max-content;max-width:290px;padding:18px 24px;border-radius:22px;background:rgba(255,253,248,.95);color:#123f38;box-shadow:0 26px 50px -26px rgba(40,18,8,.65)}
+.st li b{display:block;font-size:clamp(17px,1.5vw,22px);line-height:1.35;color:#123f38}
+.st li small{color:#46605a;display:block;margin-top:3px;font-size:clamp(13.5px,1.05vw,15.5px);line-height:1.45;color:#46605a}
+.st-tabs{display:none}
+.st-5,.st-6{color:#123f38}.ab-page .st .st-5 .st-say{color:#2b4f47!important}
+.st-5{background:#fff3d6}.st-6{background:#cde5d0}
+.st .ct-bubble{display:none}
+.st .ct-baby{height:auto;display:flex;justify-content:center;margin:0 auto}.st .ct-figure{width:min(230px,56vw);margin:0}
+html[lang=ar] .ab-page .st :is(h1,h2){font-family:'El Messiri','Noto Sans Arabic',sans-serif!important;font-weight:700;letter-spacing:0;line-height:1.35}
+html[data-mode=dark] .st-5{background:#7d7a9c}html[data-mode=dark] .st-6{background:#6b7399}
+
+@supports (animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
+  .st{height:640svh;view-timeline:--story}
+  .st-stage{position:sticky;top:0;height:100svh;background:none}
+  .st-beat{position:absolute;inset:0;background:none!important;padding:clamp(100px,15svh,150px) 5vw 0;animation:st-in linear both,st-out linear forwards;animation-timeline:--story}
+  .st-1{padding-top:clamp(92px,11.5svh,130px);animation:st-out linear both;animation-timeline:--story;animation-range:contain 10% contain 14%}
+  .st-2{animation-range:contain 14% contain 18%,contain 33% contain 37%}
+  .st-3{animation-range:contain 38% contain 42%,contain 51% contain 54%;padding-top:32svh}
+  .st-4{animation-range:contain 54% contain 58%,contain 67% contain 70%}
+  .st-5{animation-range:contain 73% contain 77%,contain 82% contain 85%;padding-top:37svh}
+  .st-6{animation:st-in linear both;animation-timeline:--story;animation-range:contain 88% contain 92%}
+
+  .st-stage{animation:st-hours linear both;animation-timeline:--story;animation-range:contain}
+  .st-night{animation:st-gone linear both,st-back linear forwards,st-gone linear forwards;animation-timeline:--story;animation-range:contain 11% contain 17%,contain 37% contain 40%,contain 70% contain 75%}
+  .st-dawn{opacity:1}
+  .st-lamp{animation:st-gone linear both;animation-timeline:--story;animation-range:contain 11% contain 17%}
+  .st-scene .st-dark{opacity:0;animation:st-back linear forwards,st-gone linear forwards;animation-timeline:--story;animation-range:contain 34% contain 39%,contain 69% contain 73%}
+  .st-room{will-change:transform;animation:st-closer linear both;animation-timeline:--story;animation-range:contain 69% contain 89%}
+  .st-window b:first-child{animation:st-open-1 linear both;animation-timeline:--story;animation-range:contain 69% contain 77%}
+  .st-window b:last-child{animation:st-open-2 linear both;animation-timeline:--story;animation-range:contain 69% contain 77%}
+  .st-scene .st-light{animation:st-glow linear both;animation-timeline:--story;animation-range:contain 71% contain 91%}
+
+  /* the small things of the day: each one comes, and is forgotten */
+  .st ul{display:block;margin:0}
+  .st li{position:absolute;left:var(--x);top:var(--y)}
+  .st-2 li{animation:st-pass linear both;animation-timeline:--story}
+  .st-2 li:nth-child(1){--x:11%;--y:38%;--r:-3deg;animation-range:contain 16% contain 27%}
+  .st-2 li:nth-child(2){--x:66%;--y:35%;--r:2.5deg;animation-range:contain 19% contain 30%}
+  .st-2 li:nth-child(3){--x:20%;--y:62%;--r:2deg;animation-range:contain 22% contain 33%}
+  .st-2 li:nth-child(4){--x:60%;--y:60%;--r:-2deg;animation-range:contain 25% contain 36%}
+  /* one more open page, and one more */
+  .st-tabs{display:block;position:absolute;inset:0;z-index:-1}
+  .st-tabs i{position:absolute;left:var(--x);top:var(--y);width:clamp(150px,21vw,330px);aspect-ratio:3/2;border-radius:14px;border-top:clamp(16px,2vw,30px) solid #b9c5e4;box-sizing:border-box;background:linear-gradient(#c3cde6 0 0) 50% 26%/80% 8% no-repeat,linear-gradient(#c3cde6 0 0) 50% 52%/80% 8% no-repeat,linear-gradient(#d3dbee 0 0) 25% 78%/52% 8% no-repeat,#eef2fb;box-shadow:0 30px 60px -22px #050b22;rotate:var(--r);animation:st-tab linear both;animation-timeline:--story}
+  .st-tabs i:nth-child(1){--x:5%;--y:46%;--r:-5deg;animation-range:contain 56% contain 58%}
+  .st-tabs i:nth-child(2){--x:71%;--y:44%;--r:4deg;animation-range:contain 57.2% contain 59.2%}
+  .st-tabs i:nth-child(3){--x:27%;--y:52%;--r:3deg;animation-range:contain 58.4% contain 60.4%}
+  .st-tabs i:nth-child(4){--x:50%;--y:45%;--r:-3deg;animation-range:contain 59.6% contain 61.6%}
+  .st-tabs i:nth-child(5){--x:12%;--y:68%;--r:5deg;animation-range:contain 60.8% contain 62.8%}
+  .st-tabs i:nth-child(6){--x:62%;--y:69%;--r:-4deg;animation-range:contain 62% contain 64%}
+  .st-tabs i:nth-child(7){--x:37%;--y:73%;--r:2deg;animation-range:contain 63.2% contain 65.2%}
+  .st-tabs i:nth-child(8){--x:80%;--y:62%;--r:6deg;animation-range:contain 64.4% contain 66.4%}
+
+  /* morning: the same day, with somebody who remembers */
+  .st .ct-baby{position:absolute;inset:0;height:100%;align-self:stretch;margin:0;display:block;z-index:-1;animation:st-here steps(1) both;animation-timeline:--story;animation-range:contain 85% contain 86%}
+  .st .ct-figure{position:absolute;left:50%;height:min(56svh,50vw);width:auto;aspect-ratio:1122/1402;top:calc(var(--feet) - min(56svh,50vw)*.835);translate:-50% 0}
+  .st .ct-figure::before{content:'';position:absolute;left:12%;right:12%;top:79%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(84,44,20,.55),transparent);filter:blur(6px)}
+
+  .st-6 li{animation:st-in linear both;animation-timeline:--story}
+  .st-6 li:nth-child(1){--x:9%;--y:42%;rotate:-2deg;animation-range:contain 90% contain 94%}
+  .st-6 li:nth-child(2){--x:71%;--y:40%;rotate:2deg;animation-range:contain 92% contain 96%}
+  .st-6 li:nth-child(3){--x:73%;--y:62%;rotate:-1.5deg;animation-range:contain 94% contain 98%}
+  html[lang=ar] :is(.st li,.st-tabs i){left:auto;right:var(--x)}
+
+  html[data-mode=dark] .st-light{filter:brightness(.84)}
+  html[data-mode=dark] .st-stage{animation-name:st-hours-dark}
+  html[data-mode=dark] .st-6{color:#f4f6ff}
+  @media(min-aspect-ratio:17/10){.st{--feet:87svh;--on-rug:.775}}
+  @media(min-aspect-ratio:18/10) and (min-width:861px){.st{--feet:97svh}.st-beat{padding-top:106px}.st-1{padding-top:97px}.ab-page .st .st-1 .st-say{margin-top:.8svh!important;line-height:1.35}.ab-page .st :is(.st-1,.st-2,.st-4,.st-6) :is(h1,h2){font-size:clamp(30px,6.3svh,76px)}.st-3{padding-top:32svh}.st-5{padding-top:40svh}}
+  @media(max-width:860px){
+    .st{--feet:90svh;--on-rug:.785;--room-high:max(116svh,66.667vw)}
+    .st-beat{padding-top:clamp(96px,12svh,130px)}.st-3{padding-top:30svh}.st-5{padding-top:38svh}
+    .st li{max-width:62vw;padding:13px 17px}
+    .st-2 li:nth-child(1){--x:5%;--y:32%}.st-2 li:nth-child(2){--x:32%;--y:45%}.st-2 li:nth-child(3){--x:6%;--y:58%}.st-2 li:nth-child(4){--x:34%;--y:71%}
+    .st-6 li:nth-child(1){--x:4%;--y:22%}.st-6 li:nth-child(2){--x:36%;--y:32%}.st-6 li:nth-child(3){--x:5%;--y:42%}
+    .st .ct-figure{height:44svh;top:calc(var(--feet) - 44svh*.835)}
+    .st-tabs i{width:46vw}.st-tabs i:nth-child(even){--x:50%}.st-tabs i:nth-child(odd){--x:5%}
+    .st-tabs i:nth-child(3){--y:58%}.st-tabs i:nth-child(4){--y:54%}.st-tabs i:nth-child(6){--y:66%}.st-tabs i:nth-child(7){--y:78%}.st-tabs i:nth-child(8){--y:80%}
+  }
+}}
+/* the light of the room, hour by hour */
+@keyframes st-hours{0%,11%{--st-tint:#35426f}17%,33%{--st-tint:#a47782}38%,70%{--st-tint:#35426f}77%{--st-tint:#d6b3a8}88%,100%{--st-tint:#fff}}
+@keyframes st-hours-dark{0%,11%{--st-tint:#35426f}17%,33%{--st-tint:#8a6a80}38%,70%{--st-tint:#35426f}77%{--st-tint:#a08fb0}88%,100%{--st-tint:#7f86b4}}
+@keyframes st-in{from{opacity:0;visibility:hidden;transform:translateY(5svh)}1%{visibility:visible}}
+@keyframes st-out{to{opacity:0;visibility:hidden;transform:translateY(-5svh)}}
+@keyframes st-gone{to{opacity:0}}
+@keyframes st-back{to{opacity:1}}
+@keyframes st-pass{0%{opacity:0;transform:translateY(7svh) rotate(var(--r))}30%,55%{opacity:1;transform:rotate(var(--r));filter:blur(0)}100%{opacity:0;transform:translateY(-6svh) rotate(var(--r)) scale(.94);filter:blur(7px)}}
+@keyframes st-tab{from{opacity:0;scale:.7}}
+@keyframes st-closer{0%{transform:none}35%,65%{transform:scale(1.5)}to{transform:none}}
+@keyframes st-open-1{to{transform:rotateY(112deg)}}
+@keyframes st-open-2{to{transform:rotateY(-112deg)}}
+@keyframes st-glow{30%,55%{opacity:.86;transform:scale(1)}68%,74%{opacity:1;transform:scale(1.7)}to{opacity:0;transform:scale(1.7)}}
+@keyframes st-here{from{transform:translateY(200vh)}to{transform:none}}
+/* a mark for about-page.js: while it is on screen, the bar at the top is a night bar */
+.st-until{position:absolute;top:0;left:50%;width:1px;height:62%;pointer-events:none}

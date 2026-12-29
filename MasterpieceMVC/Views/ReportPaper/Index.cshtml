@@ -1,0 +1,45 @@
+@using MasterpieceMVC.Services
+@model ReportPaper
+@{
+    Layout = null;
+    var arabic = (bool)ViewData["Arabic"]!;
+    var s = Model.Page.Session;
+    var title = arabic ? new Words("", "تقرير " + s.Child + " " + BookingService.DateText(s.Date)).Arabic : "Report " + s.Child + " " + BookingService.DateText(s.Date);
+}
+<!doctype html>
+<html lang="@(arabic ? "ar" : "en")" dir="@(arabic ? "rtl" : "ltr")">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@title</title>
+<link rel="icon" href="/shared/rafiq-icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@@500;600;700&family=Figtree:wght@@400;500;600;700&family=El+Messiri:wght@@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/brand.css" asp-append-version="true">
+<link rel="stylesheet" href="/shared/report-paper.css" asp-append-version="true">
+</head>
+<body>
+<nav class="rq-bar">
+  <a href="@(Model.Mine ? Url.Action("ReportForm", "Specialist", new { booking = s.Id }) : Url.Action("SpecialistReport", "Parent", new { booking = s.Id }))">@(new Words("Back", "رجوع"))</a>
+  <a href="@Url.Action("Index", new { booking = s.Id, lang = arabic ? "en" : "ar" })">@(arabic ? "English" : "العربية")</a>
+  <button type="button" onclick="window.print()">@(new Words("Print or save as PDF", "اطبع أو احفظ PDF"))</button>
+</nav>
+<main class="rq-sheet">
+  <header>
+    <span class="rq-mark" aria-hidden="true"><partial name="_Logo" /></span>
+    <p><strong>@(new Words("RAFIQ", "رفيق"))</strong><span>@(new Words("For children and their families", "للأطفال وعائلاتهم"))</span></p>
+    <h1>@(new Words("Session report", "تقرير الجلسة"))</h1>
+  </header>
+  <dl>
+    <div><dt>@(new Words("Child", "الطفل"))</dt><dd><bdi>@s.Child</bdi><small>@Model.Age</small></dd></div>
+    @if (s.AskedBy is { } parent) { <div><dt>@(new Words("Family", "العائلة"))</dt><dd><bdi>@parent.Name</bdi><small>@parent.Kin</small></dd></div> }
+    <div><dt>@(new Words("Specialist", "الأخصائي"))</dt><dd><bdi>@Model.Specialist</bdi><small>@Model.Specialty</small></dd></div>
+    <div><dt>@(new Words("Session", "الجلسة"))</dt><dd>@Words.Date(s.Date, "d MMMM yyyy")<small>@s.Place · @Words.Minutes(s.Minutes)</small></dd></div>
+  </dl>
+  <article><partial name="~/Views/Specialist/_ReportPaper.cshtml" model="Model.Page" /></article>
+  <footer>
+    <p>@(new Words("Signature", "التوقيع"))<i></i><bdi>@Model.Specialist</bdi></p>
+    <p>@(new Words("Sent on RAFIQ", "أُرسل عبر رفيق")) @Words.Date(DateOnly.FromDateTime(Model.Page.SentAt!.Value), "d MMMM yyyy")<br><bdi>@s.Id</bdi></p>
+  </footer>
+</main>
+</body>
+</html>

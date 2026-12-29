@@ -56,7 +56,7 @@
   addEventListener('load', () => { const tabs = document.querySelector('.sn-tabs'), here = tabs?.querySelector('[aria-current]'); if (here) tabs.scrollLeft += here.getBoundingClientRect().left - tabs.getBoundingClientRect().left - 60; });
 
   const dialog = document.getElementById('snDialog');
-  document.getElementById('snLeave').addEventListener('click', () => { show(null); dialog.returnValue = ''; dialog.showModal(); });
+  nav.querySelectorAll('[data-sn-leave]').forEach(b => b.addEventListener('click', () => { show(null); dialog.returnValue = ''; dialog.showModal(); }));
   dialog.addEventListener('close', () => { if (dialog.returnValue === 'leave') window.RafiqLogout(); });
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
 })();

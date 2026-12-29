@@ -28,7 +28,7 @@ body.info-page{overflow:auto;background:#fffaf0;color:#153f38}
 .info-photo{width:100%;height:440px;object-fit:cover;display:block;border-radius:24px}
 .info-caption{font-size:11px!important;color:#667c6e!important;margin:10px 0 0!important}
 .info-caption a{text-decoration:underline;text-underline-offset:3px}
-.info-band{background:#123f38;color:#fffaf0;padding-block:80px}
+.info-band{background:#0f5c4d;color:#fffaf0;padding-block:80px}
 .info-band p{color:#c7dbce!important}
 .info-band .info-eyebrow{color:#bdebd6!important}
 .info-band em{color:#bdebd6!important}
@@ -42,7 +42,7 @@ body.info-page{overflow:auto;background:#fffaf0;color:#153f38}
 .info-roadmap article:last-child{background:#e5eff6;border-color:#cddfe8}
 .info-roadmap ul{padding-inline-start:20px;line-height:2.1;font-size:15px;color:#4e6d59}
 .info-roadmap .info-eyebrow{margin-bottom:16px!important}
-.info-inline-video{width:100%;display:block;border-radius:24px;background:#123f38;aspect-ratio:16/9;object-fit:cover}
+.info-inline-video{width:100%;display:block;border-radius:24px;background:#0f5c4d;aspect-ratio:16/9;object-fit:cover}
 .info-cta{display:flex;align-items:center;justify-content:space-between;gap:35px;border-top:1px solid #d2dfcc;padding-block:42px 65px}
 .info-cta h2{font-size:36px!important}
 .info-cta p{margin-bottom:0!important}
@@ -72,7 +72,7 @@ body.info-page{overflow:auto;background:#fffaf0;color:#153f38}
 .info-page .support-panel h2{font-size:28px!important;margin-bottom:16px!important}
 .info-page .support-form{grid-template-columns:1fr 1fr}
 .info-page .support-form .full,.info-page .support-form>button{grid-column:1/-1}
-.info-page .support-form button{border:0;border-radius:999px;min-height:48px;padding:12px 18px;background:#123f38;color:#fffaf0;cursor:pointer;font:inherit}
+.info-page .support-form button{border:0;border-radius:999px;min-height:48px;padding:12px 18px;background:#0f5c4d;color:#fffaf0;cursor:pointer;font:inherit}
 .info-page .support-form label{font-size:13px}
 .info-page .support-notice{font-size:12px;line-height:1.9;background:#f5ecd8;color:#69552e}
 .contact-status{margin-top:15px!important;font-size:13px;line-height:1.8}
@@ -86,7 +86,7 @@ body.info-page{overflow:auto;background:#fffaf0;color:#153f38}
 .info-page #supportDetail h3{font-size:23px}
 .info-page #supportMessages article{border:1px solid #dbe5d3}
 .contact-empty{padding:15px;background:#e8eff1;border-radius:12px;font-size:14px}
-.info-page :is(input,select,textarea,button,a,summary):focus-visible{outline:3px solid #0b7a75;outline-offset:4px}
+.info-page :is(input,select,textarea,button,a,summary):focus-visible{outline:3px solid #0b7d68;outline-offset:4px}
 .info-page input[type=email]{direction:ltr;unicode-bidi:isolate}
 .info-page [hidden]{display:none!important}
 html[lang=ar] .info-page :is(.info-hero,.info-split,.info-grid,.info-values,.info-roadmap,.contact-topics,.contact-content,.support-form,.support-layout,.info-cta){direction:ltr}html[lang=ar] .info-page :is(.info-eyebrow,.info-scope,.info-caption,.contact-user){direction:rtl;letter-spacing:0}html[lang=ar] .info-page main :is(h1,h2,h3){letter-spacing:0;line-height:1.5}html[lang=ar] .info-roadmap ul{direction:rtl}html[lang=ar] .contact-topic{text-align:right;direction:rtl}html[lang=ar] .info-page .info-lead{line-height:1.9}

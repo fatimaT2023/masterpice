@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const begin = () => { state = fresh(); area = null; draft = ''; message = ''; topicsOpen = noteOpen = false; screen = 'chat'; };
   const persist = () => { if (state.topic) P.save(state); };
   const notSaved = () => say('This was not saved. Please try again.', 'ما انحفظت. جرّبوا كمان مرة.');
-  const urgent = () => window.RafiqConcernWords.urgent(state.answers.example);
+  const urgent = () => state.urgent === true || window.RafiqConcernWords.urgent(state.answers.example);
   const emergency = () => say('If this is happening now, call 911 or go to the nearest hospital.', 'إذا هالإشي عم بيصير هلّق، اتصلوا بـ 911 أو روحوا لأقرب مستشفى.');
   const longDate = value => new Intl.DateTimeFormat(ar() ? 'ar-JO-u-nu-latn' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(value));
   function setArea(id) { area = id; state.topic = areas[id].topic; RafiqData.setItem('rafiqConcernArea_' + child.id, id); }
@@ -84,6 +84,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (state !== mine || busy !== 'listen') return; busy = null;
     if (reply) {
       if (!mine.chosen && !guess && Object.hasOwn(areas, reply.area) && reply.area !== 'other') setArea(reply.area);
+      // A rule written by the Rafiq team answers first, in its own words.
+      if (reply.urgent) mine.urgent = true; if (reply.rule) mine.rule = reply.rule;
       mine.reply = reply.reply || ''; if (reply.question && reply.options?.length > 1) mine.extra = { question: reply.question, options: reply.options };
       // What the parent already said is not asked again.
       mine.inferred = []; for (const id of ['onset', 'context']) if (reply[id]) { mine.answers[id] = reply[id]; mine.inferred.push(id); }
@@ -109,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const rafiq = (...texts) => { const b = el('div', 'cn-bubble is-rafiq'); for (const x of texts) if (x) b.append(el('p', '', x)); if (state.answers.example && log.childElementCount) b.lastChild.className = 'cn-question'; log.append(b); }, parent = x => log.append(el('div', 'cn-bubble is-parent', x));
     rafiq(state.answers.example || !area ? say('Hello, I am Rafiq. What is on your mind about ' + childName() + '?', 'أهلًا، أنا رفيق. شو شاغل بالكم على ' + childName() + '؟') : say('Tell me about it: ', 'احكولي عن الموضوع: ') + pick(areas[area].name), !state.answers.example && area ? pick(areas[area].hint) : say('Write it the way you would tell a friend.', 'اكتبوها كأنكم بتحكوا مع حدا قريب.'));
     if (state.answers.example) {
-      parent(state.answers.example); if (urgent()) log.append(el('div', 'cn-bubble is-urgent', emergency()));
+      parent(state.answers.example); if (urgent() || state.rule) log.append(el('div', 'cn-bubble is-rule' + (urgent() ? ' is-urgent' : ' is-rafiq'), state.rule || emergency()));
       if (busy === 'listen') { const wait = el('div', 'cn-bubble is-rafiq is-typing', say('Rafiq is reading…', 'رفيق عم بيقرأ…')); log.append(wait); }
       else {
         let lead = state.reply || say('Thank you for telling me. A few quick questions, then a small plan.', 'شكرًا إنكم حكيتولي. كم سؤال سريع، وبعدها خطة صغيرة.');
@@ -240,7 +242,7 @@ document.addEventListener('DOMContentLoaded', () => {
       box.append(el('h2', '', say('A week has passed. How is it now?', 'مرق أسبوع. كيف صار الوضع؟')), foot); card.append(box);
     }
     card.append(el('h1', '', say('This week’s plan for ' + childName(), 'خطة ' + childName() + ' لهالأسبوع')), el('p', 'cn-lead', plan.intro || say('Small steps from what you told us. Start with one.', 'خطوات صغيرة من اللي حكيتوه. ابدأوا بوحدة.')));
-    if (urgent()) card.append(el('p', 'cn-small cn-urgent', emergency()));
+    if (urgent()) card.append(el('p', 'cn-small cn-urgent cn-rule', state.rule || emergency()));
     if (plan.level !== 'watch' && reasons.length) card.append(el('p', 'cn-why', say('Why a specialist first? ', 'ليش المختص أول إشي؟ ') + reasons.join(' ')));
     const list = el('ol', 'cn-steps'), first = plan.steps.findIndex(s => !(s.added || (s.action === 'note' && plan.notes.length))); plan.steps.forEach((s, i) => list.append(stepCard(s, i, i === first))); card.append(list, error);
     if (!urgent() && ['feeding', 'medical'].includes(area)) card.append(el('p', 'cn-small cn-urgent', say('If eating or breathing ever seems unsafe, contact a doctor straight away.', 'إذا حسّيتوا إنه الأكل أو التنفّس مش آمن، احكوا مع طبيب فورًا.')));

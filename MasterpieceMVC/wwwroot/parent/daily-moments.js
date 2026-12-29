@@ -966,6 +966,17 @@ library.push(...[
 const comfortLabels={listening:'Listening to voices',pictures:'Looking at pictures',handling:'Handling large toys',pretend:'Pretend play',storytelling:'Sharing stories'};
 const comfortById={'moment-0-0':'listening','moment-0-1':'pictures','moment-2-0':'listening','moment-2-1':'pictures','moment-4-0':'listening','moment-4-1':'listening','moment-6-0':'listening','moment-6-1':'pictures','moment-9-0':'listening','moment-9-1':'pictures','moment-12-0':'pictures','moment-12-1':'handling','moment-18-0':'pretend','moment-18-1':'storytelling','moment-24-0':'pictures','moment-24-1':'handling','moment-36-0':'storytelling','moment-36-1':'handling','moment-48-0':'storytelling','moment-48-1':'pictures','moment-60-0':'listening','moment-60-1':'storytelling','moment-72-0':'storytelling','moment-72-1':'handling'};
 for(const item of library)item.comfort=comfortById[item.id]||item.comfort;
+// Ideas the team added or changed on the Content page of the admin (Services/ContentLibraryService.cs). One of its own needs no recorded ability.
+const comfortBySkill={communication:'listening',social:'listening',fine_motor:'handling',thinking:'pictures',creativity:'pretend',self_help:'handling'};
+let changed=[];try{changed=JSON.parse(RafiqData.getItem('rafiqPlayIdeas')||'[]');}catch{/* The original ideas stay. */}
+for(const {materials,...idea} of changed){
+ const old=library.find(item=>item.id===idea.id);
+ if(old)Object.assign(old,idea,materials?{materials}:{});
+ else library.push({own:true,comfort:comfortBySkill[idea.targetSkill],insight:'A small moment to explore together, at your child’s pace.',duration:'A few minutes, or less',sourceUrl:'',contentStatus:'team-play-idea',clinicalReview:null,care:library[0].care,...idea,materials:materials||'Only the age-suitable items mentioned in the steps.'});
+}
+// Their Arabic goes in after the dictionaries of the page.
+const translate=()=>{const words=window.RafiqHomeArabic=window.RafiqHomeArabic||{};for(const idea of changed){words[idea.title]=idea.titleAr;idea.steps.forEach((step,i)=>{words[step]=idea.stepsAr[i]||step;});if(idea.materials)words[idea.materials]=idea.materialsAr;}};
+if(changed.length){translate();document.addEventListener('DOMContentLoaded',translate);}
 window.RafiqActivityMatching.annotate(library);
 function preferences(child){try{const value=JSON.parse(RafiqData.getItem('rafiqPlayPreferences_'+child.id)||'{}');return {comfortable:Array.isArray(value.comfortable)?value.comfortable.filter(key=>Object.hasOwn(comfortLabels,key)):[]};}catch{return {comfortable:[],unavailable:true};}}
 function reasons(item,context,prefs,records,matching){

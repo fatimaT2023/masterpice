@@ -17,7 +17,7 @@ body.auth-room.lg-page::before,body.auth-room.lg-page::after{display:none!import
 .lg-page .visual-copy{position:relative;z-index:2;max-width:560px;width:100%;left:auto!important;right:auto!important}
 .lg-page .visual-copy .eyebrow{display:none}
 .lg-page .visual-copy h1{margin:0 0 14px;font-family:'Fraunces',Georgia,serif!important;font-variation-settings:'SOFT' 100;font-size:clamp(42px,min(5vw,8.5svh),80px);font-weight:600;line-height:1.02;letter-spacing:-.035em;color:#123f38}
-.lg-page .visual-copy h1 em{font-style:italic;font-weight:500;color:#0b7a75}
+.lg-page .visual-copy h1 em{font-style:italic;font-weight:500;color:#0b7d68}
 .lg-page .visual-copy p{margin:0;font-size:17px;line-height:1.6;color:#4b6660}
 .lg-page .character-scene{position:relative;left:auto!important;right:auto!important;inset:auto!important;width:100%;height:auto;margin:clamp(-10px,-1svh,0px) 0 0;display:flex;justify-content:center}
 .lg-page .character-scene::after{content:'';position:absolute;left:50%;bottom:2%;width:min(560px,100%);aspect-ratio:1.3;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(207,228,242,.8),rgba(207,228,242,.25) 60%,rgba(207,228,242,0));z-index:0;pointer-events:none}
@@ -38,7 +38,7 @@ body.auth-room.lg-page::before,body.auth-room.lg-page::after{display:none!import
 /* card */
 .lg-page .form-panel{position:relative;display:flex;flex-direction:column;gap:14px}
 .lg-page .form-panel::before{content:'';position:absolute;inset:6% -8% auto auto;width:62%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,181,158,.55),transparent);z-index:-1;pointer-events:none}
-.lg-page .form-panel::after{content:'';position:absolute;inset:auto auto 4% -10%;width:58%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(11,122,117,.22),transparent);z-index:-1;pointer-events:none}
+.lg-page .form-panel::after{content:'';position:absolute;inset:auto auto 4% -10%;width:58%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(11,125,104,.22),transparent);z-index:-1;pointer-events:none}
 .lg-page .login-layout{position:relative;z-index:0}
 .lg-page .auth-card{padding:clamp(26px,3vw,40px);border:1px solid rgba(255,255,255,.85);border-radius:32px;background:linear-gradient(155deg,rgba(255,255,255,.72),rgba(255,255,255,.42));-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 40px 80px -46px rgba(18,50,45,.45)}
 .lg-page .card-brand{display:none!important}
@@ -46,15 +46,15 @@ body.auth-room.lg-page::before,body.auth-room.lg-page::after{display:none!import
 .lg-page .form-heading p{margin:0 0 22px;font-size:15px;color:#4b6660}
 .lg-page .role-selector{display:flex;gap:2px;margin:0 0 20px;padding:4px;border:0;border-radius:999px;background:rgba(18,63,56,.07)}
 .lg-page .role-selector button{flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;color:#36524c;font-weight:600;font-size:14.5px;box-shadow:none}
-.lg-page .role-selector button.active,.lg-page .role-selector button[aria-pressed="true"]{background:#123f38;color:#fff}
+.lg-page .role-selector button.active,.lg-page .role-selector button[aria-pressed="true"]{background:#0f5c4d;color:#fff}
 .lg-page .field label{font-size:13.5px;font-weight:600;color:#36524c}
 .lg-page .field input{min-height:54px;border:1.5px solid rgba(18,63,56,.12);border-radius:16px;background:rgba(255,255,255,.7);font-size:15.5px;color:#123f38;box-shadow:none}
-.lg-page .field input:focus{outline:0;border-color:#0b7a75;box-shadow:0 0 0 4px rgba(11,122,117,.12)}
+.lg-page .field input:focus{outline:0;border-color:#0b7d68;box-shadow:0 0 0 4px rgba(11,125,104,.12)}
 .lg-page .field input[aria-invalid="true"]{border-color:#d9593c;box-shadow:0 0 0 4px rgba(217,89,60,.1)}
 .lg-page .field-error,.lg-page .form-status{color:#b3401f}
-.lg-page .form-options a{color:#0b7a75;font-weight:600}
-.lg-page .login-button{min-height:56px;border:0;border-radius:999px;background:#123f38;color:#fff;font-weight:600;font-size:16px;box-shadow:none;transition:background .25s,transform .25s}
-.lg-page .login-button:hover{background:#0b6b61;transform:translateY(-2px)}
+.lg-page .form-options a{color:#0b7d68;font-weight:600}
+.lg-page .login-button{min-height:56px;border:0;border-radius:999px;background:#0f5c4d;color:#fff;font-weight:600;font-size:16px;box-shadow:none;transition:background .25s,transform .25s}
+.lg-page .login-button:hover{background:#0b6a58;transform:translateY(-2px)}
 .lg-page .create-account{min-height:52px;border:0;border-radius:999px;background:#ffe9df;color:#5b2a17;font-weight:600}
 .lg-page .create-account:hover{background:#ffd9ca}
 .lg-page .divider span{background:transparent;color:#6a7f7a}
@@ -73,7 +73,7 @@ html[lang=ar] .lg-page .visual-panel{align-items:flex-start}
   .lg-page .visual-copy{max-width:none}
   .lg-page .visual-copy h1{font-size:clamp(34px,9vw,48px)}
   .lg-page .visual-copy p{display:none}
-  .lg-page #baby{width:min(170px,42vw)}
+  .lg-page #baby{width:min(170px,42vw);align-self:center}
   .lg-page .character-scene::after{width:280px}
   .lg-page .form-panel{width:100%;max-width:480px;margin:0 auto}
   .lg-page .topbar{width:100%;padding:14px 16px;gap:8px}.lg-page .login-layout{width:100%;padding-inline:16px}

@@ -48,7 +48,7 @@ public class AiToolsService(
 
         var arabic = lang == "ar";
         var notYet = await db.ChildMilestones.AsNoTracking()
-            .Where(m => m.ChildId == b.ChildId && m.Status == "not_yet")
+            .Where(m => m.ChildId == b.ChildId && m.Status == "not_yet" && !m.Milestone.IsHidden)
             .OrderBy(m => m.Milestone.AgeMonths).Select(m => arabic ? m.Milestone.TextAr : m.Milestone.TextEn).Take(6).ToListAsync(ct);
         var specialty = arabic ? b.Specialist.Specialty.NameAr : b.Specialist.Specialty.NameEn;
         var reason = Clip(b.Reason, 800);

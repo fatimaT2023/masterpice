@@ -5,7 +5,10 @@
   "ar": "صوت مألوف",
   "min": 0,
   "max": 2,
-  "goal": null
+  "goal": null,
+  "howEn": "Choose an awake, comfortable moment. Speak gently about what you are doing, then pause. No response is required.",
+  "howAr": "اختر وقتًا يكون فيه الطفل مستيقظًا ومرتاحًا. تحدث بلطف عما تفعله ثم توقف قليلًا. لا يُطلب منه رد.",
+  "skill": "communication"
  },
  {
   "key": "moment-0-1",
@@ -13,7 +16,10 @@
   "ar": "لحظة قراءة صغيرة",
   "min": 0,
   "max": 2,
-  "goal": null
+  "goal": null,
+  "howEn": "Read a short passage in a gentle voice while your baby is awake and comfortably supported. Stop whenever they need a break.",
+  "howAr": "اقرأ مقطعًا قصيرًا بصوت لطيف بينما طفلك مستيقظ ومستند براحة. توقف متى احتاج إلى راحة.",
+  "skill": "communication"
  },
  {
   "key": "moment-2-0",
@@ -21,7 +27,10 @@
   "ar": "صوت وبعده وقفة",
   "min": 2,
   "max": 4,
-  "goal": null
+  "goal": null,
+  "howEn": "If your baby makes a sound, respond softly and pause. Follow their interest rather than asking for a performance.",
+  "howAr": "إذا أصدر طفلك صوتًا فردّ بلطف وتوقف قليلًا. اتبع اهتمامه دون مطالبته بأداء.",
+  "skill": "social"
  },
  {
   "key": "moment-2-1",
@@ -29,7 +38,10 @@
   "ar": "صورة نشوفها سوا",
   "min": 2,
   "max": 4,
-  "goal": null
+  "goal": null,
+  "howEn": "Hold a picture book yourself. Describe one colorful picture while your baby is awake and comfortable. Follow their gaze and stop if they turn away.",
+  "howAr": "أمسك كتابًا مصورًا وصف صورة ملونة بينما طفلك مستيقظ ومرتاح. اتبع نظره وتوقف إن أشاح بوجهه.",
+  "skill": "communication"
  },
  {
   "key": "moment-4-0",
@@ -37,7 +49,10 @@
   "ar": "حواركم الصغير",
   "min": 4,
   "max": 6,
-  "goal": null
+  "goal": null,
+  "howEn": "Listen during an awake moment. Gently echo a sound your baby makes, add a few words, and leave a pause.",
+  "howAr": "استمع في وقت اليقظة. كرر بلطف صوتًا يصدره طفلك وأضف كلمات قليلة ثم توقف.",
+  "skill": "communication"
  },
  {
   "key": "moment-4-1",
@@ -45,7 +60,10 @@
   "ar": "نغمة مألوفة",
   "min": 4,
   "max": 6,
-  "goal": null
+  "goal": null,
+  "howEn": "Sing a familiar short song while comfortably supporting your awake baby. Watch for cues that they want a break.",
+  "howAr": "غنِّ أغنية مألوفة قصيرة مع دعم طفلك المستيقظ براحة. راقب إشارات حاجته للاستراحة.",
+  "skill": "social"
  },
  {
   "key": "moment-6-0",
@@ -53,7 +71,10 @@
   "ar": "نتابع نظراته",
   "min": 6,
   "max": 9,
-  "goal": null
+  "goal": null,
+  "howEn": "Notice something your baby looks toward. Point it out and name it gently. Stay beside them and follow their interest.",
+  "howAr": "لاحظ ما ينظر إليه طفلك وأشر إليه وسمّه بلطف. ابقَ بجواره واتبع اهتمامه.",
+  "skill": "thinking"
  },
  {
   "key": "moment-6-1",
@@ -61,7 +82,10 @@
   "ar": "نحكي عن صورة",
   "min": 6,
   "max": 9,
-  "goal": null
+  "goal": null,
+  "howEn": "Hold a book and talk about one picture. If your baby makes a sound, respond and leave space for another turn.",
+  "howAr": "أمسك كتابًا وتحدث عن صورة واحدة. استجب لأصوات طفلك واترك مساحة لدور آخر.",
+  "skill": "communication"
  },
  {
   "key": "moment-9-0",
@@ -69,7 +93,10 @@
   "ar": "نلعب بخ سوا",
   "min": 9,
   "max": 12,
-  "goal": null
+  "goal": null,
+  "howEn": "Cover your own eyes with your hands, uncover them, and greet your baby. Keep their face uncovered and follow their comfort.",
+  "howAr": "غطِّ عينيك بيديك ثم اكشفهما وحَيِّ طفلك. اترك وجهه مكشوفًا وراعِ راحته.",
+  "skill": "social"
  },
  {
   "key": "moment-9-1",
@@ -77,7 +104,10 @@
   "ar": "كتاب وكم كلمة",
   "min": 9,
   "max": 12,
-  "goal": null
+  "goal": null,
+  "howEn": "Hold a book, point to a picture and name it. Leave room for your baby’s sounds, gestures or a pause.",
+  "howAr": "أمسك كتابًا وأشر إلى صورة وسمّها. اترك مجالًا لأصوات طفلك وإشاراته أو صمته.",
+  "skill": "communication"
  },
  {
   "key": "moment-12-0",
@@ -85,7 +115,10 @@
   "ar": "صفحة باختيار طفلكم",
   "min": 12,
   "max": 18,
-  "goal": null
+  "goal": null,
+  "howEn": "Let your child choose a page while you hold the book. Name something they notice; gestures and sounds are welcome.",
+  "howAr": "دع طفلك يختار صفحة وأنت تمسك الكتاب. سمِّ ما يلاحظه ورحب بالإشارات والأصوات.",
+  "skill": "communication"
  },
  {
   "key": "moment-12-1",
@@ -93,7 +126,10 @@
   "ar": "مكعبات سوا",
   "min": 12,
   "max": 18,
-  "goal": null
+  "goal": null,
+  "howEn": "Offer intact age-rated blocks without small parts. Join your child in exploring or placing them, with adult supervision and no building goal.",
+  "howAr": "قدم مكعبات سليمة مناسبة للعمر بلا قطع صغيرة. شارك طفلك استكشافها أو وضعها تحت إشرافك، دون هدف بناء مطلوب.",
+  "skill": "fine_motor"
  },
  {
   "key": "moment-18-0",
@@ -101,7 +137,10 @@
   "ar": "وجبة من الخيال",
   "min": 18,
   "max": 24,
-  "goal": null
+  "goal": null,
+  "howEn": "Using an age-rated toy and safe pretend-play spoon, pretend to feed a toy animal. Invite a turn without requiring one. Supervise throughout.",
+  "howAr": "استخدم لعبة مناسبة للعمر وملعقة لعب آمنة لإطعام حيوان لعبة تخيليًا. اعرض تبادل الأدوار دون إلزام وأشرف طوال الوقت.",
+  "skill": "creativity"
  },
  {
   "key": "moment-18-1",
@@ -109,7 +148,10 @@
   "ar": "حكاية لعبة صغيرة",
   "min": 18,
   "max": 24,
-  "goal": null
+  "goal": null,
+  "howEn": "Use an age-suitable doll or animal to act out a familiar routine. Let your child lead or watch. Keep small parts out of reach.",
+  "howAr": "مثّل روتينًا مألوفًا بدمية أو حيوان مناسب للعمر. دع الطفل يقود أو يشاهد، وأبعد القطع الصغيرة.",
+  "skill": "creativity"
  },
  {
   "key": "moment-24-0",
@@ -117,7 +159,10 @@
   "ar": "حوار عن صورة",
   "min": 24,
   "max": 36,
-  "goal": null
+  "goal": null,
+  "howEn": "Look through an age-suitable book together. Describe what interests your child and leave room for their words, gestures or questions.",
+  "howAr": "تصفحا كتابًا مناسبًا للعمر. صف ما يثير اهتمام طفلك واترك مساحة لكلماته وإشاراته وأسئلته.",
+  "skill": "communication"
  },
  {
   "key": "moment-24-1",
@@ -125,7 +170,10 @@
   "ar": "مساعد صغير",
   "min": 24,
   "max": 36,
-  "goal": null
+  "goal": null,
+  "howEn": "Invite your child to put clean cloths into a basket beside you. Join in and appreciate their help. Keep household chemicals and small items out of reach.",
+  "howAr": "ادعُ طفلك لوضع قطع قماش نظيفة في سلة بجوارك. شاركه وقدّر مساعدته، وأبعد مواد التنظيف والأغراض الصغيرة.",
+  "skill": "self_help"
  },
  {
   "key": "moment-36-0",
@@ -133,7 +181,10 @@
   "ar": "شو ممكن يصير بعدين؟",
   "min": 36,
   "max": 48,
-  "goal": null
+  "goal": null,
+  "howEn": "Pause at a picture in a book. Ask what might happen next and listen to any idea. Offer your own if they prefer to listen.",
+  "howAr": "توقف عند صورة واسأل عما قد يحدث لاحقًا واستمع لأي فكرة. قدم فكرتك إن فضّل الاستماع.",
+  "skill": "creativity"
  },
  {
   "key": "moment-36-1",
@@ -141,7 +192,10 @@
   "ar": "نلاقي الأشياء المتشابهة",
   "min": 36,
   "max": 48,
-  "goal": null
+  "goal": null,
+  "howEn": "Look together at pictures in a book. Invite your child to find two similar things. Model a match and keep it light.",
+  "howAr": "انظرا معًا إلى صور كتاب وادعُ طفلك لإيجاد شيئين متشابهين. قدم مثالًا واجعلها خفيفة.",
+  "skill": "thinking"
  },
  {
   "key": "moment-48-0",
@@ -149,7 +203,10 @@
   "ar": "نألف حكاية سوا",
   "min": 48,
   "max": 60,
-  "goal": null
+  "goal": null,
+  "howEn": "Read a short part of a book. Take turns suggesting what might happen next; there is no correct ending.",
+  "howAr": "اقرأ جزءًا قصيرًا من كتاب وتبادلا اقتراح الأحداث التالية؛ لا توجد نهاية صحيحة واحدة.",
+  "skill": "creativity"
  },
  {
   "key": "moment-48-1",
@@ -157,7 +214,10 @@
   "ar": "نلاحظ الألوان سوا",
   "min": 48,
   "max": 60,
-  "goal": null
+  "goal": null,
+  "howEn": "Look at nearby safe objects together. Talk about colors your child notices. Offer names naturally instead of testing them.",
+  "howAr": "انظرا إلى أشياء آمنة قريبة وتحدثا عن الألوان التي يلاحظها طفلك. سمّها بشكل طبيعي دون اختباره.",
+  "skill": "thinking"
  },
  {
   "key": "moment-60-0",
@@ -165,7 +225,10 @@
   "ar": "قافية للتسلية",
   "min": 60,
   "max": 72,
-  "goal": null
+  "goal": null,
+  "howEn": "Choose a familiar word and suggest a rhyme. Invite another, or make up a funny word together. This is play, not a test.",
+  "howAr": "اختر كلمة مألوفة واقترح قافية. ادعُ طفلك لأخرى أو اخترعا كلمة مضحكة؛ هذا لعب لا اختبار.",
+  "skill": "communication"
  },
  {
   "key": "moment-60-1",
@@ -173,7 +236,10 @@
   "ar": "حكاية طفلكم بالصور",
   "min": 60,
   "max": 72,
-  "goal": null
+  "goal": null,
+  "howEn": "Let your child tell a story from a book’s pictures. Listen and add a turn if invited. They do not need to read the text.",
+  "howAr": "دع طفلك يحكي قصة من صور كتاب. استمع وأضف دورًا إن دعاك. لا يحتاج لقراءة النص.",
+  "skill": "creativity"
  },
  {
   "key": "moment-72-0",
@@ -181,7 +247,10 @@
   "ar": "خلّوا طفلكم يعلّمكم",
   "min": 72,
   "max": 84,
-  "goal": null
+  "goal": null,
+  "howEn": "Ask your child to show or explain something they enjoy. Listen with curiosity and let them choose how much to share.",
+  "howAr": "اطلب من طفلك أن يريك أو يشرح شيئًا يحبه. استمع بفضول ودعه يختار ما يشاركه.",
+  "skill": "communication"
  },
  {
   "key": "moment-72-1",
@@ -189,7 +258,10 @@
   "ar": "مهمة صغيرة سوا",
   "min": 72,
   "max": 84,
-  "goal": null
+  "goal": null,
+  "howEn": "Choose a simple safe task together, such as arranging unbreakable table items. Let your child suggest a plan and help alongside them. Avoid heat, sharp items and cleaning chemicals.",
+  "howAr": "اختارا مهمة بسيطة آمنة، كترتيب أدوات مائدة غير قابلة للكسر. دعه يقترح خطة وشاركه، بعيدًا عن الحرارة والأدوات الحادة والمنظفات.",
+  "skill": "self_help"
  },
  {
   "key": "play-hello-face",
@@ -197,7 +269,10 @@
   "ar": "تحية بوجهك",
   "min": 0,
   "max": 6,
-  "goal": null
+  "goal": null,
+  "howEn": "While your baby is awake and comfortable, smile gently and say hello. Pause and notice their cues; no response is needed.",
+  "howAr": "وقت يكون طفلك صاحي ومرتاح، ابتسم بهدوء واحكيله مرحبًا. استنى ولاحظ تفاعله؛ مش مطلوب منه يرد.",
+  "skill": "social"
  },
  {
   "key": "play-name-song",
@@ -205,7 +280,10 @@
   "ar": "أغنية صغيرة باسمه",
   "min": 0,
   "max": 6,
-  "goal": null
+  "goal": null,
+  "howEn": "Sing your baby’s name softly in a short tune. Pause after each line and stop if they turn away or seem tired.",
+  "howAr": "غنّي اسم طفلك بهدوء بلحن قصير. استنى بعد كل جملة ووقف إذا لف وجهه أو بان عليه التعب.",
+  "skill": "communication"
  },
  {
   "key": "play-room-chat",
@@ -213,7 +291,10 @@
   "ar": "حكي هادي عن الغرفة",
   "min": 0,
   "max": 6,
-  "goal": null
+  "goal": null,
+  "howEn": "Stay beside your comfortably supported baby and describe one thing nearby. Use a calm voice and leave quiet pauses.",
+  "howAr": "خليك جنب طفلك وهو مسنود ومرتاح، واحكي بهدوء عن غرض قريب. اترك فترات هدوء بين الجمل.",
+  "skill": "communication"
  },
  {
   "key": "play-quiet-hum",
@@ -221,7 +302,10 @@
   "ar": "لحظة دندنة هادية",
   "min": 0,
   "max": 6,
-  "goal": null
+  "goal": null,
+  "howEn": "Hum a short familiar tune quietly while staying beside your baby. Follow their interest and finish whenever they need rest.",
+  "howAr": "دندن لحن مألوف بصوت واطي وإنت جنب طفلك. امشِ مع راحته وانهي اللحظة وقت يحتاج يرتاح.",
+  "skill": "social"
  },
  {
   "key": "play-picture-name",
@@ -229,7 +313,10 @@
   "ar": "صورة وحدة وكلمة",
   "min": 0,
   "max": 6,
-  "goal": null
+  "goal": null,
+  "howEn": "Hold a baby-safe picture book yourself while your baby is awake. Name one picture without asking them to look or respond.",
+  "howAr": "امسك إنت كتاب صور مناسب للرضع وطفلك صاحي. سمّي صورة وحدة بدون ما تطلب منه ينظر أو يرد.",
+  "skill": "communication"
  },
  {
   "key": "play-sound-echo",
@@ -237,7 +324,10 @@
   "ar": "نردّد صوت صغير",
   "min": 6,
   "max": 12,
-  "goal": null
+  "goal": null,
+  "howEn": "When your baby makes a comfortable sound, copy it gently once. Pause and let them decide whether the exchange continues.",
+  "howAr": "وقت طفلك يطلع صوت وهو مرتاح، قلّده بهدوء مرة وحدة. استنى وخليه يقرر إذا بده يكمل.",
+  "skill": "communication"
  },
  {
   "key": "play-toy-names",
@@ -245,7 +335,10 @@
   "ar": "نتعرّف على لعبة مألوفة",
   "min": 6,
   "max": 12,
-  "goal": null
+  "goal": null,
+  "howEn": "Hold one familiar age-suitable toy where your baby can comfortably see it. Name it, then follow what catches their attention.",
+  "howAr": "امسك لعبة مألوفة ومناسبة لعمره بمكان يشوفها براحة. سمّيها وبعدها امشِ مع الشي اللي لفت انتباهه.",
+  "skill": "communication"
  },
  {
   "key": "play-wave-hello",
@@ -253,7 +346,10 @@
   "ar": "تلويحة مرحبا",
   "min": 6,
   "max": 12,
-  "goal": null
+  "goal": null,
+  "howEn": "Wave hello to your baby and say their name gently. Pause; watching, smiling or turning away are all useful cues.",
+  "howAr": "لوّح لطفلك واحكي اسمه بهدوء. استنى؛ نظرته أو ابتسامته أو لف وجهه كلها إشارات بتساعدك تفهمه.",
+  "skill": "social"
  },
  {
   "key": "play-book-find",
@@ -261,7 +357,10 @@
   "ar": "نلاحظ صورة بكتاب",
   "min": 6,
   "max": 12,
-  "goal": null
+  "goal": null,
+  "howEn": "Hold a sturdy baby book and point to one familiar picture. Name it and let your baby look or reach at their own pace.",
+  "howAr": "امسك كتاب رضّع متين وأشّر لصورة مألوفة. سمّيها وخلي طفلك ينظر أو يمد إيده على راحته.",
+  "skill": "thinking"
  },
  {
   "key": "play-soft-beat",
@@ -269,7 +368,10 @@
   "ar": "إيقاع أغنية هادي",
   "min": 6,
   "max": 12,
-  "goal": null
+  "goal": null,
+  "howEn": "Sing a short familiar song and tap your own knee softly. Pause between verses and follow your baby’s interest.",
+  "howAr": "غنّي أغنية قصيرة مألوفة واطرق على ركبتك بخفة. استنى بين المقاطع وامشِ مع اهتمام طفلك.",
+  "skill": "social"
  },
  {
   "key": "play-toy-in-out",
@@ -277,7 +379,10 @@
   "ar": "ندخل ونطلع سوا",
   "min": 12,
   "max": 24,
-  "goal": null
+  "goal": null,
+  "howEn": "Offer a wide unbreakable container and large age-suitable blocks with no small parts. Take turns putting one in and taking one out.",
+  "howAr": "جهّز وعاء واسع ما بينكسر ومكعبات كبيرة مناسبة للعمر بدون قطع صغيرة. تناوبوا تدخلوا قطعة وتطلعوها.",
+  "skill": "fine_motor"
  },
  {
   "key": "play-animal-voices",
@@ -285,7 +390,10 @@
   "ar": "مين بيعمل هالصوت؟",
   "min": 12,
   "max": 24,
-  "goal": null
+  "goal": null,
+  "howEn": "Look at a familiar animal picture and make its sound softly. Let your child respond with a look, sound or gesture.",
+  "howAr": "شوفوا صورة حيوان مألوف وقلّد صوته بهدوء. خلي طفلك يرد بنظرة أو صوت أو إشارة.",
+  "skill": "communication"
  },
  {
   "key": "play-toy-goodnight",
@@ -293,7 +401,10 @@
   "ar": "تصبح على خير يا لعبة",
   "min": 12,
   "max": 24,
-  "goal": null
+  "goal": null,
+  "howEn": "Choose a familiar age-suitable soft toy without loose parts. Pretend it is sleepy and invite your child to say goodnight in their own way.",
+  "howAr": "اختاروا لعبة قماش مألوفة مناسبة للعمر وبدون قطع مفكوكة. تخيّلوا إنها نعسانة وخلي طفلك يودعها بطريقته.",
+  "skill": "creativity"
  },
  {
   "key": "play-two-pictures",
@@ -301,7 +412,10 @@
   "ar": "نختار صورة",
   "min": 12,
   "max": 24,
-  "goal": null
+  "goal": null,
+  "howEn": "Show two familiar pictures in a sturdy book. Follow whichever your child notices, and say a few words about it without quizzing them.",
+  "howAr": "اعرض صورتين مألوفتين بكتاب متين. اتبع الصورة اللي انتبهلها طفلك واحكي عنها كلمات بسيطة بدون اختبار.",
+  "skill": "thinking"
  },
  {
   "key": "play-rolling-ball",
@@ -309,7 +423,10 @@
   "ar": "نتبادل الكرة بهدوء",
   "min": 12,
   "max": 24,
-  "goal": null
+  "goal": null,
+  "howEn": "Sit together in a clear floor space using the support your child normally needs. Gently roll a large soft ball between you; help as needed.",
+  "howAr": "اقعدوا بأرض فاضية مع الدعم المعتاد اللي يحتاجه طفلك. دحرجوا كرة طرية كبيرة بينكم بهدوء وساعده حسب حاجته.",
+  "skill": "social"
  },
  {
   "key": "play-animal-guess",
@@ -317,7 +434,10 @@
   "ar": "لعبة نخمن الحيوان",
   "min": 24,
   "max": 48,
-  "goal": null
+  "goal": null,
+  "howEn": "Make a gentle animal sound and let your child guess, point or join in. Swap roles if they want; giving clues is welcome.",
+  "howAr": "قلّد صوت حيوان بهدوء وخلي طفلك يخمّن أو يأشّر أو يشارك. بدّلوا الأدوار إذا حب وساعده بتلميحات.",
+  "skill": "thinking"
  },
  {
   "key": "play-sock-character",
@@ -325,7 +445,10 @@
   "ar": "جراب إله صوت",
   "min": 24,
   "max": 48,
-  "goal": null
+  "goal": null,
+  "howEn": "Use a clean plain sock with no decorations or loose parts as a hand puppet. Give it a funny greeting and invite your child to answer.",
+  "howAr": "استخدم جراب نظيف سادة بدون زينة أو قطع مفكوكة كدمية بإيدك. خليها تحكي تحية مضحكة وادعُ طفلك يرد.",
+  "skill": "social"
  },
  {
   "key": "play-colour-pairs",
@@ -333,7 +456,10 @@
   "ar": "نلاقي شيئين متشابهين",
   "min": 24,
   "max": 48,
-  "goal": null
+  "goal": null,
+  "howEn": "Offer several large safe toys in two colours. Find two with the same colour together, accepting any way your child groups them.",
+  "howAr": "جهّز ألعاب كبيرة وآمنة بلونين. دوروا سوا على قطعتين بنفس اللون وتقبّل أي طريقة يصنف فيها طفلك.",
+  "skill": "thinking"
  },
  {
   "key": "play-clap-pattern",
@@ -341,7 +467,10 @@
   "ar": "نقلّد التصفيق الخفيف",
   "min": 24,
   "max": 48,
-  "goal": null
+  "goal": null,
+  "howEn": "Clap a short gentle pattern and pause. Let your child copy, invent a different one or simply listen, then follow their lead.",
+  "howAr": "صفّق إيقاع قصير وخفيف واستنى. خلي طفلك يقلّده أو يخترع غيره أو يسمع بس، وبعدها اتبع اختياره.",
+  "skill": "social"
  },
  {
   "key": "play-toy-adventure",
@@ -349,7 +478,10 @@
   "ar": "لعبة بتروح زيارة",
   "min": 24,
   "max": 48,
-  "goal": null
+  "goal": null,
+  "howEn": "Choose two large familiar toys and pretend one visits the other. Invite your child to decide what happens next with words or gestures.",
+  "howAr": "اختاروا لعبتين كبيرتين ومألوفتين وتخيّلوا وحدة بتزور الثانية. خلي طفلك يختار شو بصير بكلمات أو إشارات.",
+  "skill": "creativity"
  },
  {
   "key": "play-sound-detective",
@@ -357,7 +489,10 @@
   "ar": "محققين الأصوات",
   "min": 48,
   "max": 84,
-  "goal": null
+  "goal": null,
+  "howEn": "Sit together and listen for ordinary sounds nearby. Take turns describing what you notice without needing to identify every sound correctly.",
+  "howAr": "اقعدوا سوا واسمعوا الأصوات العادية حواليكم. تناوبوا بوصف اللي سمعتوه، ومش لازم تعرفوا مصدر كل صوت.",
+  "skill": "thinking"
  },
  {
   "key": "play-story-turns",
@@ -365,7 +500,10 @@
   "ar": "كل واحد جملة",
   "min": 48,
   "max": 84,
-  "goal": null
+  "goal": null,
+  "howEn": "Start a made-up story with one short sentence. Take turns adding a sentence, drawing or gesture, and end whenever your child wishes.",
+  "howAr": "بلّش قصة خيالية بجملة قصيرة. تناوبوا تضيفوا جملة أو رسمة أو إشارة، وانهوا وقت طفلك يحب.",
+  "skill": "creativity"
  },
  {
   "key": "play-draw-world",
@@ -373,7 +511,10 @@
   "ar": "نرسم مكان خيالي",
   "min": 48,
   "max": 84,
-  "goal": null
+  "goal": null,
+  "howEn": "Offer paper and age-suitable drawing materials. Create an imaginary place together and invite your child to describe or point out a favourite part.",
+  "howAr": "جهّز ورق وأدوات رسم مناسبة للعمر. ارسموا مكان خيالي سوا وخلي طفلك يحكي أو يأشّر للجزء اللي بحبه.",
+  "skill": "fine_motor"
  },
  {
   "key": "play-build-town",
@@ -381,7 +522,10 @@
   "ar": "نبني بلدة صغيرة",
   "min": 48,
   "max": 84,
-  "goal": null
+  "goal": null,
+  "howEn": "Use large age-suitable blocks on a clear surface. Build a small place together and let your child decide what each part could be.",
+  "howAr": "استخدموا مكعبات كبيرة مناسبة للعمر على سطح فاضي. ابنوا مكان صغير سوا وخلي طفلك يقرر شو كل جزء بيمثّل.",
+  "skill": "fine_motor"
  },
  {
   "key": "play-kind-character",
@@ -389,6 +533,9 @@
   "ar": "شخصية بتحتاج مساعدة",
   "min": 48,
   "max": 84,
-  "goal": null
+  "goal": null,
+  "howEn": "Invent a character who needs a simple everyday favour. Act out different ways to help together, accepting your child’s ideas without scoring them.",
+  "howAr": "تخيّلوا شخصية بتحتاج مساعدة بسيطة بيومها. مثّلوا طرق مختلفة تساعدوها وتقبّل أفكار طفلك بدون تقييم.",
+  "skill": "social"
  }
 ]

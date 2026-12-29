@@ -5,9 +5,9 @@
 .site-languages:has([data-home-language=en][aria-pressed=true])::before{transform:translateX(100%)}
 .site-languages button{display:flex;align-items:center;justify-content:center;font:600 13px/1.4 'Figtree','Noto Sans Arabic','Segoe UI',sans-serif;min-height:36px;min-width:72px;border:0;border-radius:99px;padding:4px 14px;color:#56706a;background:transparent;box-shadow:none;white-space:nowrap;cursor:pointer;transition:color .2s}
 .site-languages button:hover{color:#123f38}
-.site-languages button[aria-pressed=true]{color:#0f5b52}
+.site-languages button[aria-pressed=true]{color:#0f5c4d}
 @media(prefers-reduced-motion:reduce){.site-languages::before{transition:none}}
-.site-languages button:focus-visible{outline:3px solid #0b7a75;outline-offset:3px}
+.site-languages button:focus-visible{outline:3px solid #0b7d68;outline-offset:3px}
 .site-languages-floating{position:fixed;bottom:20px;right:20px;z-index:140;box-shadow:0 8px 25px #123f3820}
 .sidebar-top:has(.site-languages){flex-wrap:wrap;gap:12px}.sidebar-top .site-languages{margin:0;width:100%;justify-content:center}
 html[lang=ar]{--font-body:'Noto Sans Arabic','Segoe UI',sans-serif!important;--font-heading:'Noto Sans Arabic','Segoe UI',sans-serif!important;--font-display:'Noto Sans Arabic','Segoe UI',sans-serif!important}

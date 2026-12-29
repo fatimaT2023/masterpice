@@ -52,7 +52,7 @@ public partial class ParentActionsService(ApplicationDbContext db, BookingServic
     {
         var q = Fold(text);
         if (child.ArchivedAt != null || QuestionStart().IsMatch(q) || !(Cue().IsMatch(q) || Told().IsMatch(q))) return null;
-        var vaccines = await db.Vaccines.AsNoTracking().OrderBy(v => v.DueAgeMonths).ThenBy(v => v.VaccineId).ToListAsync(cancel);
+        var vaccines = await db.Vaccines.AsNoTracking().Where(v => !v.IsHidden && (v.BornFrom == null || v.BornFrom <= child.DateOfBirth)).OrderBy(v => v.DueAgeMonths).ThenBy(v => v.VaccineId).ToListAsync(cancel);
         var specialties = await db.Specialties.AsNoTracking().OrderBy(s => s.SpecialtyId).ToListAsync(cancel);
         var wish = (tools.Use(me.Id, "act", DailyUses) ? await UnderstandAsync(text, vaccines, specialties, cancel) : null) ?? ByWords(text, q, vaccines, specialties);
         var arabic = AiAssistantService.IsArabic(text);

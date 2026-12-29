@@ -1,0 +1,4 @@
+@using MasterpieceMVC.Services
+@model SessionParent
+@* The adult the specialist deals with: "Sara Ahmad, mother". *@
+<span class="sw-parent"><bdi data-user-content>@Model.Name</bdi><span class="sn-en">, </span><span class="sn-ar">، </span>@(new Words(Model.Kin.English.ToLowerInvariant(), Model.Kin.Arabic))</span>

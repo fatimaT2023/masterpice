@@ -1,20 +1,126 @@
+@using MasterpieceMVC.Services
+@model InvitationPage
 @{
     Layout = "_Layout";
-    ViewData["HtmlAttributes"] = @" lang=""en"" dir=""ltr""";
-    ViewData["BodyAttributes"] = @" class=""screening-flow""";
+    ViewData["HtmlAttributes"] = @" lang=""en""";
+    ViewData["BodyAttributes"] = @" class=""auth-room lg-page iv-page""";
+    var found = Model.State != InvitationState.Missing;
+    var token = Context.Request.Query["invite"].ToString();
+    var open = Model.State is InvitationState.SignIn or InvitationState.OtherAccount or InvitationState.Answer;
+    var many = found && Model.Children.Count() > 1;
+    var back = Url.Action("CaregiverInvitation", "Public", new { invite = token });
 }
 @section Head {
-<script src="../shared/family-access.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Caregiver invitation | RAFIQ</title><link rel="stylesheet" href="help-center.css"><link rel="stylesheet" href="../parent/screening-flow.css"><link rel="stylesheet" href="../shared/site-language.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>Family invitation | RAFIQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@@400;500;600;700&family=Fraunces:opsz,wght,SOFT@@9..144,500..700,0..100&family=El+Messiri:wght@@500;600;700&display=swap">
+<link rel="stylesheet" href="/public/login.css" asp-append-version="true">
+<link rel="stylesheet" href="/public/rafiq-typography.css" asp-append-version="true">
+<link rel="stylesheet" href="/public/auth-room.css" asp-append-version="true">
+<link rel="stylesheet" href="/shared/site-language.css" asp-append-version="true">
+<link rel="stylesheet" href="/public/login-redesign.css" asp-append-version="true">
+<link rel="stylesheet" href="/public/invitation.css" asp-append-version="true">
+<script src="/home/baby-rig.js" asp-append-version="true" defer></script><script src="/public/login-baby.js" asp-append-version="true" defer></script>
 }
-<header class="help-header"><a class="help-brand" asp-controller="Home" asp-action="Index">RAFIQ</a><a asp-controller="Public" asp-action="HelpCenter">Help Center</a></header>
-<main><section class="screen-flow-card"><p class="screen-flow-eyebrow">CAREGIVER INVITATION</p><h1>You have been invited</h1><p class="screen-flow-small">Accept the invitation to follow this child's record from your own account.</p>
-<p id="invitationError" class="screen-flow-error" role="alert" hidden></p>
-<div id="invitationContent" hidden><h2 id="invitedChild" data-user-content></h2><dl><dt>Invited email</dt><dd id="invitedEmail" data-user-content></dd><dt>Relationship to the child</dt><dd id="invitedRelationship"></dd><dt>Permissions</dt><dd id="invitedPermission"></dd><dt>Expires on</dt><dd id="invitedExpiry"></dd></dl>
-<ol class="screen-flow-steps"><li>1. Open invitation</li><li>2. Sign in or register</li><li>3. Accept and view child</li></ol><p id="invitationIdentity" data-user-content></p><div id="invitationAuth" class="screen-flow-actions" hidden><a id="invitationRegister" class="screen-flow-primary">Create an account</a><a id="invitationLogin" class="screen-flow-secondary">Sign in with invited email</a></div>
-<div class="screen-flow-actions" id="invitationActions"><button class="screen-flow-primary" id="acceptInvitation" type="button">Accept invitation</button><button class="screen-flow-secondary" id="declineInvitation" type="button">Decline invitation</button></div>
-<a id="openInvitedChild" class="screen-flow-primary" hidden>View child profile</a><p id="invitationStatus" role="status" aria-live="polite"></p></div>
-<a id="invitationBack" href="../Parent/ChildProfile#childCaregivers" class="screen-flow-link">Back to caregiver management</a></section></main>
-<script src="../parent/caregiver-invitations.js"></script><script src="caregiver-invitation.js"></script><script src="../home/home-ar.js" defer></script><script src="../shared/site-ar.js" defer></script><script src="../shared/site-identity.js" defer></script><script src="../shared/site-language.js" defer></script>
+
+<header class="topbar">
+    <a class="wordmark" asp-controller="Home" asp-action="Index" aria-label="RAFIQ home" data-rafiq-brand="true"><partial name="_Logo" /><span>rafiq</span></a>
+    <a class="back-link" asp-controller="Public" asp-action="HelpCenter">@(new Words("Help Center", "مركز المساعدة"))</a></header>
+
+<main class="login-layout">
+<section class="visual-panel" aria-hidden="true">
+<div class="visual-copy"><p class="iv-big">@(new Words("Raising a child,", "التربية"))<br><em>@(new Words("together.", "أحلى سوا."))</em></p><p>@(new Words("One record for the whole family.", "ملف واحد لكل العيلة."))</p></div>
+<div class="character-scene">
+<div class="baby" id="baby" data-state="idle"><canvas class="lg-rest"></canvas><canvas class="lg-sit"></canvas><img class="lg-still" src="/home/assets/hero/rig/poster.webp" alt=""></div>
+</div>
+</section>
+
+<section class="form-panel"><div class="auth-card">
+@if (open)
+{
+    <ol class="iv-steps" data-step="@Model.Step">
+        <li>@(new Words("Open the invitation", "فتح الدعوة"))</li><li>@(new Words("Log in", "تسجيل الدخول"))</li><li>@(new Words("Accept", "القبول"))</li>
+    </ol>
+    <div class="form-heading">
+        <h1>@(new Words("You are invited", "وصلتكم دعوة"))</h1>
+        <p><strong data-user-content dir="auto">@Model.Sender</strong> @(many ? new Words("invites you to follow these children together.", "بدعوكم تتابعوا هالأطفال سوا.") : new Words("invites you to follow this child together.", "بدعوكم تتابعوا هالطفل سوا."))</p>
+    </div>
+}
+else
+{
+    var (title, said) = Model.State switch
+    {
+        InvitationState.Accepted => (new Words("You are in", "صرتوا مع العيلة"), new Words("This invitation was accepted.", "انقبلت هالدعوة.")),
+        InvitationState.Declined => (new("Invitation declined", "انرفضت الدعوة"), new("Changed your mind? Ask for a new invitation.", "غيّرتوا رأيكم؟ اطلبوا دعوة جديدة.")),
+        InvitationState.Cancelled => (new("This invitation was cancelled", "انلغت هالدعوة"), new("Ask the person who invited you for a new one.", "اطلبوا دعوة جديدة من اللي دعاكم.")),
+        InvitationState.Removed => (new("Access has ended", "انتهى الوصول"), new("You no longer follow this child. Ask the main parent if this is a mistake.", "ما عدتوا تتابعوا هالطفل. إذا صار غلط، احكوا مع صاحب الحساب الأساسي.")),
+        InvitationState.Expired => (new("This invitation has expired", "خلص وقت الدعوة"), new("An invitation waits for 7 days. Ask for a new one.", "الدعوة بتستنى 7 أيام. اطلبوا وحدة جديدة.")),
+        _ => (new Words("We could not find this invitation", "ما لقينا هالدعوة"), new Words("Open the link from the email again, or ask for a new invitation.", "افتحوا الرابط من الإيميل مرة ثانية، أو اطلبوا دعوة جديدة."))
+    };
+    <div class="form-heading"><h1>@title</h1><p>@said</p></div>
+}
+
+@if (found && (open || Model.CanOpen))
+{
+    <ul class="iv-kids">
+        @foreach (var c in Model.Children)
+        {
+            <li data-kid="@(c.Gender == "female" ? "girl" : "boy")"><i aria-hidden="true" data-user-content>@c.Name.Trim()[..1]</i><strong data-user-content dir="auto">@c.Name</strong></li>
+        }
+    </ul>
+}
+@if (open)
+{
+    <dl class="iv-facts">
+        <div><dt>@(new Words("You join as", "صفتكم"))</dt><dd>@Model.Relationship</dd></div>
+        <div><dt>@(new Words("Accept before", "اقبلوها قبل"))</dt><dd>@Words.Date(DateOnly.FromDateTime(Model.First.ExpiresAt.ToLocalTime()), "d MMMM yyyy")</dd></div>
+        <div class="is-wide"><dt>@(new Words("Sent to", "انبعتت إلى"))</dt><dd dir="ltr" data-user-content>@Model.First.Email</dd></div>
+    </dl>
+    <p class="iv-sees">@(new Words("You will see growth, vaccines, activities, appointments, reports and the messages with specialists.", "رح تشوفوا النمو والمطاعيم والأنشطة والمواعيد والتقارير والرسائل مع المختصين."))</p>
+}
+
+@switch (Model.State)
+{
+    case InvitationState.Answer:
+        <form method="post" action="/Public/AnswerInvitation" class="iv-acts">@Html.AntiForgeryToken()
+            <input type="hidden" name="invite" value="@token">
+            <button class="login-button" name="accept" value="true">@(new Words("Accept the invitation", "اقبلوا الدعوة"))</button>
+            <button class="iv-quiet" name="accept" value="false">@(new Words("Decline", "ارفضوها"))</button>
+        </form>
+        break;
+    case InvitationState.SignIn:
+        <div class="iv-acts">
+            <a class="login-button" asp-controller="Account" asp-action="Register" asp-route-role="parent" asp-route-invite="@token">@(new Words("Create an account", "افتحوا حساب"))</a>
+            <a class="iv-second" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@back">@(new Words("I have an account", "عندي حساب"))</a>
+        </div>
+        <p class="iv-note">@(new Words("Use the same email the invitation was sent to.", "استخدموا نفس الإيميل اللي وصلته الدعوة."))</p>
+        break;
+    case InvitationState.OtherAccount when Model.IsSender:
+        <p class="iv-other">@(new Words("This is the page your guest sees. They accept it from their own account.", "هاي الصفحة اللي بيشوفها الشخص المدعو، وهو بيقبلها من حسابه."))</p>
+        <div class="iv-acts"><a class="iv-second" href="/Parent/ChildProfile#childCaregivers">@(new Words("Back to the child's page", "ارجعوا لملف الطفل"))</a></div>
+        break;
+    case InvitationState.OtherAccount:
+        <div class="iv-other"><strong>@(new Words("Another account is open", "في حساب ثاني مفتوح"))</strong><span dir="ltr" data-user-content>@Model.Me!.Email</span>
+            <p>@(new Words("To accept, log out of it and use the invited email.", "عشان تقبلوا، اطلعوا منه وادخلوا بالإيميل المدعو."))</p></div>
+        <form method="post" action="/Public/SwitchForInvitation" class="iv-acts">@Html.AntiForgeryToken()
+            <input type="hidden" name="invite" value="@token">
+            <button class="login-button" name="register" value="false">@(new Words("Log out and use the invited email", "اطلعوا وادخلوا بالإيميل المدعو"))</button>
+            <button class="iv-second" name="register" value="true">@(new Words("Log out and create an account", "اطلعوا وافتحوا حساب جديد"))</button>
+        </form>
+        break;
+    default:
+        <div class="iv-acts">
+            @if (Model.CanOpen) { <a class="login-button" asp-controller="Parent" asp-action="InvitedChild" asp-route-invite="@token">@(new Words("Open the child's page", "افتحوا صفحة الطفل"))</a> }
+            else { <a class="login-button" asp-controller="Home" asp-action="Index">@(new Words("Go to the home page", "روحوا للرئيسية"))</a> }
+        </div>
+        break;
+}
+</div></section>
+</main>
+<script src="/home/home-ar.js" asp-append-version="true" defer></script><script src="/shared/site-ar.js" asp-append-version="true" defer></script><script src="/shared/site-identity.js" asp-append-version="true" defer></script><script src="/shared/site-language.js" asp-append-version="true" defer></script>
+
 @section DocumentEnd {
 
 }

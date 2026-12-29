@@ -1,0 +1,35 @@
+@using MasterpieceMVC.Services
+@model PostCard
+@{
+    var (p, who) = (Model.Post, Model.Who);
+    var (colour, figure) = SpecialistLookService.CoverOf(p);
+    var name = who.User.FullName;
+}
+@* One whole post: who, what, picture, likes and comments. *@
+<header class="pc-by">
+  @if (Model.Photo != null) { <img src="@Model.Photo" alt="" referrerpolicy="no-referrer"> } else { <i aria-hidden="true">@MasterpieceMVC.ViewComponents.StaffNavViewComponent.Initials(name)</i> }
+  <div>@if (Model.Own) { <b data-user-content>@name</b> } else { <a href="/Parent/SpecialistProfile?specialist=@Uri.EscapeDataString(who.ClientId)" data-user-content>@name</a> }<small>@(new Words(who.Specialty.NameEn, who.Specialty.NameAr)) · @Words.Day(DateOnly.FromDateTime(p.CreatedAt.ToLocalTime()))</small></div>
+  <em>@SpecialistPostService.TypeOf(p).Name</em>
+  @if (Model.Own)
+  {
+    <details class="pc-menu" name="post-menu">
+      <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span class="pt-hide">@(new Words("Edit or delete", "تعديل أو حذف"))</span></summary>
+      <div>
+        <a href="/Specialist/Posts?edit=@p.ClientId#write">@(new Words("Edit", "عدّل"))</a>
+        <details><summary>@(new Words("Delete", "احذف"))</summary><form method="post" action="/Specialist/DeletePost">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@p.ClientId"><button>@(new Words("Yes, delete it for good", "نعم، احذفه نهائيًا"))</button></form></details>
+      </div>
+    </details>
+  }
+</header>
+@if (Model.Own && p.HiddenAt != null) { <p class="pc-off">@(new Words("Hidden from families:", "أُخفي عن العائلات:")) <span data-user-content>@p.HiddenReason</span></p> }
+<div class="pc-text">
+  @if (p.MediaUrl != null) { <h3 id="title-@p.ClientId" data-user-content dir="auto">@p.Title</h3> }
+  <p data-user-content dir="auto">@p.Caption</p>
+  @if (p.VideoUrl != null) { <a class="pc-video" href="@p.VideoUrl" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>@(new Words("Watch the video", "شوفوا الفيديو"))</a> }
+</div>
+@if (p.MediaUrl != null) { <img class="pc-photo" src="/files/post/@p.ClientId" alt="" loading="lazy"> }
+else
+{
+  <div class="pc-art" style="--c:@colour.Back;--post-ink:@colour.Ink;--round:@colour.Round"><h3 id="title-@p.ClientId" data-user-content dir="auto">@p.Title</h3>@if (figure != null) { <img src="/shared/figures/@(figure).webp" alt="" loading="lazy"> }</div>
+}
+<partial name="_PostTalk" model="Model.Talk" />

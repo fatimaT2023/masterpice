@@ -1,5 +1,5 @@
 /* Health and Memories: the look both pages share. Same glass, fonts and child colours as "My child". */
-:root{--child-theme-accent:#0b7a75;--child-theme-accent-hover:#075e5a}
+:root{--child-theme-accent:#0b7d68;--child-theme-accent-hover:#0a5f4f}
 html[data-child-appearance=girl]{--child-theme-rgb:194,67,118;--child-theme-accent:#c24376;--child-theme-accent-hover:#a83563}
 html[data-child-appearance=boy]{--child-theme-rgb:35,120,181;--child-theme-accent:#2378b5;--child-theme-accent-hover:#196196}
 body{--cp:var(--child-theme-accent);--cp-rgb:var(--child-theme-rgb,40,103,95);--cp-ink:color-mix(in srgb,var(--cp) 38%,#16211f);--cp-muted:color-mix(in srgb,var(--cp) 30%,#55605e);color:var(--cp-ink)}

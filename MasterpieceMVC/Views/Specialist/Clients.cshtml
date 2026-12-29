@@ -12,6 +12,7 @@
 @section Head {
 <partial name="_DayHead" />
 <link rel="stylesheet" href="/specialist/specialist-family.css" asp-append-version="true">
+<link rel="stylesheet" href="/specialist/specialist-work.css" asp-append-version="true">
 <title>Past sessions | RAFIQ Specialist</title>
 }
 <div class="specialist-static-background" aria-hidden="true"></div>
@@ -22,8 +23,8 @@
       <h1>@(new Words("Past sessions", "الجلسات السابقة"))</h1>
       <p>@(new Words("Children you have met, with every report.", "الأطفال الذين قابلتهم وتقارير جلساتهم."))</p>
     </div>
+    <div class="ah-tools">@await Component.InvokeAsync("StaffNav", new { view = "Tabs" })</div>
   </header>
-  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
   <div class="page-body sd" data-no-translate>
     <partial name="_DayNote" />
@@ -33,23 +34,26 @@
       </nav>
       <form class="sd-search" method="get" action="@Url.Action("Clients")" role="search">
         <input type="hidden" name="filter" value="@Model.Filter">
-        <label for="sdSearch">@(new Words("Child", "الطفل"))</label>
-        <input type="search" id="sdSearch" name="q" value="@Model.Search" maxlength="60" autocomplete="off">
+        <label for="sdSearch">@(new Words("Child or parent", "اسم الطفل أو الأهل"))</label>
+        <input type="search" id="sdSearch" name="q" value="@Model.Search" placeholder=" " maxlength="60" autocomplete="off">
         <button class="practice-btn ghost">@(new Words("Search", "بحث"))</button>
       </form>
     </div>
 
+    <div class="sw-children">
     @foreach (var f in Model.Families)
     {
-      <article class="sd-card sd-past">
+      <article class="sd-card sw-child">
         <header>
           <span class="sd-face" aria-hidden="true" data-user-content>@f.Sessions[0].Initial</span>
-          <div><h2 data-user-content>@f.Child</h2><p>@f.Age · @Words.Sessions(f.Sessions.Count)</p></div>
+          <div><h2 data-user-content>@f.Child</h2><p>@f.Age · @Words.Sessions(f.Sessions.Count)</p>@if (f.Parent != null) { <partial name="_SessionParent" model="f.Parent" /> }</div>
+          @if (f.ReportsDue > 0) { <b data-tone="act">@(f.ReportsDue == 1 ? new Words("Report to write", "تقرير بانتظارك") : new Words($"{f.ReportsDue} reports to write", $"تقارير بانتظارك: {f.ReportsDue}"))</b> }
         </header>
         @if (f.Home != null)
         {
           var tried = f.Home.Lines.Count(l => l.Status == "tried"); var asked = f.Home.Lines.Count(l => l.Status == "question");
           <div class="sd-news">
+            <h3>@(new Words("From home", "من البيت"))</h3>
             <p>
               @if (tried > 0) { <b data-tone="ok">@(new Words($"Tried {tried} of {f.Home.Lines.Count} ideas", $"جرّبوا {tried} من {f.Home.Lines.Count} أفكار"))</b> }
               @if (asked > 0) { <b data-tone="act">@(new Words("Has a question", "عندهم سؤال"))</b> }
@@ -66,6 +70,7 @@
         }
       </article>
     }
+    </div>
     @if (Model.Families.Count == 0)
     {
       <section class="sd-card sd-empty">

@@ -1,0 +1,252 @@
+/* The room that grows with the child. One room (.hs-room) stands still behind the hero and the ages; every age brings its own furniture
+   (assets/hero/room: room, room-05, room-11, room-17: the same walls, window and rug), spreading out from the window like morning light.
+   Then the camera flies out of the window into the sun, and the light becomes the calm background of the other chapters
+   (.studio-room::after, colours in section-colors.css). At the end of the page the camera comes home.
+   "transform" follows the scroll (it stops and goes back with it); "scale", "translate" and "rotate" play once, when the page opens.
+   The glass of the window is a real hole: behind it is .sky-world. CSS only; growth.js moves the child (and the room sideways on narrow screens). */
+@property --reach{syntax:"<percentage>";inherits:false;initial-value:-14%}
+.rafiq-home{--feet:86svh;--room-high:max(110svh,66.667vw);--on-rug:.79}          /* where the baby touches the rug; the height of the room picture */
+.rafiq-home #home{view-timeline:--at-home}
+.hero-scene,.hs-room,.hs-room i,.hero-scene i,.hero-front{position:absolute;display:block;pointer-events:none}
+.hero-scene{inset:0;z-index:0;overflow:clip}
+.hs-room{container-type:size;z-index:1;height:var(--room-high);aspect-ratio:3/2;left:50%;top:calc(var(--feet) - var(--room-high)*var(--on-rug));margin-left:calc(var(--room-high)*-.75)}
+.hs-wall{inset:0;background:url(/home/assets/hero/room/room.webp) center/100% 100%;--lamp:95.4% 60%}
+.hs-wall::after{content:'';position:absolute;inset:0}
+/* the lights of the tent, later of the desk: on at night (dark.css) */
+.hs-wall::before{content:'';position:absolute;inset:0;z-index:1;opacity:0;background:radial-gradient(circle at var(--lamp),rgba(255,206,120,.6),rgba(255,180,90,.24) 9cqw,transparent 21cqw);mix-blend-mode:screen}
+.hw-5{background-image:url(/home/assets/hero/room/room-05.webp)}
+.hw-11{background-image:url(/home/assets/hero/room/room-11.webp);--lamp:88.8% 49.5%}
+.hw-17{background-image:url(/home/assets/hero/room/room-17.webp);--lamp:88.8% 49.5%}
+:is(.hw-5,.hw-11,.hw-17){-webkit-mask:radial-gradient(circle at 49.74% 49.9%,#000 var(--reach),transparent calc(var(--reach) + 14%));mask:radial-gradient(circle at 49.74% 49.9%,#000 var(--reach),transparent calc(var(--reach) + 14%))}
+/* the two wings of the window; they open outwards */
+.hs-window{position:absolute;left:38.7%;top:33.2%;width:22.1%;aspect-ratio:1;perspective:70cqw}
+.hs-leaf{top:0;bottom:0;width:50.4%;border:.55cqw solid #dfa777;background:linear-gradient(#dfa777 0 0) 50% 50%/100% .85cqw no-repeat,linear-gradient(115deg,transparent 30%,rgba(255,255,255,.28) 31% 42%,transparent 43% 50%,rgba(255,255,255,.18) 51% 55%,transparent 56%)}
+.hs-l1{left:0;border-radius:100% 0 0 100%/50% 0 0 50%;transform-origin:0 50%}
+.hs-l2{right:0;border-radius:0 100% 100% 0/0 50% 50% 0;transform-origin:100% 50%}
+/* outside the window */
+.sky-world{position:absolute;inset:0;z-index:0;overflow:clip;background:linear-gradient(180deg,#8dbcf2 22%,#cfe0f6 52%,#ffdcc6 72%)}
+.sky-world i{position:absolute;display:block}
+.sw-sun{left:50%;top:56%;width:56vmin;aspect-ratio:1;margin:-28vmin 0 0 -28vmin;border-radius:50%;background:radial-gradient(circle,#fffdf0 0 11%,rgba(255,247,208,.78) 20%,rgba(255,238,186,.32) 42%,transparent 68%)}
+.sw-cloud{background:center/contain no-repeat}
+.sw-1{left:51%;top:27%;width:16vw;aspect-ratio:760/364;background-image:url(/home/assets/hero/room/cloud-2.webp)}
+.sw-2{left:38%;top:40%;width:10vw;aspect-ratio:485/240;background-image:url(/home/assets/hero/room/cloud-3.webp)}
+.sw-3{left:-9%;top:14%;width:30vw;aspect-ratio:760/364;background-image:url(/home/assets/hero/room/cloud-2.webp);opacity:.85}
+.sw-4{right:-8%;top:8%;width:26vw;aspect-ratio:760/364;background-image:url(/home/assets/hero/room/cloud-2.webp);scale:-1 1;opacity:.8}
+/* sunlight, and the calm colour it leaves behind */
+.rafiq-home .studio-room::before,html:not([data-mode=dark]) .rafiq-home .studio-room::before{content:'';display:block;position:absolute;inset:-30%;z-index:2;opacity:0;background:radial-gradient(circle at 50% 48%,#fffef8 0 14%,rgba(255,250,228,.9) 30%,rgba(255,243,208,.45) 52%,transparent 72%)}
+.rafiq-home .studio-room::after{inset:0;height:auto;z-index:3;opacity:0;border-radius:0;box-shadow:none;background:linear-gradient(180deg,var(--room-sky),var(--room-low))}
+
+/* morning light from the window */
+.hs-glow{left:50%;top:50%;width:76%;aspect-ratio:1;margin:-38% 0 0 -38%;border-radius:50%;background:radial-gradient(circle,rgba(255,240,190,.34),rgba(255,222,150,.24) 32%,rgba(255,214,150,.08) 52%,transparent 68%);mix-blend-mode:screen}
+.hs-hang{top:-3vh;width:15vw;aspect-ratio:370/460;transform-origin:50% -30%;background:center/contain no-repeat}
+.hs-h1{left:1%;background-image:url(/home/assets/hero/room/hang-left.webp)}
+.hs-h2{right:1%;background-image:url(/home/assets/hero/room/hang-right.webp)}
+.hs-dust{inset:-10% 0;background:url(/home/assets/hero/room/dust.svg) 50% 100%/1300px 900px;-webkit-mask:radial-gradient(52% 44% at 50% 56%,#000 30%,transparent);mask:radial-gradient(52% 44% at 50% 56%,#000 30%,transparent)}
+/* toys close to the camera; the baby crawls away behind them */
+.hero-front{bottom:-3%;z-index:4;background:50% 100%/contain no-repeat}
+.hf-left{left:-3%;width:20vw;aspect-ratio:510/464;transform-origin:0 100%;background-image:url(/home/assets/hero/room/toys-left.webp)}
+.hf-right{right:-3%;width:23vw;aspect-ratio:591/579;transform-origin:100% 100%;background-image:url(/home/assets/hero/room/toys-right.webp)}
+
+/* the baby belongs to this room: he sits on the rug in front of the window, in warm light, with a soft shadow */
+.hero-scroll .hero-character-depth{filter:saturate(1.02) sepia(.05) brightness(1.02)}
+.hero-scroll .floor-shadow{display:block;z-index:0;left:14%;right:14%;top:80.4%;bottom:auto;height:9%;opacity:1;filter:blur(8px);border-radius:50%;background:radial-gradient(ellipse at 50% 38%,rgba(104,62,34,.55),rgba(122,78,46,.26) 52%,transparent 72%)}
+/* the words stand on a clear wall */
+.hero-scroll .studio-light,html[lang=ar] .hero-scroll .studio-light{background:radial-gradient(56% 26% at 50% 16%,rgba(250,252,240,.6),transparent 72%)!important}
+#home .hero-more{padding:0 22px;border-radius:99px;text-decoration:none;background:linear-gradient(-75deg,rgba(255,255,255,.3),rgba(255,255,255,.6),rgba(255,255,255,.3)),rgba(255,255,255,.45);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.85),0 0 0 1px rgba(15,60,52,.1),0 8px 14px -8px rgba(80,50,20,.4);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+#home .hero-more:hover{background-color:rgba(255,255,255,.75)}
+@media(min-width:861px){
+  .rafiq-home{--baby-high:min(58svh,50vw)}
+  .hero-scroll .hero-character-position,html[lang=ar] .hero-scroll .hero-character-position{height:var(--baby-high);width:calc(var(--baby-high)*.8);top:calc(var(--feet) - var(--baby-high)*.345)}
+  /* one line of words, so the window behind him stays free */
+  #home #hero-title,html[lang=ar] #home #hero-title{font-size:clamp(32px,min(4vw,7.4svh),74px)}
+  #home #hero-title span:first-child{display:inline}#home #hero-title span:first-child::after{content:" "}
+}
+
+/* wide, low screens: the room sits lower, so the window stays under the words */
+@media(min-width:861px) and (min-aspect-ratio:17/10){.rafiq-home{--feet:87svh;--on-rug:.775}}
+
+@media(prefers-reduced-motion:no-preference){
+  .hw-0,.hs-window{animation:hs-near 2.8s cubic-bezier(.2,.7,.2,1) both}
+  .hs-h1{animation:hs-drop 2.6s .1s both}.hs-h2{animation:hs-drop 2.9s .25s both}
+  .hf-left{animation:hs-in-left 1.8s .15s cubic-bezier(.2,.7,.2,1) both}
+  .hf-right{animation:hs-in-right 1.8s .15s cubic-bezier(.2,.7,.2,1) both}
+  html.rq-loading:not(.rq-open) :is(.hs-room>*,.hero-scene i,.hero-front){animation-play-state:paused}
+  @supports (animation-timeline:view()){
+    .hs-glow{animation:hs-shine linear both;animation-timeline:--at-home;animation-range:contain}
+    .hs-dust{animation:hs-float linear both;animation-timeline:--at-home;animation-range:contain}
+    .hs-h1{animation:hs-drop 2.6s .1s both,hs-swing-1 linear both;animation-timeline:auto,--at-home;animation-range:normal,contain}
+    .hs-h2{animation:hs-drop 2.9s .25s both,hs-swing-2 linear both;animation-timeline:auto,--at-home;animation-range:normal,contain}
+    .hf-left{animation:hs-in-left 1.8s .15s cubic-bezier(.2,.7,.2,1) both,hs-pass-left linear both;animation-timeline:auto,--at-home;animation-range:normal,contain}
+    .hf-right{animation:hs-in-right 1.8s .15s cubic-bezier(.2,.7,.2,1) both,hs-pass-right linear both;animation-timeline:auto,--at-home;animation-range:normal,contain}
+  }
+}
+@keyframes hs-near{from{scale:1.1}}
+@keyframes hs-drop{0%{translate:0 -110%;rotate:7deg;animation-timing-function:cubic-bezier(.2,.7,.3,1)}38%{translate:0 0;rotate:-5deg;animation-timing-function:ease-in-out}58%{rotate:3deg;animation-timing-function:ease-in-out}78%{rotate:-1.4deg;animation-timing-function:ease-in-out}to{rotate:0deg}}
+@keyframes hs-in-left{from{translate:-70% 12%}}
+@keyframes hs-in-right{from{translate:70% 12%}}
+@keyframes hs-open-1{to{transform:rotateY(112deg)}}
+@keyframes hs-open-2{to{transform:rotateY(-112deg)}}
+@keyframes hs-shine{from{transform:scale(.8);opacity:.7}to{transform:none;opacity:.8}}
+@keyframes hs-float{75%{opacity:var(--dust,1)}to{transform:translate(-3vw,-9%);opacity:0}}
+@keyframes hs-swing-1{15%{transform:rotate(6deg)}35%{transform:rotate(-5deg)}55%{transform:translateY(-8%) rotate(4deg)}85%,to{transform:translate(-50%,-150%) rotate(-3deg) scale(1.3)}}
+@keyframes hs-swing-2{15%{transform:rotate(-5deg)}35%{transform:rotate(6deg)}55%{transform:translateY(-8%) rotate(-4deg)}85%,to{transform:translate(50%,-150%) rotate(3deg) scale(1.3)}}
+@keyframes hs-pass-left{50%{transform:none}78%,to{transform:translate(-170%,40%) scale(1.5)}}
+@keyframes hs-pass-right{50%{transform:none}78%,to{transform:translate(170%,40%) scale(1.5)}}
+
+@media(max-width:860px){
+  .rafiq-home{--feet:90svh;--on-rug:.785;--room-high:max(116svh,66.667vw)}
+  .hs-hang{width:25vw;top:7vh}.hs-h1{left:-10%}.hs-h2{right:-10%}
+  .hf-left{width:33vw;left:-13%}.hf-right{width:36vw;right:-15%}
+  .sw-1{width:52vw;top:42%;left:46%}.sw-2{width:34vw;left:8%;top:50%}.sw-3{width:62vw;left:-26%}.sw-4{width:56vw;right:-24%}
+}
+@media(min-width:861px) and (max-height:700px){#home #hero-title,html[lang=ar] #home #hero-title{font-size:max(32px,min(4vw,6.3svh));translate:0 9px}}
+
+/* ---- the scroll moves all of it ----
+   The ages take the first 71.3% of #journey (AGES in growth.js); the rest is the flight out of the window and through the clouds. */
+@supports (timeline-scope:--a){
+  .rafiq-home .studio-span{timeline-scope:--at-home,--at-journey,--at-studio,--at-labs,--at-process,--at-parents,--at-openings,--at-safety,--at-plans,--at-faq,--at-end}
+  .rafiq-home #journey{view-timeline:--at-journey}
+  .rafiq-home #together{view-timeline:--at-end}
+  .hw-5{animation:hw-in linear forwards,hw-out linear forwards;animation-timeline:--at-journey,--at-end;animation-range:contain 20% contain 27.4%,entry 0% entry 1%}
+  .hw-11{animation:hw-in linear forwards,hw-out linear forwards;animation-timeline:--at-journey,--at-end;animation-range:contain 42% contain 49.3%,entry 0% entry 1%}
+  .hw-17{animation:hw-in linear forwards,hw-out linear forwards;animation-timeline:--at-journey,--at-end;animation-range:contain 51.8% contain 59.3%,entry 0% entry 1%}
+  .rafiq-home .studio-room::after{animation:calm-on linear forwards,calm-off linear forwards;animation-timeline:--at-journey,--at-end;animation-range:contain 90.5% contain 93%,entry 25% entry 100%}
+  .rafiq-home .studio-room::before{animation:sun-up linear forwards,calm-off linear forwards;animation-timeline:--at-journey,--at-end;animation-range:contain 82% contain 90%,entry 25% entry 100%}
+  #journey .growth-stage :is(.growth-copy-wrap,.growth-timeline,.growth-bottom){animation:gr-away linear forwards;animation-timeline:--at-journey;animation-range:contain 70.5% contain 73%}
+  .hs-room,.sky-world{animation:hs-rest steps(1) forwards,hs-back steps(1) forwards;animation-timeline:--at-journey,--at-end;animation-range:exit 5% exit 6%,entry 0% entry 1%}
+  @media(prefers-reduced-motion:no-preference){
+    .rafiq-home .hero-scroll{height:240svh}
+    .rafiq-home .growth-story{height:800svh}
+    .hs-room{will-change:transform;transform-origin:49.74% 49.9%;
+      animation:hs-fly linear forwards,hs-rest steps(1) forwards,hs-back steps(1) forwards,hs-home linear forwards;
+      animation-timeline:--at-journey,--at-journey,--at-end,--at-end;
+      animation-range:contain 71.3% contain 84%,exit 5% exit 6%,entry 0% entry 1%,entry 0% contain 100%}
+    .hs-l1{animation:hs-open-1 linear forwards,hs-shut linear forwards;animation-timeline:--at-journey,--at-end;animation-range:contain 70% contain 78%,entry 0% entry 1%}
+    .hs-l2{animation:hs-open-2 linear forwards,hs-shut linear forwards;animation-timeline:--at-journey,--at-end;animation-range:contain 70% contain 78%,entry 0% entry 1%}
+    #journey .character-track{animation:gr-pass linear forwards;animation-timeline:--at-journey;animation-range:contain 71.3% contain 79.5%}
+    .sw-1{animation:sw-drift-1 linear both;animation-timeline:--at-journey;animation-range:cover}
+    .sw-2{animation:sw-drift-2 linear both;animation-timeline:--at-journey;animation-range:cover}
+    .sw-3{animation:sw-drift-3 linear both;animation-timeline:--at-journey;animation-range:cover}
+    .sw-4{animation:sw-drift-4 linear both;animation-timeline:--at-journey;animation-range:cover}
+    .tg-words{animation:tg-in linear both;animation-timeline:--at-end;animation-range:entry 55% contain 10%}
+  }
+}
+/* a browser without scroll timelines keeps the baby's room behind the first two chapters only */
+@supports not (timeline-scope:--a){.rafiq-home :is(#studio,#labs,#process,#parents,#openings,#safety,#plans,#faq){background:#fff8ee!important}}
+/* the camera flies to the window */
+@keyframes hs-fly{from{transform:none;animation-timing-function:cubic-bezier(.5,0,.85,.45)}to{transform:scale(6.6)}}
+@keyframes hs-home{from{transform:translateY(calc((var(--on-rug) - .499)*var(--room-high)*-.15)) scale(1.15)}to{transform:none}}
+@keyframes hs-rest{to{visibility:hidden}}
+@keyframes hs-back{to{visibility:visible}}
+@keyframes hs-shut{to{transform:none}}
+@keyframes hw-in{to{--reach:100%}}
+@keyframes hw-out{to{--reach:-14%}}
+@keyframes sun-up{to{opacity:1}}
+@keyframes calm-on{to{opacity:1}}
+@keyframes calm-off{to{opacity:0}}
+@keyframes gr-away{to{opacity:0;visibility:hidden}}
+@keyframes gr-pass{20%{opacity:1}55%{opacity:0}to{scale:3;opacity:0}}
+@keyframes tg-in{from{opacity:0;transform:translateY(6svh)}}
+@keyframes sw-drift-1{to{transform:translateX(-46vw)}}
+@keyframes sw-drift-2{to{transform:translateX(38vw)}}
+@keyframes sw-drift-3{to{transform:translateX(44vw)}}
+@keyframes sw-drift-4{to{transform:translateX(-34vw)}}
+
+/* ---- the ages: the child crosses the rug, the words stand on the empty wall above ---- */
+#journey .character-track{top:calc(var(--feet) - 26.25svh);height:75svh;width:60svh;transform-origin:50vw 6svh}
+#journey .growth-topline{display:none}
+#journey .growth-copy-wrap{left:4vw;right:4vw;width:auto;max-width:none;height:auto;top:clamp(93px,11.6svh,116px);bottom:auto;transform:none}
+#journey .growth-copy{inset:0 0 auto;translate:none;flex-flow:row wrap;justify-content:center;align-items:center;gap:0 12px;text-align:center}
+#journey .growth-copy>*{margin:0}
+#journey .growth-stage .growth-copy :is(.age-label,.growth-planned){margin:0;align-self:center;padding:6px 13px;line-height:1.4;font-size:12.5px;background:rgba(255,255,255,.62)}
+#journey .growth-copy h2{width:100%;margin:.9svh 0 .5svh;font-size:clamp(30px,min(4vw,6svh),60px);line-height:1.2}
+#journey .growth-copy h2 br{display:none}
+@media(min-width:861px){#journey [data-growth-copy='5'] h2{font-size:clamp(26px,min(3vw,5svh),48px)}}
+#journey .growth-copy>p{max-width:none;font-size:clamp(15px,1.2vw,18px);line-height:1.5;color:#2b4f47}
+#journey .growth-copy .growth-topics{display:none}
+#journey .growth-entry-copy{left:4vw;right:4vw;top:clamp(84px,14svh,140px);max-width:none;text-align:center}
+#journey .growth-entry-copy p{margin-top:1.2svh;font-size:clamp(24px,min(3vw,4.8svh),42px)}
+#journey .growth-entry-copy .age-label{font-size:12.5px}
+#journey .growth-stage .growth-timeline{inset:auto 0 clamp(12px,2.4svh,24px);width:max-content;margin:auto;transform:none;flex-direction:row;gap:24px;padding:12px 24px;border-radius:99px;background:rgba(255,253,248,.62);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.9),0 14px 30px -18px rgba(70,40,20,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html[lang=ar] #journey .growth-stage .growth-timeline{flex-direction:row-reverse}
+#journey .growth-stage .growth-timeline button{gap:8px;flex-wrap:nowrap;font-size:13px;color:rgba(18,63,56,.8)}
+#journey .growth-stage .growth-timeline button[aria-current]{color:#0b6a58}
+#journey .growth-stage .growth-timeline-line{display:none}
+#journey .growth-stage .growth-bottom{left:3vw;right:auto;bottom:clamp(14px,2.8svh,28px);max-width:23vw;color:#1f463d}
+html[lang=ar] #journey .growth-stage .growth-bottom{left:auto;right:3vw}
+#journey .growth-stage .growth-bottom span{white-space:normal;padding:7px 15px;border-radius:16px;background:rgba(255,253,248,.72);font-size:12.5px;line-height:1.4}
+@media(max-width:1150px){#journey .growth-stage .growth-timeline{display:none}#journey .growth-stage .growth-bottom,html[lang=ar] #journey .growth-stage .growth-bottom{left:16px;right:16px;max-width:none;justify-content:center;text-align:center}}
+@media(max-width:600px){
+  #journey .character-track{height:62svh;width:49.6svh;top:calc(var(--feet) - 21.7svh)}
+  #journey .growth-copy h2{font-size:28px;line-height:1.3}
+  #journey .growth-stage .growth-bottom{bottom:10px}
+}
+
+/* ---- home again, at the end of the page ---- */
+#together{position:relative;z-index:2;height:170svh}
+.tg-stage{position:sticky;top:0;height:100svh;overflow:clip}
+.tg-words{position:absolute;left:5vw;right:5vw;top:clamp(92px,14svh,140px);text-align:center;color:#123f38}
+#together h2{margin:0;font-family:'Fraunces',Georgia,serif!important;font-variation-settings:'SOFT' 100;font-size:clamp(32px,min(4.6vw,7.6svh),76px);font-weight:600;line-height:1.12;letter-spacing:-.03em;color:inherit}
+html[lang=ar] #together h2{font-family:'El Messiri','Noto Sans Arabic',sans-serif!important;font-weight:700;letter-spacing:0;line-height:1.35}
+.tg-words p{margin:1.2svh 0 0;font-size:clamp(16px,1.35vw,20px);line-height:1.6;color:#2b4f47}
+.tg-baby{position:absolute;left:50%;height:min(58svh,50vw);width:auto;top:calc(var(--feet) - min(58svh,50vw)*.845);translate:-50% 0;filter:saturate(1.02) sepia(.05)}
+.tg-stage::before{content:'';position:absolute;left:50%;top:calc(var(--feet) - 3svh);width:44svh;height:5svh;translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,rgba(100,60,30,.45),transparent);filter:blur(5px)}
+@media(max-width:860px){.tg-baby{height:46svh;top:calc(var(--feet) - 46svh*.845)}}
+
+/* ---- the calm chapters: the product stands alone on one soft colour ---- */
+#labs .ph-rail li{color:#2f4f48}
+/* wide, low screens: the window reaches up to the small words, so they stand on a clear strip */
+@media(min-width:861px) and (min-aspect-ratio:17/10){
+  :is(#journey .growth-copy>p,.tg-words p){width:fit-content;padding:4px 16px;border-radius:99px;background:rgba(255,253,246,.8)}
+  .tg-words p{margin-inline:auto}
+  html[data-mode=dark] :is(#journey .growth-copy>p,.tg-words p){background:rgba(24,34,74,.8)}
+}
+
+/* ---- through the clouds ----
+   Real depth: the clouds hang one behind the other and .cd-world carries them all towards the camera; the ones that come close melt into mist.
+   Until the window is behind us they are only seen inside its glass (clip-path grows with hs-fly). */
+.cloud-dive{display:none;position:absolute;inset:0;z-index:4;overflow:clip;perspective:var(--deep);--deep:110vmin;--glass:calc(var(--room-high)*.1645);--glass-y:calc(var(--feet) - var(--room-high)*(var(--on-rug) - .499))}
+.cd-world{position:absolute;inset:0;transform-style:preserve-3d}
+.cd-world i{position:absolute;left:50%;top:48%;width:var(--w);aspect-ratio:760/364;margin:calc(var(--w)*-.24) 0 0 calc(var(--w)*-.5);background:url(/home/assets/hero/room/cloud-2.webp) center/100% 100%;will-change:transform,opacity}
+.cd-world i:nth-child(1){--w:46vmax;transform:translate3d(-46vw,-16svh,calc(var(--deep)*-0.70))}
+.cd-world i:nth-child(2){--w:52vmax;transform:translate3d(44vw,20svh,calc(var(--deep)*-1.10)) scaleX(-1)}
+.cd-world i:nth-child(3){--w:50vmax;aspect-ratio:485/240;background-image:url(/home/assets/hero/room/cloud-3.webp);transform:translate3d(-34vw,34svh,calc(var(--deep)*-1.60))}
+.cd-world i:nth-child(4){--w:58vmax;transform:translate3d(40vw,-30svh,calc(var(--deep)*-2.00))}
+.cd-world i:nth-child(5){--w:74vmax;transform:translate3d(-20vw,14svh,calc(var(--deep)*-2.35)) scaleX(-1)}
+.cd-world i:nth-child(6){--w:84vmax;transform:translate3d(22vw,-8svh,calc(var(--deep)*-2.60))}
+.cd-world i:nth-child(7){--w:96vmax;transform:translate3d(-4vw,20svh,calc(var(--deep)*-2.80))}
+.cd-world i:nth-child(8){--w:60vmax;transform:translate3d(-62vw,-12svh,calc(var(--deep)*-3.50))}
+.cd-world i:nth-child(9){--w:62vmax;transform:translate3d(60vw,26svh,calc(var(--deep)*-3.90)) scaleX(-1)}
+.cd-world i:nth-child(10){--w:56vmax;aspect-ratio:485/240;background-image:url(/home/assets/hero/room/cloud-3.webp);transform:translate3d(-56vw,34svh,calc(var(--deep)*-4.40))}
+.cd-world i:nth-child(11){--w:60vmax;transform:translate3d(58vw,-30svh,calc(var(--deep)*-4.80))}
+.cloud-dive::after{content:'';position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 48%,#fff 0 30%,#fff6ee 70%,#ffeee2)}
+@supports (timeline-scope:--a){@media(prefers-reduced-motion:no-preference){
+  .cloud-dive{display:block;visibility:hidden;animation:cd-show linear forwards,cd-glass linear forwards,cd-hide steps(1) forwards;animation-timeline:--at-journey;animation-range:contain 75% contain 78.5%,contain 71.3% contain 84%,exit 60% exit 61%}
+  .cd-world{animation:cd-fly linear both;animation-timeline:--at-journey;animation-range:contain 74% exit 60%}
+  .cloud-dive::after{animation:cd-mist linear both;animation-timeline:--at-journey;animation-range:contain 85.5% contain 100%}
+  .cd-world i:nth-child(1){animation:cd-melt linear forwards;animation-timeline:--at-journey;animation-range:contain 80.2% contain 82.6%}
+  .cd-world i:nth-child(2){animation:cd-melt linear forwards;animation-timeline:--at-journey;animation-range:contain 82.5% contain 84.9%}
+  .cd-world i:nth-child(3){animation:cd-melt linear forwards;animation-timeline:--at-journey;animation-range:contain 85.4% contain 87.8%}
+  .cd-world i:nth-child(4){animation:cd-melt linear forwards;animation-timeline:--at-journey;animation-range:contain 87.7% contain 90.1%}
+  .cd-world i:nth-child(5){animation:cd-melt linear forwards;animation-timeline:--at-journey;animation-range:contain 89.7% contain 92.2%}
+  .cd-world i:nth-child(6){animation:cd-melt linear forwards;animation-timeline:--at-journey;animation-range:contain 91.2% contain 93.6%}
+  .cd-world i:nth-child(7){animation:cd-melt linear forwards;animation-timeline:--at-journey;animation-range:contain 92.3% contain 94.7%}
+  .cd-world i:nth-child(8){animation:cd-melt linear forwards;animation-timeline:--at-journey;animation-range:contain 96.4% contain 98.8%}
+  .cd-world i:nth-child(9){animation:cd-melt linear forwards;animation-timeline:--at-journey;animation-range:contain 98.7% exit 7.6%}
+  .cd-world i:nth-child(10){animation:cd-melt linear forwards;animation-timeline:--at-journey;animation-range:exit 10.8% exit 27.7%}
+  .cd-world i:nth-child(11){animation:cd-melt linear forwards;animation-timeline:--at-journey;animation-range:exit 26.9% exit 43.9%}
+}}
+@keyframes cd-show{from{visibility:visible;opacity:0}to{visibility:visible;opacity:1}}
+@keyframes cd-hide{to{visibility:hidden}}
+@keyframes cd-glass{from{clip-path:circle(var(--glass) at 50% var(--glass-y));animation-timing-function:cubic-bezier(.5,0,.85,.45)}to{clip-path:circle(calc(var(--glass)*6.6) at 50% var(--glass-y))}}
+@keyframes cd-fly{to{transform:translateZ(calc(var(--deep)*6))}}
+@keyframes cd-melt{to{opacity:0}}
+@keyframes cd-mist{0%{opacity:0}34%,52%{opacity:.97}100%{opacity:0}}
+
+/* ---- he belongs to the floor: a soft shadow lies under every age, and under the crawling baby's hands and knees ---- */
+.growth-age::before{content:'';position:absolute;left:24%;right:22%;top:82.4%;height:5%;border-radius:50%;background:radial-gradient(closest-side,rgba(84,44,20,.55),rgba(98,56,28,.24) 55%,transparent);filter:blur(3px);z-index:-1}
+.growth-age.age-baby::before,.hero-scroll.is-crawling .floor-shadow{left:0;right:0;top:0;bottom:0;height:auto;border-radius:0;filter:blur(2px);background:
+  radial-gradient(12% 1.7% at 45.5% 83.6%,rgba(62,28,10,.85),transparent),radial-gradient(12% 1.7% at 76% 83.4%,rgba(62,28,10,.85),transparent),
+  radial-gradient(12% 1.6% at 61% 78.9%,rgba(62,28,10,.8),transparent),radial-gradient(16% 1.6% at 24% 78.4%,rgba(62,28,10,.75),transparent),
+  radial-gradient(42% 5% at 52% 81.8%,rgba(84,42,16,.75),rgba(92,50,22,.4) 55%,transparent)}
+@media(min-width:1151px){#journey .growth-stage .growth-bottom{left:auto;right:3vw}html[lang=ar] #journey .growth-stage .growth-bottom{right:auto;left:3vw}}

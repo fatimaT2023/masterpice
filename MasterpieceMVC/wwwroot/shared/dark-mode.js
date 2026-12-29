@@ -65,6 +65,8 @@
       if (group.classList.contains('site-languages-floating')) b.classList.add('mode-toggle-floating');
       group.after(b);
     });
+    // The administrator's top bar keeps a place for it.
+    document.querySelectorAll('[data-mode-place]:empty').forEach(p => p.append(make()));
     // Specialist and admin pages: beside the bell.
     const seen = selector => [...document.querySelectorAll(selector)].find(e => e.offsetWidth);
     if (!seen('.mode-toggle')) {

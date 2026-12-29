@@ -11,6 +11,7 @@
 @section Head {
 <partial name="_DayHead" />
 <link rel="stylesheet" href="/specialist/specialist-family.css" asp-append-version="true">
+<link rel="stylesheet" href="/specialist/specialist-work.css" asp-append-version="true">
 <title>Messages | RAFIQ Specialist</title>
 }
 <div class="specialist-static-background" aria-hidden="true"></div>
@@ -21,8 +22,8 @@
       <h1>@(new Words("Messages", "الرسائل"))</h1>
       <p>@(new Words("Families you follow write to you here.", "تكتب لك هنا العائلات التي تتابعها."))</p>
     </div>
+    <div class="ah-tools">@await Component.InvokeAsync("StaffNav", new { view = "Tabs" })</div>
   </header>
-  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
   <div class="page-body sd" data-no-translate>
     <div data-part="note"><partial name="_DayNote" /></div>
@@ -32,6 +33,7 @@
     }
     else
     {
+      <div class="sw-chat @(chosen ? "is-open" : null)">
       <div class="sd-card sd-talks @(chosen ? "is-open" : null)">
         <nav class="sd-people sd-inbox" data-part="inbox" aria-label="Conversations / المحادثات"><partial name="_MessagesInbox" /></nav>
         @if (open == null) { <section class="sd-talk sd-empty"><p>@(new Words("This conversation was not found.", "لم نجد هذه المحادثة."))</p><a class="practice-btn ghost" asp-action="Messages">@(new Words("All conversations", "كل المحادثات"))</a></section> }
@@ -40,18 +42,17 @@
           <section class="sd-talk" id="sdTalk" data-thread="@open.Id" data-care="@open.Care" aria-labelledby="sdWith">
             <header>
               <a class="sd-list-back" asp-action="Messages">@(new Words("All conversations", "كل المحادثات"))</a>
-              <div><h2 id="sdWith" data-user-content>@open.Parent</h2><p>@(new Words("About", "عن")) <span data-user-content>@open.Child</span></p></div>
+              <span class="sd-face" aria-hidden="true">@MasterpieceMVC.ViewComponents.StaffNavViewComponent.Initials(open.Parent.Name)</span>
+              <div><h2 id="sdWith" data-user-content>@open.Parent.Name</h2><p>@open.Parent.Kin · <span data-user-content>@open.Child</span></p></div>
               <p class="sd-talk-links">
-                @if (Model.Booking is { } b) { <a href="@Url.Action("BookingDetails", new { booking = b.Id })">@(b.End > DateTime.Now ? new Words("Next session", "الجلسة القادمة") : new Words("Last session", "آخر جلسة")), @Words.Date(b.Date, "d MMMM")</a> }
-                @if (open.Care == "active") { <a href="@Url.Action("FollowUp", new Dictionary<string, string?> { ["case"] = open.Id })">@(new Words("Shared notes", "الملاحظات المشتركة"))</a> }
+                @if (open.Care == "active") { <a href="@Url.Action("FollowUp", new Dictionary<string, string?> { ["case"] = open.Id })">@(new Words("Notes from home", "ملاحظات البيت"))</a> }
               </p>
             </header>
             <div class="sd-log" data-part="log" role="log" tabindex="0" aria-label="Messages / الرسائل"><partial name="_MessagesLog" /></div>
             @if (open.Care == "active")
             {
               <form id="sdSend" method="post" action="@Url.Action("SendMessage")">@Html.AntiForgeryToken()<input type="hidden" name="thread" value="@open.Id"><input type="hidden" name="id" value="@Guid.NewGuid()">
-                <label class="sd-hear" for="sdText">@(new Words("Your message", "رسالتك"))</label>
-                <textarea id="sdText" name="text" rows="2" required maxlength="2000" dir="auto"></textarea>
+                <div class="sw-write"><textarea id="sdText" name="text" rows="1" required maxlength="2000" dir="auto" placeholder=" "></textarea><label for="sdText">@(new Words("Write a message", "اكتب رسالة"))</label></div>
                 <button class="practice-btn primary">@(new Words("Send", "إرسال"))</button>
               </form>
             }
@@ -62,6 +63,8 @@
             else { <div class="sd-closed"><p>@(new Words("The follow-up has ended, so this conversation is closed. The family can ask again.", "انتهت المتابعة، لذلك أُغلقت المحادثة. يمكن للعائلة أن تطلبها من جديد."))</p></div> }
           </section>
         }
+      </div>
+      @if (Model.About != null) { <partial name="_CareAbout" model="Model.About" /> }
       </div>
     }
   </div>

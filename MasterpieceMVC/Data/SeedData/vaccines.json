@@ -11,7 +11,9 @@
   "en": "Hexavalent – dose 1",
   "ar": "السداسي – الجرعة ١",
   "months": 2,
-  "dose": 1
+  "dose": 1,
+  "noteEn": "Diphtheria, tetanus, whooping cough, polio (IPV), Hib, hepatitis B",
+  "noteAr": "الخناق، الكزاز، السعال الديكي، شلل الأطفال (حقن)، المستدمية، التهاب الكبد ب"
  },
  {
   "key": "rota1",
@@ -25,7 +27,8 @@
   "en": "Pneumococcal (PCV13) – dose 1",
   "ar": "المكورات الرئوية – الجرعة ١",
   "months": 2,
-  "dose": 1
+  "dose": 1,
+  "from": "2025-01-01"
  },
  {
   "key": "hexa2",
@@ -74,7 +77,8 @@
   "en": "Pneumococcal (PCV13) – dose 2",
   "ar": "المكورات الرئوية – الجرعة ٢",
   "months": 4,
-  "dose": 2
+  "dose": 2,
+  "from": "2025-01-01"
  },
  {
   "key": "measles",
@@ -109,14 +113,16 @@
   "en": "Pneumococcal (PCV13) – booster",
   "ar": "المكورات الرئوية – الجرعة المعززة",
   "months": 12,
-  "dose": 1
+  "dose": 1,
+  "from": "2025-01-01"
  },
  {
   "key": "varicella",
   "en": "Chickenpox (varicella)",
   "ar": "جدري الماء",
   "months": 12,
-  "dose": 1
+  "dose": 1,
+  "from": "2025-01-01"
  },
  {
   "key": "mmr2",

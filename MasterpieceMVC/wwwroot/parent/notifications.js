@@ -126,6 +126,8 @@ const NOTICE_AR = {
   "Open the family conversation to read the recommendation.": "افتحوا المحادثة لتقرؤوا التوصية.",
   "Your specialist’s report is ready": "تقرير المختص جاهز",
   "Read the summary and recommendations, then mark what you tried at home.": "اقرؤوا الملخص والتوصيات، وعلّموا على اللي جرّبتوه بالبيت.",
+  "New reply to your comment": "في رد على تعليقكم",
+  "Another family replied to your comment.": "أهل ثانيين ردّوا على تعليقكم.",
   "Reply from RAFIQ support": "رد من فريق رفيق",
   "Support request resolved": "انحل طلب الدعم",
   "Family Plus activated": "تفعّل اشتراك Family Plus",
@@ -138,7 +140,9 @@ const NOTICE_AR = {
 const NOTICE_AR_PATTERNS = [
   [/^(.+) confirmed the session on (.+)\.$/, "تأكّدت جلستكم مع $1 يوم $2."],
   [/^(.+) could not take this request\. You can choose another time or specialist\.$/, "ما زبط هالطلب مع $1. بتقدروا تختاروا وقت أو مختص ثاني."],
+  [/^The RAFIQ team cancelled the session with (.+?) on (\S+)\. Reason: (.+)$/, "فريق رفيق ألغى جلستكم مع $1 يوم $2. السبب: $3"],
   [/^(.+) proposed (.+) at (\S+) (AM|PM)\. Accept it or cancel\.$/, (all, who, day, time, half) => "وصلكم اقتراح من " + who + ": يوم " + day + " الساعة " + time + (half === "AM" ? " صباحاً" : " مساءً") + ". وافقوا عليه أو الغوه."],
+  [/^(.+) replied to your comment\.$/, "$1 ردّ على تعليقكم."],
   [/^(.+) sent a message\.$/, "وصلتكم رسالة من $1."],
   [/^(.+) accepted ongoing follow-up\. You can message now\.$/, "انقبلت المتابعة مع $1. بتقدروا تراسلوا هلّق."],
   [/^(.+) is not able to take this follow-up\.$/, "المتابعة مع $1 مش متاحة حالياً."],

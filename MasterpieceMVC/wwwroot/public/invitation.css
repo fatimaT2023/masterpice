@@ -1,0 +1,54 @@
+/* The invitation page. The room, the glass card and the baby come from login-redesign.css. */
+.iv-page .sn-ar,html[lang=ar] .iv-page .sn-en{display:none}
+html[lang=ar] .iv-page .sn-ar{display:inline}
+.iv-page .login-layout{min-height:0!important}
+.iv-page .visual-copy .iv-big{margin:0 0 14px;font-family:'Fraunces',Georgia,serif;font-variation-settings:'SOFT' 100;font-size:clamp(40px,min(4.6vw,8svh),72px);font-weight:600;line-height:1.05;letter-spacing:-.035em;color:#123f38}
+.iv-page .iv-big em{font-style:italic;font-weight:500;color:#0b7d68}
+html[lang=ar] .iv-page .visual-copy .iv-big{font-family:'El Messiri','Noto Sans Arabic',sans-serif;font-weight:700;letter-spacing:0;line-height:1.3}
+html[lang=ar] .iv-page .iv-big em{font-style:normal}
+.iv-page .form-heading{margin:0 0 20px}
+.iv-page .form-heading h1{margin:0 0 6px;font-family:'Fraunces',Georgia,serif;font-variation-settings:'SOFT' 100;font-size:clamp(30px,2.6vw,40px);font-weight:600;line-height:1.2;letter-spacing:-.025em;color:#123f38}
+html[lang=ar] .iv-page .form-heading h1{font-family:'El Messiri','Noto Sans Arabic',sans-serif;font-weight:700;letter-spacing:0;line-height:1.35}
+.iv-page .form-heading p{margin:0;font-size:16px;line-height:1.6;color:#4b6660}
+.iv-page .form-heading p strong{color:#123f38}
+
+/* where the reader is */
+.iv-page .iv-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 26px;padding:0;list-style:none}
+.iv-page .iv-steps li{padding-top:10px;border-top:5px solid rgba(18,63,56,.12);font-size:13px;font-weight:600;line-height:1.4;color:#5c726d}
+.iv-page .iv-steps li:first-child,.iv-page .iv-steps:is([data-step="2"],[data-step="3"]) li:nth-child(2),.iv-page .iv-steps[data-step="3"] li{border-color:#0f5c4d;color:#123f38}
+
+/* the children */
+.iv-page .iv-kids{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px;padding:0;list-style:none}
+.iv-page .iv-kids li{display:flex;align-items:center;gap:12px;flex:1 1 180px;min-width:0;padding:12px 16px;border-radius:20px;background:#e3eefa}
+.iv-page .iv-kids li[data-kid=girl]{background:#f8e6ef}
+.iv-page .iv-kids i{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#2f6695;color:#fff;font-style:normal;font-weight:700;font-size:19px}
+.iv-page .iv-kids li[data-kid=girl] i{background:#96436b}
+.iv-page .iv-kids strong{min-width:0;overflow-wrap:anywhere;font-size:19px;color:#123f38}
+
+/* the details */
+.iv-page .iv-facts{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin:0;padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.66)}
+.iv-page .iv-facts .is-wide{grid-column:1/-1}
+.iv-page .iv-facts dt{font-size:13px;color:#5c726d}
+.iv-page .iv-facts dd{margin:2px 0 0;font-size:15.5px;font-weight:600;color:#123f38;overflow-wrap:anywhere}
+html[lang=ar] .iv-page .iv-facts dd[dir=ltr]{text-align:right}
+.iv-page .iv-sees{margin:14px 2px 0;font-size:14px;line-height:1.65;color:#4b6660}
+
+/* another account is open */
+.iv-page .iv-other{margin:16px 0 0;padding:14px 18px;border-radius:20px;background:#ffe9df;color:#5b2a17;font-size:14.5px;line-height:1.6}
+.iv-page .iv-other>:is(strong,span[dir]){display:block}
+html[lang=ar] .iv-page .iv-other>span[dir=ltr]{text-align:right}
+.iv-page .iv-other p{margin:4px 0 0}
+
+/* what to do */
+.iv-page .iv-acts{display:grid;gap:10px;margin:20px 0 0}
+.iv-page .iv-acts :is(a,button){display:flex;align-items:center;justify-content:center;width:100%;margin:0;padding:12px 20px;text-align:center;text-decoration:none;font-family:inherit;cursor:pointer}
+.iv-page .iv-second{min-height:52px;border:1px solid rgba(18,63,56,.16);border-radius:999px;background:rgba(255,255,255,.8);color:#123f38;font-weight:600;font-size:15.5px}
+.iv-page .iv-second:hover{background:#fff}
+.iv-page .iv-quiet{min-height:44px;border:0;border-radius:999px;background:none;color:#4b6660;font-weight:600;font-size:15px}
+.iv-page .iv-quiet:hover{color:#123f38;background:rgba(18,63,56,.06)}
+.iv-page .iv-note{margin:14px 0 0;text-align:center;font-size:14px;color:#4b6660}
+.iv-page .iv-acts :focus-visible{outline:3px solid #ff9f84;outline-offset:3px}
+@media(max-width:900px){.iv-page .visual-copy .iv-big{font-size:clamp(30px,8vw,44px);margin:0}.iv-page #baby{width:130px;align-self:center}.iv-page .character-scene{height:auto!important;min-height:0!important;margin:0}}
+.iv-page .topbar .back-link :is(.sn-en,.sn-ar){font-size:14px!important;line-height:1.4}
+html:not([lang=ar]) .iv-page .form-heading h1{font-family:'Fraunces',Georgia,serif!important}
+@media(max-width:480px){.iv-page .topbar .back-link{display:none!important}.iv-page .topbar .site-languages{margin-inline-start:auto!important}.iv-page .form-heading{margin-top:0}}

@@ -1,19 +1,37 @@
+@using System.Globalization
 @using MasterpieceMVC.Services
 @model AdminHomeModel
 @{
     Layout = "_Layout";
     ViewData["HtmlAttributes"] = @" lang=""en""";
     ViewData["BodyAttributes"] = @" class=""admin-video""";
-    var application = Model.Applications.FirstOrDefault();
-    var ticket = Model.Tickets.FirstOrDefault();
-    var transfersUrl = Url.Action("BillingManagement", new { view = "todo" });
-    var refundsUrl = Url.Action("BillingManagement", new { view = "todo" });
-    Words Money(decimal n) => new(n.ToString("0.##") + " JOD", n.ToString("0.##") + " د.أ");
-    // The first card already shows the first thing that waits; the list has the rest.
-    var first = application != null ? "application" : ticket != null ? "ticket" : Model.Refunds > 0 ? "refund" : Model.Transfers > 0 ? "transfer" : "";
+    var now = DateTime.Now;
+    var money = Model.Money;
+    string At(DateTime t) => Model.At(t).ToString("0.##", CultureInfo.InvariantCulture) + "%";
+    string Part(decimal n) => n.ToString("0.##", CultureInfo.InvariantCulture);
+
+    // What can wait for the administrator. A row with nothing in it stays, quiet, so it is clear that it was checked.
+    var tasks = new (string Action, object? Route, string Icon, Words Name, Words About, int Count)[]
+    {
+        ("SpecialistApprovals", null, StaffMenu.Shield, new("Specialist applications", "طلبات الأخصائيين"), Model.Applications.FirstOrDefault() is { } a ? new(a.Name, a.Name) : new("No new applications", "لا طلبات جديدة"), Model.Applications.Count),
+        ("SupportRequests", null, StaffMenu.Help, new("Support questions", "أسئلة الدعم"), Model.Tickets.FirstOrDefault() is { } q ? new(q.Subject, q.Subject) : new("All answered", "كلها أُجيبت"), Model.Tickets.Count),
+        ("BookingsManagement", new { view = "late" }, StaffMenu.Calendar, new("Sessions whose time passed", "جلسات مضى وقتها"), Model.Late > 0 ? new("Not answered or not finished", "بلا رد أو لم تُنهَ") : new("None", "لا يوجد"), Model.Late),
+        ("BillingManagement", new { view = "todo" }, StaffMenu.Wallet, new("Transfers and refunds", "التحويلات والاسترجاعات"), Model.Transfers + Model.Refunds > 0 ? Words.Money(Model.TransferSum + Model.RefundSum) : new("Nothing due", "لا شيء مستحق"), Model.Transfers + Model.Refunds),
+        ("Comments", null, StaffMenu.Message, new("Reported comments", "تعليقات عليها بلاغ"), Model.Reported > 0 ? new("Waiting for a look", "بانتظار المراجعة") : new("None", "لا يوجد"), Model.Reported)
+    };
+    var shares = new (string Kind, Words Name, decimal Sum)[]
+    {
+        ("held", new("Held until the session ends", "محفوظ حتى تنتهي الجلسة"), money.Held), ("due", new("To send to specialists", "بانتظار التحويل"), money.Due),
+        ("sent", new("Sent to specialists", "حُوّل للأخصائيين"), money.Sent), ("ours", new("RAFIQ's income", "دخل رفيق"), money.Income)
+    }.Where(s => s.Sum > 0).ToList();
+    var lanes = Model.Lanes();
+}
+@functions {
+    static Microsoft.AspNetCore.Html.IHtmlContent Icon(string path) => new Microsoft.AspNetCore.Html.HtmlString("<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"" + path + "\"/></svg>");
 }
 @section Head {
 <partial name="_DeskHead" />
+<link rel="stylesheet" href="/admin/admin-home.css" asp-append-version="true">
 <title>Dashboard | RAFIQ Admin</title>
 }
 <div class="admin-static-background" aria-hidden="true"></div>
@@ -22,99 +40,93 @@
   <header class="topbar">
     <div class="topbar-left" data-no-translate>
       <h1>@Model.Greeting<span class="sn-en">, </span><span class="sn-ar">، </span><span data-user-content>@Model.FirstName</span></h1>
-      <p>@Words.Date(DateOnly.FromDateTime(DateTime.Now)) · @(Model.Today.Count == 0 ? new Words("no sessions today", "لا جلسات اليوم") : new Words(Words.Sessions(Model.Today.Count).English + " today", Words.Sessions(Model.Today.Count).Arabic + " اليوم"))</p>
+      <p>@Words.Date(DateOnly.FromDateTime(now))</p>
     </div>
+    @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
   </header>
-  @await Component.InvokeAsync("StaffNav", new { view = "Tabs" })
 
-  <div class="page-body sd sd-home" data-no-translate>
+  <div class="page-body sd ah" data-no-translate>
     <partial name="_DayNote" />
 
-    <div class="sd-side">
-    @* The one thing to do first *@
-    <section class="sd-next" aria-labelledby="adFirst">
-      @switch (first)
+    @* The day: the next session, and the line of hours *@
+    <section class="ah-card ah-day" aria-labelledby="ahToday">
+      <div class="ah-next">
+        @if (Model.Next is { } next)
+        {
+          var going = next.Start <= now;
+          var wait = (int)Math.Ceiling((next.Start - now).TotalMinutes);
+          var day = Words.Day(DateOnly.FromDateTime(next.Start));
+          var soon = Words.Minutes(wait);
+          <p>@(going ? new Words("Now", "الآن") : new Words("Next session", "الجلسة القادمة"))</p>
+          <strong class="ah-big">@Words.Time(TimeOnly.FromDateTime(next.Start))</strong>
+          <p>@if (!going && wait <= 60) { @(new Words("In " + soon.English, "بعد " + soon.Arabic)) } else { @day }<span class="sn-en">, </span><span class="sn-ar">، </span>@(next.Online ? new Words("online", "عن بُعد") : new Words("in person", "حضوري"))<br><b data-user-content>@next.Specialist</b> @(new Words("with", "مع")) <span data-user-content>@next.Parent</span></p>
+          <a class="practice-btn primary" href="@Url.Action("BookingRecord", new { id = next.Id })">@(new Words("Open the booking", "افتح الموعد"))</a>
+        }
+        else
+        {
+          <p>@(new Words("Next session", "الجلسة القادمة"))</p>
+          <strong class="ah-none">@(new Words("Nothing booked", "لا مواعيد"))</strong>
+          <p>@(new Words("New sessions appear here.", "تظهر الجلسات الجديدة هنا."))</p>
+        }
+      </div>
+      <div class="ah-today">
+        <header><h2 id="ahToday">@(new Words("Today", "اليوم"))<span>@(Model.Today.Count == 0 ? new Words("no sessions", "لا جلسات") : Words.Sessions(Model.Today.Count))</span></h2><a asp-action="BookingsManagement">@(new Words("All bookings", "كل المواعيد"))</a></header>
+        <div class="ah-line" style="--lanes:@Math.Max(1, lanes.Select(l => l.Lane + 1).DefaultIfEmpty(1).Max())">
+          @for (var h = Model.Hours.From; h <= Model.Hours.To; h++)
+          {
+            <i class="ah-hour" aria-hidden="true" style="inset-inline-start:@At(now.Date.AddHours(Math.Min(h, 23.99)))"><span>@(h % 12 == 0 ? 12 : h % 12)<small>@(h % 24 < 12 ? new Words(" am", " ص") : new Words(" pm", " م"))</small></span></i>
+          }
+          @if (now.TimeOfDay.TotalHours >= Model.Hours.From && now.TimeOfDay.TotalHours <= Model.Hours.To) { <i class="ah-now" aria-hidden="true" style="inset-inline-start:@At(now)"><span>@now.ToString("h:mm", CultureInfo.InvariantCulture)</span></i> }
+          <ul>
+            @foreach (var (s, lane) in lanes)
+            {
+              var wide = Math.Max(6, Model.At(s.End.Date > s.Start.Date ? s.Start.Date.AddHours(23.99) : s.End) - Model.At(s.Start)).ToString("0.##", CultureInfo.InvariantCulture);
+              <li style="--at:@At(s.Start);--wide:@wide%;--lane:@lane"><a class="@(s == Model.Next || s.Id == Model.Next?.Id ? "is-next" : null)" data-tone="@s.State.Tone" href="@Url.Action("BookingRecord", new { id = s.Id })" title="@s.Specialist, @s.Parent"><time>@Words.Time(TimeOnly.FromDateTime(s.Start))</time><strong data-user-content>@s.Specialist</strong><small data-user-content>@s.Parent</small><em>@s.State.Text</em></a></li>
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    @* This month's money, and where it is *@
+    <section class="ah-card ah-money" aria-labelledby="ahMoney">
+      <header><h2 id="ahMoney">@(new Words("Money this month", "أموال هذا الشهر"))</h2><a asp-action="BillingManagement">@(new Words("Open finance", "افتح المالية"))</a></header>
+      <p><strong class="ah-big">@Part(money.Paid) <small>@(new Words("JOD", "د.أ"))</small></strong>@(new Words("paid by families", "دفعتها العائلات"))</p>
+      @if (shares.Count == 0) { <p class="ah-quiet">@(new Words("No payments this month yet.", "لا دفعات هذا الشهر حتى الآن."))</p> }
+      else
       {
-        case "application":
-          <p class="sd-soon">@(new Words("Wants to join", "طلب انضمام"))</p>
-          <h2 id="adFirst"><span data-user-content>@application!.Name</span></h2>
-          <p>@application.Specialty · @(new Words("applied", "قُدّم")) @Words.Day(DateOnly.FromDateTime(application.At))</p>
-          <p class="ad-why">@(new Words("Check the license and the qualification. Families can book only after you approve.", "راجع الترخيص والمؤهل. لا تستطيع العائلات الحجز إلا بعد موافقتك."))</p>
-          <div class="sd-go"><a class="practice-btn sd-light" href="@Url.Action("SpecialistApprovals", new { application = application.Id })">@(new Words("Review the application", "راجع الطلب"))</a></div>
-          break;
-        case "ticket":
-          <p class="sd-soon">@(new Words("Waiting for a reply", "ينتظر ردًا"))</p>
-          <h2 id="adFirst"><span data-user-content>@ticket!.Subject</span></h2>
-          <p><span data-user-content>@ticket.Name</span> · @ticket.From · @Words.Day(DateOnly.FromDateTime(ticket.At))</p>
-          @if (ticket.Last != null) { <blockquote data-user-content>@ticket.Last</blockquote> }
-          <div class="sd-go"><a class="practice-btn sd-light" href="@Url.Action("SupportRequests", new { ticket = ticket.Id })">@(new Words("Reply", "اكتب الرد"))</a></div>
-          break;
-        case "refund":
-          <p class="sd-soon">@(new Words("Money to return", "مبالغ للاسترجاع"))</p>
-          <h2 id="adFirst">@Money(Model.RefundSum)</h2>
-          <p>@(new Words("Families are waiting for a refund of a cancelled session.", "عائلات تنتظر استرجاع ثمن جلسات ملغاة."))</p>
-          <div class="sd-go"><a class="practice-btn sd-light" href="@refundsUrl">@(new Words("Open refunds", "افتح الاسترجاعات"))</a></div>
-          break;
-        case "transfer":
-          <p class="sd-soon">@(new Words("Due to specialists", "مستحق للأخصائيين"))</p>
-          <h2 id="adFirst">@Money(Model.TransferSum)</h2>
-          <p>@Words.Sessions(Model.Transfers) · @(new Words("finished and paid, waiting for your transfer", "انتهت ودُفعت، وتنتظر تحويلك"))</p>
-          <div class="sd-go"><a class="practice-btn sd-light" href="@transfersUrl">@(new Words("Open transfers", "افتح التحويلات"))</a></div>
-          break;
-        default:
-          <p class="sd-soon">@(new Words("All done", "كل شيء منجز"))</p>
-          <h2 id="adFirst">@(new Words("Nothing waits for you", "لا شيء بانتظارك"))</h2>
-          <p>@(new Words("New applications, questions and payments appear here first.", "تظهر هنا أولًا الطلبات والأسئلة والدفعات الجديدة."))</p>
-          <div class="sd-go"><a class="practice-btn sd-light" asp-action="ReportsAnalytics">@(new Words("Open reports", "افتح التقارير"))</a></div>
-          break;
+        <div class="ah-split" aria-hidden="true">@foreach (var s in shares) { <i data-kind="@s.Kind" style="flex-grow:@Part(s.Sum)"></i> }</div>
+        <dl>@foreach (var s in shares) { <div data-kind="@s.Kind"><dt>@s.Name</dt><dd>@Part(s.Sum)</dd></div> }</dl>
       }
     </section>
 
-    <section class="sd-card" aria-labelledby="adToday">
-      <header><h2 id="adToday">@(new Words("Today's sessions", "جلسات اليوم"))</h2><a asp-action="BookingsManagement">@(new Words("All bookings", "كل المواعيد"))</a></header>
-      @if (Model.Today.Count == 0) { <p class="sd-clear">@(new Words("No sessions today.", "لا جلسات اليوم."))</p> }
-      <ul class="ad-today">
-        @foreach (var s in Model.Today)
+    <section class="ah-card ah-tasks" aria-labelledby="ahTasks">
+      <header><h2 id="ahTasks">@(new Words("Needs you", "يحتاجك"))</h2>@if (Model.Waiting == 0) { <span class="ah-clear">@Icon("M5 12.500l4.500 4.500L19 7.500")@(new Words("All clear", "كل شيء منجز"))</span> }</header>
+      <ul>
+        @foreach (var t in tasks)
         {
-          <li><span class="sd-time">@Words.Time(TimeOnly.FromDateTime(s.Start))</span>
-            <span class="sd-who"><strong data-user-content>@s.Specialist</strong><small>@(new Words("with", "مع")) <span data-user-content>@s.Parent</span> · @s.Place</small></span>
-            <b data-tone="@s.State.Tone">@s.State.Text</b></li>
+          <li><a class="@(t.Count == 0 ? "is-quiet" : null)" href="@Url.Action(t.Action, t.Route)"><i>@Icon(t.Icon)</i><span><strong>@t.Name</strong><small data-user-content>@t.About</small></span><b>@t.Count</b></a></li>
         }
       </ul>
     </section>
-    </div>
 
-    <div class="sd-side">
-    <section class="sd-card sd-waiting" aria-labelledby="adWaiting">
-      <h2 id="adWaiting">@(new Words("Waiting for you", "بانتظارك"))</h2>
-      @if (Model.NothingWaiting) { <p class="sd-clear">@(new Words("You are up to date.", "أنهيت كل شيء."))</p> }
-      <ul class="sd-tasks ad-counts">
-        @if (Model.Applications.Count > 0) { <li><a asp-action="SpecialistApprovals"><b>@Model.Applications.Count</b><span><strong>@(new Words("Applications to review", "طلبات للمراجعة"))</strong><small data-user-content>@string.Join(" · ", Model.Applications.Take(2).Select(a => a.Name))</small></span></a></li> }
-        @if (Model.Tickets.Count > 0) { <li><a asp-action="SupportRequests"><b>@Model.Tickets.Count</b><span><strong>@(new Words("Questions to answer", "أسئلة تنتظر ردًا"))</strong><small data-user-content>@ticket!.Subject</small></span></a></li> }
-        @if (Model.Refunds > 0) { <li><a href="@refundsUrl"><b>@Model.Refunds</b><span><strong>@(new Words("Refunds to send", "مبالغ للاسترجاع"))</strong><small>@Money(Model.RefundSum)</small></span></a></li> }
-        @if (Model.Transfers > 0) { <li><a href="@transfersUrl"><b>@Model.Transfers</b><span><strong>@(new Words("Transfers to specialists", "تحويلات للأخصائيين"))</strong><small>@Money(Model.TransferSum)</small></span></a></li> }
+    <section class="ah-card ah-people" aria-labelledby="ahPeople">
+      <header><h2 id="ahPeople">@(new Words("New this month", "انضموا هذا الشهر"))<span>@Model.NewAccounts</span></h2><a asp-action="UsersManagement">@(new Words("All users", "كل المستخدمين"))</a></header>
+      @if (Model.People.Count == 0) { <p class="ah-quiet">@(new Words("No new accounts yet.", "لا حسابات جديدة حتى الآن."))</p> }
+      <ul>
+        @foreach (var p in Model.People)
+        {
+          <li><a href="@Url.Action("UserAccount", new { id = p.Id })"><i aria-hidden="true">@MasterpieceMVC.ViewComponents.StaffNavViewComponent.Initials(p.Name)</i><span><strong data-user-content>@p.Name</strong><small>@p.Kind</small></span><time>@Words.Day(DateOnly.FromDateTime(p.At)) </time></a></li>
+        }
       </ul>
+      <button type="button" class="practice-btn ghost" popovertarget="invite">@(new Words("Invite people", "دعوة أشخاص"))</button>
     </section>
 
-    <section class="sd-card" aria-labelledby="adMonth">
-      <h2 id="adMonth">@(new Words("This month", "هذا الشهر"))</h2>
-      <dl class="sd-month">
-        <div><dt>@(new Words("New accounts", "حسابات جديدة"))</dt><dd><a asp-action="UsersManagement">@Model.NewAccounts</a></dd></div>
-        <div><dt>@(new Words("Sessions held", "جلسات تمّت"))</dt><dd>@Model.MonthSessions</dd></div>
-        <div><dt>@(new Words("RAFIQ's income", "دخل رفيق"))</dt><dd>@Money(Model.MonthIncome)</dd></div>
-      </dl>
-      <p class="sd-small">@(new Words("Plus plans and the commission from sessions.", "اشتراكات Plus وعمولة الجلسات."))</p>
-      <button type="button" class="practice-btn ghost ad-wide" popovertarget="invite">@(new Words("Invite a parent", "دعوة وليّ أمر"))</button>
+    <section class="ah-card ah-log" aria-labelledby="ahLog">
+      <header><h2 id="ahLog">@(new Words("Latest decisions", "آخر القرارات"))</h2><a asp-action="UsersManagement" asp-route-view="log">@(new Words("See all", "عرض الكل"))</a></header>
+      @if (Model.Log.Count == 0) { <p class="ah-quiet">@(new Words("No decisions yet.", "لا قرارات حتى الآن."))</p> }
+      else { <partial name="_DeskLog" model="Model.Log" /> }
     </section>
-
-    @if (Model.Log.Count > 0)
-    {
-      <section class="sd-card" aria-labelledby="adLog">
-        <header><h2 id="adLog">@(new Words("Latest decisions", "آخر القرارات"))</h2><a asp-action="UsersManagement" asp-route-view="log">@(new Words("See all", "عرض الكل"))</a></header>
-        <partial name="_DeskLog" model="Model.Log" />
-      </section>
-    }
-    </div>
     <partial name="_DeskInvite" />
   </div>
 </main>
