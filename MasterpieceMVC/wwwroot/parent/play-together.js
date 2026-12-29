@@ -1,12 +1,14 @@
 /* DailyActivity: opens straight into playing. One instruction per screen, then how it went, then saved.
    Without ?activity= it plays today's activity. Which activity may open (age, readiness, plan) is decided by
-   RafiqDailyMoments.open; one record per activity per day is saved in the child's observations. */
+   RafiqDailyMoments.open; one record per activity per day is saved in the child's observations.
+   When the family noticed or wrote something, Rafiq answers right after saving (shared/rafiq-reply.js). */
 document.addEventListener('DOMContentLoaded', () => {
   'use strict';
   const daily = window.RafiqDailyMoments, match = window.RafiqActivityMatching, setup = window.RafiqSetup, P = window.RafiqPlayKit, K = window.RafiqServicesKit, { el, svg } = K, root = document.getElementById('playTogether');
   const say = (en, arabic) => K.lang() === 'ar' ? arabic : en, text = s => K.dict(s);
   const outcomes = { tried: ['We tried it', 'جرّبناه', 'check'], later: ['Maybe later', 'بوقت ثاني', 'clock'], 'not-for-us': ['Not for us', 'مش مناسب إلنا', 'skip'] };
-  let child, chosen, item, screen = 'step', index = 0, outcome = null, noticed = new Set(), note = '';
+  let child, chosen, item, screen = 'step', index = 0, outcome = null, noticed = new Set(), note = '', savedId = '';
+  const advice = new Map();   // Rafiq's answer to what was just saved, by language: 'waiting', 'failed' or the answer
 
   const notesKey = () => 'rafiqAgeObservations_' + child.id, placeKey = () => 'rafiqActivityPause_' + child.id;
   function readNotes() { const rows = JSON.parse(RafiqData.getItem(notesKey()) || '[]'); if (!Array.isArray(rows)) throw Error('Invalid notes'); return rows; }
@@ -65,15 +67,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const seen = el('fieldset', 'pt-noticed'); seen.append(el('legend', '', say('What did you notice? (optional)', 'شو لاحظتوا؟ (اختياري)')));
     for (const [key, icon] of P.noticed) { const b = button('pt-chip', undefined, () => { noticed.has(key) ? noticed.delete(key) : noticed.add(key); b.setAttribute('aria-pressed', String(noticed.has(key))); }); b.innerHTML = svg(icon, 17); b.append(el('span', '', P.noticedLabel(key))); b.dataset.noticed = key; b.setAttribute('aria-pressed', String(noticed.has(key))); seen.append(b); }
     const area = el('textarea', 'pt-note'); area.id = 'playNote'; area.rows = 2; area.maxLength = 1000; area.value = note; area.placeholder = say('Something to remember… (optional)', 'إشي حابين تتذكروه… (اختياري)'); area.setAttribute('aria-label', area.placeholder); area.oninput = () => { note = area.value; };
-    show([title, choices, seen, area, error], [button('screen-flow-secondary', say('Back to playing', 'ارجعوا للعب'), () => go('step')), button('screen-flow-primary', say('Save', 'حفظ'), () => {
+    const reads = el('p', 'pt-care', say('After you save, Rafiq reads this and suggests what to do next. It is an AI service, and it never gets your account details.', 'بعد الحفظ، رفيق بيقرأ هالملاحظة وبيقترح شو تعملوا. هو خدمة ذكاء اصطناعي، وما بتوصله بيانات حسابكم.'));
+    show([title, choices, seen, area, reads, error], [button('screen-flow-secondary', say('Back to playing', 'ارجعوا للعب'), () => go('step')), button('screen-flow-primary', say('Save', 'حفظ'), () => {
       if (!outcome) { error.textContent = say('Choose how it went first.', 'اختاروا كيف كانت بالأول.'); return; }
-      const problem = save(); if (problem) error.textContent = problem; else { P.sound.play('done'); go('done'); }
+      const problem = save(); if (problem) error.textContent = problem; else { P.sound.play('done'); advice.clear(); go('done'); if (hasWords()) askRafiq(); }
     })], focus);
+  }
+  const hasWords = () => !!note.trim() || (outcome === 'tried' && noticed.size > 0);
+  async function askRafiq() {
+    const lang = K.lang(), id = savedId, put = value => { if (id !== savedId) return; advice.set(lang, value); if (screen === 'done') draw(); };
+    put('waiting'); try { put(await window.RafiqNoteReply.ask(id)); } catch { put('failed'); }
   }
   function drawDone(focus) {
     const words = { tried: [say('Lovely time together', 'وقت حلو سوا'), say('It is saved in what you played. A new activity comes tomorrow.', 'انحفظت مع «شو لعبنا». وبكرا في نشاط جديد.')], later: [say('Saved for later', 'انحفظ لبعدين'), say('No need to finish today. Come back when it suits you.', 'مش لازم تكملوه اليوم. ارجعوله وقت ما يناسبكم.')], 'not-for-us': [say('Thanks for telling us', 'شكرًا إنكم حكيتولنا'), say('We won’t suggest this one again.', 'ما رح نقترحه مرة ثانية.')] }[outcome];
     const title = el('h1', 'pt-title', words[0]); title.dataset.focus = '';
-    show([art('check', 'is-done'), title, el('p', 'pt-lead', words[1])], [link('screen-flow-secondary', say('What we played', 'شو لعبنا'), 'Activities?tab=history'), link('screen-flow-primary', say('Back to activities', 'ارجعوا للأنشطة'), 'Activities')], focus);
+    const reply = window.RafiqNoteReply.card(advice.get(K.lang()), child.id, askRafiq), more = !reply && savedId && hasWords() ? button('pt-link', say('What does Rafiq suggest?', 'شو بينصحنا رفيق؟'), askRafiq) : null;
+    show([art('check', 'is-done'), title, el('p', 'pt-lead', words[1]), reply || more].filter(Boolean), [link('screen-flow-secondary', say('What we played', 'شو لعبنا'), 'Activities?tab=history'), link('screen-flow-primary', say('Back to activities', 'ارجعوا للأنشطة'), 'Activities')], focus);
   }
   function drawProblem(title, message, label, href) {
     screen = 'problem'; show([art('heart'), el('h1', 'pt-title', title), el('p', 'pt-lead', message)], [link('screen-flow-primary', label, href)]);
@@ -90,7 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const record = window.RafiqFamily.stamp({ id, isExtra: old?.isExtra ?? !!chosen.isExtra, childId: child.id, type: 'daily-moment', sourcePage: 'DailyActivity', day: chosen.day, activityId: item.id, activityTitle: item.title, targetSkill: item.targetSkill, difficulty: item.difficulty, prerequisites: item.prerequisites, activitySource: item.sourceUrl, outcome, note: words, noticed: [...noticed], text: item.title + ' — ' + outcomes[outcome][0] + (words ? '\n' + words : ''), createdAt: old?.createdAt || now, updatedAt: now, chronologicalAgeMonths: context.chronological.totalMonths, ageDays: context.chronological.days, ageBandId: context.band?.id || null, ageBasis: context.basis }, old);
       const at = rows.findIndex(n => n?.id === id); if (at >= 0) rows[at] = record; else rows.push(record);
       RafiqData.setItem(notesKey(), JSON.stringify(rows)); window.RafiqFamily.notify(child.id, 'Activity response saved', 'Milestones');
-      place(null); window.dispatchEvent(new Event('rafiq:moment-saved')); return '';
+      savedId = id; place(null); window.dispatchEvent(new Event('rafiq:moment-saved')); return '';
     } catch { return say('This was not saved. Your choices are still here; please try again.', 'ما انحفظت. اختياراتكم لسا هون، جرّبوا كمان مرة.'); }
   }
   function draw(focus = false) {

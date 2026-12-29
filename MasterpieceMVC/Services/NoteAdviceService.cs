@@ -8,7 +8,8 @@ namespace MasterpieceMVC.Services;
 
 // "Tell Rafiq what happened" (parent/growth-journal.js): the family writes a note and Rafiq answers with one to three
 // small things to do. The note is saved first (ChildRecordService); the answer is kept in NoteReplies beside it.
-//   - The family asks for each answer; a note is never sent to the model on its own.
+//   - A note is read when the family presses "Tell Rafiq" or "What does Rafiq suggest?", or saves how an activity went
+//     (parent/play-together.js says so above Save). Other notes are never sent on their own.
 //   - The model gets this note, up to 8 recent ones, and the child's age and gender. The first name is taken out
 //     when it is written the way the account has it; the family's account details are never sent.
 //   - Danger words are answered with "call 911" and no model is asked.
@@ -167,12 +168,25 @@ public partial class NoteAdviceService(ApplicationDbContext db, FamilyService fa
         ["required"] = AiToolsService.Array(["reply", "pattern", "steps", "activity", "specialist"])
     };
 
-    // The note with what the family added to it later ("What happened next?").
+    // What the family can tick after an activity (parent/activity-play-kit.js).
+    private static readonly Dictionary<string, string> Noticed = new()
+    {
+        ["smiled"] = "smiled or laughed",
+        ["watched"] = "watched closely",
+        ["joined"] = "joined in",
+        ["sounds"] = "made sounds or words",
+        ["led"] = "led the play",
+        ["stop"] = "wanted to stop"
+    };
+
+    // The note with what they ticked and what the family added to it later ("What happened next?").
     private static string Words(Observation note)
     {
         var data = SpecialistDirectory.ParseObject(note.DataJson);
         var later = (data["followUps"] as JsonArray ?? []).OfType<JsonObject>().Select(f => AiToolsService.Text(f["text"])).Where(t => t.Length > 0);
-        return AiToolsService.Clip(string.Join("\nLater: ", later.Prepend(note.Text)), 2500);
+        var seen = (data["noticed"] as JsonArray ?? []).Select(k => Noticed.GetValueOrDefault(AiToolsService.Text(k))).OfType<string>().ToList();
+        var first = seen.Count == 0 ? note.Text : note.Text + "\nThe parent noticed: " + string.Join(", ", seen);
+        return AiToolsService.Clip(string.Join("\nLater: ", later.Prepend(first)), 2500);
     }
 
     // One spelling for the letters people write in different ways, without vowel marks.

@@ -61,6 +61,10 @@ html[lang=ar] .profile-tidy #profileContent :is(h1,h2){font-family:"El Messiri",
 .profile-tidy #childCareTeam p{margin:6px 0 10px!important;font-size:14.5px!important}
 .profile-tidy #childCareTeam h3{margin:8px 0 0!important;font-size:16px!important}
 .profile-tidy #childCareTeam>a{color:var(--cp)!important;font-size:14.5px!important;font-weight:700!important}
+.profile-tidy #childCareTeam .care-links{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}
+.profile-tidy #childCareTeam .care-links a{color:var(--cp)!important;font-size:14.5px!important;font-weight:700;text-decoration:none}
+.profile-tidy #childCareTeam .care-links a:hover{text-decoration:underline;text-underline-offset:4px}
+.profile-tidy #childCareTeam .care-links .care-profile{padding:0 20px;border-radius:99px;background:var(--cp);color:#fff!important}
 
 
 @media(max-width:960px){

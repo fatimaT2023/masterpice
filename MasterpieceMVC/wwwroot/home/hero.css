@@ -57,7 +57,7 @@ html[lang=ar] .hero-scroll .hero-character-position{left:30%}
 }
 @media(max-width:860px){
   .hero-scroll{height:240svh}
-  .hero-copy,html[lang=ar] .hero-copy{left:22px;right:22px;top:clamp(78px,11.5svh,120px);transform:none;width:auto;text-align:center}
+  .hero-copy,html[lang=ar] .hero-copy{left:22px;right:22px;top:clamp(90px,11.5svh,120px);transform:none;width:auto;text-align:center}
   #home #hero-title,html[lang=ar] #home #hero-title{font-size:clamp(32px,min(10.4vw,5.6svh),64px)}
   #home .hero-lead{margin:1.6svh auto 2.2svh;font-size:clamp(14.5px,min(4.1vw,2.05svh),19px)}
   .hero-cta{justify-content:center;gap:6px 24px}

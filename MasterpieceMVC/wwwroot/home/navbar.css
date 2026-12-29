@@ -44,3 +44,6 @@ html[lang=ar] .rafiq-home .mobile-menu{direction:rtl}
   box-shadow:inset 0 2px 2px rgba(15,60,52,.05),inset 0 -2px 2px rgba(255,255,255,.9),0 0 0 1px rgba(15,60,52,.1),0 5px 6px -4px rgba(15,60,52,.22)}
 .rafiq-home .mobile-menu .glass-wrap{order:1;margin-top:8px;text-align:center}
 .rafiq-home .mobile-menu a:focus-visible{outline:3px solid #0b7d68;outline-offset:2px}
+
+/* laptop screens are low: a slimmer capsule leaves clear air above the headline */
+@media(min-width:861px) and (max-height:860px){.rafiq-home .navbar,.rafiq-home .navbar.scrolled{top:10px;height:62px}}

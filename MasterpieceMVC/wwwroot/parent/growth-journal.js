@@ -68,34 +68,11 @@ document.addEventListener('DOMContentLoaded', () => {
   async function ask(note) {
     const at = slot(note); if (waiting.has(at)) return;
     waiting.add(at); failed.delete(at); render();
-    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 30000);
-    try { await RafiqData.saved(); replies.set(at, await window.RafiqAiTools.post('/parent/ai/note-reply', { noteId: note.id }, stop.signal)); }
+    try { replies.set(at, await window.RafiqNoteReply.ask(note.id)); }
     catch { failed.add(at); }
-    clearTimeout(timer); waiting.delete(at); render();
+    waiting.delete(at); render();
   }
-  function rafiq(note) {
-    const at = slot(note), got = answer(note), box = el('section', 'gj-rafiq'), head = el('p', 'gj-rafiq-name'); box.setAttribute('role', 'status');
-    head.innerHTML = K.svg('star', 16); head.append(say('Rafiq', 'رفيق')); box.append(head);
-    if (waiting.has(at)) { box.classList.add('is-waiting'); box.append(el('p', '', say('Rafiq is reading what you wrote…', 'رفيق عم يقرأ اللي كتبتوه…'))); return box; }
-    if (failed.has(at)) { box.append(el('p', '', say('Your note is saved, but Rafiq could not answer now.', 'ملاحظتكم محفوظة، بس رفيق ما قدر يرد هلّق.')), button('gj-link', say('Try again', 'جرّبوا مرة ثانية'), () => ask(note))); return box; }
-    if (!got) return null;
-    // A rule written by the Rafiq team.
-    if (got.rule) {
-      box.classList.toggle('is-urgent', got.urgent === true); box.append(el('p', 'gj-rule', got.rule));
-      if (!got.urgent) { const a = el('a', 'gj-way', say('Talk to a specialist', 'احكوا مع مختص')); a.href = 'Specialists?child=' + encodeURIComponent(child.id); box.append(a); }
-      return box;
-    }
-    if (got.urgent) { box.classList.add('is-urgent'); box.append(el('p', '', say('If this is happening now, call 911 or go to the nearest hospital.', 'إذا هالإشي عم بيصير هلّق، اتصلوا بـ 911 أو روحوا لأقرب مستشفى.'))); return box; }
-    if (got.reply) box.append(el('p', '', got.reply));
-    if (got.pattern) box.append(el('p', 'gj-pattern', got.pattern));
-    const list = el('ul'); for (const step of got.steps || []) list.append(el('li', '', step)); box.append(el('h4', '', say('Try this', 'جرّبوا هيك')), list);
-    const ways = el('div', 'gj-ways'), way = (label, href) => { const a = el('a', 'gj-way', label); a.href = href; ways.append(a); }, kid = 'child=' + encodeURIComponent(child.id);
-    if (got.activity) way(say('Play: ', 'العبوا: ') + got.activity.title, 'Activities?' + kid + '&activity=' + encodeURIComponent(got.activity.key));
-    if (got.specialist) way(say('Talk to a specialist', 'احكوا مع مختص'), 'Specialists?' + kid);
-    if (ways.childElementCount) box.append(ways);
-    box.append(el('p', 'gj-private', say('Ideas for home, not a diagnosis.', 'أفكار للبيت، مش تشخيص.')));
-    return box;
-  }
+  const rafiq = note => window.RafiqNoteReply.card(waiting.has(slot(note)) ? 'waiting' : failed.has(slot(note)) ? 'failed' : answer(note), child.id, () => ask(note));
   function entry(note) {
     const box = el('article', 'gj-entry'), kind = kinds[note.type || 'observation'] || kinds.observation, body = el('div'), meta = el('p', 'gj-meta'), text = el('p', 'gj-text', note.text), date = new Date(note.createdAt), known = !Number.isNaN(date.getTime());
     text.setAttribute('data-user-content', '');
