@@ -28,6 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function kindsRow() {
     const box = el('div', 'bk-kinds'); for (const k of S.types(s)) { const icon = el('span'); icon.innerHTML = svg(k === 'online' ? 'video' : 'home', 20); box.append(choice('bk-kind', type === k, [icon, el('span', '', kindTitle(k))], () => { type = k; problem = ''; refresh('.bk-kind'); })); } return box;
   }
+  function placeRow() { const box = el('div', 'bk-place'); if (type === 'in-person') box.append(S.place(s, child.id)); else box.hidden = true; return box; }
   function daysRow() {
     const box = el('div', 'bk-days'), shown = more ? days : days.slice(0, FEW);
     for (const d of shown) { const b = choice('bk-day', day === d, [el('small', '', d.add < 2 ? S.dayText(d) : d.date.toLocaleDateString(S.locale(), { weekday: 'short' })), el('strong', '', String(d.date.getDate())), el('small', '', d.date.toLocaleDateString(S.locale(), { month: 'short' }))], () => { if (day !== d) { day = d; time = null; } problem = ''; refresh('.bk-day'); }); b.setAttribute('aria-label', longDay(d)); box.append(b); }
@@ -37,7 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Redraw the choices and the summary only, so the note keeps its cursor; the pressed button keeps the focus.
   function refresh(selector) {
     const held = selector && document.activeElement?.matches(selector) ? [...root.querySelectorAll(selector)].indexOf(document.activeElement) : -1;
-    const swap = (name, node) => root.querySelector(name)?.replaceWith(node); swap('.bk-kinds', kindsRow()); swap('.bk-days', daysRow()); swap('.bk-times', timesRow()); summary(); if (held >= 0) root.querySelectorAll(selector)[held]?.focus();
+    const swap = (name, node) => root.querySelector(name)?.replaceWith(node); swap('.bk-kinds', kindsRow()); swap('.bk-place', placeRow()); swap('.bk-days', daysRow()); swap('.bk-times', timesRow()); summary(); if (held >= 0) root.querySelectorAll(selector)[held]?.focus();
   }
   function noteStep() {
     const area = el('textarea'), count = el('span', 'bk-count'), foot = el('div', 'bk-foot'), hint = el('p', '', say('Goes to the specialist with the request.', 'بتوصل للمختص مع الطلب.')), left = () => { count.textContent = area.value.length + ' / ' + MAX; };
@@ -80,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function form() {
     const box = el('div', 'bk-top'), main = el('section', 'cr-card bk-main'), top = el('div', 'sp-top'), who = el('div', 'sp-who');
     const h = el('h1', '', say('Book a session for ' + childName(), 'احجزوا جلسة لـ' + childName())), by = el('p', 'sp-job'), name = el('bdi', '', S.nameOf(s)); by.append(name, document.createTextNode(say(', ', '، ') + S.specialtyName(s))); who.append(h, by); top.append(S.face(s), who); main.append(top);
-    main.append(step(say('How would you like to meet?', 'كيف حابين تكون الجلسة؟'), kindsRow()), step(say('Which day?', 'أي يوم؟'), daysRow()), step(say('Which time?', 'أي ساعة؟'), timesRow()), noteStep());
+    main.append(step(say('How would you like to meet?', 'كيف حابين تكون الجلسة؟'), kindsRow(), placeRow()), step(say('Which day?', 'أي يوم؟'), daysRow()), step(say('Which time?', 'أي ساعة؟'), timesRow()), noteStep());
     box.append(main, el('aside', 'cr-card bk-summary')); return box;
   }
   function draw() {

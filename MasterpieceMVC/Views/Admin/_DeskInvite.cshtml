@@ -10,15 +10,22 @@
   </header>
   @if (Mail.Ready)
   {
-    <form method="post" action="@Url.Action("Invite")">@Html.AntiForgeryToken()
+    <form method="post" action="@Url.Action("InviteReview")" enctype="multipart/form-data">@Html.AntiForgeryToken()
       <fieldset>
         <legend>@(new Words("Who are they?", "من هم؟"))</legend>
         <label><input type="radio" name="role" value="parent" checked><span>@(new Words("Parents", "أولياء أمور"))</span></label>
         <label><input type="radio" name="role" value="specialist"><span>@(new Words("Specialists", "أخصائيون"))</span></label>
       </fieldset>
-      <label for="adList">@(new Words("Emails", "عناوين البريد"))</label>
-      <p id="adHow">@(new Words("One on each line. You can add the name before it.", "كل بريد في سطر. يمكنك كتابة الاسم قبله."))</p>
-      <textarea id="adList" name="list" rows="4" required maxlength="6000" dir="ltr" autocomplete="off" spellcheck="false" aria-describedby="adHow"></textarea>
+      <label for="adFile">@(new Words("An Excel file", "ملف Excel"))</label>
+      <div class="ad-file"><input type="file" id="adFile" name="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-describedby="adFileHow">
+        <p id="adFileHow">@(new Words("A column for names and a column for emails.", "عمود للأسماء وعمود للبريد.")) <a href="@Url.Action("InviteTemplate")">@(new Words("Download a ready template", "نزّل نموذجًا جاهزًا"))</a></p></div>
+      @* Only one of the two is needed, so the box stays closed until it is wanted. *@
+      <details class="ad-type">
+        <summary>@(new Words("Or write the emails yourself", "أو اكتب العناوين بنفسك"))</summary>
+        <label class="sd-hear" for="adList">@(new Words("Emails", "عناوين البريد"))</label>
+        <p id="adHow">@(new Words("One on each line. You can add the name before it.", "كل بريد في سطر. يمكنك كتابة الاسم قبله."))</p>
+        <textarea id="adList" name="list" rows="3" maxlength="6000" dir="ltr" autocomplete="off" spellcheck="false" aria-describedby="adHow"></textarea>
+      </details>
       <ol class="for-parent">
         <li>@(new Words("They get an email with a link", "تصلهم رسالة فيها رابط"))</li>
         <li>@(new Words("They choose their own password", "يختارون كلمة السر بأنفسهم"))</li>
@@ -29,7 +36,8 @@
         <li>@(new Words("They complete their profile and documents", "يكملون ملفهم ويرفقون وثائقهم"))</li>
         <li>@(new Words("You review them in Approvals", "تراجعهم في طلبات الاعتماد"))</li>
       </ol>
-      <button class="practice-btn primary">@(new Words("Send", "أرسل"))</button>
+      <button class="practice-btn primary">@(new Words("Review the list", "راجع القائمة"))</button>
+      <p class="ad-next">@(new Words("Nothing is sent before you review it.", "لا يُرسل شيء قبل مراجعتك."))</p>
     </form>
   }
 </div>

@@ -55,7 +55,7 @@ public static class StaffMenu
         ]),
         new("people", "People", "الأشخاص", People,
         [
-            new("UsersManagement", "Users", "المستخدمون", "Parents and specialists", "الأهل والأخصائيون", People, "UserAccount", "UserFamily"),
+            new("UsersManagement", "Users", "المستخدمون", "Parents and specialists", "الأهل والأخصائيون", People, "UserAccount", "UserFamily", "InviteReview"),
             new("SpecialistsManagement", "Specialists", "الأخصائيون", "The approved team", "الفريق المعتمد", Badge, "SpecialistRecord"),
             new("SpecialistApprovals", "Approvals", "طلبات الاعتماد", "New applications", "طلبات الانضمام", Shield),
         ]),

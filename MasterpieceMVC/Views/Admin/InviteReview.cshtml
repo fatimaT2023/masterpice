@@ -1,0 +1,78 @@
+@using MasterpieceMVC.Services
+@model InviteReviewModel
+@{
+    Layout = "_Layout";
+    ViewData["HtmlAttributes"] = @" lang=""en""";
+    ViewData["BodyAttributes"] = @" class=""admin-video""";
+    var specialist = Model.Role == "specialist";
+    var most = AdminPeopleService.MostInvitations;
+}
+@section Head {
+<partial name="_DeskHead" />
+<title>Review the invitations | RAFIQ Admin</title>
+}
+<div class="admin-static-background" aria-hidden="true"></div>
+@await Component.InvokeAsync("StaffNav")
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left" data-no-translate>
+      <h1>@(specialist ? new Words("Invite specialists", "دعوة أخصائيين") : new Words("Invite parents", "دعوة أولياء أمور"))</h1>
+      <p>@(new Words("Look at the list first. Nothing has been sent yet.", "راجع القائمة أولًا. لم يُرسل شيء بعد."))@if (Model.File != null) { <text> </text><bdi data-user-content>@Model.File</bdi> }</p>
+    </div>
+    <a class="sd-up" asp-action="UsersManagement" data-no-translate>@(new Words("Back to users", "العودة إلى المستخدمين"))</a>
+  </header>
+
+  <div class="page-body sd" data-no-translate>
+    <div class="sd-pair">
+      <div class="sd-side">
+        @if (Model.Ready.Count == 0)
+        {
+          <section class="sd-card sd-empty">
+            <h2>@(new Words("Nobody here can be invited", "لا أحد هنا يمكن دعوته"))</h2>
+            <p>@(new Words("The reason is written beside each one.", "السبب مكتوب بجانب كل واحد."))</p>
+            <a class="practice-btn ghost" asp-action="UsersManagement">@(new Words("Back to users", "العودة إلى المستخدمين"))</a>
+          </section>
+        }
+        else
+        {
+          <form method="post" action="@Url.Action("Invite")">@Html.AntiForgeryToken()
+            <input type="hidden" name="role" value="@Model.Role">
+            <section class="sd-card" aria-labelledby="adReady">
+              <h2 id="adReady">@(new Words($"Ready to invite: {Model.Ready.Count}", $"جاهزون للدعوة: {Model.Ready.Count}"))</h2>
+              <p class="sd-small">@(new Words("Remove the tick from anyone you do not want to invite.", "أزل الإشارة عمّن لا تريد دعوته."))</p>
+              <ul class="ad-picks">
+                @foreach (var p in Model.Ready)
+                {
+                  <li><label><input type="checkbox" name="pick" value="@(p.Name == "" ? p.Email : $"{p.Name} <{p.Email}>")" checked="@(p.Before == null)">
+                    <span class="sd-who">@if (p.Name != "") { <strong data-user-content dir="auto">@p.Name</strong> }<small><bdi dir="ltr" data-user-content>@p.Email</bdi></small></span>
+                    @if (p.Before is { } last) { <span class="ad-marks"><b data-tone="wait">@(new Words("Invited before, on", "دُعي من قبل، في")) @Words.Date(DateOnly.FromDateTime(last.ToLocalTime()), "d MMMM")</b></span> }</label></li>
+                }
+              </ul>
+            </section>
+            <div class="ad-send">
+              <p>@(specialist ? new Words("Everyone with a tick gets an email with a link to create a specialist account.", "كل من بجانبه إشارة تصله رسالة فيها رابط لإنشاء حساب أخصائي.") : new Words("Everyone with a tick gets an email with a link to create an account.", "كل من بجانبه إشارة تصله رسالة فيها رابط لإنشاء حساب."))</p>
+              <button class="practice-btn primary">@(new Words("Send the invitations", "أرسل الدعوات"))</button>
+            </div>
+          </form>
+        }
+      </div>
+      <aside class="sd-side">
+        @if (Model.Later > 0) { <p class="sd-note">@(new Words($"{most} people at a time. {Model.Later} more are left for the next time: upload the same file again after sending.", $"{most} شخصًا في المرة الواحدة. بقي {Model.Later} للمرة القادمة: ارفع الملف نفسه مجددًا بعد الإرسال."))</p> }
+        <section class="sd-card" aria-labelledby="adStopped">
+          <h2 id="adStopped">@(new Words($"Will not be invited: {Model.Stopped.Count}", $"لن تُرسل لهم دعوة: {Model.Stopped.Count}"))</h2>
+          @if (Model.Stopped.Count == 0) { <p class="sd-clear">@(new Words("Every row is fine.", "كل الصفوف سليمة.")) </p> }
+          else
+          {
+            <ul class="ad-picks">
+              @foreach (var p in Model.Stopped)
+              {
+                <li><div class="ad-row"><span class="sd-who">@if (p.Name != "") { <strong data-user-content dir="auto">@p.Name</strong> }<small><bdi data-user-content>@p.Email</bdi></small></span><span class="ad-marks"><b data-tone="off">@p.Why</b></span></div></li>
+              }
+            </ul>
+          }
+        </section>
+      </aside>
+    </div>
+  </div>
+</main>
+<partial name="_DeskScripts" />

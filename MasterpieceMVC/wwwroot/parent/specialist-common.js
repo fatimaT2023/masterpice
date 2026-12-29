@@ -62,6 +62,18 @@
     const today = new Date(); today.setHours(0, 0, 0, 0); const start = new Date(at); start.setHours(0, 0, 0, 0); const add = Math.round((start - today) / 864e5), date = at.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' });
     const near = add === 0 ? say('Today', 'اليوم') : add === 1 ? say('Tomorrow', 'بكرا') : add === -1 ? say('Yesterday', 'مبارح') : '', time = timeText(at); return { at, near, day: (near ? near + say(', ', '، ') : '') + date, time, text: date + say(', ', '، ') + time };
   }
+  // Where an in-person session is: the clinic the specialist wrote in the profile, and a plain link that opens it in Google Maps.
+  // A Google Maps link written inside the address is used as it is; any other link stays plain text.
+  function place(s, childId) {
+    const written = String(s.publicProfile?.clinic || '').trim(), own = written.match(/https:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\.com|(?:www\.)?google\.com\/maps)\S*/i)?.[0], address = (own ? written.replace(own, '') : written).replace(/^[\s,،:-]+|[\s,،:-]+$/g, '');
+    const box = el('div', 'sp-place'), icon = el('span', 'sp-pin'), words = el('div'); icon.innerHTML = K.svg('pin', 24); words.append(el('span', '', say('Clinic address', 'عنوان العيادة'))); box.append(icon, words);
+    if (!written) {
+      words.append(el('strong', '', say('Not added yet', 'لسا مش مضاف')), el('span', '', say('Ask the specialist before you go.', 'اسألوا المختص قبل ما تروحوا.')));
+      box.append(link('screen-flow-secondary', say('Ask in messages', 'اسألوا بالرسائل'), 'Messages?specialist=' + encodeURIComponent(s.id) + '&child=' + encodeURIComponent(childId))); return box;
+    }
+    const shown = el('strong', '', address || say('On the map', 'على الخريطة')); shown.dir = 'auto'; if (address) shown.dataset.userContent = ''; words.append(shown);
+    const map = link('screen-flow-secondary', say('Open in Google Maps', 'افتحوا الخريطة'), own || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address)); map.target = '_blank'; map.rel = 'noopener noreferrer'; box.append(map); return box;
+  }
   // Saves a change to the family's appointments and waits for the server. If the server refuses, the page's copy goes back
   // to what it was and the reason is thrown in the page's language; notifications are written only after it agrees.
   const reasons = { 'Choose a time in the future.': 'اختاروا وقت بالمستقبل.', 'The specialist is not available at this time. Choose one of the shown times.': 'هالوقت مش متاح. اختاروا وقت من المواعيد الموجودة.', 'This time was just booked. Please choose another time.': 'هالموعد انحجز هلأ. اختاروا وقت ثاني.', 'This specialist is not available for requests.': 'هالمختص مش متاح للطلبات هلأ.' };
@@ -81,5 +93,5 @@
     d.addEventListener('cancel', e => { if (hold?.()) e.preventDefault(); }); d.addEventListener('click', e => { if (e.target === d) shut(); }); d.addEventListener('close', () => { d.remove(); if (from?.isConnected) from.focus(); });
     head.append(h, x); d.append(head, ...content); document.body.append(d); d.showModal(); h.focus(); return d;
   }
-  window.RafiqSpecialists = { ar, say, button, link, names, kinds, label, stored, asList, keyOf, specialtyName, nameOf, types, face, stars, years, typesText, languagesText, price, priceText, days, locale, timeText, dayText, freeText, book, of, when, commit, dialog };
+  window.RafiqSpecialists = { ar, say, button, link, names, kinds, label, stored, asList, keyOf, specialtyName, nameOf, types, face, stars, years, typesText, languagesText, price, priceText, days, locale, timeText, dayText, freeText, book, of, when, place, commit, dialog };
 })();

@@ -158,12 +158,38 @@ public class AdminController(AdminDeskService desk, AdminPeopleService people, A
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Invite(string? role, string? list)
+    public async Task<IActionResult> Invite(string? role, string? list, string[]? pick)
     {
         if (await users.GetUserAsync(User) is not { } me) return Challenge();
-        Say(await people.InviteAsync(me, role, list));
+        // "pick" are the people ticked on the review page.
+        Say(await people.InviteAsync(me, role, string.Join('\n', [list ?? "", .. (pick ?? []).Select(p => (p ?? "").ReplaceLineEndings(" "))])));
         return RedirectToAction(nameof(UsersManagement));
     }
+
+    // The people typed in and those of the Excel file, checked and shown before any email leaves. The file is not kept.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> InviteReview(string? role, string? list, IFormFile? file)
+    {
+        IActionResult Back(Words why) { Say(why.English, why.Arabic, true); return RedirectToAction(nameof(UsersManagement)); }
+        if (file is { Length: > InviteSheet.MostBytes }) return Back(new("The file is too big. The limit is 2 MB.", "الملف كبير. الحد الأقصى 2 ميغابايت."));
+        if (file is { Length: > 0 })
+        {
+            await using var stream = file.OpenReadStream();
+            var (lines, problem) = InviteSheet.Read(stream);
+            if (problem != null) return Back(problem);
+            list = string.Join('\n', [.. lines, list ?? ""]);
+        }
+        var found = await people.CheckInvitesAsync(list);
+        if (found.Count == 0) return Back(new("Choose an Excel file, or write at least one email.", "اختر ملف Excel، أو اكتب بريدًا واحدًا على الأقل."));
+        return View(new InviteReviewModel(role == "specialist" ? "specialist" : "parent", file?.Length > 0 ? Path.GetFileName(file.FileName) : null, found));
+    }
+
+    [HttpGet, ActionName("InviteReview")]
+    public IActionResult InviteReviewAgain() => RedirectToAction(nameof(UsersManagement));
+
+    [HttpGet]
+    public IActionResult InviteTemplate() => File(InviteSheet.Template(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "rafiq-invitations.xlsx");
 
     // ---------------- the specialists' team ----------------
 

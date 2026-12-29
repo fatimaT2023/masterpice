@@ -398,35 +398,59 @@ public partial class AdminPeopleService(ApplicationDbContext db, FamilyService f
     public const int MostInvitations = 50;
     [GeneratedRegex(@"[^\s<>,;()""'،؛]+@[^\s<>,;()""'،؛]+")] private static partial Regex Address();
 
-    /// <summary>Invites one person or many, as parents or as specialists. One on each line: an email, with the name beside it if they like.</summary>
+    /// <summary>One person of a list to invite, and what stops the invitation. Before: when they were last invited.</summary>
+    public record Invitee(string Name, string Email, Words? Why = null, DateTime? Before = null) { public bool Ready => Why == null; }
+
+    /// <summary>Reads a list, one person on each line (an email, with the name beside it if they like), and says who can be invited. Sends nothing.</summary>
+    public async Task<List<Invitee>> CheckInvitesAsync(string? list)
+    {
+        var found = new List<Invitee>();
+        foreach (var line in (list ?? "").Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            var emails = Address().Matches(line);
+            if (emails.Count == 0)
+            {
+                var (who, wrong) = line.IndexOf('<') is > 0 and var cut ? (line[..cut].Trim(), line[(cut + 1)..].Trim(' ', '>')) : ("", line);
+                found.Add(new(Clip(who, 100)!, Clip(wrong, 60)!, line.Contains('@') ? new("not a valid email", "بريد غير صحيح") : new("no email", "بلا بريد")));
+                continue;
+            }
+            // A name belongs to an email only when the line holds one email.
+            var name = emails.Count == 1 ? line.Replace(emails[0].Value, "").Trim(' ', ',', ';', '<', '>', '(', ')', '-', ':', '"', '\t', '،', '؛') : "";
+            foreach (Match m in emails)
+            {
+                var email = m.Value.TrimEnd('.');
+                var right = email.Length <= 254 && System.Net.Mail.MailAddress.TryCreate(email, out var parsed) && parsed.Address == email && parsed.Host.Contains('.');
+                found.Add(new(Clip(name, 100)!, right ? email : Clip(email, 60)!, right ? null : new("not a valid email", "بريد غير صحيح")));
+            }
+        }
+        found = found.DistinctBy(p => p.Email.ToLowerInvariant()).ToList();
+
+        var asked = found.Where(p => p.Ready).Select(p => p.Email).ToList();
+        var keys = asked.Select(e => userManager.NormalizeEmail(e)).ToList();
+        var known = (await db.Users.AsNoTracking().Where(u => keys.Contains(u.NormalizedEmail)).Select(u => new { u.NormalizedEmail, u.Status }).ToListAsync()).ToLookup(u => u.NormalizedEmail);
+        var before = (await db.AdminActions.AsNoTracking().Where(x => (x.ActionType == "parent-invited" || x.ActionType == "specialist-invited") && x.Reason != null && asked.Contains(x.Reason))
+            .Select(x => new { x.Reason, x.CreatedAt }).ToListAsync()).ToLookup(x => x.Reason!, StringComparer.OrdinalIgnoreCase);
+        return found.Select(p =>
+        {
+            if (!p.Ready) return p;
+            if (known[userManager.NormalizeEmail(p.Email)].FirstOrDefault() is { } account) return p with { Why = account.Status == "inactive" ? new("has a deactivated account", "لديه حساب موقوف") : new("already has an account", "لديه حساب بالفعل") };
+            DateTime? last = before[p.Email].Any() ? before[p.Email].Max(x => x.CreatedAt) : null;
+            return p with { Before = last, Why = last > DateTime.UtcNow.AddMinutes(-10) ? new("invited a moment ago", "دُعي قبل قليل") : null };
+        }).ToList();
+    }
+
+    /// <summary>Invites the people of a list, as parents or as specialists. The list is checked again here, whatever the review page showed.</summary>
     public async Task<Result> InviteAsync(ApplicationUser admin, string? role, string? list)
     {
         var specialist = role == "specialist";
-        var people = new List<(string Name, string Email)>();
-        var skipped = new List<(string Who, Words Why)>();
-        foreach (var line in (list ?? "").Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
-        {
-            var found = Address().Matches(line);
-            if (found.Count == 0) { skipped.Add((Clip(line, 60)!, new("no email", "بلا بريد"))); continue; }
-            // A name belongs to an email only when the line holds one email.
-            var name = found.Count == 1 ? line.Replace(found[0].Value, "").Trim(' ', ',', ';', '<', '>', '(', ')', '-', ':', '"', '\t', '،', '؛') : "";
-            foreach (Match m in found) people.Add((Clip(name, 100)!, m.Value.TrimEnd('.')));
-        }
-        people = people.DistinctBy(p => p.Email.ToLowerInvariant()).ToList();
-        if (people.Count + skipped.Count == 0) return Result.Bad("Write at least one email.", "اكتب بريدًا واحدًا على الأقل.");
-        if (people.Count > MostInvitations) return Result.Bad($"Invite up to {MostInvitations} people at a time. Nothing was sent.", $"ادعُ {MostInvitations} شخصًا كحد أقصى في المرة الواحدة. لم يُرسل شيء.");
+        var people = await CheckInvitesAsync(list);
+        if (people.Count == 0) return Result.Bad("Write at least one email.", "اكتب بريدًا واحدًا على الأقل.");
+        if (people.Count(p => p.Ready) > MostInvitations) return Result.Bad($"Invite up to {MostInvitations} people at a time. Nothing was sent.", $"ادعُ {MostInvitations} شخصًا كحد أقصى في المرة الواحدة. لم يُرسل شيء.");
 
         var sent = new List<string>();
-        var recent = DateTime.UtcNow.AddMinutes(-10);
-        foreach (var (name, address) in people)
+        var skipped = people.Where(p => !p.Ready).Select(p => (Who: p.Email, Why: p.Why!)).ToList();
+        foreach (var (name, address) in people.Where(p => p.Ready).Select(p => (p.Name, p.Email)))
         {
-            if (address.Length > 254 || !System.Net.Mail.MailAddress.TryCreate(address, out var parsed) || parsed.Address != address) { skipped.Add((Clip(address, 60)!, new("not a valid email", "بريد غير صحيح"))); continue; }
-            if (await userManager.FindByEmailAsync(address) is { } known)
-            {
-                skipped.Add((address, known.Status == "inactive" ? new("has a deactivated account", "لديه حساب موقوف") : new("already has an account", "لديه حساب بالفعل")));
-                continue;
-            }
-            if (await db.AdminActions.AnyAsync(x => (x.ActionType == "parent-invited" || x.ActionType == "specialist-invited") && x.Reason == address && x.CreatedAt > recent)) { skipped.Add((address, new("invited a moment ago", "دُعي قبل قليل"))); continue; }
             var hello = (English: name == "" ? "Hello" : "Hello " + name, Arabic: name == "" ? "مرحبًا" : "مرحبًا " + name);
             var queued = specialist
                 ? email.Queue(address, "دعوة للانضمام إلى أخصائيي رفيق · Join RAFIQ as a specialist",

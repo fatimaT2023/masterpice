@@ -162,8 +162,6 @@ body.auth-room::after {
   box-shadow: 0 0 0 3px #3d856915;
 }
 .auth-room .field input[aria-invalid=true],.auth-room .field-control input[aria-invalid=true] { border-color: #b04b3d; }
-.auth-room .role-selector { background: #eaf0e380; border: 1px solid #ffffffa6; }
-.auth-room .role-selector button.active { background: #fffdf8c9; color: #1b5d47; }
 .auth-room .register-card .role-card { background: #fffdf84d; border-color: #ffffffa6; }
 .auth-room .register-card .role-card.selected { background: #dcefd9a6; border-color: #93bca3; }
 .auth-room.specialist-mode .register-card .role-card.selected { background: #e9e0f4a6; border-color: #bbadd2; }

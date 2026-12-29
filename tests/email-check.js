@@ -150,6 +150,10 @@ const login = async (c, email, password) => (await c.form(LOGIN, { Email: email,
     check('a specialist gets their own invitation', !!i4 && i4.link.endsWith('/Account/Register?role=specialist') && i4.html.includes('as a specialist'), i4?.link);
     page = await ask('specialist', 'd7m_i4@rafiq.test');
     check('not twice in ten minutes', page.includes('invited a moment ago') && !(await mailTo('d7m_i4@rafiq.test', 800)));
+    const picks = new URLSearchParams({ __RequestVerificationToken: await token(), role: 'parent' }); picks.append('pick', "Nour O'Neil, Haddad <d7m_i5@rafiq.test>"); picks.append('pick', 'd7m_i6@rafiq.test');
+    await boss.req('/Admin/Invite', { method: 'POST', body: picks });
+    const i5 = await mailTo('d7m_i5@rafiq.test'), i6 = await mailTo('d7m_i6@rafiq.test');
+    check('the people ticked on the review page are invited', !!i5 && !!i6 && /Hello Nour O(&#x27;|&#39;|')Neil, Haddad,/.test(i5.html), i5?.html.match(/Hello[^<]*/)?.[0]);
     page = await ask('parent', Array.from({ length: 51 }, (_, n) => `d7m_many${n}@rafiq.test`).join('\n'));
     check('more than fifty: nothing is sent', page.includes('Invite up to 50') && !(await mailTo('d7m_many0@rafiq.test', 800)));
     // ---------- the administrator writes to someone ----------
